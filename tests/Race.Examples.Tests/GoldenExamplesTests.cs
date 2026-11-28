@@ -65,14 +65,28 @@ public sealed class GoldenExamplesTests
 
     [Theory]
     [MemberData(nameof(Examples))]
-    public void Source_lexes_without_errors_and_gives_back_its_text(string name)
+    public void Source_parses_without_errors_and_gives_back_its_text(string name)
     {
         var text = File.ReadAllText(Path.Combine(ExamplesDirectory, name, "main.race"));
-        var (lexed, lexerDiagnostics) = Lexer.Lex(text);
-        var (tokens, layoutDiagnostics) = Layout.Apply(lexed);
-        Assert.Empty(lexerDiagnostics);
-        Assert.Empty(layoutDiagnostics);
-        Assert.Equal(text, string.Concat(tokens.Select(token => token.ToFullString())));
+        var tree = SyntaxTree.Parse(text);
+        Assert.Empty(
+            tree.Diagnostics.Select(diagnostic =>
+                $"line {text[..diagnostic.Span.Start].Count(c => c == '\n') + 1}: {diagnostic.Code}: {diagnostic.Message}"
+            )
+        );
+        Assert.Equal(text, tree.Root.ToFullString());
+        ReadEveryProperty(tree.Root);
+    }
+
+    // Reading every property of every node checks that each child has the type Syntax.xml gives it: a wrong one
+    // fails its cast.
+    static void ReadEveryProperty(SyntaxNode node)
+    {
+        foreach (var property in node.GetType().GetProperties())
+            if (property.GetValue(node) is System.Collections.IEnumerable children and not string)
+                foreach (var _ in children) { }
+        foreach (var child in node.ChildNodes())
+            ReadEveryProperty(child);
     }
 
     [Fact]

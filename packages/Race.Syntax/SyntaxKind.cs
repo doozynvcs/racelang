@@ -12,6 +12,9 @@ public enum SyntaxKind : ushort
     DocCommentTrivia,
     ModuleDocCommentTrivia,
 
+    // Tokens the parser could not place, kept as trivia of the next token so that no text is lost.
+    SkippedTokensTrivia,
+
     // Tokens without text: the layout of spec 3.3, added after lexing, and the end of the file.
     NewLineToken,
     IndentToken,
@@ -187,6 +190,7 @@ public enum SyntaxKind : ushort
     PropertyDeclaration,
     EnumVariant,
     PassMember,
+    IncompleteMember,
     PredefinedType,
     NamedType,
     TypeArgumentList,

@@ -233,6 +233,12 @@
         <Field Name="NewLine" Type="Token" Kinds="NewLineToken" />
     </Node>
 
+    <Node Name="IncompleteMember" Base="Member">
+        <Comment>A line the parser could not read as a declaration: its modifiers, if any; the rest is skipped.</Comment>
+        <Field Name="Modifiers" Type="Token" List="plain" />
+        <Field Name="NewLine" Type="Token" Kinds="NewLineToken" />
+    </Node>
+
     <!-- ============================================================================================ types -->
 
     <Abstract Name="Type" />

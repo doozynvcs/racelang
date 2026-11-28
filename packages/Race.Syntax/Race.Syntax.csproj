@@ -5,7 +5,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="Race.Examples.Tests" />
     <InternalsVisibleTo Include="Race.Syntax.Tests" />
   </ItemGroup>
 
