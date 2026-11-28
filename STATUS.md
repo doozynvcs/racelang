@@ -2,6 +2,14 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-11-28 (P1)
+
+- Works: the repository is on GitHub and CI runs `just ci` (restore, C# and Rust formatting, tests) on Windows,
+  Linux and macOS. Its first run found two expected Rust files that rustfmt formats differently; both are fixed.
+- Blocks: rustfmt is not installed locally, so the Rust half of `just format-check` only runs on CI; the 3 Python
+  examples are type-checked but never linked.
+- Next: P1 step 1, the `Race.Syntax` project and the lexer.
+
 ## 2026-11-28 (P0)
 
 - Works: the syntax revision is complete and P0's deliverables are done. Spec v0 rewritten (`def ... as`, lowercase

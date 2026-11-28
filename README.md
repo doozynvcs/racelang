@@ -84,5 +84,6 @@ Race is not ready for production yet. Watch the repository to follow its progres
 | [docs/decisions/](docs/decisions/) | Decision log |
 | [docs/roadmap.md](docs/roadmap.md) | Phases, versions and rules |
 | [examples/](examples/) | 30 golden examples with their expected Rust |
-| [tests/](tests/) | .NET test suite (`dotnet test`) |
+| [tests/](tests/) | .NET test suite (`just test`) |
+| [Justfile](Justfile) | Project commands: `just --list`; `just ci` runs what CI runs |
 | [STATUS.md](STATUS.md), [IDEAS.md](IDEAS.md) | Weekly status, ideas parked for later phases |

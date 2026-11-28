@@ -36,11 +36,7 @@ fn main() {
 
 fn __race_main(py: Python<'_>) -> PyResult<()> {
     let plt = py.import("matplotlib.pyplot")?;
-    plt.call_method(
-        "figure",
-        (),
-        Some(&[("figsize", (8, 4))].into_py_dict(py)?),
-    )?;
+    plt.call_method("figure", (), Some(&[("figsize", (8, 4))].into_py_dict(py)?))?;
     for damping in [0.2, 0.5, 1.0] {
         let (times, values) = step_response(damping, 2.0, 3.0, 0.001);
         let peak = values

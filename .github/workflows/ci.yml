@@ -27,7 +27,7 @@ jobs:
         with:
           components: rustfmt
 
-      - run: dotnet tool restore
-      - run: dotnet csharpier check .
-      - run: cargo fmt --all --check --manifest-path examples/Cargo.toml
-      - run: dotnet test
+      - uses: extractions/setup-just@v3
+
+      # The same recipe runs locally: just ci
+      - run: just ci

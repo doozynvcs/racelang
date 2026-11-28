@@ -11,7 +11,9 @@ const TOP: i64 = 8;
 fn count_words(content: &str) -> HashMap<String, i64> {
     let mut counts: HashMap<String, i64> = HashMap::new();
     for raw in content.split_whitespace() {
-        let word = raw.trim_matches(|c: char| !c.is_alphabetic()).to_lowercase();
+        let word = raw
+            .trim_matches(|c: char| !c.is_alphabetic())
+            .to_lowercase();
         if !word.is_empty() {
             *counts.entry(word).or_default() += 1;
         }

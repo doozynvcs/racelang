@@ -7,9 +7,14 @@ alias ff := format-full
 alias r := restore
 
 [group("checks")]
-[doc("Check C# formatting (fails if any file needs formatting).")]
+[doc("Run what CI runs: restore, check formatting, then test (runs in order).")]
+ci: restore format-check test
+
+[group("checks")]
+[doc("Check C# and Rust formatting (fails if any file needs formatting; Rust needs rustfmt).")]
 format-check:
     dotnet csharpier check .
+    cargo fmt --all --check --manifest-path examples/Cargo.toml
 
 [group("checks")]
 [doc("Run the tests, including the golden examples (needs cargo and Python 3.14).")]
@@ -17,16 +22,16 @@ test:
     dotnet test
 
 [group("dependencies")]
-[doc("Restore .NET tools, workloads, and project dependencies.")]
+[doc("Restore .NET tools and project dependencies.")]
 restore:
     dotnet tool restore
-    dotnet workload restore
     dotnet restore
 
 [group("formatting")]
-[doc("Format C# files.")]
+[doc("Format C# files and the expected Rust of the golden examples (Rust needs rustfmt).")]
 format:
     dotnet csharpier format .
+    cargo fmt --all --manifest-path examples/Cargo.toml
 
 [group("formatting")]
 [doc("Sort files, format them, then verify formatting (runs in order).")]
