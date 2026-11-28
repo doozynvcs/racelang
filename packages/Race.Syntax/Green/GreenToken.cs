@@ -23,6 +23,12 @@ internal sealed class GreenToken(
 
     public ImmutableArray<GreenTrivia> TrailingTrivia => trailingTrivia;
 
+    public int LeadingWidth { get; } = leadingTrivia.Sum(t => t.Text.Length);
+
+    /// <summary>The length of the token's text with its trivia.</summary>
+    public int FullWidth { get; } =
+        leadingTrivia.Sum(t => t.Text.Length) + text.Length + trailingTrivia.Sum(t => t.Text.Length);
+
     /// <summary>The token's text with its trivia: the exact source it was lexed from.</summary>
     public string ToFullString() =>
         string.Concat(leadingTrivia.Select(t => t.Text).Append(text).Concat(trailingTrivia.Select(t => t.Text)));

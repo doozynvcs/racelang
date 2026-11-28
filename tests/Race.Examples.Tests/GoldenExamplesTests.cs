@@ -68,8 +68,10 @@ public sealed class GoldenExamplesTests
     public void Source_lexes_without_errors_and_gives_back_its_text(string name)
     {
         var text = File.ReadAllText(Path.Combine(ExamplesDirectory, name, "main.race"));
-        var (tokens, diagnostics) = Lexer.Lex(text);
-        Assert.Empty(diagnostics);
+        var (lexed, lexerDiagnostics) = Lexer.Lex(text);
+        var (tokens, layoutDiagnostics) = Layout.Apply(lexed);
+        Assert.Empty(lexerDiagnostics);
+        Assert.Empty(layoutDiagnostics);
         Assert.Equal(text, string.Concat(tokens.Select(token => token.ToFullString())));
     }
 
