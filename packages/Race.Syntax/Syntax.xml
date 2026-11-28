@@ -418,6 +418,11 @@
         <Field Name="NewLine" Type="Token" Kinds="NewLineToken" />
     </Node>
 
+    <Node Name="IncompleteStatement" Base="Statement">
+        <Comment>A line the parser could not read as a statement: it is reported and skipped.</Comment>
+        <Field Name="NewLine" Type="Token" Kinds="NewLineToken" />
+    </Node>
+
     <Node Name="ExpressionStatement" Base="Statement">
         <Comment>A call, a `try` or `fail` expression, or a `match` statement.</Comment>
         <Field Name="Expression" Type="Expression" />

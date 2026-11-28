@@ -1,0 +1,10 @@
+// A Python, C# and TypeScript habit: inheriting from another type.
+private interface Animal
+    fn sound -> text
+
+private class Dog(Animal)
+    public fn sound -> text
+        return "Woof"
+
+private fn main
+    print(Dog().sound())

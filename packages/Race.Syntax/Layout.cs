@@ -11,7 +11,7 @@ namespace Race.Syntax;
 /// </summary>
 internal static class Layout
 {
-    readonly record struct OpenBracket(GreenToken Token, int Position, int LineIndentation);
+    readonly record struct OpenBracket(GreenToken Token, int Position, int Line, int LineIndentation);
 
     public static (ImmutableArray<GreenToken> Tokens, ImmutableArray<Diagnostic> Diagnostics) Apply(
         ImmutableArray<GreenToken> tokens
@@ -24,6 +24,8 @@ internal static class Layout
         var lineOpen = false; // tokens were added since the last NEWLINE
         var lineIndentation = 0; // of the first line of the current logical line
         var physicalIndentation = 0; // of the current line
+        var line = 0;
+        var brokenTextLine = -1; // a line whose text the lexer found without its closing quote
         var position = 0;
 
         for (var i = 0; i < tokens.Length; i++)
@@ -45,6 +47,12 @@ internal static class Layout
 
             if (i == 0 || StartsLine(tokens[i - 1], token))
             {
+                line++;
+                // A text left open swallowed the end of its line, closing brackets included: close the brackets of
+                // that line, without a second error.
+                for (; brackets is [.., var last] && last.Line == brokenTextLine; brackets.RemoveAt(brackets.Count - 1))
+                    Add(Closer(last.Token.Kind));
+
                 var indentation = token.LeadingTrivia is [.., { Kind: WhitespaceTrivia } whitespace] ? whitespace.Text : "";
                 var width = indentation.Length;
                 if (indentation.Contains('\t'))
@@ -78,8 +86,17 @@ internal static class Layout
                         indents.Push(width);
                         Add(IndentToken);
                     }
-                    for (; width < indents.Peek(); indents.Pop())
+                    while (width < indents.Peek())
+                    {
+                        var inner = indents.Pop();
+                        // Between two levels: the line stays in the inner block rather than leaving the outer one.
+                        if (width > indents.Peek())
+                        {
+                            indents.Push(inner);
+                            break;
+                        }
                         Add(DedentToken);
+                    }
                     if (width != indents.Peek())
                         Report(
                             "misaligned-dedent",
@@ -96,9 +113,11 @@ internal static class Layout
             output.Add(token);
             lineOpen = true;
             if (token.Kind is OpenParenToken or OpenBracketToken or OpenBraceToken)
-                brackets.Add(new OpenBracket(token, start, physicalIndentation));
+                brackets.Add(new OpenBracket(token, start, line, physicalIndentation));
             else if (token.Kind is CloseParenToken or CloseBracketToken or CloseBraceToken && brackets.Count > 0)
                 brackets.RemoveAt(brackets.Count - 1);
+            else if (token is { Kind: StringEndToken, Text: "" })
+                brokenTextLine = line;
         }
         return (output.ToImmutable(), diagnostics.ToImmutable());
 
@@ -127,17 +146,18 @@ internal static class Layout
                 );
             }
             for (var j = brackets.Count - 1; j >= 0; j--)
-                Add(
-                    brackets[j].Token.Kind switch
-                    {
-                        OpenParenToken => CloseParenToken,
-                        OpenBracketToken => CloseBracketToken,
-                        _ => CloseBraceToken,
-                    }
-                );
+                Add(Closer(brackets[j].Token.Kind));
             brackets.Clear();
         }
     }
+
+    static SyntaxKind Closer(SyntaxKind open) =>
+        open switch
+        {
+            OpenParenToken => CloseParenToken,
+            OpenBracketToken => CloseBracketToken,
+            _ => CloseBraceToken,
+        };
 
     static bool StartsLine(GreenToken previous, GreenToken token) =>
         previous.TrailingTrivia is [.., { Kind: EndOfLineTrivia }]

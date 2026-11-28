@@ -1,0 +1,4 @@
+// A comma forgotten between two elements.
+private fn main
+    def primes as [2, 3 5, 7]
+    print(primes)

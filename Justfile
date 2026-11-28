@@ -21,6 +21,11 @@ format-check:
 test:
     dotnet test
 
+[group("checks")]
+[doc("Rewrite the expected messages of tests/errors from the current compiler; review them with git diff.")]
+update-errors $RACE_UPDATE_ERRORS="1":
+    dotnet test --project tests/Race.Syntax.Tests
+
 [group("dependencies")]
 [doc("Restore .NET tools and project dependencies.")]
 restore:

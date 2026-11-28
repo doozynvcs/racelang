@@ -1,0 +1,7 @@
+// A script habit: statements at the top of the file. The first one is reported for the whole run of lines.
+print("Starting")
+def limit as 10
+print(limit)
+
+private fn main
+    print("Running")

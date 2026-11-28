@@ -8,10 +8,12 @@ Three lines every time: what works, what blocks, next step (roadmap rule 7).
   into red classes and green factories at every build (decision 0031). The parser (`SyntaxTree.Parse`) reads the
   30 examples without diagnostics: each tree gives back its exact text, and every typed property of every node reads
   back. A broken file still gives a whole tree: missing tokens are created empty, stray ones are kept as trivia, and
-  the declarations after an error are read. `just test` passes (237 tests).
+  the declarations after an error are read. Syntax errors teach: `tests/errors` holds 26 broken files, most of them
+  Python, C# or Rust habits (`def x = 1`, `elif`, `&&`, `let`, braces...), each with the exact output Race prints,
+  one error per mistake. `just test` passes (264 tests).
 - Blocks: same as 2026-11-28.
-- Next: teaching syntax errors (a corpus of broken files with their expected messages), then RaceDoc and `race fmt`.
-  `yield` and iteration wait in IDEAS.md for their design at the end of P1.
+- Next: RaceDoc (doc comments parsed), then `race fmt`. `yield` and iteration wait in IDEAS.md for their design at
+  the end of P1.
 
 ## 2026-11-28 (P1)
 

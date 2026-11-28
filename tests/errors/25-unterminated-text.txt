@@ -1,0 +1,5 @@
+error[unterminated-text]: This text has no closing `"` on its line. For text over several lines, use `"""`.
+ --> 25-unterminated-text.race:3:11
+  |
+3 |     print("Hello)
+  |           ^

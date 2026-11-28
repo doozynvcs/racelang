@@ -1,0 +1,5 @@
+// A bracket left open: the next statement shows where it should have been closed.
+private fn main
+    def total as sum([1, 2, 3]
+    def average as total / 3
+    print(average)

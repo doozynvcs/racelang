@@ -1,0 +1,5 @@
+error[def-with-equals]: Race gives a value to a name with `as`, not `=`: write `def total as ...`.
+ --> 01-def-with-equals.race:3:15
+  |
+3 |     def total = 0
+  |               ^

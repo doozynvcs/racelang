@@ -23,6 +23,9 @@ internal sealed class Parser
     // Only in an interface may a function have no body: it is then a required method.
     bool inInterface;
 
+    // Statements at the top of a file are reported once per run of lines, not once per line.
+    bool strayCodeReported;
+
     Parser(ImmutableArray<GreenToken> tokens)
     {
         this.tokens = tokens;
@@ -96,9 +99,11 @@ internal sealed class Parser
         return GreenFactory.Path(List(parts));
     }
 
-    // Items and members share one rule: P2 checks which declarations are valid where.
-    GreenNode ParseMember()
+    // Items and members share one rule: P2 checks which declarations are valid where. A local declaration (`const`
+    // in a function) has no visibility.
+    GreenNode ParseMember(bool local = false)
     {
+        var declarationStart = CurrentSpan;
         var modifiers = new List<GreenElement>();
         while (
             CurrentKind
@@ -113,6 +118,33 @@ internal sealed class Parser
         )
             modifiers.Add(Eat());
         var list = List(modifiers);
+
+        var field = CurrentKind == IdentifierToken && Peek(1) == ColonToken;
+        var declaration =
+            CurrentKind
+            is ConstKeyword
+                or TypeKeyword
+                or FnKeyword
+                or StructKeyword
+                or RecordKeyword
+                or ClassKeyword
+                or EnumKeyword
+                or InterfaceKeyword;
+        if (declaration || field)
+            strayCodeReported = false;
+        // Spec 4.2: every item and member states its visibility, except interface members and enum variants.
+        if (
+            (declaration || field)
+            && !local
+            && !inInterface
+            && !modifiers.Any(modifier => modifier.Kind is PublicKeyword or InternalKeyword or PrivateKeyword)
+        )
+            Report(
+                "missing-visibility",
+                declarationStart,
+                $"Every declaration starts with its visibility, which has no default: write `private {Head(modifiers)}` "
+                    + "to keep it to itself, or `internal` or `public` to share it."
+            );
 
         switch (CurrentKind)
         {
@@ -143,6 +175,16 @@ internal sealed class Parser
                 var keyword = Eat();
                 var name = ExpectName();
                 var generics = ParseGenericParameters();
+                if (CurrentKind == OpenParenToken)
+                {
+                    Report(
+                        "inheritance",
+                        CurrentSpan,
+                        $"Race has no inheritance: types share behavior through interfaces, as in `{keyword.Text} "
+                            + $"{name.Text} implements {(Peek(1) == IdentifierToken ? TokenAt(index + 1).Text : "Shape")}`."
+                    );
+                    SkipParenthesized();
+                }
                 var implements =
                     CurrentKind == ImplementsKeyword
                         ? GreenFactory.ImplementsClause(Eat(), ParseSeparatedPaths(CommaToken))
@@ -166,14 +208,76 @@ internal sealed class Parser
                     ExpectNewLine()
                 );
             default:
-                Report(
-                    "expected-declaration",
-                    CurrentSpan,
-                    $"Expected a declaration, found {Describe(Current)}. A file holds `use` lines, then declarations "
-                        + "such as `private fn main`, `private const LIMIT = 10` or `private struct Point`."
-                );
-                return GreenFactory.IncompleteMember(list, ExpectNewLine());
+                ReportMisplacedLine();
+                var incomplete = GreenFactory.IncompleteMember(list, SkipRestOfLine());
+                SkipBlock();
+                return incomplete;
         }
+    }
+
+    // A line that is not a declaration, at the top of a file or in a type: explain the habit it most likely comes from.
+    void ReportMisplacedLine()
+    {
+        if (Current is { Kind: IdentifierToken, Text: "import" or "from" })
+        {
+            var module = TokenAt(index + 1).Text;
+            Report(
+                "python-import",
+                CurrentSpan,
+                Current.Text == "from" && TokenAt(index + 3) is { Kind: IdentifierToken } name
+                    ? $"Race imports with `use`: write `use python {module}:{name.Text}` to take a name from a Python "
+                        + "package. The standard library is under `std`, as in `use std.time:now`."
+                    : $"Race imports with `use`: write `use python {module}` for a Python package. The standard "
+                        + "library is under `std`, as in `use std:math`."
+            );
+        }
+        else if (CurrentKind == DefKeyword && Peek(1) == IdentifierToken && Peek(2) == OpenParenToken)
+            Report(
+                "python-def",
+                CurrentSpan,
+                $"Functions are declared with `fn` and their visibility: write `private fn {TokenAt(index + 1).Text}`. "
+                    + "Inside a function, `def` gives a value to a name."
+            );
+        else if (
+            CurrentKind
+                is DefKeyword
+                    or IfKeyword
+                    or ForKeyword
+                    or WhileKeyword
+                    or MatchKeyword
+                    or ReturnKeyword
+                    or AssertKeyword
+                    or ParallelKeyword
+                    or LockKeyword
+                    or TryKeyword
+            || CurrentKind == IdentifierToken && char.IsLower(Current.Text[0])
+        )
+        {
+            if (!strayCodeReported)
+                Report(
+                    "code-outside-function",
+                    CurrentSpan,
+                    "Statements belong inside a function: move this line into `private fn main`, which runs when the "
+                        + "program starts."
+                );
+            strayCodeReported = true;
+        }
+        else
+            Report(
+                "expected-declaration",
+                CurrentSpan,
+                $"Expected a declaration, found {Describe(Current)}. A file holds `use` lines, then declarations such "
+                    + "as `private fn main`, `private const LIMIT = 10` or `private struct Point`."
+            );
+    }
+
+    // The start of a declaration, to show it with its visibility: `fn main`, `static lazy table`, `debug:`.
+    string Head(List<GreenElement> modifiers)
+    {
+        var words = modifiers.Select(modifier => ((GreenToken)modifier).Text).Append(Current.Text);
+        if (Peek(1) == IdentifierToken)
+            words = words.Append(TokenAt(index + 1).Text);
+        return string.Join(" ", words) + (Peek(1) == ColonToken ? ": ..." : "");
     }
 
     GreenNode ParseFunction(GreenNode? modifiers)
@@ -216,7 +320,7 @@ internal sealed class Parser
 
     GreenNode ParseMemberBlock()
     {
-        var (newLine, indent, members, dedent) = ParseIndented(ParseMember);
+        var (newLine, indent, members, dedent) = ParseIndented(() => ParseMember());
         return GreenFactory.MemberBlock(newLine, indent, members, dedent);
     }
 
@@ -332,7 +436,31 @@ internal sealed class Parser
         switch (CurrentKind)
         {
             case DefKeyword:
-                return ParseDef();
+                return ParseDef(Eat(), equalsReported: false);
+            // Rust, C# and JavaScript habits: `let x = 1`, `let mut x = 1`, `var x = 1`.
+            case IdentifierToken when Current.Text is "let" or "var" && Peek(1) is IdentifierToken or MutKeyword:
+            {
+                var mutable = Peek(1) == MutKeyword;
+                Report(
+                    "use-def",
+                    CurrentSpan,
+                    $"Race gives a value to a name with `def`: write `def {(mutable ? "mut " : "")}"
+                        + $"{TokenAt(index + (mutable ? 2 : 1)).Text} as ...`."
+                );
+                Skip();
+                return ParseDef(Missing(DefKeyword), equalsReported: true);
+            }
+            case ElseKeyword:
+            {
+                Report(
+                    "else-without-if",
+                    CurrentSpan,
+                    "This `else` has no `if` just above it: line it up with the `if` it belongs to, or remove it."
+                );
+                var incomplete = GreenFactory.IncompleteStatement(SkipRestOfLine());
+                SkipBlock();
+                return incomplete;
+            }
             case ReturnKeyword:
             {
                 var keyword = Eat();
@@ -376,19 +504,32 @@ internal sealed class Parser
             or EnumKeyword
             or InterfaceKeyword
             or TypeKeyword:
-                return GreenFactory.DeclarationStatement(ParseMember());
+                return GreenFactory.DeclarationStatement(ParseMember(local: true));
             default:
                 return ParseExpressionStatement();
         }
     }
 
-    GreenNode ParseDef()
+    GreenNode ParseDef(GreenToken def, bool equalsReported)
     {
-        var def = Eat();
         var modifier = CurrentKind is MutKeyword or SharedKeyword or AtomicKeyword ? Eat() : null;
         var binding = ParseSinglePattern();
         var type = ParseTypeAnnotationIfAny();
-        var asKeyword = Expect(AsKeyword);
+        GreenToken asKeyword;
+        if (CurrentKind == EqualsToken)
+        {
+            // A Python and JavaScript habit: `def total = 0`.
+            if (!equalsReported)
+                Report(
+                    "def-with-equals",
+                    CurrentSpan,
+                    $"Race gives a value to a name with `as`, not `=`: write `def {Text(binding)} as ...`."
+                );
+            Skip();
+            asKeyword = Missing(AsKeyword);
+        }
+        else
+            asKeyword = Expect(AsKeyword);
         var (value, newLine) = ParseValue();
         return GreenFactory.DefStatement(def, modifier, binding, type, asKeyword, value, newLine);
     }
@@ -399,8 +540,15 @@ internal sealed class Parser
         var condition = ParseExpression();
         var body = ParseBlock();
         var clauses = new List<GreenElement>();
-        while (CurrentKind == ElseKeyword)
+        while (CurrentKind == ElseKeyword || Current is { Kind: IdentifierToken, Text: "elif" })
         {
+            if (CurrentKind == IdentifierToken)
+            {
+                Report("elif", CurrentSpan, "Race writes `else if`, not `elif`.");
+                Skip();
+                clauses.Add(GreenFactory.ElseClause(Missing(ElseKeyword), Missing(IfKeyword), ParseExpression(), ParseBlock()));
+                continue;
+            }
             var elseKeyword = Eat();
             var elseIf = Accept(IfKeyword);
             var elseCondition = elseIf is null ? null : ParseExpression();
@@ -459,9 +607,13 @@ internal sealed class Parser
     {
         var pattern = ParsePattern();
         var guard = CurrentKind == IfKeyword ? GreenFactory.MatchGuard(Eat(), ParseOr()) : null;
-        if (CurrentKind != FatArrowToken)
+        if (CurrentKind == NewLineToken || CurrentKind == ColonToken && Peek(1) == NewLineToken)
             return GreenFactory.MatchArm(pattern, guard, null, null, ParseBlock());
-        var arrow = Eat();
+        var arrow = Expect(
+            FatArrowToken,
+            "expected-arrow",
+            "Expected `=>` between the pattern and its value, as in `0 => \"zero\"`."
+        );
         // After `=>`: return, break, continue, pass, an assignment or an expression (an `if` there is a conditional).
         var body = CurrentKind is ReturnKeyword or BreakKeyword or ContinueKeyword or PassKeyword
             ? ParseStatement()
@@ -473,6 +625,19 @@ internal sealed class Parser
 
     GreenNode ParseExpression()
     {
+        // A Python habit: `lambda w: w.length`.
+        if (Current is { Kind: IdentifierToken, Text: "lambda" } && Peek(1) == IdentifierToken && Peek(2) == ColonToken)
+        {
+            Report(
+                "python-lambda",
+                CurrentSpan,
+                $"Race writes a function value with `=>`, without `lambda`: `{TokenAt(index + 1).Text} => ...`."
+            );
+            Skip();
+            var parameter = Eat();
+            Skip();
+            return GreenFactory.LambdaExpression(parameter, null, Missing(FatArrowToken), ParseExpression());
+        }
         if (AtLambda())
             return CurrentKind == IdentifierToken
                 ? GreenFactory.LambdaExpression(Eat(), null, Eat(), ParseExpression())
@@ -490,19 +655,80 @@ internal sealed class Parser
     {
         var ifKeyword = Eat();
         var condition = ParseExpression();
-        var then = Expect(ThenKeyword);
+        if (CurrentKind != ThenKeyword)
+        {
+            Report(
+                "conditional-without-then",
+                new TextSpan(PreviousEnd(), 0),
+                "A conditional value reads `if condition then a else b`: add `then` after the condition. "
+                    + "An `if` that starts a block is a statement of its own."
+            );
+            if (CurrentKind == NewLineToken)
+                return GreenFactory.ConditionalExpression(
+                    ifKeyword,
+                    condition,
+                    Missing(ThenKeyword),
+                    GreenFactory.NameExpression(Missing(IdentifierToken)),
+                    Missing(ElseKeyword),
+                    GreenFactory.NameExpression(Missing(IdentifierToken))
+                );
+        }
+        var then = Accept(ThenKeyword) ?? Missing(ThenKeyword);
         var outer = elseEndsExpression;
         elseEndsExpression = true;
         var whenTrue = ParseExpression();
         elseEndsExpression = outer;
-        return GreenFactory.ConditionalExpression(ifKeyword, condition, then, whenTrue, Expect(ElseKeyword), ParseExpression());
+        var elseKeyword = Expect(
+            ElseKeyword,
+            "conditional-without-else",
+            "A conditional value needs both branches: add `else` and the value to use when the condition is false."
+        );
+        // Without its `else`, the conditional has no second value either: nothing more to report.
+        var whenFalse = elseKeyword.Text.Length > 0 ? ParseExpression() : GreenFactory.NameExpression(Missing(IdentifierToken));
+        return GreenFactory.ConditionalExpression(ifKeyword, condition, then, whenTrue, elseKeyword, whenFalse);
     }
 
-    GreenNode ParseOr() => ParseLeftAssociative(ParseAnd, kind => kind == OrKeyword);
+    GreenNode ParseOr() => ParseLogical(ParseAnd, OrKeyword, BarToken);
 
-    GreenNode ParseAnd() => ParseLeftAssociative(ParseNot, kind => kind == AndKeyword);
+    GreenNode ParseAnd() => ParseLogical(ParseNot, AndKeyword, AmpersandToken);
 
-    GreenNode ParseNot() => CurrentKind == NotKeyword ? GreenFactory.UnaryExpression(Eat(), ParseNot()) : ParseComparison();
+    // `and` and `or`. Their C spellings, `&&` and `||`, are reported and read as the words.
+    GreenNode ParseLogical(Func<GreenNode> parseOperand, SyntaxKind word, SyntaxKind symbol)
+    {
+        var left = parseOperand();
+        while (true)
+        {
+            GreenToken op;
+            if (CurrentKind == word)
+                op = Eat();
+            else if (AtDoubled(symbol))
+            {
+                var (wordText, symbolText) = (SyntaxFacts.GetText(word), SyntaxFacts.GetText(symbol));
+                Report(
+                    word == AndKeyword ? "use-and" : "use-or",
+                    new TextSpan(CurrentSpan.Start, 2),
+                    $"Race writes `{wordText}`, not `{symbolText}{symbolText}`."
+                );
+                Skip();
+                Skip();
+                op = Missing(word);
+            }
+            else
+                return left;
+            left = GreenFactory.BinaryExpression(left, null, op, parseOperand());
+        }
+    }
+
+    GreenNode ParseNot()
+    {
+        if (CurrentKind == BangToken)
+        {
+            Report("use-not", CurrentSpan, "Race writes `not x`, not `!x`.");
+            Skip();
+            return GreenFactory.UnaryExpression(Missing(NotKeyword), ParseNot());
+        }
+        return CurrentKind == NotKeyword ? GreenFactory.UnaryExpression(Eat(), ParseNot()) : ParseComparison();
+    }
 
     // A single comparison or `is` test: they do not chain.
     GreenNode ParseComparison()
@@ -512,24 +738,40 @@ internal sealed class Parser
             return GreenFactory.IsExpression(left, Eat(), Accept(NotKeyword), ParsePattern());
         if (CurrentKind == NotKeyword && Peek(1) == InKeyword)
             return GreenFactory.BinaryExpression(left, Eat(), Eat(), ParseFallback());
-        if (
-            CurrentKind
-                is EqualsEqualsToken
-                    or BangEqualsToken
-                    or LessThanToken
-                    or LessThanEqualsToken
-                    or GreaterThanEqualsToken
-                    or InKeyword
-            || CurrentKind == GreaterThanToken && !AtJoined(GreaterThanEqualsToken)
-        )
-            return GreenFactory.BinaryExpression(left, null, Eat(), ParseFallback());
-        return left;
+        if (!AtComparison())
+            return left;
+        var op = Eat();
+        var right = ParseFallback();
+        var comparison = GreenFactory.BinaryExpression(left, null, op, right);
+        if (!AtComparison())
+            return comparison;
+        // A Python habit: `0 <= x < 10`.
+        var span = CurrentSpan;
+        var second = Eat();
+        var last = ParseFallback();
+        Report(
+            "chained-comparison",
+            span,
+            $"Race does not chain comparisons: write `{Text(left)} {op.Text} {Text(right)} and {Text(right)} "
+                + $"{second.Text} {Text(last)}`."
+        );
+        return GreenFactory.BinaryExpression(comparison, null, second, last);
     }
+
+    bool AtComparison() =>
+        CurrentKind
+            is EqualsEqualsToken
+                or BangEqualsToken
+                or LessThanToken
+                or LessThanEqualsToken
+                or GreaterThanEqualsToken
+                or InKeyword
+        || CurrentKind == GreaterThanToken && !AtJoined(GreaterThanEqualsToken);
 
     // `x else y` and `x else fail e`, right-associative.
     GreenNode ParseFallback()
     {
-        var left = ParseLeftAssociative(ParseBitXor, kind => kind == BarToken);
+        var left = ParseLeftAssociative(ParseBitXor, kind => kind == BarToken && !AtDoubled(BarToken));
         if (CurrentKind != ElseKeyword || elseEndsExpression)
             return left;
         var elseKeyword = Eat();
@@ -539,7 +781,7 @@ internal sealed class Parser
 
     GreenNode ParseBitXor() => ParseLeftAssociative(ParseBitAnd, kind => kind == CaretToken);
 
-    GreenNode ParseBitAnd() => ParseLeftAssociative(ParseShift, kind => kind == AmpersandToken);
+    GreenNode ParseBitAnd() => ParseLeftAssociative(ParseShift, kind => kind == AmpersandToken && !AtDoubled(AmpersandToken));
 
     GreenNode ParseShift()
     {
@@ -648,13 +890,28 @@ internal sealed class Parser
             Expect(CloseParenToken)
         );
 
-    GreenNode ParseArgument() =>
-        CurrentKind == IdentifierToken && Peek(1) == ColonToken
-            ? GreenFactory.Argument(Eat(), Eat(), ParseExpression())
-            : GreenFactory.Argument(null, null, ParseExpression());
+    GreenNode ParseArgument()
+    {
+        if (CurrentKind != IdentifierToken || Peek(1) is not (ColonToken or EqualsToken))
+            return GreenFactory.Argument(null, null, ParseExpression());
+        var name = Eat();
+        if (CurrentKind == ColonToken)
+            return GreenFactory.Argument(name, Eat(), ParseExpression());
+        // A Python habit: `height=3.0`.
+        Report("named-argument-equals", CurrentSpan, $"Race names an argument with `:`, not `=`: write `{name.Text}: ...`.");
+        Skip();
+        return GreenFactory.Argument(name, Missing(ColonToken), ParseExpression());
+    }
 
     GreenNode ParsePrimary()
     {
+        // A Python habit: f-strings.
+        if (Current is { Kind: IdentifierToken, Text: "f" } && Peek(1) == StringStartToken && AtAdjacent())
+        {
+            Report("f-string", CurrentSpan, "Every text is interpolated in Race: remove the `f` before the quote.");
+            Skip();
+            return ParseText();
+        }
         if (SyntaxFacts.IsPredefinedType(CurrentKind) || CurrentKind is IdentifierToken or SelfKeyword)
             return GreenFactory.NameExpression(Eat());
         switch (CurrentKind)
@@ -865,13 +1122,41 @@ internal sealed class Parser
         var elements = new List<GreenElement>();
         while (CurrentKind != close && CurrentKind is not (NewLineToken or EndOfFileToken))
         {
+            var start = index;
             elements.Add(parseElement());
-            if (CurrentKind != CommaToken)
+            if (CurrentKind == CommaToken)
+                elements.Add(Eat());
+            else if (StartsElement(CurrentKind) && index > start)
+            {
+                Report("missing-comma", new TextSpan(PreviousEnd(), 0), "Expected `,` between these two elements.");
+                elements.Add(Missing(CommaToken));
+            }
+            else
                 break;
-            elements.Add(Eat());
         }
         return List(elements);
     }
+
+    // A token that can start an expression, a type, a pattern or a parameter: what follows a forgotten comma.
+    static bool StartsElement(SyntaxKind kind) =>
+        SyntaxFacts.IsPredefinedType(kind)
+        || kind
+            is IdentifierToken
+                or SelfKeyword
+                or IntLiteralToken
+                or FloatLiteralToken
+                or CharLiteralToken
+                or StringStartToken
+                or TrueKeyword
+                or FalseKeyword
+                or NoneKeyword
+                or OpenParenToken
+                or OpenBracketToken
+                or OpenBraceToken
+                or MinusToken
+                or TildeToken
+                or NotKeyword
+                or FnKeyword;
 
     // Elements separated by commas, up to the end of the line: `lock a, b`.
     GreenNode? ParseSeparatedOnLine(Func<GreenNode> parseElement)
@@ -899,7 +1184,38 @@ internal sealed class Parser
     // NEWLINE INDENT item {item} DEDENT, after a block header. A header without its block gets an empty one.
     (GreenToken NewLine, GreenToken Indent, GreenNode? Items, GreenToken Dedent) ParseIndented(Func<GreenNode> parseItem)
     {
+        var errors = diagnostics.Count;
+        if (CurrentKind == ColonToken && Peek(1) == NewLineToken)
+        {
+            // A Python habit: `for n in range(3):`.
+            Report(
+                "header-colon",
+                CurrentSpan,
+                "A block needs no `:` at the end of its first line: remove it, the indentation starts the block."
+            );
+            Skip();
+        }
+        else if (CurrentKind == OpenBraceToken)
+        {
+            Report(
+                "braces-block",
+                CurrentSpan,
+                "Race blocks are indented, not put in braces: remove `{` and `}`, and indent the lines of the block "
+                    + "by 4 spaces."
+            );
+            while (CurrentKind is not (NewLineToken or EndOfFileToken))
+                Skip();
+        }
+        else if (CurrentKind == EqualsToken)
+            Report(
+                "equals-in-condition",
+                CurrentSpan,
+                "`=` gives a value to a name, in a statement of its own: to compare two values, write `==`."
+            );
         var newLine = ExpectNewLine();
+        // An error on the header line already explains a missing block.
+        if (CurrentKind != IndentToken && diagnostics.Count > errors)
+            return (newLine, Missing(IndentToken), null, Missing(DedentToken));
         if (CurrentKind != IndentToken)
         {
             Report(
@@ -969,7 +1285,9 @@ internal sealed class Parser
 
     SyntaxKind CurrentKind => tokens[index].Kind;
 
-    SyntaxKind Peek(int offset) => tokens[Math.Min(index + offset, tokens.Length - 1)].Kind;
+    SyntaxKind Peek(int offset) => TokenAt(index + offset).Kind;
+
+    GreenToken TokenAt(int i) => tokens[Math.Min(i, tokens.Length - 1)];
 
     // The end of the file is eaten once, by the compilation unit; until then the parser stays on it.
     GreenToken Eat()
@@ -986,13 +1304,63 @@ internal sealed class Parser
 
     GreenToken? Accept(SyntaxKind kind) => CurrentKind == kind ? Eat() : null;
 
-    GreenToken Expect(SyntaxKind kind)
+    GreenToken Expect(SyntaxKind kind) =>
+        Expect(kind, "expected-token", $"Expected {Describe(kind)}, found {Describe(Current)}.");
+
+    // A token the grammar requires here: when it is missing, it is created empty and reported where it belongs.
+    GreenToken Expect(SyntaxKind kind, string code, string message)
     {
         if (CurrentKind == kind)
             return Eat();
-        Report("expected-token", new TextSpan(PreviousEnd(), 0), $"Expected {Describe(kind)}, found {Describe(Current)}.");
+        Report(code, new TextSpan(PreviousEnd(), 0), message);
         return Missing(kind);
     }
+
+    // The rest of a line that cannot be read, already reported: skipped, up to and including its line break.
+    GreenToken SkipRestOfLine()
+    {
+        while (CurrentKind is not (NewLineToken or EndOfFileToken))
+            Skip();
+        return Expect(NewLineToken);
+    }
+
+    // The indented block of a line that could not be read, if any: skipped too, since the error is on the line.
+    void SkipBlock()
+    {
+        if (CurrentKind != IndentToken)
+            return;
+        var depth = 0;
+        do
+        {
+            if (CurrentKind == IndentToken)
+                depth++;
+            else if (CurrentKind == DedentToken)
+                depth--;
+            Skip();
+        } while (depth > 0 && CurrentKind != EndOfFileToken);
+    }
+
+    void SkipParenthesized()
+    {
+        var depth = 0;
+        do
+        {
+            if (CurrentKind == OpenParenToken)
+                depth++;
+            else if (CurrentKind == CloseParenToken)
+                depth--;
+            Skip();
+        } while (depth > 0 && CurrentKind is not (NewLineToken or EndOfFileToken));
+    }
+
+    // The current token and the next one touch, with no space between them.
+    bool AtAdjacent() => Current.TrailingTrivia.IsEmpty && TokenAt(index + 1).LeadingTrivia.IsEmpty;
+
+    // `&&` or `||`: the symbol twice, touching.
+    bool AtDoubled(SyntaxKind kind) => CurrentKind == kind && Peek(1) == kind && AtAdjacent();
+
+    // The source of a node, to quote it in a message.
+    static string Text(GreenElement element) => element.ToFullString().Trim();
 
     // A name. Words reserved for later phases are reported, then read as names.
     GreenToken ExpectName()
@@ -1021,11 +1389,7 @@ internal sealed class Parser
     }
 
     // `>` directly followed by `kind`, with nothing between them: the parser joins them into `>>` or `>>=`.
-    bool AtJoined(SyntaxKind kind) =>
-        CurrentKind == GreaterThanToken
-        && Peek(1) == kind
-        && Current.TrailingTrivia.IsEmpty
-        && tokens[index + 1].LeadingTrivia.IsEmpty;
+    bool AtJoined(SyntaxKind kind) => CurrentKind == GreaterThanToken && Peek(1) == kind && AtAdjacent();
 
     GreenToken EatJoined(SyntaxKind kind)
     {
@@ -1051,7 +1415,8 @@ internal sealed class Parser
 
     // ------------------------------------------------------------------------------------------- diagnostics
 
-    TextSpan CurrentSpan => SpanOf(index);
+    // A token without text, such as the end of a line, is shown where the text before it ends.
+    TextSpan CurrentSpan => Current.Text.Length == 0 ? new TextSpan(PreviousEnd(), 0) : SpanOf(index);
 
     TextSpan SpanOf(int i)
     {

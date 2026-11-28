@@ -1,0 +1,5 @@
+error[else-without-if]: This `else` has no `if` just above it: line it up with the `if` it belongs to, or remove it.
+ --> 18-else-without-if.race:5:5
+  |
+5 |     else
+  |     ^^^^

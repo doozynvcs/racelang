@@ -1,0 +1,6 @@
+// A Python habit: `import` and `from ... import`.
+import math
+from collections import Counter
+
+private fn main
+    pass

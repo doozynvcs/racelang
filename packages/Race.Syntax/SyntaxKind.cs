@@ -213,6 +213,7 @@ public enum SyntaxKind : ushort
     LockStatement,
     SimpleStatement,
     AssertStatement,
+    IncompleteStatement,
     ExpressionStatement,
     MatchArm,
     MatchGuard,

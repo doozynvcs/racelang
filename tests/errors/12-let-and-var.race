@@ -1,0 +1,6 @@
+// A Rust, C# and JavaScript habit: `let` and `var`.
+private fn main
+    let mut count = 0
+    var step = 2
+    count += step
+    print(count)

@@ -1,0 +1,4 @@
+// A line indented under a line that does not start a block.
+private fn main
+    def n as 3
+        print(n)

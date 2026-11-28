@@ -1,0 +1,6 @@
+// A Python habit: functions declared with `def`.
+def greet(name):
+    print("Hello, {name}")
+
+private fn main
+    greet("Ada")

@@ -1,0 +1,11 @@
+error[use-def]: Race gives a value to a name with `def`: write `def mut count as ...`.
+ --> 12-let-and-var.race:3:5
+  |
+3 |     let mut count = 0
+  |     ^^^
+
+error[use-def]: Race gives a value to a name with `def`: write `def step as ...`.
+ --> 12-let-and-var.race:4:5
+  |
+4 |     var step = 2
+  |     ^^^

@@ -1,0 +1,5 @@
+error[elif]: Race writes `else if`, not `elif`.
+ --> 03-elif.race:5:5
+  |
+5 |     elif n == 0
+  |     ^^^^

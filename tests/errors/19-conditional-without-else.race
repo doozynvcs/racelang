@@ -1,0 +1,5 @@
+// A conditional value needs both of its branches.
+private fn main
+    def n as 3
+    def label as if n > 2 then "big"
+    print(label)

@@ -1,0 +1,6 @@
+// An `else` that lost its `if`.
+private fn main
+    def n as 3
+    print(n)
+    else
+        print("never")
