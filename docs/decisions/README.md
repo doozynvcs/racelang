@@ -37,4 +37,5 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0027](0027-imports-with-colon.md) | Imports: `.` walks modules, `:` picks names | accepted |
 | [0028](0028-python-calls-use-try.md) | Python calls are fallible: `try` and `PyError` | accepted |
 | [0029](0029-racedoc-examples-are-doctests.md) | RaceDoc examples compile to rustdoc doctests | accepted |
-| [0030](0030-roslyn-syntax-trees.md) | Lossless syntax trees in the Roslyn style | accepted |
+| [0030](0030-roslyn-syntax-trees.md) | Lossless syntax trees in the Roslyn style | amended by 0031 |
+| [0031](0031-syntax-tree-generated-at-build.md) | The syntax tree is generated at build time from Syntax.xml | accepted |

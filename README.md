@@ -84,7 +84,8 @@ Race is not ready for production yet. Watch the repository to follow its progres
 | [docs/decisions/](docs/decisions/) | Decision log |
 | [docs/roadmap.md](docs/roadmap.md) | Phases, versions and rules |
 | [examples/](examples/) | 30 golden examples with their expected Rust |
-| [packages/Race.Syntax/](packages/Race.Syntax/) | Lexer and layout pass; the parser and the formatter follow in P1 |
+| [packages/Race.Syntax/](packages/Race.Syntax/) | Lexer, layout pass and syntax tree ([Syntax.xml](packages/Race.Syntax/Syntax.xml)); the parser and the formatter follow in P1 |
+| [packages/Race.Syntax.Generator/](packages/Race.Syntax.Generator/) | Source generator of the syntax tree classes |
 | [tests/](tests/) | .NET test suite (`just test`) |
 | [Justfile](Justfile) | Project commands: `just --list`; `just ci` runs what CI runs |
 | [STATUS.md](STATUS.md), [IDEAS.md](IDEAS.md) | Weekly status, ideas parked for later phases |

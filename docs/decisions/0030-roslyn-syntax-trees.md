@@ -1,6 +1,6 @@
 # 0030. Lossless syntax trees in the Roslyn style
 
-Date: 2026-11-28. Status: accepted (P1).
+Date: 2026-11-28. Status: accepted (P1). Amended by [0031](0031-syntax-tree-generated-at-build.md).
 
 **Context.** One engine serves the formatter, the command line and the editor (roadmap, technical approach). Its trees
 must give back the source exactly, spaces and comments included, and later be reparsed incrementally (P6).

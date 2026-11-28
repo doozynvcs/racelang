@@ -8,4 +8,14 @@
     <InternalsVisibleTo Include="Race.Examples.Tests" />
     <InternalsVisibleTo Include="Race.Syntax.Tests" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- The typed syntax tree is generated from Syntax.xml at build time (decision 0030). -->
+    <AdditionalFiles Include="Syntax.xml" />
+    <ProjectReference
+      Include="..\Race.Syntax.Generator\Race.Syntax.Generator.csproj"
+      OutputItemType="Analyzer"
+      ReferenceOutputAssembly="false"
+    />
+  </ItemGroup>
 </Project>

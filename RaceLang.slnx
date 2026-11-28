@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/packages/">
+    <Project Path="packages/Race.Syntax.Generator/Race.Syntax.Generator.csproj" />
     <Project Path="packages/Race.Syntax/Race.Syntax.csproj" />
   </Folder>
   <Folder Name="/tests/">

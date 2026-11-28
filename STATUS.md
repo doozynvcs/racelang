@@ -2,6 +2,13 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-11-29 (P1)
+
+- Works: the typed syntax tree. `Syntax.xml` describes the 85 node kinds of the grammar; a source generator turns it
+  into red classes and green factories at every build (decision 0031). `just test` passes (193 tests).
+- Blocks: same as 2026-11-28.
+- Next: the parser, until the 30 examples parse without diagnostics and give back their exact text.
+
 ## 2026-11-28 (P1)
 
 - Works: the repository is on GitHub and CI runs `just ci` (restore, C# and Rust formatting, tests) on Windows,
