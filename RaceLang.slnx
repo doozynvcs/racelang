@@ -1,5 +1,9 @@
 <Solution>
+  <Folder Name="/packages/">
+    <Project Path="packages/Race.Syntax/Race.Syntax.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Race.Examples.Tests/Race.Examples.Tests.csproj" />
+    <Project Path="tests/Race.Syntax.Tests/Race.Syntax.Tests.csproj" />
   </Folder>
 </Solution>

@@ -125,6 +125,7 @@ Every text literal is interpolated. A hole is `{expression}` or `{expression:spe
 - The spec follows Rust's format spec: `[[fill]align][sign][#][0][width][.precision][type]`, with align `<` `^` `>`
   and type empty, `x`, `X`, `o`, `b`, `e` or `E`. Examples: `{price:.2}`, `{name:<12}`, `{byte:02X}`, `{n:>5}`.
 - A value without a spec prints as described in 7.12.
+- In single-line text, a hole ends on its line like the text itself: a missing `}` is reported there.
 
 Multi-line text:
 

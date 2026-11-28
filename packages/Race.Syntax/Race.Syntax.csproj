@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- The race command is published with Native AOT (roadmap): keep the compiler free of reflection. -->
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Race.Examples.Tests" />
+    <InternalsVisibleTo Include="Race.Syntax.Tests" />
+  </ItemGroup>
+</Project>

@@ -6,9 +6,11 @@ Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
 - Works: the repository is on GitHub and CI runs `just ci` (restore, C# and Rust formatting, tests) on Windows,
   Linux and macOS. Its first run found two expected Rust files that rustfmt formats differently; both are fixed.
+  The lexer (`packages/Race.Syntax`, decision 0030) reads the 30 examples without errors and gives back their exact
+  text; lexical errors explain their fix. `just test` passes (173 tests).
 - Blocks: rustfmt is not installed locally, so the Rust half of `just format-check` only runs on CI; the 3 Python
   examples are type-checked but never linked.
-- Next: P1 step 1, the `Race.Syntax` project and the lexer.
+- Next: the layout pass (`NEWLINE`, `INDENT`, `DEDENT`, line joining), then the parser.
 
 ## 2026-11-28 (P0)
 

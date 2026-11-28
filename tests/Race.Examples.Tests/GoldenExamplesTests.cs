@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Race.Syntax;
 using Xunit;
 
 namespace Race.Examples.Tests;
@@ -60,6 +61,16 @@ public sealed class GoldenExamplesTests
         }
 
         Assert.Empty(problems);
+    }
+
+    [Theory]
+    [MemberData(nameof(Examples))]
+    public void Source_lexes_without_errors_and_gives_back_its_text(string name)
+    {
+        var text = File.ReadAllText(Path.Combine(ExamplesDirectory, name, "main.race"));
+        var (tokens, diagnostics) = Lexer.Lex(text);
+        Assert.Empty(diagnostics);
+        Assert.Equal(text, string.Concat(tokens.Select(token => token.ToFullString())));
     }
 
     [Fact]
