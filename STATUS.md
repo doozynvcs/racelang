@@ -10,10 +10,11 @@ Three lines every time: what works, what blocks, next step (roadmap rule 7).
   back. A broken file still gives a whole tree: missing tokens are created empty, stray ones are kept as trivia, and
   the declarations after an error are read. Syntax errors teach: `tests/errors` holds 26 broken files, most of them
   Python, C# or Rust habits (`def x = 1`, `elif`, `&&`, `let`, braces...), each with the exact output Race prints,
-  one error per mistake. `just test` passes (264 tests).
+  one error per mistake. Doc comments read into their parts (`DocComment.Of`): summary, description, tags, examples
+  with their options, code and output, and links, each with its span for the checks of P2. `just test` passes (303
+  tests).
 - Blocks: same as 2026-11-28.
-- Next: RaceDoc (doc comments parsed), then `race fmt`. `yield` and iteration wait in IDEAS.md for their design at
-  the end of P1.
+- Next: `race fmt`, then the design of `yield` and iteration (IDEAS.md), then the P1 demo.
 
 ## 2026-11-28 (P1)
 

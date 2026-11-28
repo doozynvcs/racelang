@@ -78,6 +78,46 @@ public sealed class GoldenExamplesTests
         ReadEveryProperty(tree.Root);
     }
 
+    // Every doc comment of the examples reads, and every one of their examples has its code.
+    [Theory]
+    [MemberData(nameof(Examples))]
+    public void Doc_comments_read_with_the_code_of_their_examples(string name)
+    {
+        var root = SyntaxTree.Parse(File.ReadAllText(Path.Combine(ExamplesDirectory, name, "main.race"))).Root;
+        var docs = Members(root).Select(DocComment.Of).Append(DocComment.OfModule(root)).OfType<DocComment>();
+        Assert.All(docs.SelectMany(doc => doc.Tags), tag => Assert.True(tag.Example is null or { Code: not null }));
+    }
+
+    // Example 12 uses every RaceDoc feature (racedoc.md).
+    [Fact]
+    public void Example_12_doc_comments_read_into_their_parts()
+    {
+        var root = SyntaxTree.Parse(File.ReadAllText(Path.Combine(ExamplesDirectory, "12-inventory", "main.race"))).Root;
+
+        var module = DocComment.OfModule(root)!;
+        Assert.Equal("Product catalog and stock management for the shop.", module.Summary);
+        Assert.Equal(["Inventory", "Inventory.add", "Inventory.take", "StockError"], module.Links.Select(link => link.Target));
+        Assert.Equal(
+            ["setup", "", "ignore(\"sketch: `...` stands for your own code\")"],
+            module.Tags.Select(tag => string.Join(" ", tag.Example!.Options))
+        );
+        Assert.Equal("Stock value: 99.80", module.Tags[1].Example!.Output);
+
+        var take = DocComment.Of(Members(root).OfType<FunctionDeclarationSyntax>().Single(f => f.Name.Text == "take"))!;
+        Assert.Equal(
+            ["param name", "param quantity", "returns ", "fails NotFound", "fails OutOfStock"],
+            take.Tags.Where(tag => tag.Example is null).Select(tag => $"{tag.Name} {tag.Argument}")
+        );
+        Assert.Equal(
+            ["", "", "fails(OutOfStock)", "no_run"],
+            take.Tags.Where(tag => tag.Example is not null).Select(tag => string.Join(" ", tag.Example!.Options))
+        );
+        Assert.Equal("If fewer than `quantity` units are in stock. The stock is left unchanged.", take.Tags[4].Text);
+    }
+
+    static IEnumerable<MemberSyntax> Members(SyntaxNode node) =>
+        node.ChildNodes().SelectMany(child => child is MemberSyntax member ? Members(child).Prepend(member) : Members(child));
+
     // Reading every property of every node checks that each child has the type Syntax.xml gives it: a wrong one
     // fails its cast.
     static void ReadEveryProperty(SyntaxNode node)
