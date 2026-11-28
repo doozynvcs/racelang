@@ -1,0 +1,57 @@
+//! Delivery routing with Dijkstra's algorithm: a graph as a `Map`, a `Set`, optionals and path
+//! reconstruction.
+
+private record Road
+    public to: text
+    public minutes: float
+
+/// The closest node that has not been visited yet.
+private fn next_node(distance: Map<text, float>, visited: Set<text>) -> text?
+    def mut best: text? as none
+    def mut best_distance as float.INFINITY
+    for (node, d) in distance
+        if node not in visited and d < best_distance
+            best = node
+            best_distance = d
+    return best
+
+private fn shortest_path(graph: Map<text, Road[]>, start: text, goal: text) -> (float, text[])?
+    def mut distance: Map<text, float> as {start: 0.0}
+    def mut previous: Map<text, text> as {}
+    def mut visited: Set<text> as Set()
+    while next_node(distance, visited) is some node
+        if node == goal
+            def mut path as [goal]
+            def mut cursor as goal
+            while previous.get(cursor) is some step
+                path.insert(0, step)
+                cursor = step
+            return (distance[goal], path)
+        visited.insert(node)
+        for road in graph.get(node) else []
+            def candidate as distance[node] + road.minutes
+            if candidate < distance.get(road.to) else float.INFINITY
+                distance[road.to] = candidate
+                previous[road.to] = node
+    return none
+
+private fn main
+    def roads as [
+        ("Depot", "Market", 7.0),
+        ("Depot", "Station", 9.0),
+        ("Depot", "Harbor", 14.0),
+        ("Market", "Station", 10.0),
+        ("Market", "School", 15.0),
+        ("Station", "School", 11.0),
+        ("Station", "Harbor", 2.0),
+        ("School", "Hospital", 6.0),
+        ("Harbor", "Hospital", 9.0),
+    ]
+    def mut graph: Map<text, Road[]> as {}
+    for (a, b, minutes) in roads
+        graph[a].push(Road(to: b, minutes: minutes))        // a new place starts with an empty list
+        graph[b].push(Road(to: a, minutes: minutes))
+    for goal in ["Hospital", "School", "Airport"]
+        match shortest_path(graph, "Depot", goal)
+            some (minutes, path) => print("{goal:<9} {minutes:>5.1} min  {path |> join(" -> ")}")
+            none => print("{goal:<9} unreachable")

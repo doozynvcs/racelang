@@ -1,0 +1,31 @@
+//! Vibration analysis: Race builds the signal, numpy computes the FFT, Race finds the peaks.
+
+use python numpy as np
+use std:math
+
+private const SAMPLE_RATE = 1_024.0     // Hz
+private const SAMPLES = 1_024           // one second, so each FFT bin is exactly 1 Hz
+
+/// A motor turning at 50 Hz with a bearing defect at 157 Hz, through a Hann window.
+private fn signal -> float[]
+    def mut values: float[] as []
+    for n in range(SAMPLES)
+        def t as float(n) / SAMPLE_RATE
+        def window as 0.5 - 0.5 * (2.0 * math.PI * float(n) / float(SAMPLES - 1)).cos()
+        def motor as (2.0 * math.PI * 50.0 * t).sin()
+        def defect as 0.3 * (2.0 * math.PI * 157.0 * t).sin()
+        values.push(window * (motor + defect))
+    return values
+
+private fn main ! PyError
+    def transform as try np.fft.rfft(signal())
+    def magnitudes: float[] as try np.abs(transform).tolist()
+    def frequencies: float[] as try np.fft.rfftfreq(SAMPLES, 1.0 / SAMPLE_RATE).tolist()
+
+    // A peak is a local maximum above 10% of the largest magnitude.
+    def largest as magnitudes |> max() else 0.0
+    def threshold as 0.1 * largest
+    for i in range(1, magnitudes.length - 1)
+        def m as magnitudes[i]
+        if m > threshold and m > magnitudes[i - 1] and m > magnitudes[i + 1]
+            print("peak at {frequencies[i]:>6.1} Hz, magnitude {m:.1}")

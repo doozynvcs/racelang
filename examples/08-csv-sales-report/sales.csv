@@ -1,0 +1,14 @@
+region,product,units,unit_price
+North,Hydraulic pump,12,1450.00
+South,Hydraulic pump,7,1450.00
+North,Pressure valve,40,89.90
+West,Control unit,3,4200.00
+South,Pressure valve,55,89.90
+East,Hydraulic pump,9,1450.00
+West,Pressure valve,18,89.90
+East,Control unit,2,4200.00
+North,Control unit,1,4200.00
+South,Seal kit,120,12.50
+East,Seal kit,abc,12.50
+West,Seal kit,80,12.50
+North,Seal kit,150,12.50

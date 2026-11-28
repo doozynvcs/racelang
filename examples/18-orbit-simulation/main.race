@@ -1,0 +1,65 @@
+//! Orbital mechanics: vector math in a record, updating list elements in place, energy
+//! conservation.
+
+use std:math
+
+private const G = 4.0 * math.PI * math.PI   // AU³ / (solar mass · year²)
+
+private record Vec3
+    public x: float
+    public y: float
+    public z: float
+
+    public fn add(other: Vec3) -> Vec3
+        return Vec3(x + other.x, y + other.y, z + other.z)
+
+    public fn sub(other: Vec3) -> Vec3
+        return Vec3(x - other.x, y - other.y, z - other.z)
+
+    public fn scale(k: float) -> Vec3
+        return Vec3(x * k, y * k, z * k)
+
+    public length: float => (x * x + y * y + z * z).sqrt()
+
+private struct Body
+    public name: text
+    public mass: float              // solar masses
+    public position: Vec3           // AU
+    public velocity: Vec3           // AU per year
+
+private fn energy(bodies: Body[]) -> float
+    def mut total as 0.0
+    for (i, a) in bodies |> enumerate()
+        total += 0.5 * a.mass * a.velocity.length ** 2
+        for b in bodies[i + 1:]
+            total -= G * a.mass * b.mass / a.position.sub(b.position).length
+    return total
+
+private fn advance(bodies: Body[], dt: float)
+    for i in range(bodies.length)
+        for j in range(i + 1, bodies.length)
+            def delta as bodies[i].position.sub(bodies[j].position)
+            def distance as delta.length
+            def magnitude as G * dt / (distance * distance * distance)
+            def mass_i as bodies[i].mass
+            def mass_j as bodies[j].mass
+            bodies[i].velocity = bodies[i].velocity.sub(delta.scale(mass_j * magnitude))
+            bodies[j].velocity = bodies[j].velocity.add(delta.scale(mass_i * magnitude))
+    for body in bodies
+        body.position = body.position.add(body.velocity.scale(dt))
+
+private fn main
+    def origin as Vec3(0.0, 0.0, 0.0)
+    def mut bodies as [
+        Body("Sun", 1.0, origin, origin),
+        Body("Earth", 3.0e-6, Vec3(1.0, 0.0, 0.0), Vec3(0.0, 6.2832, 0.0)),
+        Body("Mars", 3.2e-7, Vec3(1.524, 0.0, 0.0), Vec3(0.0, 5.0896, 0.0)),
+        Body("Jupiter", 9.5e-4, Vec3(5.203, 0.0, 0.0), Vec3(0.0, 2.7546, 0.0)),
+    ]
+    def before as energy(bodies)
+    for _ in range(100_000)             // 10 years in steps of 0.0001 year
+        advance(bodies, 0.0001)
+    def after as energy(bodies)
+    for body in bodies
+        print("{body.name:<8} {body.position.length:.3} AU from the origin")
+    print("Relative energy drift: {((after - before) / before).abs():.2e}")

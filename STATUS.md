@@ -1,0 +1,26 @@
+# Status
+
+Three lines every time: what works, what blocks, next step (roadmap rule 7).
+
+## 2026-11-28 (P0)
+
+- Works: the syntax revision is complete and P0's deliverables are done. Spec v0 rewritten (`def ... as`, lowercase
+  types, `T[]`, mandatory visibility, `struct`/`record`/`class`/`interface`, `fail`/`try`/`else`, `range`,
+  pipelines `|>` `||>` `|*>`, `parallel`/`shared`/`atomic`/`lock`), RaceDoc specified, grammar rewritten, decisions
+  0017 to 0028, roadmap in English (`docs/roadmap.md`), background material sorted into `docs/background/`. The 30
+  examples are rewritten; their expected Rust passes `cargo check` without warnings and the 27 without Python run with
+  the intended output. RaceDoc examples compile to rustdoc doctests: example 12 is a library whose 11 doctests pass
+  with `cargo test --doc`. `dotnet test` passes (63 tests).
+- Blocks: same as before: no GitHub repository, so CI and `cargo fmt --check` have never run (rustfmt is not
+  installed locally, so the new Rust was formatted by hand), and the 3 Python examples cannot be linked locally.
+- Next: review and freeze the 30 examples (P0's finish line), record the P0 demo, push to GitHub and let CI run, then
+  P1 (lexer and parser).
+
+## 2026-11-27 (P0)
+
+- Works: spec v0 and EBNF grammar (`docs/spec/`), 16 decisions, 30 golden examples. The expected Rust of all 30
+  passes `cargo check` without warnings, and the 27 without Python run with the intended output. `dotnet test`
+  passes (62 tests).
+- Blocks: the repository is not on GitHub, so CI and its `cargo fmt --check` have never run. The 3 Python examples
+  were only type-checked: the local Rust toolchain (windows-gnu, no `dlltool`) cannot link pyo3.
+- Next: review and freeze the 30 examples, record the P0 demo, then P1 (lexer and parser).

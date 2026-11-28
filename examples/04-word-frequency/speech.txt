@@ -1,0 +1,5 @@
+The line starts at six. The first shift checks the presses, the second shift checks the parts,
+and the night shift checks the checks. Every part that leaves the plant carries the name of the
+line that made it. When a part fails, the line stops, the team gathers, and the team finds the
+cause. Stopping the line is not a failure; hiding a failure is. The best line is not the fastest
+line. The best line is the line that never ships the same defect twice.

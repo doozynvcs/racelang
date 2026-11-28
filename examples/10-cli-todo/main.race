@@ -1,0 +1,60 @@
+//! Command-line todo list: arguments, enums with data, `match`, and a text file as storage.
+
+use std:env
+use std:fs
+
+private const DB = "todo.txt"
+
+private enum Command
+    Add(title: text)
+    Done(id: int)
+    List
+    Help
+
+private struct Task
+    public done: bool
+    public title: text
+
+private fn parse_command(args: text[]) -> Command
+    if args.length >= 2 and args[0] == "add"
+        return Add(title: args[1:] |> join(" "))
+    if args.length == 2 and args[0] == "done"
+        if int.parse(args[1]) is some id
+            return Done(id: id)
+    if args.is_empty or args[0] == "list"
+        return List
+    return Help
+
+private fn load -> Task[]
+    if not fs.exists(DB)
+        return []
+    def content as fs.read_text(DB) else ""
+    return content.lines() |> map(line => Task(done: line.starts_with("[x]"), title: line[4:]))
+
+private fn save(tasks: Task[]) ! IoError
+    def mut content as ""
+    for task in tasks
+        def mark as if task.done then "x" else " "
+        content += "[{mark}] {task.title}\n"
+    try fs.write_text(DB, content)
+
+private fn main ! Error
+    def mut tasks as load()
+    match parse_command(env.args())
+        Add(title)
+            tasks.push(Task(done: false, title: title))
+            try save(tasks)
+            print("Added #{tasks.length}: {title}")
+        Done(id)
+            if id < 1 or id > tasks.length
+                fail "There is no task #{id}"
+            tasks[id - 1].done = true
+            try save(tasks)
+            print("Completed #{id}: {tasks[id - 1].title}")
+        List
+            for (index, task) in tasks |> enumerate()
+                def mark as if task.done then "x" else " "
+                print("{index + 1}. [{mark}] {task.title}")
+            if tasks.is_empty
+                print("Nothing to do.")
+        Help => print("usage: todo [list | add <title> | done <id>]")

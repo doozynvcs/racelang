@@ -1,0 +1,49 @@
+//! Sales report from a CSV file: parsing and validation, aggregation by region, sorting,
+//! percentages, and a `parallel` block that computes two independent results at the same time.
+
+use std:fs
+
+private struct Sale
+    public region: text
+    public product: text
+    public units: int
+    public unit_price: float
+
+    public revenue: float => float(units) * unit_price
+
+private fn parse_sale(line: text) -> Sale?
+    def fields as line.split(',')
+    if fields.length != 4
+        return none
+    if int.parse(fields[2].trim()) is some units and float.parse(fields[3].trim()) is some price
+        return Sale(fields[0].trim(), fields[1].trim(), units, price)
+    return none
+
+private fn revenue_by_region(sales: Sale[]) -> Map<text, float>
+    def mut totals: Map<text, float> as {}
+    for sale in sales
+        totals[sale.region] += sale.revenue
+    return totals
+
+private fn main ! Error
+    def content as try fs.read_text("sales.csv")
+    def mut sales: Sale[] as []
+    def mut rejected as 0
+    for line in content.lines() |> skip(1)      // skip the header
+        match parse_sale(line)
+            some sale => sales.push(sale)
+            none => rejected += 1
+
+    parallel
+        def by_region as revenue_by_region(sales)
+        def total as sales |> sum(sale => sale.revenue)
+
+    print("{sales.length} sales, {rejected} rejected line(s)")
+    def regions as by_region.items |> sorted_by(entry => entry[0])
+    for (region, revenue) in regions
+        def share as revenue / total * 100.0
+        print("{region:<8} {revenue:>10.2} {share:>5.1}%")
+    print("TOTAL    {total:>10.2}")
+
+    if sales |> max_by(sale => sale.revenue) is some best
+        print("Best sale: {best.units} x {best.product} in {best.region}")

@@ -1,0 +1,31 @@
+//! Sieve of Eratosthenes: a tight loop over a `bool[]`, timed with `std.time`.
+//! The same loop takes seconds in CPython; compiled Race takes milliseconds.
+
+use std:time
+
+private fn sieve(limit: int) -> int[]
+    def mut is_prime as [true] * (limit + 1)
+    is_prime[0] = false
+    is_prime[1] = false
+    def mut i as 2
+    while i * i <= limit
+        if is_prime[i]
+            def mut multiple as i * i
+            while multiple <= limit
+                is_prime[multiple] = false
+                multiple += i
+        i += 1
+
+    def mut primes: int[] as []
+    for n in range(limit + 1)
+        if is_prime[n]
+            primes.push(n)
+    return primes
+
+private fn main
+    def start as time.now()
+    def primes as sieve(10_000_000)
+    def elapsed as start.elapsed()
+    print("{primes.length} primes below 10 million")
+    print("Largest: {primes.last else 0}")
+    print("Time: {elapsed.millis} ms")

@@ -1,0 +1,64 @@
+//! Web server log analysis: parsing lines into structs, `range` patterns, counters, percentiles.
+
+use std:fs
+
+private struct Request
+    public ip: text
+    public path: text
+    public status: int
+    public millis: int
+
+private fn parse(line: text) -> Request?
+    // Format: 203.0.113.9 GET /api/orders 200 37ms
+    def parts as line.split_whitespace()
+    if parts.length != 5 or not parts[4].ends_with("ms")
+        return none
+    return match (int.parse(parts[3]), int.parse(parts[4].trim_end_matches("ms")))
+        (some status, some millis) => Request(parts[0], parts[2], status, millis)
+        _ => none
+
+private fn status_kind(status: int) -> text
+    return match status
+        range(200, 300) => "success"
+        range(300, 400) => "redirect"
+        range(400, 500) => "client error"
+        _ => "server error"
+
+private fn percentile(sorted: int[], p: float) -> int
+    return sorted[int(float(sorted.length - 1) * p)]
+
+private fn main ! Error
+    def content as try fs.read_text("access.log")
+    def requests as content.lines() |> filter_map(parse)
+    def mut by_kind: Map<text, int> as {}
+    def mut hits: Map<text, int> as {}
+    def mut slow_paths: text[] as []
+    for request in requests
+        by_kind[status_kind(request.status)] += 1
+        hits[request.ip] += 1
+        if request.millis > 500 and request.path not in slow_paths
+            slow_paths.push(request.path)
+
+    def errors as requests |> count(r => r.status >= 500)
+    def error_rate as float(errors) / float(requests.length) * 100.0
+    print("{requests.length} requests, {errors} server errors ({error_rate:.1}%)")
+
+    def kinds as by_kind.items |> sorted_by(entry => entry[0])
+    for (kind, n) in kinds
+        print("  {kind:<13} {n:>3}")
+
+    def latencies as requests |> map(r => r.millis) |> sorted()
+    def p50 as percentile(latencies, 0.50)
+    def p95 as percentile(latencies, 0.95)
+    print("Latency p50 {p50} ms, p95 {p95} ms")
+    if p95 > 1000
+        print("SLO breached")
+    else if p95 > 300
+        print("SLO at risk")
+    else
+        print("SLO met")
+    print("Slow endpoints: {slow_paths |> join(", ")}")
+
+    def top as hits.items |> sorted_by(entry => (-entry[1], entry[0]))
+    for (ip, n) in top |> take(3)
+        print("  {ip:<15} {n:>3} requests")

@@ -1,0 +1,59 @@
+//! K-means clustering of delivery stops into depots: tuples, early exit with `break`, iterative
+//! refinement.
+
+private record Point
+    public x: float
+    public y: float
+
+    public fn distance2(other: Point) -> float
+        return (x - other.x) ** 2 + (y - other.y) ** 2
+
+private fn nearest(point: Point, centers: Point[]) -> int
+    def mut best as 0
+    for i in range(1, centers.length)
+        if point.distance2(centers[i]) < point.distance2(centers[best])
+            best = i
+    return best
+
+private fn kmeans(points: Point[], k: int, max_iterations: int) -> (Point[], int[])
+    def mut centers: Point[] as []
+    for c in range(k)
+        centers.push(points[c * points.length / k])     // spread the initial guesses
+    def mut labels as [-1] * points.length
+    for iteration in range(1, max_iterations + 1)
+        def mut changed as false
+        for (i, point) in points |> enumerate()
+            def label as nearest(point, centers)
+            if label != labels[i]
+                labels[i] = label
+                changed = true
+        if not changed
+            print("converged after {iteration} iterations")
+            break
+        def mut sums: (float, float, int)[] as [(0.0, 0.0, 0)] * k
+        for (i, point) in points |> enumerate()
+            def (sx, sy, n) as sums[labels[i]]
+            sums[labels[i]] = (sx + point.x, sy + point.y, n + 1)
+        for c in range(k)
+            def (sx, sy, n) as sums[c]
+            if n > 0
+                centers[c] = Point(sx / float(n), sy / float(n))
+    return (centers, labels)
+
+private fn main
+    def stops as [
+        Point(2.0, 3.1),
+        Point(2.4, 2.8),
+        Point(1.9, 3.5),
+        Point(8.1, 8.4),
+        Point(7.7, 8.9),
+        Point(8.4, 7.9),
+        Point(4.9, 1.2),
+        Point(5.3, 0.8),
+        Point(5.1, 1.6),
+        Point(2.2, 3.0),
+    ]
+    def (depots, labels) as kmeans(stops, 3, 20)
+    for (c, depot) in depots |> enumerate()
+        def served as labels |> count(label => label == c)
+        print("depot {c}: ({depot.x:.2}, {depot.y:.2}) serves {served} stops")

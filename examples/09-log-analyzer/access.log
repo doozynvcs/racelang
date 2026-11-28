@@ -1,0 +1,18 @@
+203.0.113.9 GET /api/orders 200 37ms
+198.51.100.4 GET /api/orders/1042 200 22ms
+203.0.113.9 POST /api/orders 201 145ms
+192.0.2.77 GET /health 200 2ms
+198.51.100.4 GET /api/reports/monthly 200 812ms
+203.0.113.9 GET /api/orders 304 5ms
+192.0.2.15 GET /admin 403 3ms
+198.51.100.4 POST /api/payments 502 1530ms
+203.0.113.9 GET /api/products 200 48ms
+192.0.2.77 GET /health 200 1ms
+this line is corrupted
+198.51.100.4 GET /api/reports/monthly 200 744ms
+203.0.113.21 GET /api/products/77 404 9ms
+203.0.113.9 DELETE /api/orders/1042 204 31ms
+198.51.100.4 POST /api/payments 500 2210ms
+192.0.2.15 GET /api/products 200 52ms
+203.0.113.9 GET /api/orders 200 41ms
+192.0.2.77 GET /health 200 2ms

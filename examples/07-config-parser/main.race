@@ -1,0 +1,59 @@
+//! Configuration loading: error enums, `fail`, `try`, `else`, struct defaults and multi-line
+//! strings.
+
+private enum ConfigError
+    MissingKey(key: text)
+    BadNumber(key: text, value: text)
+    BadLine(number: int, line: text)
+
+private struct ServerConfig
+    public host: text
+    public port: int = 8080
+    public workers: int = 4
+    public debug: bool = false
+
+private const SAMPLE = """
+    # server.conf
+    host = 10.0.0.7
+    port = 9000
+    debug = true
+    """
+
+private const BROKEN = """
+    host = 10.0.0.7
+    workers = many
+    """
+
+private fn parse_pairs(content: text) -> Map<text, text> ! ConfigError
+    def mut pairs: Map<text, text> as {}
+    for (index, raw) in content.lines() |> enumerate()
+        def line as raw.trim()
+        if line.is_empty or line.starts_with("#")
+            continue
+        def (key, value) as line.split_once("=") else fail BadLine(number: index + 1, line: line)
+        pairs[key.trim()] = value.trim()
+    return pairs
+
+private fn int_setting(pairs: Map<text, text>, key: text, default: int) -> int ! ConfigError
+    if pairs.get(key) is some value
+        return int.parse(value) else fail BadNumber(key: key, value: value)
+    return default
+
+private fn load(content: text) -> ServerConfig ! ConfigError
+    def pairs as try parse_pairs(content)
+    def host as pairs.get("host") else fail MissingKey(key: "host")
+    def mut config as ServerConfig(host: host)
+    config.port = try int_setting(pairs, "port", config.port)
+    config.workers = try int_setting(pairs, "workers", config.workers)
+    config.debug = (pairs.get("debug") else "false") == "true"
+    return config
+
+private fn main
+    match load(SAMPLE)
+        ok config => print("Loaded: {config}")
+        err e => print("Unexpected error: {e}")
+
+    match load(BROKEN)
+        ok config => print("Unexpected success: {config}")
+        err BadNumber(key, value) => print("Invalid number for {key}: \"{value}\"")
+        err e => print("Other error: {e}")

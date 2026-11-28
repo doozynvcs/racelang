@@ -1,0 +1,54 @@
+//! Order lifecycle as a state machine: a class that owns its state, enums with data, matching on
+//! (state, event), guards and errors.
+
+private enum State
+    Created
+    Paid(amount_cents: int)
+    Shipped(tracking: text)
+    Delivered
+    Cancelled(reason: text)
+
+private enum Event
+    Pay(amount_cents: int)
+    Ship(tracking: text)
+    Deliver
+    Cancel(reason: text)
+
+private enum TransitionError
+    NotAllowed(state: text, event: text)
+    WrongAmount(expected: int, received: int)
+
+private class Order
+    public id: int
+    public total_cents: int
+    public state: State = Created
+    public history: text[] = []
+
+    public fn apply(event: Event) ! TransitionError
+        def next as match (state, event)
+            (Created, Pay(amount_cents)) if amount_cents == total_cents => Paid(amount_cents: amount_cents)
+            (Created, Pay(amount_cents)) => fail WrongAmount(expected: total_cents, received: amount_cents)
+            (Paid(_), Ship(tracking)) => Shipped(tracking: tracking)
+            (Shipped(_), Deliver) => Delivered
+            (Created, Cancel(reason)) | (Paid(_), Cancel(reason)) => Cancelled(reason: reason)
+            (current, received) => fail NotAllowed(state: "{current}", event: "{received}")
+        history.push("{state} -> {next}")
+        state = next
+
+private fn main
+    def order as Order(id: 1042, total_cents: 12_900)
+    def events as [
+        Event.Pay(amount_cents: 12_000),
+        Event.Pay(amount_cents: 12_900),
+        Event.Deliver,
+        Event.Ship(tracking: "1Z999AA10123456784"),
+        Event.Cancel(reason: "customer request"),
+        Event.Deliver,
+    ]
+    for event in events
+        match order.apply(event)
+            ok _ => print("ok       {order.state}")
+            err e => print("rejected {e}")
+    print("Order #{order.id} history:")
+    for line in order.history
+        print("  {line}")

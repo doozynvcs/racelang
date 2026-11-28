@@ -1,0 +1,10 @@
+# 0008. Optionals `T?` and the `is` operator
+
+Date: 2026-11-27. Status: accepted (P0); amended by [0022](0022-errors-fail-try-else.md): patterns are `some x` and `none`, parsing is `int.parse`.
+
+**Decision.** `T?` is `Option<T>`; a `T` converts implicitly to `T?`. `value is Pattern` tests a pattern. Inside an
+`if` or `while` condition, alone or joined with `and`, its bindings are visible in the block; this lowers to
+`if let`, `while let` and let chains. `Int.parse` and `Float.parse` return optionals.
+
+**Rejected.** Python's `if x is not None` narrowing (flow typing is costly and unclear in compound conditions). Rust's
+`if let` syntax (reads backwards for Python developers). Optional chaining `?.` (later, see IDEAS.md).

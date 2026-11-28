@@ -1,0 +1,65 @@
+//! Monte Carlo Value-at-Risk: a reproducible random generator, normal samples, a parallel pipeline
+//! that spreads a million scenarios over every core, sorting the losses.
+
+use std:math
+use std:time
+
+private const CHUNKS = 64
+private const SCENARIOS_PER_CHUNK = 15_625      // 64 x 15 625 = 1 000 000 scenarios
+
+/// xorshift64*: small, fast and reproducible. Not for cryptography.
+private class Rng
+    private state: u64
+
+    public static fn seeded(seed: u64) -> Rng
+        return Rng(state: seed)
+
+    public fn next_float -> float
+        state ^= state >> 12
+        state ^= state << 25
+        state ^= state >> 27
+        def bits as state.wrapping_mul(0x2545F4914F6CDD1D) >> 11
+        return float(bits) / 9_007_199_254_740_992.0        // 2 ** 53
+
+    /// Standard normal sample (Box-Muller transform).
+    public fn normal -> float
+        def u1 as max(next_float(), 1e-12)
+        def u2 as next_float()
+        return (-2.0 * u1.ln()).sqrt() * (2.0 * math.PI * u2).cos()
+
+private record Position
+    public name: text
+    public value: float                 // EUR
+    public daily_volatility: float      // standard deviation of daily returns
+
+/// Losses of one chunk of scenarios. Each chunk has its own seed, so the result does not depend on
+/// how the chunks are spread over the cores.
+private fn simulate(portfolio: Position[], chunk: int) -> float[]
+    def rng as Rng.seeded(0x9E3779B97F4A7C15 ^ u64(chunk + 1))
+    def mut losses: float[] as []
+    for _ in range(SCENARIOS_PER_CHUNK)
+        def mut pnl as 0.0
+        for position in portfolio
+            pnl += position.value * position.daily_volatility * rng.normal()
+        losses.push(-pnl)
+    return losses
+
+private fn main
+    def portfolio as [
+        Position("Equities EU", 4_000_000.0, 0.012),
+        Position("Equities US", 3_500_000.0, 0.011),
+        Position("Corporate bonds", 2_000_000.0, 0.004),
+        Position("Gold", 500_000.0, 0.009),
+    ]
+    for position in portfolio
+        print("{position.name:<16} {position.value:>12.0} EUR  vol {position.daily_volatility * 100.0:.1}%")
+
+    def start as time.now()
+    def mut losses as range(CHUNKS) ||> flat_map(chunk => simulate(portfolio, chunk))
+    losses.sort()
+    def cutoff as int(float(losses.length) * 0.99)
+    def tail as losses[cutoff:]
+    def expected_shortfall as tail |> sum() / float(tail.length)
+    print("1-day VaR 99%:      {losses[cutoff]:>12.0} EUR")
+    print("Expected shortfall: {expected_shortfall:>12.0} EUR")
+    print("{losses.length} scenarios in {start.elapsed().millis} ms")

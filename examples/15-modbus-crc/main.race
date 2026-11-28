@@ -1,0 +1,90 @@
+//! Modbus RTU frames: fixed-width integers, bit manipulation, hex literals, a lookup table built
+//! once with `static lazy`, checksums and asserts.
+
+private enum FrameError
+    TooShort(length: int)
+    BadCrc(expected: u16, actual: u16)
+    UnsupportedFunction(code: u8)
+
+private struct ReadRequest
+    public slave: u8
+    public start: u16
+    public count: u16
+
+/// A running CRC-16/MODBUS checksum: reflected polynomial 0xA001, initial value 0xFFFF.
+private class Crc16
+    /// One entry per byte value, computed the first time a checksum is updated.
+    private static lazy table: u16[256] => build_table()
+
+    public value: u16 = 0xFFFF
+
+    public fn update(data: u8[])
+        for byte in data
+            value = (value >> 8) ^ table[int((value ^ u16(byte)) & 0xFF)]
+
+private fn build_table -> u16[256]
+    def mut table: u16[256] as [0] * 256
+    for n in range(256)
+        def mut crc as u16(n)
+        for _ in range(8)
+            if crc & 1 != 0
+                crc = (crc >> 1) ^ 0xA001
+            else
+                crc >>= 1
+        table[n] = crc
+    return table
+
+private fn crc16(data: u8[]) -> u16
+    def crc as Crc16()
+    crc.update(data)
+    return crc.value
+
+/// Builds a "read holding registers" (function 0x03) request frame.
+private fn encode(request: ReadRequest) -> u8[]
+    def mut frame: u8[] as [
+        request.slave,
+        0x03,
+        u8(request.start >> 8),
+        u8(request.start & 0xFF),
+        u8(request.count >> 8),
+        u8(request.count & 0xFF),
+    ]
+    def crc as crc16(frame)
+    frame.push(u8(crc & 0xFF))              // Modbus sends the low byte first
+    frame.push(u8(crc >> 8))
+    return frame
+
+private fn decode(frame: u8[]) -> ReadRequest ! FrameError
+    if frame.length < 8
+        fail TooShort(length: frame.length)
+    def body as frame[:frame.length - 2]
+    def expected as u16(frame[frame.length - 2]) | (u16(frame[frame.length - 1]) << 8)
+    def actual as crc16(body)
+    if expected != actual
+        fail BadCrc(expected: expected, actual: actual)
+    if frame[1] != 0x03
+        fail UnsupportedFunction(code: frame[1])
+    return ReadRequest(
+        slave: frame[0],
+        start: (u16(frame[2]) << 8) | u16(frame[3]),
+        count: (u16(frame[4]) << 8) | u16(frame[5]),
+    )
+
+private fn hex(bytes: u8[]) -> text
+    return bytes |> map(b => "{b:02X}") |> join(" ")
+
+private fn main
+    assert crc16([0x01, 0x03, 0x00, 0x00, 0x00, 0x0A]) == 0xCDC5, "CRC-16/MODBUS reference vector"
+
+    def request as ReadRequest(slave: 0x11, start: 0x006B, count: 3)
+    def frame as encode(request)
+    print("TX: {hex(frame)}")
+    match decode(frame)
+        ok decoded => print("RX ok: {decoded}")
+        err e => print("RX error: {e}")
+
+    def mut corrupted as frame
+    corrupted[3] ^= 0x10
+    match decode(corrupted)
+        ok _ => print("corruption not detected!")
+        err e => print("RX error: {e}")

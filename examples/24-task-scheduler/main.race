@@ -1,0 +1,71 @@
+//! Build pipeline planning: topological sort (Kahn's algorithm), cycle detection, critical path.
+
+private enum PlanError
+    UnknownTask(name: text)
+    Cycle(tasks: text[])
+
+private record Task
+    public name: text
+    public minutes: int
+    public needs: text[]
+
+private fn plan(tasks: Task[]) -> text[] ! PlanError
+    def mut waiting: Map<text, int> as {}           // unmet dependencies per task
+    def mut dependents: Map<text, text[]> as {}
+    for task in tasks
+        waiting[task.name] = task.needs.length
+        for dep in task.needs
+            if not tasks |> any(t => t.name == dep)
+                fail UnknownTask(name: dep)
+            dependents[dep].push(task.name)
+    def mut ready as tasks |> filter(t => t.needs.is_empty) |> map(t => t.name)
+    def mut order: text[] as []
+    while not ready.is_empty
+        ready.sort()                                // deterministic order
+        def name as ready.remove(0)
+        for next in dependents.get(name) else []
+            waiting[next] -= 1
+            if waiting[next] == 0
+                ready.push(next)
+        order.push(name)
+    if order.length != tasks.length
+        fail Cycle(tasks: tasks |> map(t => t.name) |> filter(n => n not in order))
+    return order
+
+/// Total time when every task starts as soon as its dependencies finish.
+private fn critical_path(tasks: Task[], order: text[]) -> int
+    def mut finish: Map<text, int> as {}
+    for name in order
+        if tasks |> find(t => t.name == name) is some task
+            def start as task.needs |> map(dep => finish[dep]) |> max() else 0
+            finish[name] = start + task.minutes
+    return finish.values |> max() else 0
+
+private fn main
+    def pipeline as [
+        Task("checkout", 1, []),
+        Task("install", 4, ["checkout"]),
+        Task("lint", 2, ["install"]),
+        Task("unit-tests", 6, ["install"]),
+        Task("build", 5, ["install"]),
+        Task("integration-tests", 9, ["build"]),
+        Task("package", 2, ["build", "unit-tests", "lint"]),
+        Task("deploy", 3, ["package", "integration-tests"]),
+    ]
+    match plan(pipeline)
+        ok order
+            print("Run order: {order |> join(", ")}")
+            print("One worker: {pipeline |> sum(t => t.minutes)} min")
+            print("Unlimited workers: {critical_path(pipeline, order)} min")
+        err e => print("Cannot plan: {e}")
+
+    def broken as [
+        Task("a", 1, ["c"]),
+        Task("b", 1, ["a"]),
+        Task("c", 1, ["b"]),
+        Task("d", 1, []),
+    ]
+    match plan(broken)
+        ok _ => print("unexpected success")
+        err Cycle(tasks) => print("Cycle between: {tasks |> join(", ")}")
+        err e => print("Cannot plan: {e}")

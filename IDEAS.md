@@ -1,0 +1,28 @@
+# Ideas parking lot
+
+Ideas outside the current phase wait here, with the phase where they would fit (roadmap rule 2). Read only at the end
+of a phase.
+
+| Idea | Phase |
+|------|-------|
+| A maximum line width enforced by `race fmt`, with rules for wrapping long conditions and calls | P1 |
+| Raw strings for Windows paths and regexes | P1 |
+| Custom error messages (a `message` property used when printing an error) | P2 |
+| Optional chaining `user?.address?.city` | P2 |
+| Chained comparisons `0 <= x < 10` | P2 |
+| Automatic conversion between error enums (Rust `From`) | P2 |
+| Struct patterns `Point(x, 0.0)`, and `is not` with bindings | P2 |
+| Character indexing for text (`content.char_at(i)`) | P2 |
+| `partial` types split across files | P2 |
+| Properties in interfaces (`fn` signatures only today) | P2 |
+| Test syntax for `race test`, beside RaceDoc examples | P4 |
+| The `.race/` build folder sits next to `.race` source files and may confuse globs: consider another name | P4 |
+| Catching specific Python exceptions (`err PyError.KeyError(...)`) | P5 |
+| Insertion-ordered `Map` (indexmap) as an option | P8 |
+| JSON, regex, random numbers and HTTP: standard library or recommended crates | P8 |
+| Channels (`Channel<T>`, `std.sync`) and long-lived tasks with `spawn` | P9 |
+| Operator overloading for vector math (`a + b` on `Vec3`) | P10 |
+| SIMD pipeline stages (`xs \|> simd_map(f)`) on top of P10's SIMD types | P10 |
+| `@alias` tag for search aliases in the docs (rustdoc `#[doc(alias)]`) | P11 |
+| Pipelines distributed over several machines, as NeuraLang planned | after v1.0 |
+| List comprehensions `[x * 2 for x in xs if x > 0]`, if v0.1 testers ask for them | after v0.1 |

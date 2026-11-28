@@ -1,0 +1,39 @@
+# Decision log
+
+One file per important choice: context, decision, what was rejected. A decision is reopened only with a new fact
+(roadmap rule 4). Files are numbered in order and never renumbered or deleted: a later decision supersedes or amends
+an earlier one, and the earlier file says so in its status line.
+
+The language as it stands is described by the [specification](../spec/race-v0.md); this log explains why.
+
+| # | Decision | Status |
+|---|----------|--------|
+| [0001](0001-name-race.md) | The language is called Race | accepted |
+| [0002](0002-indentation-blocks.md) | Indentation blocks, no colon | accepted |
+| [0003](0003-declarations-and-types.md) | `fn`, `let`/`var`, PascalCase types with `<>` | superseded by 0018, 0019 |
+| [0004](0004-comments-hash.md) | `#` comments | superseded by 0017 |
+| [0005](0005-word-operators-and-literals.md) | `and`/`or`/`not`, `true`/`false`, `None` | amended by 0022 |
+| [0006](0006-strings-always-interpolated.md) | Every string is interpolated | accepted |
+| [0007](0007-errors-as-values.md) | Errors are values: `T ! E`, `raise`, `?`, `??` | superseded by 0022 |
+| [0008](0008-optionals.md) | Optionals `T?` and the `is` operator | amended by 0022 |
+| [0009](0009-value-semantics.md) | Value semantics in layer 1 | amended by 0021 |
+| [0010](0010-numbers.md) | 64-bit integers, no implicit conversion, overflow panics | amended by 0019 |
+| [0011](0011-collections.md) | Eager collection operations, Map update with a default | amended by 0024 |
+| [0012](0012-stdlib-naming.md) | Standard library names follow Rust std | amended by 0023, 0027 |
+| [0013](0013-structs-traits-match.md) | Methods inside structs, traits, `match` without `case` | superseded by 0021 |
+| [0014](0014-no-generic-args-in-expressions.md) | No generic arguments in expressions | accepted |
+| [0015](0015-python-exceptions.md) | Python exceptions propagate like in Python | superseded by 0028 |
+| [0016](0016-golden-examples.md) | Golden examples are full crates checked by cargo | accepted |
+| [0017](0017-comments-slash.md) | `//` comments, `///` and `//!` doc comments | accepted |
+| [0018](0018-def-and-const.md) | `def name as value`, `def mut`, `const`, `type` aliases | accepted |
+| [0019](0019-builtin-types-lowercase.md) | Built-in types are lowercase keywords; `T[]` lists, `T[N]` arrays | accepted |
+| [0020](0020-mandatory-visibility.md) | Mandatory visibility: `public`, `internal`, `private` | accepted |
+| [0021](0021-struct-record-class-interface.md) | `struct`, `record`, `class`, `interface`; no inheritance | accepted |
+| [0022](0022-errors-fail-try-else.md) | Errors: `fail`, prefix `try`, `else` fallback, `if ... then ... else` | accepted |
+| [0023](0023-python-ranges-and-length.md) | Python-style `range`, slices `xs[a:b]`, `length` | accepted |
+| [0024](0024-pipelines.md) | Pipelines `\|>`, `\|\|>`, `\|*>` | accepted |
+| [0025](0025-structured-concurrency.md) | Structured concurrency: `parallel`, `shared`, `atomic`, `lock` | accepted |
+| [0026](0026-racedoc.md) | RaceDoc: rustdoc with TSDoc tags, checked by the compiler | amended by 0029 |
+| [0027](0027-imports-with-colon.md) | Imports: `.` walks modules, `:` picks names | accepted |
+| [0028](0028-python-calls-use-try.md) | Python calls are fallible: `try` and `PyError` | accepted |
+| [0029](0029-racedoc-examples-are-doctests.md) | RaceDoc examples compile to rustdoc doctests | accepted |

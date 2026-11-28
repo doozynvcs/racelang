@@ -1,0 +1,16 @@
+# .NET build output
+bin/
+obj/
+
+# Cargo build output of the golden examples workspace
+examples/target/
+
+# Files written when the examples run
+examples/10-cli-todo/todo.txt
+examples/26-image-blur/*.pgm
+examples/27-oee-report/oee-report.md
+examples/30-matplotlib-chart/*.png
+
+# Test results and IDE settings
+TestResults/
+.idea/

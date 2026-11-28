@@ -1,0 +1,37 @@
+//! Loan amortization: floating-point math, the `**` operator, default and named arguments, format
+//! specs, and a `record` for rows that never change.
+
+private record Payment
+    public month: int
+    public interest: float
+    public principal: float
+    public balance: float
+
+private fn monthly_payment(principal: float, annual_rate: float, years: int) -> float
+    def r as annual_rate / 12.0
+    def n as years * 12
+    return principal * r / (1.0 - (1.0 + r) ** -n)
+
+private fn schedule(principal: float, annual_rate: float, years: int = 20) -> Payment[]
+    def payment as monthly_payment(principal, annual_rate, years)
+    def mut balance as principal
+    def mut rows: Payment[] as []
+    for month in range(1, years * 12 + 1)
+        def interest as balance * annual_rate / 12.0
+        def principal_part as payment - interest
+        balance -= principal_part
+        rows.push(Payment(month, interest, principal_part, max(balance, 0.0)))
+    return rows
+
+private fn main
+    def principal as 250_000.0
+    def rate as 0.035
+    def rows as schedule(principal, rate, years: 25)
+    def payment as monthly_payment(principal, rate, 25)
+    print("Monthly payment: {payment:.2}")
+    print("Month   Interest  Principal      Balance")
+    for row in rows
+        if row.month <= 3 or row.month % 60 == 0
+            print("{row.month:>5} {row.interest:>10.2} {row.principal:>10.2} {row.balance:>12.2}")
+    def total_interest as rows |> sum(row => row.interest)
+    print("Total interest over 25 years: {total_interest:.2}")

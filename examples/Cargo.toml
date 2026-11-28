@@ -1,0 +1,5 @@
+# Groups the expected crates of the golden examples so that one `cargo check` verifies them all.
+# The race compiler never reads this file.
+[workspace]
+resolver = "3"
+members = ["*/expected"]

@@ -1,0 +1,77 @@
+//! A limit order book with price-time priority: enums, sorted insertion, a matching loop, integer
+//! prices, functions that modify their parameters.
+
+private enum Side
+    Buy
+    Sell
+
+private struct Order
+    public id: int
+    public side: Side
+    public price_ticks: int             // 1 tick = 0.01, so prices compare exactly
+    public quantity: int
+
+private record Trade
+    public buy_id: int
+    public sell_id: int
+    public price_ticks: int
+    public quantity: int
+
+/// Matches two orders; both quantities go down.
+private fn fill(buy: Order, sell: Order, price_ticks: int) -> Trade
+    def quantity as min(buy.quantity, sell.quantity)
+    buy.quantity -= quantity
+    sell.quantity -= quantity
+    return Trade(buy.id, sell.id, price_ticks, quantity)
+
+private class OrderBook
+    public bids: Order[] = []           // best (highest) price first
+    public asks: Order[] = []           // best (lowest) price first
+
+    public fn submit(order: Order) -> Trade[]
+        def mut taker as order
+        def mut trades: Trade[] as []
+        if taker.side == Side.Buy
+            while taker.quantity > 0 and not asks.is_empty and asks[0].price_ticks <= taker.price_ticks
+                def price as asks[0].price_ticks
+                trades.push(fill(taker, asks[0], price))
+                if asks[0].quantity == 0
+                    asks.remove(0)
+        else
+            while taker.quantity > 0 and not bids.is_empty and bids[0].price_ticks >= taker.price_ticks
+                def price as bids[0].price_ticks
+                trades.push(fill(bids[0], taker, price))
+                if bids[0].quantity == 0
+                    bids.remove(0)
+        if taker.quantity > 0
+            rest(taker)
+        return trades
+
+    /// Inserts after every order with the same or a better price (time priority).
+    private fn rest(order: Order)
+        if order.side == Side.Buy
+            def position as bids |> count(o => o.price_ticks >= order.price_ticks)
+            bids.insert(position, order)
+        else
+            def position as asks |> count(o => o.price_ticks <= order.price_ticks)
+            asks.insert(position, order)
+
+private fn format_price(ticks: int) -> text
+    return "{ticks / 100}.{ticks % 100:02}"
+
+private fn main
+    def book as OrderBook()
+    def orders as [
+        Order(1, Side.Sell, 10_150, 300),
+        Order(2, Side.Sell, 10_125, 200),
+        Order(3, Side.Buy, 10_075, 500),
+        Order(4, Side.Sell, 10_125, 100),
+        Order(5, Side.Buy, 10_140, 250),
+        Order(6, Side.Sell, 10_050, 600),
+    ]
+    for order in orders
+        for trade in book.submit(order)
+            print("trade: buyer #{trade.buy_id} seller #{trade.sell_id} {trade.quantity} @ {format_price(trade.price_ticks)}")
+    for ask in book.asks
+        print("resting ask #{ask.id}: {ask.quantity} @ {format_price(ask.price_ticks)}")
+    print("resting bids: {book.bids.length}")

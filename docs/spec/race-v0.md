@@ -1,0 +1,1312 @@
+# Race language specification, v0 (layer 1)
+
+Status: frozen at the end of phase P0, 2026-11-28.
+
+Scope: layer 1 (the compiler manages memory), structured concurrency and `use python`. `use rust`, async, attributes,
+packages and layer 3 are out of scope (see [section 18](#18-out-of-scope-for-v0)).
+
+- The formal grammar is in [grammar.ebnf](grammar.ebnf).
+- Documentation comments are specified in [racedoc.md](racedoc.md).
+- Design choices and what was rejected are in [docs/decisions/](../decisions/).
+- The 30 golden examples in [examples/](../../examples/) are normative. When this document and an example disagree,
+  one of them is a bug: fix it, do not keep both.
+
+Contents:
+
+1. [Source files](#1-source-files)
+2. [Lexical structure](#2-lexical-structure)
+3. [Lines and indentation](#3-lines-and-indentation)
+4. [Program structure](#4-program-structure)
+5. [Types](#5-types)
+6. [Declarations and statements](#6-declarations-and-statements)
+7. [Expressions](#7-expressions)
+8. [Pipelines](#8-pipelines)
+9. [Patterns](#9-patterns)
+10. [Types you define](#10-types-you-define)
+11. [Errors](#11-errors)
+12. [Values and memory](#12-values-and-memory)
+13. [Concurrency](#13-concurrency)
+14. [Python interop](#14-python-interop)
+15. [Standard library v0](#15-standard-library-v0)
+16. [Documentation comments](#16-documentation-comments)
+17. [Lowering to Rust](#17-lowering-to-rust)
+18. [Out of scope for v0](#18-out-of-scope-for-v0)
+19. [Golden examples](#19-golden-examples)
+
+## 1. Source files
+
+- Encoding is UTF-8. Line endings are LF or CRLF (CRLF is read as LF).
+- The file extension is `.race`. A program's entry point is `fn main` in `src/main.race`.
+- In v0, every program is a single file. Multi-file modules are specified with name resolution in P2 (4.1).
+
+## 2. Lexical structure
+
+### 2.1 Comments
+
+| Form | Meaning |
+|------|---------|
+| `// text` | Comment to the end of the line. Not copied to the generated Rust. |
+| `/// text` | Doc comment of the next item, field, variant or member. |
+| `//! text` | Doc comment of the file's module. Only at the top of the file, after the optional `module` line. |
+
+There are no block comments. Doc comments are Markdown with tags, checked by the compiler and compiled to rustdoc;
+their examples become Rust doctests: see [racedoc.md](racedoc.md).
+
+```race
+/// Builds a "read holding registers" (function 0x03) request frame.
+private fn encode(request: ReadRequest) -> u8[]
+    frame.push(u8(crc & 0xFF))              // Modbus sends the low byte first
+```
+
+### 2.2 Identifiers
+
+`[A-Za-z_][A-Za-z0-9_]*` (ASCII only in v0).
+
+| Kind | Convention | Example |
+|------|------------|---------|
+| variables, functions, fields, properties, parameters | `snake_case` | `unit_price`, `parse_line` |
+| types you define, interfaces, enum variants, type aliases | `PascalCase` | `LineItem`, `Sensor`, `BadCrc` |
+| constants | `SCREAMING_SNAKE_CASE` | `MAX_RETRIES` |
+| modules | `PascalCase` segments in `module`, `snake_case` in `use` | `Shop.Inventory`, `std.fs` |
+
+Variant names must start with an uppercase letter: in a pattern, an uppercase name is a variant and a lowercase name is
+a new binding (section 9). The other conventions are checked as warnings. `_` alone is the discard name. Identifiers
+that start with `__` are reserved for generated code.
+
+### 2.3 Keywords
+
+Reserved keywords, never usable as identifiers (46):
+
+```
+and        as         assert     atomic     break      class      const      continue
+def        else       enum       fail       false      fn         for        if
+implements in         interface  internal   is         lazy       lock       match
+module     mut        none       not        or         parallel   pass       private
+public     readonly   record     return     self       shared     static     struct
+then       true       try        type       use        while
+```
+
+The names of the built-in types (5.1) are reserved too (19): `int`, `float`, `decimal`, `bool`, `char`, `text`,
+`never`, `i8`, `i16`, `i32`, `i64`, `i128`, `u8`, `u16`, `u32`, `u64`, `u128`, `f32`, `f64`.
+
+Reserved for later phases, not usable as identifiers today: `async`, `await`, `partial`, `spawn`, `unsafe`.
+
+Contextual keywords keep their meaning only in one position and stay valid identifiers elsewhere:
+
+- `python` right after `use`.
+- `some`, `ok`, `err` and `range` at the start of a pattern (section 9).
+
+Prelude names are always in scope and cannot be redefined: the library types of 5.2 (`Map`, `Set`, `Error`,
+`IoError`, `PyError`, `PyObject`) and the functions of 15.1.
+
+### 2.4 Literals
+
+| Literal | Examples | Notes |
+|---------|----------|-------|
+| Integer | `42`, `1_000_000`, `0xFF`, `0b1010`, `0o755` | `_` only between digits. No suffix: the type comes from context, default `int`. |
+| Float | `3.14`, `0.5`, `1e-9`, `6.02e23`, `250_000.0` | Digits are required on both sides of `.`: `1.` and `.5` are invalid. Default `float`; `decimal` when the context needs it. |
+| Bool | `true`, `false` | |
+| None | `none` | The empty value of every optional type `T?`. |
+| Char | `'a'`, `'\n'`, `'\''`, `'\u{20AC}'` | One Unicode scalar value. |
+| Text | `"Hello, {name}!"` | Single line. Always interpolated. |
+| Multi-line text | `"""` ... `"""` | See 2.5. |
+
+Escapes: `\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'`, `\u{XXXX}`. Literal braces are written `{{` and `}}`.
+
+Lists `[1, 2]`, maps `{"a": 1}` and tuples `(1, "a")` are expressions (section 7).
+
+### 2.5 String interpolation
+
+Every text literal is interpolated. A hole is `{expression}` or `{expression:spec}`.
+
+- The expression can be any expression, including calls, pipelines and text literals: `"{names |> join(", ")}"`.
+- The spec starts at the first `:` that is outside parentheses, brackets, braces and strings, so `{xs[1:3]}` is a
+  slice, not a spec.
+- The spec follows Rust's format spec: `[[fill]align][sign][#][0][width][.precision][type]`, with align `<` `^` `>`
+  and type empty, `x`, `X`, `o`, `b`, `e` or `E`. Examples: `{price:.2}`, `{name:<12}`, `{byte:02X}`, `{n:>5}`.
+- A value without a spec prints as described in 7.12.
+
+Multi-line text:
+
+```race
+def report as """
+    # Report for {site}
+
+    Total: {total:.2}
+    """
+```
+
+- The opening `"""` is followed by a line break, which is not part of the text.
+- The closing `"""` stands alone on its line. Its indentation is removed from every content line; each non-blank line
+  must start with at least that indentation.
+- The line break before the closing `"""` is not part of the text. The value above is `"# Report for …\n\nTotal: …"`.
+- Escapes and interpolation work as in single-line text.
+
+### 2.6 Operators and punctuation
+
+```
++   -   *   /   %   **  ==  !=  <   <=  >   >=  &   |   ^   ~   <<  >>
+=   +=  -=  *=  /=  %=  &=  |=  ^=  <<= >>=
+|>  ||> |*> ->  =>  !   ?   .   ,   :   (   )   [   ]   {   }   @
+```
+
+Logical operators are the words `and`, `or`, `not`. `@` is reserved for attributes (P10). `!` and `?` appear only in
+types (`T ! E`, `T?`).
+
+## 3. Lines and indentation
+
+### 3.1 Logical lines
+
+A statement ends at the end of its line. There is no `;` and only one statement per line.
+
+### 3.2 Blocks
+
+A block header is followed by an indented block. There is no `:` at the end of a header.
+
+Block headers: `fn`, `struct`, `record`, `class`, `enum`, `interface`, `if`, `else`, `else if`, `while`, `for`,
+`parallel for`, `parallel`, `lock`, `match`, and a `match` arm written without `=>`.
+
+```race
+private fn label(n: int) -> text
+    if n < 0
+        return "negative"
+    return "positive"
+```
+
+A block cannot be empty: write `pass`.
+
+### 3.3 Indentation algorithm
+
+The lexer turns indentation into `INDENT` and `DEDENT` tokens with a stack of indentation widths, starting with `[0]`.
+For each logical line that is not blank and not comment-only:
+
+1. Count the leading spaces. A tab in indentation is an error.
+2. Width greater than the top of the stack: push it and emit `INDENT`.
+3. Width equal to the top: emit nothing.
+4. Width smaller: pop and emit `DEDENT` until the top is equal. If no stack entry is equal, it is an error
+   ("this line does not line up with any enclosing block").
+
+Each logical line ends with `NEWLINE`. At the end of the file, the lexer emits `NEWLINE` if needed, then one `DEDENT`
+per open level.
+
+The parser reports an `INDENT` after a line that is not a block header ("unexpected indentation"), and a missing
+`INDENT` after a header ("expected an indented block").
+
+The lexer accepts any consistent width. The canonical width is 4 spaces, produced by `race fmt` (P1).
+
+Example token stream:
+
+```
+private fn main          PRIVATE FN IDENT NEWLINE
+    def x as 1           INDENT DEF IDENT AS INT NEWLINE
+    if x > 0             IF IDENT > INT NEWLINE
+        print(x)         INDENT IDENT ( IDENT ) NEWLINE
+                         DEDENT DEDENT EOF
+```
+
+### 3.4 Line joining
+
+- Inside `( )`, `[ ]` and `{ }`, line breaks and indentation are ignored. Trailing commas are allowed.
+- A line whose first token is `.`, `|>`, `||>` or `|*>` continues the previous line, for chains. It must be indented
+  deeper than the line it continues.
+- There is no `\` line continuation. Use parentheses.
+
+```race
+def restock as items.values
+    |> filter(item => item.quantity <= item.reorder_level)
+    |> sorted_by(item => item.sku)
+
+def neighbors as (
+    grid[index(x - 1, y)] + grid[index(x + 1, y)]
+    + grid[index(x, y - 1)] + grid[index(x, y + 1)]
+)
+```
+
+### 3.5 Canonical form
+
+`race fmt` (P1) produces exactly one layout, and the golden examples already follow it:
+
+- 4 spaces per level, no tabs, no trailing spaces, one final line break, never two blank lines in a row.
+- Order at the top of a file: `module` line, `//!` module doc, `use` lines, then items. One blank line between these
+  groups and between top-level items and members, except between consecutive one-line `const` items. Fields are not
+  separated by blank lines. Inside a function, single blank lines are kept.
+- Modifiers in this order: visibility, `static`, then one of `readonly`, `lazy`, `shared`, `atomic`.
+- One space around binary operators, pipes, `=`, `as`, `=>` and `->`; none inside brackets; `name: Type` with no
+  space before `:`; no spaces around `:` in `use` paths and slices.
+- A multi-line bracketed list has one element per line and a trailing comma.
+
+## 4. Program structure
+
+A file contains, in this order: an optional `module` line, the module doc (`//!`), `use` lines, then items in any
+order. Statements exist only inside functions.
+
+| Item | Form |
+|------|------|
+| Module name | `module Shop.Inventory` |
+| Import | `use std:fs`, `use std.time:{now, Instant as Clock}`, `use python pandas as pd` |
+| Constant | `visibility const NAME[: Type] = expression` |
+| Type alias | `visibility type Name[<T>] = Type` |
+| Function | `visibility fn name[<T>][(params)] [-> Type] [! ErrorType]` + block |
+| Type | `visibility struct`, `record`, `class`, `enum` or `interface` + members (section 10) |
+
+### 4.1 Modules and imports
+
+`module A.B` names the file's module. It is optional for a single-file program; in v0 it has no other effect. Multi-file
+projects (P2) map `module Shop.Inventory` to `src/shop/inventory.race`.
+
+`use` makes names from another module available. A `.` walks the module path; a `:` selects names inside the last
+module:
+
+| Form | Effect |
+|------|--------|
+| `use std:fs` | the module `fs` itself: `fs.read_text(path)` |
+| `use std.fs` | every public name of `std.fs`: `read_text(path)` |
+| `use std.collections:Map` | one name |
+| `use std.collections:Map as M` | one name, renamed |
+| `use std.time:{now, Instant}` | several names |
+| `use std.time:{now as clock_now, Instant as Clock}` | several names, renamed |
+| `use python pandas as pd` | a Python module (section 14) |
+| `use python numpy:ndarray` | one name from a Python module |
+
+- Importing a name that is already visible is an error ("`now` is already imported from `std.time`").
+- Unused imports are warnings.
+
+### 4.2 Visibility
+
+Every item and every member states its visibility first. There is no default.
+
+| Keyword | On a module item | On a member of a type |
+|---------|------------------|-----------------------|
+| `public` | visible to every module, to other packages (P11) and to doc examples | visible wherever the type is |
+| `internal` | visible inside the package only | visible inside the package only |
+| `private` | visible inside this file only | visible inside the type only |
+
+- Visibility is not written on enum variants (they share their enum's), interface members (they share their
+  interface's), parameters, locals and local constants.
+- A member cannot be more visible than its type: a `public` method of an `internal` class is `internal`.
+- `fn main` is `private`.
+
+### 4.3 Functions
+
+```race
+private fn schedule(principal: float, annual_rate: float, years: int = 20) -> Payment[]
+public fn take(name: text, quantity: int) -> Product ! StockError
+private fn save(tasks: Task[]) ! IoError
+private fn main
+```
+
+- Parentheses are omitted when a function has no parameters: `fn main`, `fn reset`. Calls always use them:
+  `reset()`.
+- Every parameter has a type. A parameter with a default value (`cost: float = 1.0`) can be left out by callers.
+- `-> T` declares the result, `! E` the error type (section 11). Both are optional.
+- `T[]` as a parameter type accepts any list of `T`: `sensors: Sensor[]` takes a list of objects of every class that
+  implements `Sensor`.
+
+### 4.4 Constants and type aliases
+
+```race
+public const DIM = 384
+private const ALPHA = 0.24              // diffusion number: must stay below 0.25 for stability
+private const G = 4.0 * math.PI * math.PI
+public type Embedding = f32[DIM]
+```
+
+- A constant's value is computed at compile time: literals, operators, other constants and the constants of the
+  standard library (`math.PI`, `int.MAX`). It never changes and is the same everywhere.
+- A constant can also be declared inside a function or a type, where it is visible only there.
+- A type alias is another name for a type, as in C#'s `using`. It does not create a new type: an `Embedding` is an
+  `f32[384]`.
+
+### 4.5 The entry point
+
+`private fn main`, or `private fn main ! ErrorType`, is the entry point. If `main` fails, the error is printed to
+standard error as `error: <error>` and the exit code is 1. A Python failure prints the Python traceback instead
+(section 14).
+
+## 5. Types
+
+### 5.1 Built-in types
+
+Built-in types are lowercase keywords.
+
+| Race | Meaning | Rust |
+|------|---------|------|
+| `int` | 64-bit signed integer, the default integer | `i64` |
+| `i8`, `i16`, `i32`, `i64`, `i128` | sized signed integers | same |
+| `u8`, `u16`, `u32`, `u64`, `u128` | sized unsigned integers | same |
+| `float` | 64-bit IEEE 754, the default floating-point number | `f64` |
+| `f32`, `f64` | sized floating-point numbers | same |
+| `decimal` | exact base-10 number, 28 significant digits, for money | `rust_decimal::Decimal` |
+| `bool` | `true` / `false` | `bool` |
+| `char` | Unicode scalar value | `char` |
+| `text` | UTF-8 text | `String`, `&str` |
+| `never` | the type of an expression that never produces a value (`fail`, `panic`) | `!` |
+
+### 5.2 Composite and library types
+
+| Race | Meaning | Rust |
+|------|---------|------|
+| `T[]` | list, growable | `Vec<T>`, `&[T]`, `&mut [T]`, `&mut Vec<T>` |
+| `T[N]` | fixed-size array, `N` a constant | `[T; N]` |
+| `Map<K, V>` | hash map, unordered | `HashMap<K, V>` |
+| `Set<T>` | hash set, unordered | `HashSet<T>` |
+| `(A, B, ...)` | tuple, 2 elements or more | `(A, B, ...)` |
+| `T?` | optional value | `Option<T>` |
+| `T ! E` | value or error | `Result<T, E>` |
+| `fn(A, B) -> R` | function value | `impl Fn(A, B) -> R` |
+| `Error` | any error | `Box<dyn std::error::Error>` |
+| `IoError` | file or OS error | `std::io::Error` |
+| `PyError` | Python exception | `PyErr` |
+| `PyObject` | any Python object | `Bound<'py, PyAny>` |
+| `Instant`, `Duration` | from `std.time` | `std::time::Instant`, `std::time::Duration` |
+| an interface used as a type | any object whose type implements it | `&dyn I` (parameter), `Box<dyn I>` (stored) |
+
+There is no `List<T>` type: `T[]` is the list, as in C#. Suffixes combine from left to right: `int[][]` is a list of
+lists, `(float, float, int)[]` a list of tuples, `text[]?` an optional list.
+
+The "Rust" column shows what the emitter chooses from; sections 12 and 17 say how it picks.
+
+### 5.3 Inference
+
+- Locals take the type of their initializer. Parameters, return types, fields and properties are always written.
+- Empty literals `[]` and `{}` and `none` need a type from context: an annotation, a parameter or a field.
+- Integer literals take the type their context needs (`u16` for `value: u16 = 0xFFFF`), else `int`. Float literals
+  are `float` unless the context needs `f32` or `decimal`.
+
+### 5.4 Conversions
+
+There is no implicit conversion between numeric types, with one exception: an integer combined with a `decimal`
+(`price * stock`) becomes a `decimal`, which is exact. `int + float` is an error that suggests `float(n) + x`.
+Conversions are written as calls to the type: `float(n)`, `int(x)`, `u8(n)`, `decimal(n)`, `text(n)`.
+
+- Integer to integer keeps the low bits (`u8(300)` is `44`).
+- Float to integer rounds toward zero and saturates at the type's limits; `NaN` gives `0`.
+- `text(x)` formats any value as in 7.12.
+- Parsing may fail, so it has its own function: `int.parse(s)`, `float.parse(s)`, `decimal.parse(s)` return `int?`,
+  `float?`, `decimal?`.
+
+### 5.5 Optionals `T?`
+
+A `T?` holds a `T` or `none`. A `T` is accepted where a `T?` is expected: `def x: int? as 5`, `return value`. Read an
+optional with `match`, `is` (7.5) or `else` (7.6).
+
+### 5.6 Results `T ! E`
+
+`T ! E` holds a `T` or an error `E`. It is written in signatures: `fn load(path: text) -> Config ! IoError`, and
+`fn save(path: text) ! IoError` when there is no value. Section 11 covers errors.
+
+### 5.7 Generics
+
+Functions, types and interfaces take type parameters with optional interface bounds: `fn largest<T: Ordered>(...)`,
+`class RingBuffer<T>`.
+
+Generic arguments appear only in type positions (annotations, signatures, fields), never in expressions. Write
+`def window: RingBuffer<float> as RingBuffer.new(5)`, not `RingBuffer<float>.new(5)`. This keeps `<` unambiguous.
+
+### 5.8 Equality and ordering
+
+Numbers, `char`, `text`, `bool`, tuples, lists and optionals of them, structs, records and enums support `==` and
+`!=`. Numbers, `char`, `text`, `bool`, and tuples and lists of them support `<`, `<=`, `>`, `>=`. Classes and
+functions have no `==`. A type used as a `Map` key or a `Set` element cannot contain a `float`.
+
+## 6. Declarations and statements
+
+### 6.1 `def`
+
+```race
+def rate as 0.035                       // cannot change
+def mut balance: float as 250_000.0     // can change
+def (minutes, path) as route            // tuple destructuring
+def shared tags: text[] as []           // read by many tasks, written under a lock (13.4)
+def atomic count as 0                   // updated by many tasks without a lock (13.5)
+```
+
+`def name as value` reads "define name as value".
+
+- A `def` without `mut` cannot be assigned again, and its value cannot be modified: no field assignment, no element
+  assignment, no mutating method. A class object is the exception: its own methods and fields can still change it,
+  because the name refers to the object, not to a copy of it (12.2).
+- An initializer is always required.
+- A name cannot be declared while a variable with the same name is visible, even from an enclosing block (no
+  shadowing). Two sibling blocks may each declare the same name.
+- A variable lives until the end of the block that declares it. Unlike Python, a variable declared inside an `if` is
+  not visible after it: declare it before with `def mut`, or use a conditional expression or `match`. The `parallel`
+  block is the exception (13.1).
+- In an instance method or property, a local or parameter cannot have the name of a member of the type (10.4).
+
+### 6.2 `const` inside a function
+
+`const NAME = value` inside a function is a compile-time constant visible in that function only. It takes no
+visibility keyword.
+
+### 6.3 Assignment
+
+```race
+balance -= principal_part
+items[name].stock -= quantity
+(grid, buffer) = (buffer, grid)
+```
+
+- `=` assigns; `as` only appears in `def` and imports.
+- The target is a variable, a field or an index, possibly nested.
+- The target must be reachable from a `def mut`, a class object, a member inside a method, or a parameter the
+  function may modify (12.3).
+- Compound operators: `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>=`.
+- A tuple of targets receives a tuple: `(a, b) = (b, a)`.
+
+### 6.4 `if`
+
+```race
+if p95 > 1000
+    print("SLO breached")
+else if p95 > 300
+    print("SLO at risk")
+else
+    print("SLO met")
+```
+
+The condition must be a `bool`. There is no truthiness: `if items` is an error that suggests `if not items.is_empty`.
+
+### 6.5 Loops
+
+```race
+while i * i <= limit
+    i += 1
+
+for item in invoice.items
+    print(item.description)
+
+for (index, line) in content.lines() |> enumerate()
+    print("{index}: {line}")
+
+for n in range(1, 101)
+    total += n
+```
+
+- `for` iterates over a list, an array, a `Set`, a `Map` (as `(key, value)` tuples, in unspecified order), a
+  `range`, or a pipeline.
+- `range(stop)`, `range(start, stop)` and `range(start, stop, step)` count like Python: `start` included (default 0),
+  `stop` excluded, `step` positive (default 1). `for i in range(xs.length)` visits every index.
+- The loop variable is the element itself, not a copy: changing one of its fields, or calling a mutating method on
+  it, changes the element. The collection must then be modifiable. Reassigning the loop variable is an error.
+- `break` and `continue` act on the innermost loop. There are no labels in v0.
+- `parallel for` runs the iterations on all cores (13.2).
+
+### 6.6 `match`
+
+```race
+match parse_command(env.args())
+    Add(title)
+        tasks.push(Task(done: false, title: title))
+        try save(tasks)
+    Done(id) => complete(tasks, id)
+    List => show(tasks)
+    Help => print("usage: todo [list | add <title> | done <id>]")
+```
+
+- Each arm is a pattern (section 9), an optional guard `if condition`, then either `=> statement` on the same line or
+  an indented block.
+- The arms must cover every possible value (checked in P2). `_` matches anything.
+- `match` is also an expression when it gives a value: in `def`, assignment, `return` and properties, every arm is
+  `pattern => expression`.
+
+```race
+public vat_percent: int => match category
+    Goods | Service => 20
+    Shipping => 0
+```
+
+### 6.7 Other statements
+
+| Statement | Meaning |
+|-----------|---------|
+| `return [value]` | Leaves the function. A function with a result type must return on every path. |
+| `fail error` | Leaves the function with an error (section 11). |
+| `assert condition[, message]` | Panics when the condition is false, in every build mode. |
+| `pass` | Does nothing; fills an empty block. |
+| `parallel`, `lock` | Concurrency blocks (section 13). |
+| expression | Only a call, a `try` or a `fail` can stand alone. `x + 1` alone is an error. |
+
+The result of a fallible call (`T ! E`) cannot be ignored: use `try`, `else`, `match`, or store it.
+
+## 7. Expressions
+
+### 7.1 Precedence
+
+From lowest to highest:
+
+| Level | Operators | Associativity |
+|-------|-----------|---------------|
+| 1 | `x => e` (lambda), `fail e`, `try e` | right |
+| 2 | `if c then a else b` | right |
+| 3 | `or` | left |
+| 4 | `and` | left |
+| 5 | `not` | prefix |
+| 6 | `==` `!=` `<` `<=` `>` `>=` `in` `not in` `is` `is not` | none: `a < b < c` is an error |
+| 7 | `else` (fallback) | right |
+| 8 | `\|` | left |
+| 9 | `^` | left |
+| 10 | `&` | left |
+| 11 | `<<` `>>` | left |
+| 12 | `+` `-` | left |
+| 13 | `*` `/` `%` | left |
+| 14 | `-` `~` | prefix |
+| 15 | `**` | right; `-x ** 2` is `-(x ** 2)` |
+| 16 | call `f()`, index `x[i]`, slice `x[a:b]`, member `x.name`, pipes `\|>` `\|\|>` `\|*>` | postfix |
+
+Consequences worth knowing:
+
+- `crc & 1 != 0` is `(crc & 1) != 0`, as in Python.
+- `xs |> sum() / n` is `(xs |> sum()) / n`: a pipe binds like a method call.
+- `count else 0 == 0` is `(count else 0) == 0`, but `count else 0 + 1` is `count else (0 + 1)`: add parentheses.
+- `try a.b() else c` is `try (a.b() else c)`: `try` covers everything to its right.
+
+### 7.2 Arithmetic
+
+- Both operands have the same type, except `decimal` with an integer (5.4).
+- `int / int` truncates toward zero; `%` takes the sign of the left operand (as in Rust and C#, unlike Python).
+- Division by zero panics.
+- Integer overflow panics in every build mode. Methods such as `wrapping_mul` exist for intentional wrapping.
+- `**`: `int ** int` (exponent 0 or more) gives `int`; `float ** int` and `float ** float` give `float`.
+- `+` also joins two `text` values or two lists.
+- `[value] * n` creates a list of `n` copies of `value`; with a constant `n` and a `T[N]` context, a fixed array.
+
+### 7.3 Comparison and logic
+
+- Operands of a comparison have the same type. Text compares by code points.
+- `and`, `or`, `not` take `bool` and short-circuit.
+- `x in c` is `true` when the list, array or `Set` contains `x`, the `Map` has the key `x`, or the `text` contains the
+  substring or `char` `x`. `x not in c` is its negation.
+
+### 7.4 Conditional expression
+
+`if condition then a else b` evaluates `condition`, then only the chosen branch. Both branches have the same type.
+
+```race
+def mark as if task.done then "x" else " "
+pixels[i] = if inside then 230 else if stripe then 90 else 40
+```
+
+### 7.5 `is`
+
+`value is pattern` is `true` when the pattern matches. When an `is` is the condition of an `if` or a `while`, alone or
+joined to other conditions with `and`, the names it binds are available in the block.
+
+```race
+if int.parse(fields[2]) is some units and float.parse(fields[3]) is some price
+    return Sale(fields[0], fields[1], units, price)
+
+while next_node(distance, visited) is some node
+    visited.insert(node)
+```
+
+`value is not pattern` takes a pattern that binds nothing.
+
+### 7.6 `else` (fallback)
+
+`a else b`: `a` is a `T?` or a `T ! E`. If `a` holds a value, the result is that value; otherwise `b` is evaluated
+and is the result. `b` can be `fail error` or `panic(message)`.
+
+```race
+def port as int.parse(content) else 8080
+def host as pairs.get("host") else fail MissingKey(key: "host")
+for road in graph.get(node) else []
+```
+
+### 7.7 `try` and `fail`
+
+`try expression` passes failures to the caller. Every fallible call inside `expression` that is not already handled
+gets the check, so `try pd.read_csv(path)["price"].to_list()` checks the three Python calls.
+
+- On a `T ! E1`, inside a function declared `! E2`: returns the error if there is one, else gives the `T`. It requires
+  `E1` to be `E2`, or `E2` to be `Error`.
+- On a `T?`, inside a function that returns an optional: returns `none` if there is no value.
+- `try` on an expression that cannot fail is a warning.
+
+`fail error` leaves the function with `error`. It is a statement and an expression of type `never`, so
+`x else fail error` works.
+
+### 7.8 Slices
+
+`xs[a:b]` is the part of a list, array or `text` from index `a` included to `b` excluded. Either bound can be left
+out: `xs[2:]`, `xs[:n]`. Text slices use byte offsets, which must fall on character boundaries. Negative indexes are
+not supported: use `.last` or `xs[xs.length - 1]`.
+
+### 7.9 Lambdas and function values
+
+```race
+xs |> map(x => x * 2)
+pairs |> map((a, b) => a + b)
+items |> sorted_by((item: Item) => item.sku)
+```
+
+- The body is a single expression.
+- A lambda can read and modify the variables around it.
+- When the argument is a tuple and the lambda has as many parameters as the tuple has elements, the tuple is unpacked
+  into the parameters.
+- A function's name without parentheses is a function value: `content.lines() |> filter_map(parse)`.
+
+### 7.10 Calls and construction
+
+- Positional arguments come first, then named ones: `connect(host, port: 9000)`. Named arguments must follow the
+  parameter names.
+- Methods: `value.method(args)`. Static functions are called on the type: `TokenBucket.new(4.0, 2.0)`,
+  `int.parse(s)`.
+- A struct, record or class is built by calling its name, with arguments by position (field order) then by name:
+  `Point(1.0, 2.0)`, `LineItem("Servo", Category.Goods, unit_price_cents: 4_990)`. Fields with a default value can be
+  left out. Outside the type, `private` fields cannot be given, so a type with a `private` field without default needs
+  a static constructor. Outside the package (in another package or a doc example), a type with non-public fields is
+  built either as `Type()` when every field has a default, or through a static constructor.
+- An enum value is `Enum.Variant` or `Enum.Variant(fields...)`. Where the expected type is already the enum (an
+  argument, a field, an annotated `def`, an assignment, a `return`, a `fail`), the enum name can be left out:
+  `return Done(id: id)`, `fail NotFound(name)`.
+- Every optional and result is built implicitly: `return value` in a function returning `T?` or `T ! E` wraps it.
+
+### 7.11 Members and indexing
+
+- Fields and properties are read without parentheses: `invoice.number`, `xs.length`, `log.summary`. Methods are
+  called with parentheses: `xs.push(x)`, `line.trim()`.
+- Indexing: `list[i]`, `array[i]`, `map[key]`, `tuple[0]` (tuple indexes are integer literals). An index out of range
+  panics.
+- Reading `map[key]` panics when the key is missing; `map.get(key)` returns a `V?`. Assigning `map[key] = value`
+  inserts or replaces. Updating through `map[key]` (compound assignment, field assignment, mutating method call) first
+  inserts the default value of `V` when the key is missing, if `V` has one: `0`, `0.0`, `false`, `""`, empty
+  collections, types whose fields all have defaults. Otherwise a missing key panics.
+
+```race
+counts[word] += 1                 // a new word starts at 0
+graph[city].push(road)            // a new city starts with an empty list
+```
+
+### 7.12 Printing values
+
+A value inserted in a text without a spec prints as follows:
+
+| Value | Prints |
+|-------|--------|
+| integers, `decimal`, `bool`, `char`, `text` | as text: `42`, `19.90`, `true`, `x`, `Hello` |
+| `float` | shortest exact form, always with a `.` or an exponent: `1.0`, `0.1`, `1e-12` |
+| lists, arrays, `Set` | `[1, 2, 3]`, text quoted: `["a", "b"]` |
+| `Map` | `{"key": 1}` |
+| tuple | `(1, "a")` |
+| optional | `Some(3)`, `None` |
+| struct, record, class | `Point { x: 1.0, y: 2.0 }` |
+| enum | `Shipped { tracking: "1Z99" }`, `Delivered` |
+| error types | the error's message (in v0, the same form as an enum or struct) |
+
+## 8. Pipelines
+
+A pipe sends a value into a stage: `x |> stage(args)`. Pipelines replace chains of collection methods: they read
+left to right, like LINQ and Unix pipes, and each stage is a small, named step.
+
+```race
+def ranked as counts.items |> sorted_by(entry => (-entry[1], entry[0]))
+def errors as requests |> count(r => r.status >= 500)
+def total as sales |> sum(sale => sale.revenue)
+def names as tasks |> filter(t => t.needs.is_empty) |> map(t => t.name)
+```
+
+### 8.1 Stages
+
+Stages take a list, an array, a `Set`, a `Map`'s `items`/`keys`/`values`, a `range`, `text.lines()` or another
+stage's result.
+
+| Stage | Result |
+|-------|--------|
+| `map(f)`, `filter(f)`, `filter_map(f)`, `flat_map(f)` | `U[]`, `T[]`, `U[]` (`f` returns `U?`), `U[]` (`f` returns `U[]`) |
+| `enumerate()`, `zip(other)` | `(int, T)[]`, `(T, U)[]` |
+| `take(n)`, `skip(n)`, `reversed()` | `T[]` |
+| `sorted()`, `sorted_by(key)` | sorted list; `key` may return a tuple for several criteria |
+| `sum()`, `sum(f)` | `T`, or the sum of `f(x)` |
+| `count()`, `count(f)` | `int`: all elements, or those where `f` is true |
+| `min()`, `max()`, `min_by(key)`, `max_by(key)` | `T?` |
+| `any(f)`, `all(f)`, `find(f)` | `bool`, `bool`, `T?` |
+| `join(separator)` | `text` (stage input is a list of `text`) |
+
+- Stage names live in their own namespace: a variable called `count` or `sum` does not hide the `count` stage.
+- When no stage has the name, `x |> f(args)` calls the function `f(x, args)`: `readings |> smooth(5)`.
+- A pipeline is lazy until its end: the stages run as one loop, and only the final result is stored (17, rule 13).
+
+### 8.2 Parallel pipeline `||>`
+
+`||>` runs a stage on all cores. The result keeps the order of the input, so `||>` changes the speed, never the
+result, as long as the functions it calls do not depend on each other.
+
+```race
+def lines as sensors ||> map(sensor => status_line(sensor, limits))
+def mut losses as range(CHUNKS) ||> flat_map(chunk => simulate(portfolio, chunk))
+```
+
+- After the first `||>`, every later stage of the same pipeline must also be `||>` (they run in the same parallel
+  pass). `xs ||> map(f) |> sum()` is an error that suggests `||> sum()`.
+- The lambda may read the variables around it, and write only `shared` and `atomic` variables (section 13).
+- `||>` accepts `map`, `filter`, `filter_map`, `flat_map`, `sum`, `count`, `min`, `max`, `min_by`, `max_by`, `any`,
+  `all`, `find` (which finds the first match in order) and `sorted`.
+
+### 8.3 Fan-out `|*>`
+
+`x |*> [f, g, ...]` calls each function with `x` at the same time and gives a tuple of their results, in order.
+
+```race
+def (report, laggards) as machines |*> [
+    list => render("Lyon plant", 47, list),
+    below_world_class,
+]
+```
+
+## 9. Patterns
+
+| Pattern | Matches |
+|---------|---------|
+| `_` | anything |
+| `42`, `'a'`, `"add"`, `true` | that literal |
+| `range(200, 300)` | an integer or `char` from 200 included to 300 excluded |
+| `name` (lowercase) | anything, and binds it to `name` |
+| `Circle(r)`, `Delivered` | that variant; fields bind by position, in declaration order |
+| `some x`, `none` | an optional with a value, an empty optional |
+| `ok v`, `err e` | a result's value, a result's error |
+| `(a, 0, _)` | a tuple, element by element |
+| `p \| q` | `p` or `q`; both must bind the same names |
+
+- Variants are written without their enum name: the type of the matched value says which enum.
+- Patterns nest: `err BadNumber(key, value)`, `(some status, some millis)`, `some (minutes, path)`.
+- A guard follows the pattern in a `match` arm: `(Created, Pay(amount)) if amount == total_cents => ...`.
+
+## 10. Types you define
+
+| Kind | Use it for | Copying | Rust |
+|------|-----------|---------|------|
+| `struct` | plain data: fields that may change | a value: assignment copies | `struct`, derives `Clone, PartialEq` |
+| `record` | data that never changes after creation | a value; every field is `readonly` | `struct`, derives `Clone, PartialEq` |
+| `class` | an object with an identity and a lifecycle | one owner; `.copy()` duplicates | `struct`, derives `Clone` when possible |
+| `enum` | one of several variants, each with its own fields | a value | `enum` |
+| `interface` | a set of methods that several types provide | — | `trait` |
+
+There is no inheritance: share behavior with interfaces and default methods, share data by composition.
+
+### 10.1 Members
+
+```race
+private class Crc16
+    private static lazy table: u16[256] => build_table()
+
+    public value: u16 = 0xFFFF
+
+    public fn update(data: u8[])
+        for byte in data
+            value = (value >> 8) ^ table[int((value ^ u16(byte)) & 0xFF)]
+```
+
+Members come in any order.
+
+| Member | Form | Meaning |
+|--------|------|---------|
+| field | `public name: T [= default]` | stored in each value |
+| `readonly` field | `private readonly capacity: int` | set when the value is built, never changed after |
+| property | `public total: int => expression` | computed on each read, read without parentheses |
+| `lazy` property | `public lazy index: Map<text, int> => build()` | computed on the first read, then stored |
+| method | `public fn push(item: T)` | called on a value: `buffer.push(x)` |
+| static function | `public static fn new(capacity: int) -> RingBuffer<T>` | called on the type: `RingBuffer.new(5)` |
+| static `lazy` property | `private static lazy table: u16[256] => build_table()` | computed once for the whole program, on first use |
+| constant | `public const MAX = 10` | `RingBuffer.MAX` |
+| `shared`, `atomic` fields | see section 13 | written by many tasks at the same time |
+
+A property's body is an expression or a `match` expression. A property cannot have parameters: use a method.
+
+### 10.2 `struct`
+
+A struct is plain data. A `def` struct cannot change; a `def mut` struct can.
+
+```race
+private struct LineItem
+    public description: text
+    public category: Category
+    public unit_price_cents: int
+    public quantity: int = 1
+
+    public total_cents: int => unit_price_cents * quantity
+```
+
+### 10.3 `record`
+
+A record is a struct whose fields are all `readonly`. `record.with(field: value, ...)` gives a modified copy.
+
+```race
+private record Vec3
+    public x: float
+    public y: float
+    public z: float
+
+    public fn add(other: Vec3) -> Vec3
+        return Vec3(x + other.x, y + other.y, z + other.z)
+
+    public length: float => (x * x + y * y + z * z).sqrt()
+```
+
+### 10.4 `class`
+
+A class object has one owner at a time (12.2). Its methods change it in place.
+
+```race
+private class Pid
+    public kp: float
+    private integral: float = 0.0
+
+    public fn update(setpoint: float, measured: float, dt: float) -> float
+        def error as setpoint - measured
+        integral += error * dt
+        return kp * error + integral
+```
+
+Inside a type, members are reached by their bare name: `integral += error * dt`, `value()`. `self` is the current
+value as a whole, to pass it on or compare it. In an instance method or property, a local or parameter cannot have a
+member's name, so a bare name is never ambiguous. Static functions have no `self` and no bare member access.
+
+### 10.5 `enum`
+
+```race
+private enum State
+    Created
+    Paid(amount_cents: int)
+    Cancelled(reason: text)
+
+    public is_open: bool => match self
+        Created | Paid(_) => true
+        Cancelled(_) => false
+```
+
+Variants have no fields or named fields. Members follow the variants.
+
+### 10.6 `interface`
+
+```race
+private interface Sensor
+    fn tag -> text
+    fn value -> float
+
+    fn in_range(low: float, high: float) -> bool
+        def reading as value()
+        return reading >= low and reading <= high
+
+private class Thermocouple implements Sensor
+    public name: text
+    public millivolts: float
+
+    public fn tag -> text
+        return name
+
+    public fn value -> float
+        return millivolts * 24.4
+```
+
+- An interface lists method signatures (no body) and default methods (with a body). Its members have no visibility
+  keyword: they are as visible as the interface.
+- `implements I1, I2` declares that a struct, record, class or enum implements the interfaces. It must provide every
+  method without a default, with the interface's visibility or more.
+- An interface used as a type (`Sensor[]`, `sensor: Sensor`) accepts any object whose type implements it. An
+  interface used as a bound (`<T: Sensor>`) restricts a type parameter.
+
+### 10.7 Built-in behavior
+
+Every struct, record, class and enum can be printed (7.12). Structs, records and enums can be compared with `==`
+and copied. Classes have `.copy()` when all their fields can be copied (not `shared` or `atomic`). These are generated,
+not written.
+
+## 11. Errors
+
+Race has no exceptions. A function that can fail says so in its signature, and every call site handles the failure.
+
+```race
+private enum ConfigError
+    MissingKey(key: text)
+    BadNumber(key: text, value: text)
+
+private fn load(content: text) -> ServerConfig ! ConfigError
+    def pairs as try parse_pairs(content)                               // pass the failure on
+    def host as pairs.get("host") else fail MissingKey(key: "host")     // turn a none into an error
+    ...
+
+private fn main
+    match load(SAMPLE)
+        ok config => print("Loaded: {config}")
+        err BadNumber(key, value) => print("Invalid number for {key}: {value}")
+        err e => print("Error: {e}")
+```
+
+| Tool | Use |
+|------|-----|
+| `-> T ! E` | declares the failure type `E` (usually an enum) |
+| `fail error` | fails with `error`; also an expression, so `x else fail error` works |
+| `fail "message"` | allowed when the function's error type is `Error` |
+| `try call()` | passes the failure to the caller (7.7) |
+| `call() else fallback` | replaces a failure with a value (7.6) |
+| `match` with `ok v` / `err e` | handles each case |
+| `Error` | accepts every error type; good for `main` and scripts |
+| `panic(message)` | stops the program: for bugs, not for expected failures |
+
+Ignoring the result of a fallible call is a compile error.
+
+## 12. Values and memory
+
+Race layer 1 has value semantics, and the compiler chooses how memory is managed. No `&`, `mut` reference, lifetime
+or `Arc` is ever written.
+
+### 12.1 Values
+
+- Assigning a struct, record, enum, list or map, passing it, or storing it behaves like a copy: changing one copy never
+  changes another. `def mut corrupted as frame` gives an independent list.
+- Two exceptions, both visible in the editor:
+  - A function that modifies a parameter's fields or elements, or calls a mutating method on it, modifies the
+    caller's value (like a Python object). The caller must pass something it may modify. Reassigning a parameter is an
+    error: copy it into a `def mut`.
+  - A `for` loop variable is the element itself (6.5).
+
+### 12.2 Class objects
+
+A class object has exactly one owner: a variable, a field, or a collection element.
+
+- `def b as a`, passing `a` to a parameter that stores it, or returning it, moves the object. Using `a` afterwards is an
+  error (`use-after-move`) that suggests `a.copy()`.
+- Passing `a` to a parameter that only uses it lends the object for the duration of the call; `a` stays usable.
+- A class object can be changed through any name that owns or borrows it, even a `def` without `mut`: the name refers
+  to the object.
+
+### 12.3 What the compiler emits
+
+- The compiler implements a copy as a Rust move when the original is not used afterwards, and as a borrow (`&`,
+  `&mut`) when nothing is changed through it. Only when neither works does it make a real copy (`clone`).
+- No hidden cost: every real copy and every `Box` the compiler adds is reported by `race check --costs` and shown
+  greyed out in the editor (P2, P6).
+- There is no null, no garbage collector and no dangling reference.
+
+How parameters are passed (the first matching row wins):
+
+| The function... | Rust parameter |
+|-----------------|----------------|
+| modifies it (fields, elements) | `&mut T`, `&mut [T]` |
+| changes its length or calls a mutating method | `&mut Vec<T>`, `&mut T` |
+| stores or returns it | `T` (moved, or copied when the caller uses it afterwards) |
+| receives a small value (number, `bool`, `char`, or a tuple, struct or record made only of those) | `T`, by value |
+| only reads it | `&T`, `&str`, `&[T]`, `&HashMap<K, V>`, `&dyn I` |
+
+The same rules decide how a method receives `self`: `&mut self`, `self` for small values, else `&self`. A method that
+only writes `shared` or `atomic` fields receives `&self`.
+
+## 13. Concurrency
+
+Race v0 has structured concurrency only: every task started by a block or a pipeline ends before the block or the
+pipeline ends. So tasks can read the variables around them without copies or reference counting, and a program cannot
+leak a running task. Async I/O and long-lived tasks (`spawn`) come in P9.
+
+### 13.1 `parallel` block
+
+Each statement of a `parallel` block runs at the same time as the others. The block ends when they all have.
+
+```race
+parallel
+    def by_region as revenue_by_region(sales)
+    def total as sales |> sum(sale => sale.revenue)
+
+print("TOTAL {total:.2}")
+```
+
+- The statements must be independent: a statement cannot read a name defined by another statement of the block, and
+  two statements cannot write the same variable unless it is `shared` or `atomic`.
+- Names defined in the block stay visible after it.
+
+### 13.2 `parallel for`
+
+`parallel for x in xs` runs the iterations on all cores, in no particular order. The body may read the variables
+around it and write only `shared` and `atomic` variables or fields.
+
+### 13.3 Parallel pipelines
+
+`||>` and `|*>` are described in 8.2 and 8.3.
+
+### 13.4 `shared` and `lock`
+
+A `shared` variable or field can be read by many tasks at the same time and written by one task at a time.
+
+```race
+private class AlarmLog
+    private shared tags: text[] = []
+
+    public fn scan(sensors: Sensor[], limits: Map<text, (float, float)>)
+        parallel for sensor in sensors
+            def (low, high) as limits[sensor.unit()]
+            if not sensor.in_range(low, high)
+                lock tags
+                    tags.push(sensor.tag())
+
+    public summary: text => "{tags.length} alarm(s): {tags |> sorted() |> join(", ")}"
+```
+
+- Reading a `shared` value takes a read lock for the duration of the statement. Many readers run together.
+- Writing it is allowed only inside `lock name`, which waits until no other task reads or writes it.
+- `lock a, b` locks several values, always in the order of their declaration, whatever order they are written in:
+  two tasks can never wait for each other forever (deadlock).
+- Calling a function that may block (a lock, a Python call) while holding a lock is a warning.
+
+### 13.5 `atomic`
+
+An `atomic` variable or field holds an integer or a `bool` that many tasks update without a lock: `checked += 1`,
+`total -= n`, reads, and `=` are each one indivisible operation. Use `shared` and `lock` when several values must
+change together.
+
+### 13.6 What the compiler checks
+
+A task may read any variable around it. It may write only `shared` (under `lock`) and `atomic` values. Everything a
+task touches must be safe to send between threads: Python objects are not, so a `parallel` block, `parallel for`,
+`||>` or `|*>` cannot use them in v0.
+
+## 14. Python interop
+
+```race
+use python pandas as pd
+
+private fn main ! PyError
+    def prices: float[] as try pd.read_csv("trades.csv")["price"].to_list()
+```
+
+- `use python package[.module] [as alias]` imports a Python module; `use python numpy:ndarray` imports one name.
+  Packages are installed and locked by `race add python <package>` (P5).
+- Values coming from Python are `PyObject`s. Their static type comes from the package's stubs (`.pyi`, or inspection,
+  P5), for example `pd.DataFrame`; `PyObject` when unknown.
+- Attributes, methods, indexing and calls use Race syntax. Named arguments become keyword arguments:
+  `plt.savefig("chart.png", dpi: 150)`.
+- Race to Python: numbers, `bool`, `text`, lists, maps, tuples and `none` convert automatically when passed to Python.
+- Python to Race: by annotation (`def xs: float[] as ...`) or a conversion (`float(obj)`). A value of the wrong type
+  fails with a Python `TypeError`.
+- Every Python call can raise, so it is fallible: its error type is `PyError`. Use `try` (or `else`, `match`) on it, in
+  a function declared `! PyError` or `! Error`. One `try` covers a whole expression.
+- If a `PyError` reaches the end of `main`, the Python traceback is printed and the exit code is 1.
+- The interpreter is CPython 3.14 free-threaded, managed by `race` (P5).
+
+Typed NumPy arrays (`ndarray<T, N>`, read without copying) are specified with P5. This sketch shows where they fit; it
+is not a golden example yet:
+
+```race
+module Search.Embedder
+
+use python sentence_transformers:SentenceTransformer
+use python numpy:ndarray
+
+public const DIM = 384
+
+public type Embedding = f32[DIM]
+public type Matrix = ndarray<f32, 2>        // 2 dimensions: one row per sentence
+
+public class Embedder
+    private model: PyObject
+
+    public static fn load(name: text) -> Embedder ! PyError
+        return Embedder(model: try SentenceTransformer(name))
+
+    public fn embed(sentences: text[]) -> Embedding[] ! PyError
+        def matrix: Matrix as try model.encode(sentences, normalize_embeddings: true)
+        return try matrix.tolist()          // fails if a row does not have DIM values
+```
+
+## 15. Standard library v0
+
+Only what is listed here exists in v0. Names follow Rust's standard library, without its jargon (`iter`, `collect`,
+`unwrap`, `as_str`), so that Rust documentation and later `use rust` crates feel the same.
+
+### 15.1 Prelude
+
+| Name | Meaning |
+|------|---------|
+| `print(value)`, `eprint(value)` | write `value` (7.12) and a line break to standard output or standard error |
+| `input(prompt)` | write `prompt`, read one line from standard input: `text?` (`none` at end of input) |
+| `max(a, b)`, `min(a, b)` | larger or smaller of two values of the same type |
+| `range(...)` | integers, as in 6.5 |
+| `panic(message)` | stops the program with `message` |
+| `int(x)`, `float(x)`, `u8(x)`... `text(x)` | conversions (5.4) |
+| `int.parse(s)`, `float.parse(s)`, `decimal.parse(s)` | `int?`, `float?`, `decimal?` |
+| `int.MIN`, `int.MAX`, `float.INFINITY` | constants, also on every sized type (`u16.MAX`) |
+| `Set()` | empty set, typed by context |
+
+### 15.2 Numbers
+
+| Member | Types | Result |
+|--------|-------|--------|
+| `abs()` | signed integers, floats, `decimal` | same type |
+| `clamp(low, high)` | all | same type |
+| `sqrt()`, `ln()`, `exp()`, `sin()`, `cos()`, `tan()` | floats | same type |
+| `round()`, `floor()`, `ceil()` | floats, `decimal` | same type |
+| `wrapping_add(n)`, `wrapping_mul(n)` | integers | same type, wraps on overflow |
+
+### 15.3 `text` and `char`
+
+| Member | Result | Notes |
+|--------|--------|-------|
+| `length` | `int` | property; number of bytes (UTF-8), not characters |
+| `is_empty` | `bool` | property |
+| `chars()` | `char[]` | |
+| `lines()` | `text[]` | |
+| `split(separator)` | `text[]` | separator is a `text` or a `char` |
+| `split_whitespace()` | `text[]` | |
+| `split_once(separator)` | `(text, text)?` | |
+| `trim()`, `trim_end_matches(t)` | `text` | |
+| `trim_matches(predicate)` | `text` | `predicate: fn(char) -> bool` |
+| `starts_with(t)`, `ends_with(t)`, `contains(t)` | `bool` | |
+| `replace(from, to)`, `to_lowercase()`, `to_uppercase()`, `repeat(n)` | `text` | |
+| `to_bytes()` | `u8[]` | |
+| `c.is_alphabetic()`, `c.is_numeric()`, `c.is_whitespace()` | `bool` | on a `char` |
+
+### 15.4 Lists and arrays
+
+Lists (`T[]`) and arrays (`T[N]`) share the reading members. Collection operations are pipeline stages (8.1).
+
+| Member | Result |
+|--------|--------|
+| `length`, `is_empty` | properties: `int`, `bool` |
+| `last` | property: `T?` |
+| `push(x)`, `insert(i, x)`, `extend(list)`, `clear()` | modifies the list (lists only) |
+| `pop()` | removes and returns the last element: `T?` (lists only) |
+| `remove(i)` | removes and returns the element at `i` (lists only) |
+| `sort()`, `sort_by(key)` | sorts in place |
+
+### 15.5 Map and Set
+
+| Member | Result |
+|--------|--------|
+| `length`, `is_empty` | properties |
+| `Map.get(key)` | `V?` |
+| `Map.items`, `Map.keys`, `Map.values` | properties: `(K, V)[]`, `K[]`, `V[]`, in unspecified order, ready for a pipeline |
+| `Map.remove(key)` | `V?` |
+| `Set.insert(x)`, `Set.remove(x)` | `bool` (whether the set changed) |
+
+Membership uses `in` (7.3); indexing and updates use `map[key]` (7.11).
+
+### 15.6 Modules
+
+| Module | Members |
+|--------|---------|
+| `std.fs` | `read_text(path) -> text ! IoError`, `write_text(path, content) ! IoError`, `read_bytes(path) -> u8[] ! IoError`, `write_bytes(path, bytes) ! IoError`, `exists(path) -> bool` |
+| `std.env` | `args() -> text[]` (without the program name), `get(name) -> text?` |
+| `std.time` | `now() -> Instant`, `Instant.elapsed() -> Duration`, `Duration.millis: int`, `Duration.seconds: float`, `sleep(seconds: float)` |
+| `std.math` | `PI`, `E`, `TAU` |
+| `std.collections` | `Map`, `Set` (also in the prelude) |
+
+There is no JSON, regex, random numbers or HTTP in v0: they come from crates with `use rust` (P8), or from Python.
+
+## 16. Documentation comments
+
+`///` and `//!` comments are RaceDoc: Markdown with tags (`@param`, `@returns`, `@fails`, `@example`...) and links
+to symbols, checked by the compiler. They compile to rustdoc comments, and their examples compile to Rust doctests,
+so `cargo doc` renders them and `cargo test` runs them. The full specification is [racedoc.md](racedoc.md).
+
+## 17. Lowering to Rust
+
+The emitter (P3) turns a file into one Rust crate: `Cargo.toml`, `src/main.rs` and, for a library, `src/lib.rs`,
+edition 2024, formatted with rustfmt. The golden examples follow these rules exactly; the emitter must reproduce them.
+
+1. Each generated file starts with `// Generated by race from main.race. Do not edit.`, then the module doc as `//!`
+   lines (racedoc.md, section 7), then the needed `use` lines, one path per line, sorted. `//` comments are not
+   copied, except inside doc examples: source maps link the two files. Doc comments are compiled to rustdoc on their
+   item. Blank lines between statements are kept. The `module` line emits nothing in a single-file program.
+2. Items keep their source order. A type is followed by its `impl` block, then one `impl Interface for Type` per
+   interface. A `static lazy` member becomes a module `static TYPE_MEMBER: LazyLock<T>` placed before its type.
+3. Program or library. A file without `public` items is a program: everything goes to `src/main.rs` and no `pub` is
+   emitted. A file with `public` items is a library, because Rust runs doctests only on libraries and a doctest sees
+   only `pub` items: everything goes to `src/lib.rs`, `public` is `pub`, `internal` is `pub(crate)`, `private` emits
+   nothing. Its `fn main`, if any, becomes `#[doc(hidden)] pub fn __race_main()` in `src/lib.rs`, and `src/main.rs`
+   only calls it (and prints the error of a fallible `main`, as in rule 7).
+4. Structs, records and enums derive `Debug, Clone, PartialEq`, plus `Copy` when every field is `Copy`, plus
+   `Eq, Hash` when the type is a `Map` key or a `Set` element. Classes derive `Debug`, plus `Clone` when no field is
+   `shared` or `atomic`. Generic parameters get the bounds the body needs (`T: Clone`). An interface used by a
+   parallel construct gets the supertraits `Send + Sync`. A `public` type with non-public fields that all have
+   defaults also derives `Default` when each default is its type's default value (`{}`, `0`, `""`...), else gets an
+   `impl Default` with the written values; `Type()` outside the package is `Type::default()`.
+5. A variant with fields becomes a struct-like variant; positional patterns become `Variant { field: binding }` and
+   `Variant { .. }` for `_`. A variant written without its enum name gets it back (`Category::Goods`).
+6. A type used as an error (`! E`) also gets `impl Display` (its `Debug` form) and `impl std::error::Error`.
+7. A fallible `main` becomes `fn __race_main() -> Result<(), E>`, called by a `fn main()` that prints `error: {err}`
+   to standard error and exits with code 1.
+8. A function that calls Python, directly or not, takes a `py: Python<'_>` parameter and returns `PyResult<T>`; `try`
+   on a Python call is `?`. `main` becomes `fn __race_main(py: Python<'_>) -> PyResult<()>`, called inside
+   `Python::attach` by a `fn main()` that prints the Python traceback and exits with code 1 on failure. Module
+   functions are `call_method0`, `call_method1` or `call_method` (with `into_py_dict` for named arguments),
+   submodules and attributes are `getattr`, indexing is `get_item`, and conversions to Race types are `extract()`.
+9. A `def` is `let`, a `def mut` is `let mut`; a `def` of a class object that is changed later is `let mut`. A `def`
+   initialized by a number literal gets an explicit type: `let mut total: f64 = 0.0;`. A range of integer literals
+   whose variable is used and whose type nothing else fixes starts with `_i64`: `0_i64..1_201`.
+10. Members reached by their bare name become `self.name`; properties become methods without parameters, and reading
+    one is a call (`invoice.subtotal_cents()`). Construction becomes a struct literal with every field, defaults
+    filled in.
+11. A final `return value` becomes the tail expression `value`. Other returns stay `return`. `fail e` is
+    `return Err(e)`, with `.into()` for `fail "message"`. `return Ok(e?)` is emitted `return e` when the error types
+    are the same.
+12. `int` indexes are cast `as usize`. A local variable used only as an index or a bound compared with `length` (like
+    `for i in range(xs.length)`, or `def cutoff as int(...)` used only to index) is emitted as `usize`, without casts.
+    `.length` becomes `len()`, cast `as i64` only where an `int` is required. A cast before `<` or `<<` is
+    parenthesized.
+13. A pipeline becomes a single iterator chain with one `collect()`, or none when the result is consumed directly
+    (`sum`, `count`, `max_by`, `join`, `for`). `sorted`, `sorted_by` on a bound value become
+    `let mut name = ...; name.sort...();`. Floats are compared with `total_cmp`; `max()` on floats is
+    `max_by(|a, b| a.total_cmp(b))`. A pipe to a function that is not a stage is a call.
+14. `||>` becomes a rayon chain: `par_iter()` (or `into_par_iter()` on a range), `flat_map_iter` for `flat_map`, and
+    `collect()` into a `Vec`, which keeps the order. `parallel for` is `par_iter().for_each(...)`. A `parallel` block
+    and `|*>` become `std::thread::scope` with one `spawn` per statement or function, joined in order. The crate then
+    depends on `rayon`.
+15. A `shared` value is a `std::sync::RwLock<T>`: a read is `.read().unwrap()`, `lock x` is
+    `let mut x = self.x.write().unwrap();` for the block. `lock a, b` takes the locks in declaration order. An
+    `atomic` integer is `AtomicI64` (or the matching size); `x += n` is `fetch_add(n, Ordering::SeqCst)`, a read is
+    `load(Ordering::SeqCst)`. A `lazy` property is a `OnceLock` field.
+16. A `for` over a named list consumes it (`for x in xs`) when the list is not used afterwards, and borrows it
+    (`for x in &xs`) otherwise. Borrowed elements of a small type bind with a `&` pattern (`for &byte in data`). When
+    the body modifies the elements, the loop is `for x in xs.iter_mut()`.
+17. `range(a, b)` is `a..b`, `range(n)` is `0..n`, `range(a, b, s)` is `(a..b).step_by(s as usize)`. A `range`
+    pattern is `a..b`. A slice `xs[a:b]` is `&xs[a..b]`.
+18. Map: reading `m[k]` is `m[&k]`; `m[k] = v` is `insert`; an update is `*m.entry(k).or_default() op= v`,
+    `m.entry(k).or_default().method(...)`, or `m.get_mut(&k).unwrap()` when `V` has no default.
+19. `a else b` is `unwrap_or(b)`, `unwrap_or_default()` when `b` is the type's default value, `map_or` when the types
+    need adapting. `a else fail e` is `let Some(x) = a else { return Err(e) };` or `.ok_or_else(|| e)?` for an
+    optional, `.map_err(|_| e)?` for a result. `int.parse(s)` is `s.parse::<i64>()`, followed by `.ok()` only when an
+    `Option` is really needed; patterns `some v` on it become `Ok(v)`. `x is some v` becomes `if let` or `while let`;
+    `and`-joined conditions become let chains. `try e` is `e?` on each fallible call of `e`.
+20. `for x in optional_list else []` is `for x in optional_list.into_iter().flatten()`.
+21. `if c then a else b` is `if c { a } else { b }`; a conditional in the `else` branch becomes `else if`.
+22. `a ** b` is `pow`, `powi` or `powf`. `max(a, b)` is `a.max(b)`. `float(x)` and the other numeric conversions are
+    `as` casts. `text(x)` is `x.to_string()`. `t[0]` on a tuple is `t.0`. `a + b` on lists is
+    `[&a[..], &b[..]].concat()`.
+23. A list literal is `vec![...]`, or an array when it is written directly after `for ... in` or passed directly to a
+    slice parameter. `[v] * n` is `vec![v; n]`, or `[v; N]` for a `T[N]`. A map literal is `HashMap::from([...])`, an
+    empty one `HashMap::new()`.
+24. `decimal` is `rust_decimal::Decimal`; a literal is `dec!(49.90)`; an integer operand is wrapped in
+    `Decimal::from(n)`. The crate then depends on `rust_decimal` and `rust_decimal_macros`.
+25. `print` becomes `println!`, `eprint` `eprintln!`. Identifiers are inlined (`{total}`), other expressions are
+    positional (`{}`). Values print with `{}` for integers, `decimal`, `bool`, `char`, `text` and error types, and
+    `{:?}` otherwise, unless a spec is given.
+26. Text literals stay `&'static str` until a `String` is needed, then use `.to_string()`. `text` constants are
+    `&str`.
+27. Race identifiers that are Rust keywords are emitted as raw identifiers (`r#match`).
+28. Integer overflow checks stay on in release builds: `race build` sets the cargo profile (P4).
+
+## 18. Out of scope for v0
+
+Planned in a later phase, with its spec written then:
+
+- `race test`, which runs `cargo test` and so the doc examples, and a test syntax (P4); typed NumPy arrays and
+  catching Python exceptions (P5).
+- `use rust` (P8); async, `spawn`, channels, `use proto` (P9); layer 3: explicit lifetimes, `unsafe`, SIMD types,
+  attributes `@inline` (P10); packages and `race doc` (P11).
+
+Ideas without a phase yet are in [IDEAS.md](../../IDEAS.md).
+
+## 19. Golden examples
+
+Each example lives in `examples/NN-name/`:
+
+| File | Content |
+|------|---------|
+| `main.race` | the Race program, in canonical form (3.5) |
+| `expected/Cargo.toml`, `expected/src/main.rs` (and `src/lib.rs` for a library, rule 3 of section 17) | the crate the emitter must produce |
+| other files | input data, read from the example folder at run time |
+
+`examples/Cargo.toml` groups the expected crates in one cargo workspace. The test project
+`tests/Race.Examples.Tests` checks the layout and the canonical form of every example, and that every expected crate
+passes `cargo check` without warnings and its doctests with `cargo test --doc`. CI also runs `cargo fmt --check` on
+them. Later phases extend these tests: P1
+parses and reformats each `main.race` identically, P3 compares the emitted crate with `expected/`.

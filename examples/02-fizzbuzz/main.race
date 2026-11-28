@@ -1,0 +1,17 @@
+//! FizzBuzz: `range`, tuple and literal patterns, the conditional expression.
+
+private fn label(n: int) -> text
+    return match (n % 3, n % 5)
+        (0, 0) => "FizzBuzz"
+        (0, _) => "Fizz"
+        (_, 0) => "Buzz"
+        _ => text(n)
+
+private fn main
+    for n in range(1, 16)
+        print(label(n))
+
+    def mut fizz_count as 0
+    for n in range(1, 101)
+        fizz_count += if label(n) == "Fizz" then 1 else 0
+    print("\"Fizz\" appears {fizz_count} times up to 100.")

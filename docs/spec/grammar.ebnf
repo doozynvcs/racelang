@@ -1,0 +1,198 @@
+(* Race grammar, v0 (layer 1 + use python). Companion of race-v0.md.                                *)
+(*                                                                                                   *)
+(* Notation (ISO 14977 style):                                                                       *)
+(*   a = b ;      rule          "x"     terminal           a b     sequence                          *)
+(*   a | b        choice        [ a ]   optional           { a }   zero or more                      *)
+(*                                                                                                   *)
+(* Tokens produced by the lexer (race-v0.md, sections 2 and 3):                                      *)
+(*   IDENT  INT  FLOAT  CHAR  STRING  NEWLINE  INDENT  DEDENT  EOF                                   *)
+(* A STRING token carries its literal parts and the expressions of its interpolation holes; each     *)
+(* hole is parsed with the rule `hole` below.                                                        *)
+(* The lexer emits no NEWLINE, INDENT or DEDENT inside ( ), [ ] or { }, nor before a line that       *)
+(* starts with ".", "|>", "||>" or "|*>" (chain continuation).                                       *)
+(* Comments are trivia. Doc comments ("///", "//!") are trivia attached to the next item or to the   *)
+(* file; their content follows racedoc.md.                                                           *)
+
+(* ---------------------------------------------------------------- file and items *)
+
+file            = { NEWLINE } [ module_decl ] { use_decl } { item } EOF ;
+
+module_decl     = "module" path NEWLINE ;
+
+use_decl        = "use" [ "python" ] path [ use_tail ] NEWLINE ;
+use_tail        = "as" IDENT                                    (* use python pandas as pd *)
+                | ":" use_name                                  (* use std:fs, use std.time:now *)
+                | ":" "{" use_name { "," use_name } [ "," ] "}" ;
+use_name        = IDENT [ "as" IDENT ] ;
+
+item            = visibility ( const_decl | alias_decl | fn_decl | type_decl ) ;
+visibility      = "public" | "internal" | "private" ;
+
+const_decl      = "const" IDENT [ ":" type ] "=" expr NEWLINE ;
+alias_decl      = "type" IDENT [ generic_params ] "=" type NEWLINE ;
+
+fn_decl         = fn_signature block ;
+fn_signature    = "fn" IDENT [ generic_params ] [ param_list ] [ "->" value_type ] [ "!" value_type ] ;
+param_list      = "(" [ param { "," param } [ "," ] ] ")" ;
+param           = IDENT ":" type [ "=" expr ] ;
+generic_params  = "<" generic_param { "," generic_param } ">" ;
+generic_param   = IDENT [ ":" path { "+" path } ] ;
+
+(* ---------------------------------------------------------------- types you define *)
+
+type_decl       = struct_decl | record_decl | class_decl | enum_decl | interface_decl ;
+
+struct_decl     = "struct" type_head members ;
+record_decl     = "record" type_head members ;
+class_decl      = "class" type_head members ;
+type_head       = IDENT [ generic_params ] [ "implements" path { "," path } ] NEWLINE ;
+members         = INDENT member { member } DEDENT ;
+
+member          = visibility [ "static" ] [ modifier ] ( field | property | fn_decl | const_decl )
+                | "pass" NEWLINE ;
+modifier        = "readonly" | "lazy" | "shared" | "atomic" ;
+field           = IDENT ":" type [ "=" expr ] NEWLINE ;
+property        = IDENT ":" type "=>" value ;                   (* computed on each read, or once with lazy *)
+
+enum_decl       = "enum" type_head INDENT variant { variant } { member } DEDENT ;
+variant         = IDENT [ "(" variant_field { "," variant_field } [ "," ] ")" ] NEWLINE ;
+variant_field   = IDENT ":" type ;
+
+interface_decl  = "interface" IDENT [ generic_params ] NEWLINE
+                  INDENT interface_member { interface_member } DEDENT ;
+interface_member = fn_signature NEWLINE                          (* required method *)
+                 | fn_decl ;                                     (* default method *)
+
+(* ---------------------------------------------------------------- types *)
+
+type            = value_type [ "!" value_type ] ;               (* T ! E *)
+value_type      = array_type [ "?" ] ;                          (* T? *)
+array_type      = primary_type { "[" [ INT | path ] "]" } ;     (* T[] list, T[N] fixed-size array *)
+primary_type    = builtin_type
+                | path [ type_args ]                            (* Map<text, int>, RingBuffer<T>, pd.DataFrame *)
+                | "(" type "," type { "," type } [ "," ] ")"    (* tuple *)
+                | "fn" "(" [ type { "," type } ] ")" [ "->" type ] ;
+type_args       = "<" ( type | INT | path ) { "," ( type | INT | path ) } ">" ;
+builtin_type    = "int" | "float" | "decimal" | "bool" | "char" | "text" | "never"
+                | "i8" | "i16" | "i32" | "i64" | "i128"
+                | "u8" | "u16" | "u32" | "u64" | "u128"
+                | "f32" | "f64" ;
+path            = IDENT { "." IDENT } ;
+
+(* ---------------------------------------------------------------- statements *)
+
+block           = NEWLINE INDENT statement { statement } DEDENT ;
+
+statement       = def_stmt | local_const | assign_stmt | return_stmt
+                | if_stmt | while_stmt | for_stmt | match_stmt | parallel_stmt | lock_stmt
+                | "break" NEWLINE | "continue" NEWLINE | "pass" NEWLINE
+                | assert_stmt | expr_stmt ;
+
+def_stmt        = "def" [ "mut" | "shared" | "atomic" ] binding [ ":" type ] "as" value ;
+binding         = IDENT | "_" | "(" binding "," binding { "," binding } [ "," ] ")" ;
+local_const     = const_decl ;                                  (* no visibility inside a function *)
+
+assign_stmt     = place assign_op value
+                | "(" place "," place { "," place } ")" "=" value ;
+place           = postfix ;                                     (* a variable, field or index: checked in P2 *)
+assign_op       = "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "&=" | "|=" | "^=" | "<<=" | ">>=" ;
+
+return_stmt     = "return" ( NEWLINE | value ) ;
+value           = expr NEWLINE | match_expr ;                   (* a match expression ends the statement *)
+
+assert_stmt     = "assert" expr [ "," expr ] NEWLINE ;
+expr_stmt       = expr NEWLINE ;                                (* a call, or a try or fail expression *)
+
+if_stmt         = "if" expr block { "else" "if" expr block } [ "else" block ] ;
+while_stmt      = "while" expr block ;
+for_stmt        = [ "parallel" ] "for" binding "in" expr block ;
+parallel_stmt   = "parallel" block ;
+lock_stmt       = "lock" IDENT { "," IDENT } block ;
+
+match_stmt      = "match" expr NEWLINE INDENT arm { arm } DEDENT ;
+arm             = pattern [ "if" guard ] ( "=>" arm_body NEWLINE | block ) ;
+arm_body        = expr
+                | place assign_op expr
+                | "return" [ expr ] | "break" | "continue" | "pass" ;
+
+match_expr      = "match" expr NEWLINE INDENT expr_arm { expr_arm } DEDENT ;
+expr_arm        = pattern [ "if" guard ] "=>" expr NEWLINE ;
+guard           = or_expr ;
+
+(* ---------------------------------------------------------------- expressions, lowest precedence first *)
+
+expr            = lambda | fail_expr | try_expr | conditional ;
+
+lambda          = lambda_params "=>" expr ;
+lambda_params   = IDENT | "(" [ lambda_param { "," lambda_param } ] ")" ;
+lambda_param    = IDENT [ ":" type ] ;
+fail_expr       = "fail" expr ;
+try_expr        = "try" expr ;
+
+conditional     = "if" expr "then" then_branch "else" expr
+                | or_expr ;
+then_branch     = expr ;                                        (* without a top-level fallback "else": note 2 *)
+or_expr         = and_expr { "or" and_expr } ;
+and_expr        = not_expr { "and" not_expr } ;
+not_expr        = "not" not_expr | comparison ;
+comparison      = fallback [ comp_op fallback | "is" [ "not" ] pattern ] ;
+comp_op         = "==" | "!=" | "<" | "<=" | ">" | ">=" | "in" | "not" "in" ;
+fallback        = bit_or [ "else" ( fail_expr | fallback ) ] ;  (* x else y, x else fail e *)
+bit_or          = bit_xor { "|" bit_xor } ;
+bit_xor         = bit_and { "^" bit_and } ;
+bit_and         = shift { "&" shift } ;
+shift           = additive { ( "<<" | ">>" ) additive } ;
+additive        = multiplicative { ( "+" | "-" ) multiplicative } ;
+multiplicative  = unary { ( "*" | "/" | "%" ) unary } ;
+unary           = ( "-" | "~" ) unary | power ;
+power           = postfix [ "**" unary ] ;                      (* right-associative; -x ** 2 is -(x ** 2) *)
+
+postfix         = primary { call_suffix | index_suffix | member_suffix | pipe_suffix } ;
+call_suffix     = "(" [ argument { "," argument } [ "," ] ] ")" ;
+argument        = [ IDENT ":" ] expr ;                          (* positional arguments first, then named ones *)
+index_suffix    = "[" ( expr | slice ) "]" ;
+slice           = [ expr ] ":" [ expr ] ;                       (* xs[a:b], xs[a:], xs[:b] *)
+member_suffix   = "." IDENT ;
+pipe_suffix     = ( "|>" | "||>" ) path call_suffix             (* xs |> map(f), xs ||> map(f) *)
+                | "|*>" "[" expr { "," expr } [ "," ] "]" ;    (* x |*> [f, g] *)
+
+primary         = INT | FLOAT | CHAR | STRING | "true" | "false" | "none"
+                | IDENT | "self" | builtin_type                 (* int(x), float.INFINITY, int.parse(s) *)
+                | "(" expr ")"
+                | "(" expr "," expr { "," expr } [ "," ] ")"    (* tuple *)
+                | "[" [ expr { "," expr } [ "," ] ] "]"        (* list *)
+                | "{" [ map_entry { "," map_entry } [ "," ] ] "}" ; (* map *)
+map_entry       = expr ":" expr ;
+
+hole            = expr [ ":" format_spec ] ;                    (* inside "{...}" of a STRING *)
+format_spec     = [ [ fill ] align ] [ "+" | "-" ] [ "#" ] [ "0" ] [ width ] [ "." precision ] [ format_type ] ;
+align           = "<" | "^" | ">" ;
+format_type     = "x" | "X" | "o" | "b" | "e" | "E" ;
+(* fill is any character; width and precision are decimal integers *)
+
+(* ---------------------------------------------------------------- patterns *)
+
+pattern         = single_pattern { "|" single_pattern } ;
+single_pattern  = "_" | "none"
+                | ( "some" | "ok" | "err" ) single_pattern
+                | literal_pattern
+                | "range" "(" literal_pattern "," literal_pattern ")"
+                | IDENT [ "(" [ pattern { "," pattern } [ "," ] ] ")" ] (* Uppercase: variant. lowercase: binding *)
+                | "(" pattern "," pattern { "," pattern } [ "," ] ")" ;
+literal_pattern = [ "-" ] ( INT | FLOAT ) | CHAR | STRING | "true" | "false" ;
+
+(* ---------------------------------------------------------------- disambiguation notes *)
+(* 1. A "(" that starts an expression begins a lambda when its matching ")" is followed by "=>".     *)
+(*    An IDENT directly followed by "=>" is a lambda, except where a pattern is expected.            *)
+(* 2. "else" has two roles. After the "then" branch of a conditional, the first "else" at the same   *)
+(*    nesting level ends the branch: `if c then a else b` never reads `a else b` as a fallback. Write *)
+(*    `if c then (a else d) else b` for a fallback inside a branch. Everywhere else, "else" inside   *)
+(*    an expression is the fallback operator. A statement that starts with "if" is an if_stmt.       *)
+(* 3. In a match arm, the "if" after the pattern is a guard.                                         *)
+(* 4. `type_args` only appear in types, never in expressions, so "<" in an expression is always a   *)
+(*    comparison.                                                                                    *)
+(* 5. `fn_signature` reads "-> T ! E" as return type T and error type E. Elsewhere, `type` reads     *)
+(*    "T ! E" as one result type.                                                                    *)
+(* 6. "some", "ok", "err" and "range" are keywords only at the start of a pattern; "python" only     *)
+(*    right after "use". They stay valid identifiers elsewhere.                                      *)
+(* 7. In a type, "[" after a type starts an array suffix; in an expression it starts an index.       *)

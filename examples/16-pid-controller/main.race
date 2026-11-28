@@ -1,0 +1,43 @@
+//! PID controller regulating a water tank: classes whose methods change their state, clamping, a
+//! simulation loop.
+
+private class Pid
+    public kp: float
+    public ki: float
+    public kd: float
+    private integral: float = 0.0
+    private previous_error: float = 0.0
+    public output_min: float = 0.0
+    public output_max: float = 100.0
+
+    public fn update(setpoint: float, measured: float, dt: float) -> float
+        def error as setpoint - measured
+        def derivative as (error - previous_error) / dt
+        previous_error = error
+        def next_integral as integral + error * dt
+        def output as kp * error + ki * next_integral + kd * derivative
+        def clamped as output.clamp(output_min, output_max)
+        if clamped == output
+            integral = next_integral        // anti-windup: freeze the integral while saturated
+        return clamped
+
+private class Tank
+    public level: float             // m
+    public area: float              // m²
+    public outflow: float           // m³/s with 1 m of water
+
+    public fn step(valve_percent: float, dt: float)
+        def inflow as valve_percent / 100.0 * 0.05
+        def out as outflow * level.sqrt()
+        level = max(level + (inflow - out) / area * dt, 0.0)
+
+private fn main
+    def pid as Pid(kp: 40.0, ki: 2.0, kd: 5.0)
+    def tank as Tank(level: 0.5, area: 2.0, outflow: 0.02)
+    def setpoint as 2.0
+    def dt as 0.5
+    for tick in range(1_201)
+        def valve as pid.update(setpoint, tank.level, dt)
+        tank.step(valve, dt)
+        if tick % 120 == 0
+            print("t={float(tick) * dt:>5.0}s  level {tank.level:.3} m  valve {valve:>5.1}%")

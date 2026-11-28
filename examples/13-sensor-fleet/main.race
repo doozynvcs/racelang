@@ -1,0 +1,92 @@
+//! Industrial sensors behind a common interface: dynamic dispatch, default methods, a parallel
+//! pipeline that keeps the order of its results, and a parallel scan that counts readings
+//! atomically and collects alarms under a lock.
+
+private interface Sensor
+    fn tag -> text
+    fn value -> float
+    fn unit -> text
+
+    fn in_range(low: float, high: float) -> bool
+        def reading as value()
+        return reading >= low and reading <= high
+
+private class Thermocouple implements Sensor
+    public name: text
+    public millivolts: float
+
+    public fn tag -> text
+        return name
+
+    public fn value -> float
+        return millivolts * 24.4        // type K, linear approximation
+
+    public fn unit -> text
+        return "°C"
+
+private class PressureGauge implements Sensor
+    public name: text
+    public raw: int                     // 12-bit ADC count on a 4-20 mA loop
+    public full_scale_bar: float
+
+    public fn tag -> text
+        return name
+
+    public fn value -> float
+        return float(raw) / 4095.0 * full_scale_bar
+
+    public fn unit -> text
+        return "bar"
+
+private class FlowMeter implements Sensor
+    public name: text
+    public pulses: int
+    public pulses_per_liter: float
+    public seconds: float
+
+    public fn tag -> text
+        return name
+
+    public fn value -> float
+        return float(pulses) / pulses_per_liter / seconds * 60.0
+
+    public fn unit -> text
+        return "L/min"
+
+/// Alarms raised by a scan. Many tasks write to it at the same time.
+private class AlarmLog
+    private shared tags: text[] = []
+    private atomic checked: int = 0
+
+    public fn scan(sensors: Sensor[], limits: Map<text, (float, float)>)
+        parallel for sensor in sensors
+            checked += 1
+            def (low, high) as limits[sensor.unit()]
+            if not sensor.in_range(low, high)
+                lock tags
+                    tags.push(sensor.tag())
+
+    public summary: text => "{tags.length} alarm(s) on {checked} sensors: {tags |> sorted() |> join(", ")}"
+
+private fn status_line(sensor: Sensor, limits: Map<text, (float, float)>) -> text
+    def (low, high) as limits[sensor.unit()]
+    def status as if sensor.in_range(low, high) then "ok" else "ALARM"
+    return "{sensor.tag():<8} {sensor.value():>8.2} {sensor.unit():<6} {status}"
+
+private fn main
+    def sensors: Sensor[] as [
+        Thermocouple(name: "TT-101", millivolts: 3.1),
+        Thermocouple(name: "TT-102", millivolts: 17.2),
+        PressureGauge(name: "PT-201", raw: 2_870, full_scale_bar: 10.0),
+        FlowMeter(name: "FT-301", pulses: 5_400, pulses_per_liter: 450.0, seconds: 30.0),
+    ]
+    def limits as {"°C": (0.0, 350.0), "bar": (1.0, 8.0), "L/min": (10.0, 30.0)}
+
+    // One line per sensor, computed on all cores, in the order of the list.
+    def lines as sensors ||> map(sensor => status_line(sensor, limits))
+    for line in lines
+        print(line)
+
+    def log as AlarmLog()
+    log.scan(sensors, limits)
+    print(log.summary)

@@ -1,0 +1,47 @@
+//! Telemetry smoothing with a generic ring buffer: a generic class, a `readonly` field, a static
+//! constructor and spike detection.
+
+private class RingBuffer<T>
+    public items: T[] = []
+    private readonly capacity: int
+    private next: int = 0
+
+    public static fn new(capacity: int) -> RingBuffer<T>
+        return RingBuffer(capacity: capacity)
+
+    public fn push(item: T)
+        if items.length < capacity
+            items.push(item)
+        else
+            items[next] = item
+        next = (next + 1) % capacity
+
+    public is_full: bool => items.length == capacity
+
+    /// Oldest element first.
+    public ordered: T[] => items[next:] + items[:next]
+
+private fn mean(values: float[]) -> float
+    return values |> sum() / float(values.length)
+
+private fn std_dev(values: float[]) -> float
+    def m as mean(values)
+    def variance as values |> sum(v => (v - m) ** 2) / float(values.length)
+    return variance.sqrt()
+
+private fn main
+    def readings as [20.1, 20.3, 20.2, 20.4, 20.3, 20.5, 27.9, 20.4, 20.6, 20.5, 20.7, 20.6, 14.2, 20.8, 20.9]
+    def window: RingBuffer<float> as RingBuffer.new(5)
+    for (index, value) in readings |> enumerate()
+        if window.is_full
+            def m as mean(window.items)
+            if (value - m).abs() > 3.0 * std_dev(window.items) + 0.5
+                print("t={index:>2}: spike {value:.1} (window mean {m:.2})")
+                continue                // keep spikes out of the window
+        window.push(value)
+    print("Final window: {window.ordered}, mean {mean(window.items):.2}")
+
+    def events: RingBuffer<text> as RingBuffer.new(3)
+    for event in ["boot", "calibrate", "run", "pause", "run"]
+        events.push(event)
+    print("Last events: {events.ordered}")

@@ -1,0 +1,57 @@
+//! Image processing on raw pixels: `u8[]` buffers, a box blur, edge detection, binary PGM output.
+
+use std:fs
+use std:time
+
+private const SIZE = 512
+
+private fn generate -> u8[]
+    def mut pixels: u8[] as [0] * (SIZE * SIZE)
+    for y in range(SIZE)
+        for x in range(SIZE)
+            def dx as x - SIZE / 2
+            def dy as y - SIZE / 2
+            def inside as dx * dx + dy * dy < 150 * 150
+            def stripe as (x / 32 + y / 32) % 2 == 0
+            pixels[y * SIZE + x] = if inside then 230 else if stripe then 90 else 40
+    return pixels
+
+private fn at(pixels: u8[], x: int, y: int) -> int
+    return int(pixels[y * SIZE + x])
+
+private fn box_blur(source: u8[], radius: int) -> u8[]
+    def mut target: u8[] as [0] * source.length
+    for y in range(SIZE)
+        for x in range(SIZE)
+            def mut sum as 0
+            def mut count as 0
+            for ny in range(max(y - radius, 0), min(y + radius + 1, SIZE))
+                for nx in range(max(x - radius, 0), min(x + radius + 1, SIZE))
+                    sum += at(source, nx, ny)
+                    count += 1
+            target[y * SIZE + x] = u8(sum / count)
+    return target
+
+private fn edges(source: u8[]) -> u8[]
+    def mut target: u8[] as [0] * source.length
+    for y in range(1, SIZE - 1)
+        for x in range(1, SIZE - 1)
+            def gx as at(source, x + 1, y) - at(source, x - 1, y)
+            def gy as at(source, x, y + 1) - at(source, x, y - 1)
+            target[y * SIZE + x] = u8(min(gx.abs() + gy.abs(), 255))
+    return target
+
+private fn save_pgm(path: text, pixels: u8[]) ! IoError
+    def mut bytes as "P5\n{SIZE} {SIZE}\n255\n".to_bytes()
+    bytes.extend(pixels)
+    try fs.write_bytes(path, bytes)
+
+private fn main ! Error
+    def start as time.now()
+    def image as generate()
+    def blurred as box_blur(image, 4)
+    def outline as edges(blurred)
+    print("Processed {SIZE}x{SIZE} pixels in {start.elapsed().millis} ms")
+    try save_pgm("blurred.pgm", blurred)
+    try save_pgm("edges.pgm", outline)
+    print("Edge pixels: {outline |> count(p => p > 24)}")
