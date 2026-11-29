@@ -54,6 +54,7 @@ public sealed class SourcePropertiesTests
         "{{",
         "é",
         "日",
+        "‮",
     ];
 
     static IEnumerable<(string Name, string Text)> Sources()

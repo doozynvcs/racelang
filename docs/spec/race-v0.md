@@ -50,7 +50,9 @@ Contents:
 | `/// text` | Doc comment of the next item, field, variant or member. |
 | `//! text` | Doc comment of the file's module. Only at the top of the file, after the optional `module` line. |
 
-There are no block comments. Doc comments are Markdown with tags, checked by the compiler and compiled to rustdoc;
+There are no block comments. A comment cannot hold a character that changes the direction of the text (U+202A to
+U+202E, U+2066 to U+2069): it could show the code in another order than the one the compiler reads (Trojan Source,
+decision 0041). Doc comments are Markdown with tags, checked by the compiler and compiled to rustdoc;
 their examples become Rust doctests: see [racedoc.md](racedoc.md).
 
 ```race
@@ -112,7 +114,9 @@ Prelude names are always in scope and cannot be redefined: the library types of 
 | Text | `"Hello, {name}!"` | Single line. Always interpolated. |
 | Multi-line text | `"""` ... `"""` | See 2.5. |
 
-Escapes: `\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'`, `\u{XXXX}`. Literal braces are written `{{` and `}}`.
+Escapes: `\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'`, `\u{XXXX}`. Literal braces are written `{{` and `}}`. A character
+that changes the direction of the text (U+202A to U+202E, U+2066 to U+2069) is written as an escape, `\u{202E}`, never
+as itself (decision 0041).
 
 Lists `[1, 2]`, maps `{"a": 1}` and tuples `(1, "a")` are expressions (section 7).
 

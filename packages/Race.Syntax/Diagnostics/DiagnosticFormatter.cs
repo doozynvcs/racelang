@@ -30,8 +30,17 @@ public static class DiagnosticFormatter
         var start = Math.Min(diagnostic.Span.Start, text.Length);
         var lineStart = start == 0 ? 0 : text.LastIndexOf('\n', start - 1) + 1;
         var lineEnd = text.IndexOf('\n', start) is >= 0 and var end ? end : text.Length;
-        // Tabs show as one space, so that the marks stay under their characters.
-        var line = text[lineStart..lineEnd].TrimEnd('\r').Replace('\t', ' ');
+        // Tabs show as one space, so that the marks stay under their characters. A character that changes the direction
+        // of the text shows as U+FFFD, so that it cannot reorder the line it is reported on (decision 0041).
+        var line = string.Concat(
+            text[lineStart..lineEnd]
+                .TrimEnd('\r')
+                .Select(c =>
+                    c == '\t' ? ' '
+                    : SyntaxFacts.IsTextDirectionCharacter(c) ? '�'
+                    : c
+                )
+        );
         var column = start - lineStart;
         var marks = Math.Clamp(Math.Min(diagnostic.Span.Length, line.Length - column), 1, int.MaxValue);
         var number = (text.AsSpan(0, lineStart).Count('\n') + 1).ToString(CultureInfo.InvariantCulture);

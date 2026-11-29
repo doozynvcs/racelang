@@ -19,6 +19,7 @@ internal sealed partial class Lexer
                 position += char.IsSurrogatePair(text, position) ? 2 : 1;
             length++;
         }
+        CheckTextDirection(start, MessageId.TextDirectionInText);
         if (Peek() != '\'')
         {
             Report("unterminated-char", start, position - start, MessageId.UnterminatedChar);
@@ -117,7 +118,9 @@ internal sealed partial class Lexer
                 Report("unterminated-text", frame.Start - 1, 1, MessageId.UnterminatedText);
             return StringEndToken;
         }
+        var contentStart = position;
         LexTextContent(multiLine);
+        CheckTextDirection(contentStart, MessageId.TextDirectionInText);
         return StringTextToken;
     }
 

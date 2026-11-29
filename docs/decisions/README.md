@@ -48,3 +48,4 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0038](0038-languages.md) | Race speaks English and French | accepted |
 | [0039](0039-product-name-racelang.md) | The product is RaceLang, the language is Race | accepted |
 | [0040](0040-pinned-toolchains.md) | One pinned version for each tool | accepted |
+| [0041](0041-text-direction-characters.md) | No character that changes the text direction in comments and text | accepted |
