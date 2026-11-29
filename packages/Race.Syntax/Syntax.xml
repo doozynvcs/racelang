@@ -163,6 +163,7 @@
     </Node>
 
     <Node Name="GenericParameter">
+        <Comment>`T: Display + Clone`: a type parameter and its optional constraint.</Comment>
         <Field Name="Name" Type="Token" Kinds="IdentifierToken" />
         <Field Name="Constraint" Type="GenericConstraint" Optional="true" />
     </Node>
@@ -241,7 +242,9 @@
 
     <!-- ============================================================================================ types -->
 
-    <Abstract Name="Type" />
+    <Abstract Name="Type">
+        <Comment>A type: built-in, named, array, optional, result, tuple or function.</Comment>
+    </Abstract>
 
     <Node Name="PredefinedType" Base="Type">
         <Comment>A built-in type: `int`, `text`, `u8`...</Comment>
@@ -352,6 +355,7 @@
     </Node>
 
     <Node Name="ReturnStatement" Base="Statement">
+        <Comment>`return value`, or `return` alone.</Comment>
         <Field Name="ReturnKeyword" Type="Token" Kinds="ReturnKeyword" />
         <Field Name="Value" Type="Expression" Optional="true" />
         <Field Name="NewLine" Type="Token" Kinds="NewLineToken" Optional="true" />
@@ -374,6 +378,7 @@
     </Node>
 
     <Node Name="WhileStatement" Base="Statement">
+        <Comment>`while i &lt; 10`, then its block.</Comment>
         <Field Name="WhileKeyword" Type="Token" Kinds="WhileKeyword" />
         <Field Name="Condition" Type="Expression" />
         <Field Name="Body" Type="Block" />
@@ -455,7 +460,9 @@
 
     <!-- ============================================================================================ expressions -->
 
-    <Abstract Name="Expression" />
+    <Abstract Name="Expression">
+        <Comment>An expression: a literal, a name, a call, an operation, a lambda...</Comment>
+    </Abstract>
 
     <Node Name="LiteralExpression" Base="Expression">
         <Comment>`42`, `3.14`, `'a'`, `true`, `false`, `none`</Comment>
@@ -473,7 +480,9 @@
         <Field Name="StringEnd" Type="Token" Kinds="StringEndToken" />
     </Node>
 
-    <Abstract Name="TextContent" />
+    <Abstract Name="TextContent">
+        <Comment>A piece of a text literal: some text, or an interpolation hole.</Comment>
+    </Abstract>
 
     <Node Name="TextPart" Base="TextContent">
         <Comment>Text between holes, escapes and doubled braces as written.</Comment>
@@ -504,6 +513,7 @@
     </Node>
 
     <Node Name="ParenthesizedExpression" Base="Expression">
+        <Comment>`(a + b)`</Comment>
         <Field Name="OpenParen" Type="Token" Kinds="OpenParenToken" />
         <Field Name="Expression" Type="Expression" />
         <Field Name="CloseParen" Type="Token" Kinds="CloseParenToken" />
@@ -531,6 +541,7 @@
     </Node>
 
     <Node Name="MapEntry">
+        <Comment>`"key": value`, an entry of a map literal.</Comment>
         <Field Name="Key" Type="Expression" />
         <Field Name="Colon" Type="Token" Kinds="ColonToken" />
         <Field Name="Value" Type="Expression" />
@@ -543,6 +554,7 @@
     </Node>
 
     <Node Name="ArgumentList">
+        <Comment>`(a, name: b)`: the arguments of a call.</Comment>
         <Field Name="OpenParen" Type="Token" Kinds="OpenParenToken" />
         <Field Name="Arguments" Type="Argument" List="separated" />
         <Field Name="CloseParen" Type="Token" Kinds="CloseParenToken" />
@@ -654,7 +666,9 @@
 
     <!-- ============================================================================================ patterns -->
 
-    <Abstract Name="Pattern" />
+    <Abstract Name="Pattern">
+        <Comment>A pattern of a `match` arm, an `is` test, a `for` loop or a variable (spec section 9).</Comment>
+    </Abstract>
 
     <Node Name="NamePattern" Base="Pattern">
         <Comment>`_`, a new binding (lowercase) or a variant without fields (uppercase).</Comment>

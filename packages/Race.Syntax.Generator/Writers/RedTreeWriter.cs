@@ -31,12 +31,15 @@ internal static class RedTreeWriter
         {
             var field = type.Fields[slot];
             code.AppendLine();
+            code.AppendLine($"    /// <summary>{FieldDoc(field)}</summary>");
             if (type.IsAbstract)
                 code.AppendLine($"    public abstract {PropertyType(field)} {field.Name} {{ get; }}");
             else
             {
                 var modifier = inherited.Contains(field.Name) ? "override " : "";
                 code.AppendLine($"    public {modifier}{PropertyType(field)} {field.Name} => {Accessor(field, slot)};");
+                // The index of the child in the green node, for the code that walks green nodes, such as the formatter.
+                code.AppendLine($"    internal const int {field.Name}Slot = {slot};");
             }
         }
         code.AppendLine("}");
@@ -88,6 +91,7 @@ internal static class RedTreeWriter
             (true, _) => $"GetTokenList({slot})",
             (false, "plain") => $"GetList<{ClassName(field.Type)}>({slot})",
             (false, "separated") => $"GetSeparatedList<{ClassName(field.Type)}>({slot})",
+            // A required child is never null: the green factory of the node takes it as a non-nullable parameter.
             _ => $"GetNode<{ClassName(field.Type)}>({slot}){(field.Optional ? "" : "!")}",
         };
 }

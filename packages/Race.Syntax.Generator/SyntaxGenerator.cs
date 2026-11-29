@@ -24,6 +24,8 @@ public sealed class SyntaxGenerator : IIncrementalGenerator
 
         """;
 
+    /// <summary>Generates the syntax classes again each time the build sees a new Syntax.xml.</summary>
+    /// <param name="context">Where the compiler registers the steps of an incremental generator.</param>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var schemas = context
