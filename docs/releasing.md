@@ -1,4 +1,4 @@
-# Releasing Race
+# Releasing RaceLang
 
 How versions are numbered and how a release is published (decision 0037). Releases are listed on the
 [Releases page](https://github.com/doozynvcs/racelang/releases).

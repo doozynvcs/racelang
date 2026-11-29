@@ -147,6 +147,6 @@ jobs:
         run: >
           gh release create "$TAG" dist/*
           --target "$GITHUB_SHA"
-          --title "Race $VERSION"
+          --title "RaceLang $VERSION"
           --notes-file notes.md
           ${{ needs.version.outputs.prerelease == 'true' && '--prerelease' || '' }}
