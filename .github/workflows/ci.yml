@@ -24,7 +24,7 @@ jobs:
           global-json-file: global.json
 
       # The golden examples that use Python need an interpreter to type-check (pyo3).
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
 
