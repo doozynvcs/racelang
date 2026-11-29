@@ -8,7 +8,7 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 
 | # | Decision | Status |
 |---|----------|--------|
-| [0001](0001-name-race.md) | The language is called Race | amended by 0039 |
+| [0001](0001-name-race.md) | The language is called Race | amended by 0039, 0042 |
 | [0002](0002-indentation-blocks.md) | Indentation blocks, no colon | accepted |
 | [0003](0003-declarations-and-types.md) | `fn`, `let`/`var`, PascalCase types with `<>` | superseded by 0018, 0019 |
 | [0004](0004-comments-hash.md) | `#` comments | superseded by 0017 |
@@ -39,7 +39,7 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0029](0029-racedoc-examples-are-doctests.md) | RaceDoc examples compile to rustdoc doctests | accepted |
 | [0030](0030-roslyn-syntax-trees.md) | Lossless syntax trees in the Roslyn style | amended by 0031 |
 | [0031](0031-syntax-tree-generated-at-build.md) | The syntax tree is generated at build time from Syntax.xml | accepted |
-| [0032](0032-errors-and-docs-in-race-terms.md) | Every error and every documentation reaches the user in Race terms | amended by 0038 |
+| [0032](0032-errors-and-docs-in-race-terms.md) | Every error and every documentation reaches the user in Race terms | amended by 0038, 0042 |
 | [0033](0033-generators.md) | Generators: `yield`, `Iterator<T>` and `Iterable<T>` | accepted |
 | [0034](0034-variables-with-is.md) | Variables: `name is value`, `mut name is value` | accepted |
 | [0035](0035-command-line-libraries.md) | The `race` command: System.CommandLine and Spectre.Console | accepted |
@@ -49,3 +49,4 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0039](0039-product-name-racelang.md) | The product is RaceLang, the language is Race | accepted |
 | [0040](0040-pinned-toolchains.md) | One pinned version for each tool | accepted |
 | [0041](0041-text-direction-characters.md) | No character that changes the text direction in comments and text | accepted |
+| [0042](0042-diagnostic-codes.md) | Diagnostics have stable codes: `RACECCSSEEE` | accepted |

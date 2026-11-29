@@ -18,7 +18,7 @@ internal sealed partial class Parser
                 elements.Add(Eat());
             else if (StartsElement(CurrentKind) && index > start)
             {
-                Report("missing-comma", new TextSpan(PreviousEnd(), 0), MessageId.MissingComma);
+                Report(DiagnosticCatalog.MissingComma, new TextSpan(PreviousEnd(), 0), MessageId.MissingComma);
                 elements.Add(Missing(CommaToken));
             }
             else
@@ -92,24 +92,24 @@ internal sealed partial class Parser
         if (CurrentKind == ColonToken && Peek(1) == NewLineToken)
         {
             // A Python habit: `for n in range(3):`.
-            Report("header-colon", CurrentSpan, MessageId.HeaderColon);
+            Report(DiagnosticCatalog.HeaderColon, CurrentSpan, MessageId.HeaderColon);
             Skip();
         }
         else if (CurrentKind == OpenBraceToken)
         {
-            Report("braces-block", CurrentSpan, MessageId.BracesBlock);
+            Report(DiagnosticCatalog.BracesBlock, CurrentSpan, MessageId.BracesBlock);
             while (CurrentKind is not (NewLineToken or EndOfFileToken))
                 Skip();
         }
         else if (CurrentKind == EqualsToken)
-            Report("equals-in-condition", CurrentSpan, MessageId.EqualsInCondition);
+            Report(DiagnosticCatalog.EqualsInCondition, CurrentSpan, MessageId.EqualsInCondition);
         var newLine = ExpectNewLine();
         // An error on the header line already explains a missing block.
         if (CurrentKind != IndentToken && diagnostics.Count > errors)
             return (newLine, Missing(IndentToken), null, Missing(DedentToken));
         if (CurrentKind != IndentToken)
         {
-            Report("expected-block", new TextSpan(PreviousEnd(), 0), MessageId.ExpectedBlock);
+            Report(DiagnosticCatalog.ExpectedBlock, new TextSpan(PreviousEnd(), 0), MessageId.ExpectedBlock);
             return (newLine, Missing(IndentToken), null, Missing(DedentToken));
         }
         var indent = Eat();
@@ -135,7 +135,7 @@ internal sealed partial class Parser
     {
         if (CurrentKind == IndentToken)
         {
-            Report("unexpected-indentation", SpanOf(index + 1), MessageId.UnexpectedIndentation);
+            Report(DiagnosticCatalog.UnexpectedIndentation, SpanOf(index + 1), MessageId.UnexpectedIndentation);
             Skip();
             strayIndents++;
             return true;

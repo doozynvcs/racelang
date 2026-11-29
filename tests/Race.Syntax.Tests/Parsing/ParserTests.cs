@@ -144,7 +144,7 @@ public sealed class ParserTests
     public void Declaration_habits_of_other_languages(string source, string code, string fix)
     {
         var diagnostic = Assert.Single(Parse($"private fn f\n    {source.Replace("\n", "\n    ")}\n").Diagnostics);
-        Assert.Equal(code, diagnostic.Code);
+        Assert.Equal(code, diagnostic.Slug);
         Assert.Contains(fix, diagnostic.GetMessage());
     }
 
@@ -243,7 +243,7 @@ public sealed class ParserTests
     public void A_bad_character_gives_one_error()
     {
         var diagnostic = Assert.Single(SyntaxTree.Parse("private fn main\n    $ x is 1\n").Diagnostics);
-        Assert.Equal("unexpected-character", diagnostic.Code);
+        Assert.Equal("unexpected-character", diagnostic.Slug);
     }
 
     // A broken file still gives a whole tree, and the declarations after the error are read.
@@ -258,7 +258,7 @@ public sealed class ParserTests
     public void Errors_leave_the_rest_of_the_file_readable(string source, string code)
     {
         var tree = Parse(source);
-        Assert.Equal([code], tree.Diagnostics.Select(diagnostic => diagnostic.Code));
+        Assert.Equal([code], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
         Assert.Contains(tree.Root.Declarations, declaration => declaration is ConstDeclarationSyntax { Name.Text: "Y" });
     }
 
@@ -266,7 +266,7 @@ public sealed class ParserTests
     public void Unexpected_indentation_keeps_the_indented_lines()
     {
         var tree = Parse("private fn f\n    pass\n        pass\n    pass\n");
-        Assert.Equal(["unexpected-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Code));
+        Assert.Equal(["unexpected-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
         var function = (FunctionDeclarationSyntax)tree.Root.Declarations[0];
         Assert.Equal(3, function.Body!.Statements.Count);
     }

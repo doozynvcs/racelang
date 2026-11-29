@@ -7,7 +7,8 @@ Utilisation :
   race <commande> [options]
 
 Commandes :
-  fmt   Formate les fichiers .race dans leur forme canonique (spec 3.5).
+  fmt       Formate les fichiers .race dans leur forme canonique (spec 3.5).
+  explain   Explique un diagnostic : ce qui s'est passé, pourquoi, et comment le corriger.
 
 Options :
   -h, --help       Affiche cette aide : l'utilisation, les commandes et les options.

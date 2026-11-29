@@ -230,4 +230,49 @@ Files are rewritten in place. A file with errors is left unchanged and its error
     <value>error:</value>
     <comment>the mark of a failure where no cross shows</comment>
   </data>
+  <data name="ExplainDescription" xml:space="preserve">
+    <value>Explains a diagnostic: what happened, why, and how to fix it.
+Takes a code, such as RACE0605001, or its name, such as declare-with-is. docs/diagnostics.md lists them all.</value>
+    <comment>The description of race explain: a summary line, then details.</comment>
+  </data>
+  <data name="ExplainCodeArgument" xml:space="preserve">
+    <value>The code or the name of a diagnostic.</value>
+    <comment>The description of the code of race explain.</comment>
+  </data>
+  <data name="ExplainCodeName" xml:space="preserve">
+    <value>code</value>
+    <comment>The name of the code in the usage line.</comment>
+  </data>
+  <data name="UnknownDiagnostic" xml:space="preserve">
+    <value>'{code}' is not a code of Race: docs/diagnostics.md lists them.</value>
+    <comment>race explain with a code that is not one: code.</comment>
+  </data>
+  <data name="SeverityError" xml:space="preserve">
+    <value>error</value>
+    <comment>The severity of a diagnostic, in race explain.</comment>
+  </data>
+  <data name="SeverityWarning" xml:space="preserve">
+    <value>warning</value>
+    <comment>The severity of a diagnostic, in race explain.</comment>
+  </data>
+  <data name="ExplainImplemented" xml:space="preserve">
+    <value>{severity}, reported by race</value>
+    <comment>The status of a diagnostic that race reports: severity.</comment>
+  </data>
+  <data name="ExplainPlanned" xml:space="preserve">
+    <value>{severity}, planned for {phase}: race does not report it yet</value>
+    <comment>The status of a diagnostic of a later phase: severity, phase.</comment>
+  </data>
+  <data name="ExplainRemoved" xml:space="preserve">
+    <value>{severity}, no longer reported since {version}</value>
+    <comment>The status of a diagnostic race no longer reports: severity, version.</comment>
+  </data>
+  <data name="ExplainWrong" xml:space="preserve">
+    <value>Wrong:</value>
+    <comment>The title of the code that gives the diagnostic.</comment>
+  </data>
+  <data name="ExplainRight" xml:space="preserve">
+    <value>Right:</value>
+    <comment>The title of the same code, fixed.</comment>
+  </data>
 </root>

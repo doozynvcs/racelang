@@ -5,7 +5,7 @@ exit 1
 error: 1 file with errors left unchanged, 1 file not formatted, 1 already formatted (<time>)
 Run race fmt to format it.
 --- stderr
-error[declare-with-is]: Race declares a name with `is`, not `=`: write `total: int is ...`. `=` gives a new value to a name declared with `mut`.
+error[RACE0605001]: Race declares a name with `is`, not `=`: write `total: int is ...`. `=` gives a new value to a name declared with `mut`.
  --> <folder>/broken.race:2:16
   |
 2 |     total: int = 0
@@ -18,7 +18,7 @@ exit 1
   formatted      <folder>/messy.race
 error: 1 file with errors left unchanged, formatted 1 file, 1 already formatted (<time>)
 --- stderr
-error[declare-with-is]: Race declares a name with `is`, not `=`: write `total: int is ...`. `=` gives a new value to a name declared with `mut`.
+error[RACE0605001]: Race declares a name with `is`, not `=`: write `total: int is ...`. `=` gives a new value to a name declared with `mut`.
  --> <folder>/broken.race:2:16
   |
 2 |     total: int = 0
@@ -30,7 +30,7 @@ exit 1
 --- stdout
 error: 1 file with errors left unchanged, 2 already formatted (<time>)
 --- stderr
-error[declare-with-is]: Race declares a name with `is`, not `=`: write `total: int is ...`. `=` gives a new value to a name declared with `mut`.
+error[RACE0605001]: Race declares a name with `is`, not `=`: write `total: int is ...`. `=` gives a new value to a name declared with `mut`.
  --> <folder>/broken.race:2:16
   |
 2 |     total: int = 0

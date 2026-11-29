@@ -1,4 +1,4 @@
-erreur[else-without-if] : Ce `else` n'a pas de `if` juste au-dessus : alignez-le sur le `if` auquel il appartient, ou supprimez-le.
+erreur[RACE0604003] : Ce `else` n'a pas de `if` juste au-dessus : alignez-le sur le `if` auquel il appartient, ou supprimez-le.
  --> 18-else-without-if.race:5:5
   |
 5 |     else

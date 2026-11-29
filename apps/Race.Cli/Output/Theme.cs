@@ -1,4 +1,5 @@
 using System.Globalization;
+using Race.Syntax;
 using Spectre.Console;
 
 namespace Race.Cli.Output;
@@ -62,6 +63,16 @@ internal static class Theme
         pieces.Add((template[start..], style));
         console.WriteParts([.. pieces]);
     }
+
+    /// <summary>
+    /// Writes an error of the command line with its code (decision 0042): <c>error[RACE0101001]: message</c>, the
+    /// layout of the diagnostics of the compiler.
+    /// </summary>
+    public static void WriteError(this IAnsiConsole console, DiagnosticDescriptor code, string message) =>
+        console.WriteParts(
+            ($"{Localization.Ui.Text(Localization.UiText.ErrorLabel)}[{code.Code}]", Error),
+            (Localization.Ui.Text(Localization.UiText.LabelSeparator) + message, Strong)
+        );
 
     /// <summary>The mark of a run that succeeded, and of one that failed: a check mark and a cross where they show.</summary>
     public static (string Success, string Failure) Marks(IAnsiConsole console) =>

@@ -1,4 +1,4 @@
-error[header-colon]: A block needs no `:` at the end of its first line: remove it, the indentation starts the block.
+error[RACE0605013]: A block needs no `:` at the end of its first line: remove it, the indentation starts the block.
  --> 02-colon-after-header.race:3:22
   |
 3 |     for n in range(3):

@@ -230,4 +230,49 @@ Les fichiers sont réécrits sur place. Un fichier qui a des erreurs est laissé
     <value>erreur :</value>
     <comment>the mark of a failure where no cross shows</comment>
   </data>
+  <data name="ExplainDescription" xml:space="preserve">
+    <value>Explique un diagnostic : ce qui s'est passé, pourquoi, et comment le corriger.
+Prend un code, comme RACE0605001, ou son nom, comme declare-with-is. docs/diagnostics.md les liste tous.</value>
+    <comment>The description of race explain: a summary line, then details.</comment>
+  </data>
+  <data name="ExplainCodeArgument" xml:space="preserve">
+    <value>Le code ou le nom d'un diagnostic.</value>
+    <comment>The description of the code of race explain.</comment>
+  </data>
+  <data name="ExplainCodeName" xml:space="preserve">
+    <value>code</value>
+    <comment>The name of the code in the usage line.</comment>
+  </data>
+  <data name="UnknownDiagnostic" xml:space="preserve">
+    <value>« {code} » n'est pas un code de Race : docs/diagnostics.md les liste.</value>
+    <comment>race explain with a code that is not one: code.</comment>
+  </data>
+  <data name="SeverityError" xml:space="preserve">
+    <value>erreur</value>
+    <comment>The severity of a diagnostic, in race explain.</comment>
+  </data>
+  <data name="SeverityWarning" xml:space="preserve">
+    <value>avertissement</value>
+    <comment>The severity of a diagnostic, in race explain.</comment>
+  </data>
+  <data name="ExplainImplemented" xml:space="preserve">
+    <value>{severity} ; race le signale</value>
+    <comment>The status of a diagnostic that race reports: severity.</comment>
+  </data>
+  <data name="ExplainPlanned" xml:space="preserve">
+    <value>{severity} ; diagnostic prévu en {phase}, que race ne signale pas encore</value>
+    <comment>The status of a diagnostic of a later phase: severity, phase.</comment>
+  </data>
+  <data name="ExplainRemoved" xml:space="preserve">
+    <value>{severity} ; diagnostic que race ne signale plus depuis {version}</value>
+    <comment>The status of a diagnostic race no longer reports: severity, version.</comment>
+  </data>
+  <data name="ExplainWrong" xml:space="preserve">
+    <value>Faux :</value>
+    <comment>The title of the code that gives the diagnostic.</comment>
+  </data>
+  <data name="ExplainRight" xml:space="preserve">
+    <value>Juste :</value>
+    <comment>The title of the same code, fixed.</comment>
+  </data>
 </root>

@@ -1,4 +1,4 @@
-error[expected-block]: Expected an indented block after this line: indent the lines that belong to it by 4 spaces (write `pass` for an empty block).
+error[RACE0501004]: Expected an indented block after this line: indent the lines that belong to it by 4 spaces (write `pass` for an empty block).
  --> 23-missing-block.race:4:13
   |
 4 |     if n > 2

@@ -23,7 +23,7 @@ internal sealed partial class Lexer
                     _ => MessageId.InvalidOctalNumber,
                 };
                 Report(
-                    "invalid-number",
+                    DiagnosticCatalog.InvalidNumber,
                     start,
                     position - start,
                     message,
@@ -46,7 +46,7 @@ internal sealed partial class Lexer
         {
             position++;
             Report(
-                "float-without-fraction",
+                DiagnosticCatalog.FloatWithoutFraction,
                 start,
                 position - start,
                 MessageId.FloatWithoutFraction,
@@ -65,9 +65,9 @@ internal sealed partial class Lexer
         SkipWord();
         var number = text[start..position];
         if (position > end)
-            Report("number-suffix", start, number.Length, MessageId.NumberSuffix, ("number", number));
+            Report(DiagnosticCatalog.NumberSuffix, start, number.Length, MessageId.NumberSuffix, ("number", number));
         else if (!DecimalNumber().IsMatch(number))
-            Report("invalid-number", start, number.Length, MessageId.InvalidDecimalNumber, ("number", number));
+            Report(DiagnosticCatalog.InvalidNumber, start, number.Length, MessageId.InvalidDecimalNumber, ("number", number));
         return kind;
     }
 

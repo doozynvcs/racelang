@@ -1,0 +1,526 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The French translation of Explanations.resx.
+-->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="category-01" xml:space="preserve">
+    <value>La ligne de commande</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-0101" xml:space="preserve">
+    <value>Commandes, options et arguments</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-0102" xml:space="preserve">
+    <value>Chemins</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-02" xml:space="preserve">
+    <value>Configuration du projet (race.toml, race.lock)</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-03" xml:space="preserve">
+    <value>Fichiers</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-0301" xml:space="preserve">
+    <value>Lecture et écriture</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-04" xml:space="preserve">
+    <value>Structure lexicale</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-0401" xml:space="preserve">
+    <value>Noms</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-0402" xml:space="preserve">
+    <value>Nombres</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-0403" xml:space="preserve">
+    <value>Caractères et texte</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-0404" xml:space="preserve">
+    <value>Caractères qui ne commencent rien</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-05" xml:space="preserve">
+    <value>Indentation et jonction des lignes</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-0501" xml:space="preserve">
+    <value>Indentation</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-0502" xml:space="preserve">
+    <value>Jonction des lignes</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-06" xml:space="preserve">
+    <value>Syntaxe</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-0601" xml:space="preserve">
+    <value>Jetons et séparateurs</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-0602" xml:space="preserve">
+    <value>Expressions</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-0603" xml:space="preserve">
+    <value>Déclarations et types</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-0604" xml:space="preserve">
+    <value>Instructions et motifs</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-0605" xml:space="preserve">
+    <value>Habitudes d'autres langages</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-07" xml:space="preserve">
+    <value>RaceDoc</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-0701" xml:space="preserve">
+    <value>Place des commentaires de documentation</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-0702" xml:space="preserve">
+    <value>Balises</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-0703" xml:space="preserve">
+    <value>Liens</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-0704" xml:space="preserve">
+    <value>Exemples</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-08" xml:space="preserve">
+    <value>Formatage</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-09" xml:space="preserve">
+    <value>Noms, portées, modules et visibilité</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-10" xml:space="preserve">
+    <value>Types et inférence</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-11" xml:space="preserve">
+    <value>Sémantique et flot de contrôle</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-12" xml:space="preserve">
+    <value>Possession et copies</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-1201" xml:space="preserve">
+    <value>Déplacements</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-13" xml:space="preserve">
+    <value>Concurrence</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-14" xml:space="preserve">
+    <value>Style et conventions</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-15" xml:space="preserve">
+    <value>Génération de Rust</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-16" xml:space="preserve">
+    <value>Erreurs de rustc et de cargo</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-17" xml:space="preserve">
+    <value>La toolchain embarquée</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-18" xml:space="preserve">
+    <value>Interopérabilité Python</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-19" xml:space="preserve">
+    <value>Interopérabilité Rust (use rust)</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-20" xml:space="preserve">
+    <value>Interopérabilité Lua, réservée</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-21" xml:space="preserve">
+    <value>Interopérabilité JavaScript avec Bun, réservée</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-22" xml:space="preserve">
+    <value>Paquets et dépendances</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-23" xml:space="preserve">
+    <value>Compilation, empaquetage et publication</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-24" xml:space="preserve">
+    <value>Exécution des programmes Race</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-25" xml:space="preserve">
+    <value>Langues et ressources</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-99" xml:space="preserve">
+    <value>Bugs de race</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-9901" xml:space="preserve">
+    <value>Erreurs internes</value>
+    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+  </data>
+  <data name="unknown-command" xml:space="preserve">
+    <value>Le premier mot après race nomme une commande, et race n'a aucune commande de ce nom. `race --help` liste les commandes ; les autres arrivent dans des phases suivantes (P4).</value>
+    <comment>the explanation of unknown-command: what happened, why, how to fix it</comment>
+  </data>
+  <data name="unknown-option" xml:space="preserve">
+    <value>Un argument qui commence par `-` est une option, et cette commande n'en a aucune de ce nom. `race &lt;commande&gt; --help` liste les options d'une commande.</value>
+    <comment>the explanation of unknown-option: what happened, why, how to fix it</comment>
+  </data>
+  <data name="unknown-language" xml:space="preserve">
+    <value>`--lang` choisit la langue des messages parmi celles que Race parle : `en` et `fr`. Sans elle, race parle la langue du système, ou l'anglais.</value>
+    <comment>the explanation of unknown-language: what happened, why, how to fix it</comment>
+  </data>
+  <data name="invalid-command-line" xml:space="preserve">
+    <value>La ligne de commande ne correspond pas à ce que la commande accepte : une option sans sa valeur, ou trop d'arguments. Le message dit ce qui manque ; `race &lt;commande&gt; --help` montre la forme.</value>
+    <comment>the explanation of invalid-command-line: what happened, why, how to fix it</comment>
+  </data>
+  <data name="unknown-diagnostic" xml:space="preserve">
+    <value>`race explain` prend le code d'un diagnostic, comme `RACE0605001`, ou son nom, comme `declare-with-is`. docs/diagnostics.md liste tous les codes.</value>
+    <comment>the explanation of unknown-diagnostic: what happened, why, how to fix it</comment>
+  </data>
+  <data name="no-such-path" xml:space="preserve">
+    <value>Un chemin de la ligne de commande ne désigne aucun fichier ni dossier. Un chemin relatif part du dossier courant.</value>
+    <comment>the explanation of no-such-path: what happened, why, how to fix it</comment>
+  </data>
+  <data name="not-race-file" xml:space="preserve">
+    <value>Un fichier nommé sur la ligne de commande serait lu, et peut-être réécrit, comme du Race, mais son nom ne finit pas par `.race`. race le refuse plutôt que de modifier un fichier d'un autre langage.</value>
+    <comment>the explanation of not-race-file: what happened, why, how to fix it</comment>
+  </data>
+  <data name="file-access" xml:space="preserve">
+    <value>race n'a pas pu lire ou écrire un fichier : il n'en a peut-être pas le droit, ou un autre programme le tient. Le fichier reste tel quel ; le message donne la raison du système.</value>
+    <comment>the explanation of file-access: what happened, why, how to fix it</comment>
+  </data>
+  <data name="file-not-utf8" xml:space="preserve">
+    <value>Toute source Race est du texte UTF-8. Ce fichier a des octets qui ne sont pas de l'UTF-8 : race le laisse tel quel plutôt que de les remplacer. Enregistrez le fichier en UTF-8 dans votre éditeur.</value>
+    <comment>the explanation of file-not-utf8: what happened, why, how to fix it</comment>
+  </data>
+  <data name="non-ascii-name" xml:space="preserve">
+    <value>Dans Race v0, un nom n'utilise que des lettres ASCII, des chiffres et `_`, parce que le Rust que Race génère doit l'utiliser aussi. Toutes les lettres sont permises dans le texte et les commentaires.</value>
+    <comment>the explanation of non-ascii-name: what happened, why, how to fix it</comment>
+  </data>
+  <data name="invalid-number" xml:space="preserve">
+    <value>Un nombre a les chiffres de sa base, avec `_` seulement entre deux chiffres pour les grouper : `1_000_000`, `0xFF`, `0b1010`, `0o755`.</value>
+    <comment>the explanation of invalid-number: what happened, why, how to fix it</comment>
+  </data>
+  <data name="float-without-fraction" xml:space="preserve">
+    <value>Un nombre à virgule a des chiffres des deux côtés de son point, pour que `1.` ne se lise jamais comme le début d'un appel de méthode. Écrivez `1.0`.</value>
+    <comment>the explanation of float-without-fraction: what happened, why, how to fix it</comment>
+  </data>
+  <data name="number-suffix" xml:space="preserve">
+    <value>Un nombre n'a pas de suffixe de type : son type vient du contexte, ou d'une conversion comme `u8(10)`.</value>
+    <comment>the explanation of number-suffix: what happened, why, how to fix it</comment>
+  </data>
+  <data name="unterminated-char" xml:space="preserve">
+    <value>Un caractère est un seul caractère entre apostrophes : `'a'`. L'apostrophe fermante manque sur sa ligne.</value>
+    <comment>the explanation of unterminated-char: what happened, why, how to fix it</comment>
+  </data>
+  <data name="invalid-char" xml:space="preserve">
+    <value>Un caractère contient exactement un caractère. Pour plusieurs caractères, ou aucun, écrivez un texte entre guillemets.</value>
+    <comment>the explanation of invalid-char: what happened, why, how to fix it</comment>
+  </data>
+  <data name="invalid-escape" xml:space="preserve">
+    <value>Une barre oblique inverse dans un texte commence un échappement : `\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'` ou `\u{20AC}`. Pour écrire la barre elle-même, doublez-la.</value>
+    <comment>the explanation of invalid-escape: what happened, why, how to fix it</comment>
+  </data>
+  <data name="unterminated-text" xml:space="preserve">
+    <value>Un texte se termine par son guillemet fermant sur sa ligne. Pour un texte sur plusieurs lignes, utilisez `"""`.</value>
+    <comment>the explanation of unterminated-text: what happened, why, how to fix it</comment>
+  </data>
+  <data name="multiline-text-opening" xml:space="preserve">
+    <value>Un texte sur plusieurs lignes commence à la ligne qui suit son `"""` ouvrant : rien ne peut suivre `"""` sur sa ligne.</value>
+    <comment>the explanation of multiline-text-opening: what happened, why, how to fix it</comment>
+  </data>
+  <data name="multiline-text-closing" xml:space="preserve">
+    <value>Le `"""` fermant est seul sur sa ligne, parce que son indentation est retirée de chaque ligne du texte.</value>
+    <comment>the explanation of multiline-text-closing: what happened, why, how to fix it</comment>
+  </data>
+  <data name="multiline-text-indentation" xml:space="preserve">
+    <value>L'indentation du `"""` fermant est retirée de chaque ligne du texte : aucune ligne ne peut être moins indentée que lui.</value>
+    <comment>the explanation of multiline-text-indentation: what happened, why, how to fix it</comment>
+  </data>
+  <data name="lone-brace" xml:space="preserve">
+    <value>Dans un texte, `{` ouvre un emplacement et `}` le ferme. Une accolade qui appartient au texte se double : `{{` et `}}`.</value>
+    <comment>the explanation of lone-brace: what happened, why, how to fix it</comment>
+  </data>
+  <data name="unclosed-hole" xml:space="preserve">
+    <value>Un emplacement de texte, `{expression}`, se termine par `}` sur la même ligne. Une accolade qui appartient au texte se double : `{{`.</value>
+    <comment>the explanation of unclosed-hole: what happened, why, how to fix it</comment>
+  </data>
+  <data name="invalid-format-spec" xml:space="preserve">
+    <value>Un format après le `:` d'un emplacement suit Rust : `[[remplissage]alignement][signe][#][0][largeur][.précision][type]`. Le type vient de la valeur : les `f`, `d` et `s` de Python sont inutiles.</value>
+    <comment>the explanation of invalid-format-spec: what happened, why, how to fix it</comment>
+  </data>
+  <data name="unexpected-character" xml:space="preserve">
+    <value>Ce caractère ne commence ni un nom, ni un nombre, ni un opérateur, ni un texte. Race n'a pas de `;`, pas de `\` pour continuer une ligne, et ses commentaires commencent par `//`.</value>
+    <comment>the explanation of unexpected-character: what happened, why, how to fix it</comment>
+  </data>
+  <data name="text-direction" xml:space="preserve">
+    <value>Certains caractères Unicode changent le sens du texte autour d'eux (U+202A à U+202E, U+2066 à U+2069). Dans un commentaire ou un littéral, ils peuvent faire afficher le code dans un autre ordre que celui que le compilateur lit (Trojan Source). Supprimez-les ; un texte qui en a besoin écrit son échappement, comme `\u{202E}`.</value>
+    <comment>the explanation of text-direction: what happened, why, how to fix it</comment>
+  </data>
+  <data name="tab-indentation" xml:space="preserve">
+    <value>Race n'indente qu'avec des espaces, 4 par niveau, pour que tous les éditeurs montrent les mêmes blocs. Remplacez les tabulations de l'indentation par des espaces ; `race fmt` les garde justes ensuite.</value>
+    <comment>the explanation of tab-indentation: what happened, why, how to fix it</comment>
+  </data>
+  <data name="misaligned-dedent" xml:space="preserve">
+    <value>Une ligne qui termine un bloc revient à l'indentation d'un bloc qui l'entoure. Celle-ci s'arrête entre deux niveaux.</value>
+    <comment>the explanation of misaligned-dedent: what happened, why, how to fix it</comment>
+  </data>
+  <data name="unexpected-indentation" xml:space="preserve">
+    <value>Une ligne n'est plus indentée que pour ouvrir le bloc de la ligne du dessus, comme un `if` ou un `fn`. Ici, la ligne du dessus n'ouvre aucun bloc.</value>
+    <comment>the explanation of unexpected-indentation: what happened, why, how to fix it</comment>
+  </data>
+  <data name="expected-block" xml:space="preserve">
+    <value>Une ligne comme `if`, `for` ou `fn` est suivie de son bloc, indenté d'un niveau de plus. Un bloc vide contient `pass`.</value>
+    <comment>the explanation of expected-block: what happened, why, how to fix it</comment>
+  </data>
+  <data name="continuation-indentation" xml:space="preserve">
+    <value>Une ligne qui commence par `.`, `|&gt;`, `||&gt;` ou `|*&gt;` continue la ligne du dessus, et elle est plus indentée qu'elle pour que le lecteur voie qu'elle en fait partie.</value>
+    <comment>the explanation of continuation-indentation: what happened, why, how to fix it</comment>
+  </data>
+  <data name="unclosed-bracket" xml:space="preserve">
+    <value>Une `(`, `[` ou `{` se ferme avant que l'instruction suivante commence. Race la ferme à cet endroit pour continuer, et désigne le crochet resté ouvert.</value>
+    <comment>the explanation of unclosed-bracket: what happened, why, how to fix it</comment>
+  </data>
+  <data name="expected-token" xml:space="preserve">
+    <value>La grammaire attend ici un mot ou un symbole précis, que le message nomme. Ajoutez-le, ou vérifiez la ligne du dessus.</value>
+    <comment>the explanation of expected-token: what happened, why, how to fix it</comment>
+  </data>
+  <data name="unexpected-token" xml:space="preserve">
+    <value>L'instruction est complète, et autre chose la suit sur la ligne. Race a une instruction par ligne.</value>
+    <comment>the explanation of unexpected-token: what happened, why, how to fix it</comment>
+  </data>
+  <data name="missing-comma" xml:space="preserve">
+    <value>Deux éléments d'une liste, d'arguments ou de paramètres se suivent sans la `,` qui les sépare.</value>
+    <comment>the explanation of missing-comma: what happened, why, how to fix it</comment>
+  </data>
+  <data name="expected-expression" xml:space="preserve">
+    <value>Une valeur est attendue ici : un littéral, un nom, un appel, une opération. Le message dit ce qui a été trouvé à la place.</value>
+    <comment>the explanation of expected-expression: what happened, why, how to fix it</comment>
+  </data>
+  <data name="conditional-without-then" xml:space="preserve">
+    <value>Une valeur conditionnelle s'écrit `if condition then a else b`. Un `if` qui ouvre un bloc est une instruction à part entière.</value>
+    <comment>the explanation of conditional-without-then: what happened, why, how to fix it</comment>
+  </data>
+  <data name="conditional-without-else" xml:space="preserve">
+    <value>Une valeur conditionnelle a ses deux branches : une valeur pour chaque cas. Ajoutez `else` et la valeur à utiliser quand la condition est fausse.</value>
+    <comment>the explanation of conditional-without-else: what happened, why, how to fix it</comment>
+  </data>
+  <data name="chained-comparison" xml:space="preserve">
+    <value>Race n'enchaîne pas les comparaisons : `0 &lt;= x &lt; 10` comparerait un `bool` à `10`. Reliez deux comparaisons par `and`.</value>
+    <comment>the explanation of chained-comparison: what happened, why, how to fix it</comment>
+  </data>
+  <data name="expected-declaration" xml:space="preserve">
+    <value>Un fichier contient des lignes `module` et `use`, puis des déclarations : fonctions, types, constantes. Les instructions vont dans une fonction.</value>
+    <comment>the explanation of expected-declaration: what happened, why, how to fix it</comment>
+  </data>
+  <data name="missing-visibility" xml:space="preserve">
+    <value>Chaque déclaration dit qui peut l'utiliser, `private`, `internal` ou `public`, parce que Race n'a pas de visibilité par défaut : le choix est fait, jamais supposé.</value>
+    <comment>the explanation of missing-visibility: what happened, why, how to fix it</comment>
+  </data>
+  <data name="code-outside-function" xml:space="preserve">
+    <value>Les instructions s'exécutent dans une fonction. Un programme commence par `private fn main`, qui contient les instructions à exécuter.</value>
+    <comment>the explanation of code-outside-function: what happened, why, how to fix it</comment>
+  </data>
+  <data name="expected-type" xml:space="preserve">
+    <value>Un type est attendu ici, après un `:` ou dans une signature : `int`, `text`, `Product`, `int[]`, `text?`.</value>
+    <comment>the explanation of expected-type: what happened, why, how to fix it</comment>
+  </data>
+  <data name="reserved-word" xml:space="preserve">
+    <value>`async`, `await`, `partial`, `spawn` et `unsafe` sont réservés à des versions futures de Race, pour qu'un programme écrit aujourd'hui fonctionne encore alors. Choisissez un autre nom.</value>
+    <comment>the explanation of reserved-word: what happened, why, how to fix it</comment>
+  </data>
+  <data name="expected-pattern" xml:space="preserve">
+    <value>Un motif est attendu ici : une valeur, un nom, `_`, une variante comme `Done(id)`, ou `some v`.</value>
+    <comment>the explanation of expected-pattern: what happened, why, how to fix it</comment>
+  </data>
+  <data name="expected-arrow" xml:space="preserve">
+    <value>Un bras de `match` est un motif, puis `=&gt;` et ce qu'il faut faire sur la même ligne, ou un bloc en dessous.</value>
+    <comment>the explanation of expected-arrow: what happened, why, how to fix it</comment>
+  </data>
+  <data name="else-without-if" xml:space="preserve">
+    <value>Un `else` continue le `if` juste au-dessus de lui, à la même indentation. Alignez-le sur son `if`, ou supprimez-le.</value>
+    <comment>the explanation of else-without-if: what happened, why, how to fix it</comment>
+  </data>
+  <data name="declare-with-is" xml:space="preserve">
+    <value>Race déclare un nom avec `is` et change la valeur d'un nom `mut` avec `=` : une déclaration et une modification ne se ressemblent jamais.</value>
+    <comment>the explanation of declare-with-is: what happened, why, how to fix it</comment>
+  </data>
+  <data name="let-and-var" xml:space="preserve">
+    <value>Race déclare un nom sans mot-clé : `total is 0`, ou `mut total is 0` pour un nom dont la valeur change.</value>
+    <comment>the explanation of let-and-var: what happened, why, how to fix it</comment>
+  </data>
+  <data name="no-def" xml:space="preserve">
+    <value>Race déclare un nom avec `nom is valeur` ; le `def nom as valeur` d'anciens documents n'existe plus.</value>
+    <comment>the explanation of no-def: what happened, why, how to fix it</comment>
+  </data>
+  <data name="python-def" xml:space="preserve">
+    <value>Race déclare une fonction avec `fn`, sa visibilité et le type de chaque paramètre, sans `:` en fin de ligne.</value>
+    <comment>the explanation of python-def: what happened, why, how to fix it</comment>
+  </data>
+  <data name="python-import" xml:space="preserve">
+    <value>Race importe avec `use` : `use python pandas as pd` pour un paquet Python, `use std:math` pour la bibliothèque standard.</value>
+    <comment>the explanation of python-import: what happened, why, how to fix it</comment>
+  </data>
+  <data name="python-lambda" xml:space="preserve">
+    <value>Une valeur de fonction s'écrit `x =&gt; expression`, sans `lambda`, et `(a, b) =&gt; a + b` pour plusieurs paramètres.</value>
+    <comment>the explanation of python-lambda: what happened, why, how to fix it</comment>
+  </data>
+  <data name="f-string" xml:space="preserve">
+    <value>Tout texte est interpolé en Race : `"Total: {total}"` n'a pas besoin de `f` avant son guillemet.</value>
+    <comment>the explanation of f-string: what happened, why, how to fix it</comment>
+  </data>
+  <data name="elif" xml:space="preserve">
+    <value>Race écrit `else if`, pas `elif`.</value>
+    <comment>the explanation of elif: what happened, why, how to fix it</comment>
+  </data>
+  <data name="use-and" xml:space="preserve">
+    <value>Race écrit les opérateurs logiques en mots : `and`, pas `&amp;&amp;`.</value>
+    <comment>the explanation of use-and: what happened, why, how to fix it</comment>
+  </data>
+  <data name="use-or" xml:space="preserve">
+    <value>Race écrit les opérateurs logiques en mots : `or`, pas `||`.</value>
+    <comment>the explanation of use-or: what happened, why, how to fix it</comment>
+  </data>
+  <data name="use-not" xml:space="preserve">
+    <value>Race écrit les opérateurs logiques en mots : `not x`, pas `!x`.</value>
+    <comment>the explanation of use-not: what happened, why, how to fix it</comment>
+  </data>
+  <data name="named-argument-equals" xml:space="preserve">
+    <value>Un argument nommé s'écrit avec `:`, `port: 9000`, comme un champ ; `=` ne fait que changer une variable.</value>
+    <comment>the explanation of named-argument-equals: what happened, why, how to fix it</comment>
+  </data>
+  <data name="header-colon" xml:space="preserve">
+    <value>Un bloc commence par son indentation : la première ligne d'un `if`, d'un `for` ou d'un `fn` n'a pas besoin de `:` à la fin.</value>
+    <comment>the explanation of header-colon: what happened, why, how to fix it</comment>
+  </data>
+  <data name="braces-block" xml:space="preserve">
+    <value>Race marque les blocs par l'indentation, pas par des accolades : supprimez `{` et `}`, et indentez les lignes du bloc de 4 espaces.</value>
+    <comment>the explanation of braces-block: what happened, why, how to fix it</comment>
+  </data>
+  <data name="equals-in-condition" xml:space="preserve">
+    <value>`=` change la valeur d'une variable, dans une instruction à part. Pour comparer deux valeurs, écrivez `==`.</value>
+    <comment>the explanation of equals-in-condition: what happened, why, how to fix it</comment>
+  </data>
+  <data name="inheritance" xml:space="preserve">
+    <value>Race n'a pas d'héritage : les types partagent un comportement par des interfaces, `implements`, et partagent des données en contenant des valeurs d'autres types.</value>
+    <comment>the explanation of inheritance: what happened, why, how to fix it</comment>
+  </data>
+  <data name="missing-doc" xml:space="preserve">
+    <value>Un élément ou un membre `public` n'a pas de commentaire de documentation (racedoc.md, section 6).</value>
+    <comment>the explanation of missing-doc: what happened, why, how to fix it</comment>
+  </data>
+  <data name="misplaced-doc" xml:space="preserve">
+    <value>Un commentaire de documentation ne documente rien, ou `@example setup` est hors du commentaire de module.</value>
+    <comment>the explanation of misplaced-doc: what happened, why, how to fix it</comment>
+  </data>
+  <data name="empty-summary" xml:space="preserve">
+    <value>Un commentaire de documentation commence par une balise, sans sa phrase de résumé.</value>
+    <comment>the explanation of empty-summary: what happened, why, how to fix it</comment>
+  </data>
+  <data name="missing-param-doc" xml:space="preserve">
+    <value>Une fonction ou une variante documentée ne documente pas chaque paramètre ou champ.</value>
+    <comment>the explanation of missing-param-doc: what happened, why, how to fix it</comment>
+  </data>
+  <data name="unknown-param" xml:space="preserve">
+    <value>`@param` nomme un paramètre ou un champ qui n'existe pas.</value>
+    <comment>the explanation of unknown-param: what happened, why, how to fix it</comment>
+  </data>
+  <data name="duplicate-tag" xml:space="preserve">
+    <value>Le même `@param` ou `@fails` apparaît deux fois, ou `@returns` deux fois.</value>
+    <comment>the explanation of duplicate-tag: what happened, why, how to fix it</comment>
+  </data>
+  <data name="tag-order" xml:space="preserve">
+    <value>Les balises ne suivent pas l'ordre de racedoc.md, section 2, ou `@param` pas l'ordre de la signature.</value>
+    <comment>the explanation of tag-order: what happened, why, how to fix it</comment>
+  </data>
+  <data name="returns-without-result" xml:space="preserve">
+    <value>`@returns` documente une fonction qui n'a pas de résultat.</value>
+    <comment>the explanation of returns-without-result: what happened, why, how to fix it</comment>
+  </data>
+  <data name="unknown-fails" xml:space="preserve">
+    <value>`@fails` nomme une variante qui n'est pas dans le type d'erreur de la fonction.</value>
+    <comment>the explanation of unknown-fails: what happened, why, how to fix it</comment>
+  </data>
+  <data name="missing-fails-doc" xml:space="preserve">
+    <value>Une fonction `public` documentée peut échouer avec une variante qui n'a pas de `@fails`.</value>
+    <comment>the explanation of missing-fails-doc: what happened, why, how to fix it</comment>
+  </data>
+  <data name="deprecated-use" xml:space="preserve">
+    <value>Du code utilise un élément marqué `@deprecated`.</value>
+    <comment>the explanation of deprecated-use: what happened, why, how to fix it</comment>
+  </data>
+  <data name="broken-doc-link" xml:space="preserve">
+    <value>Un lien d'un commentaire de documentation nomme un symbole qui n'existe pas.</value>
+    <comment>the explanation of broken-doc-link: what happened, why, how to fix it</comment>
+  </data>
+  <data name="example-without-code" xml:space="preserve">
+    <value>`@example` n'est pas suivi d'un bloc de code, ou un bloc `output` n'a pas d'exemple.</value>
+    <comment>the explanation of example-without-code: what happened, why, how to fix it</comment>
+  </data>
+  <data name="example-uses-non-public" xml:space="preserve">
+    <value>Un exemple utilise un élément `internal` ou `private`, qu'un doctest ne voit pas.</value>
+    <comment>the explanation of example-uses-non-public: what happened, why, how to fix it</comment>
+  </data>
+  <data name="example-without-library" xml:space="preserve">
+    <value>Un exemple est dans un fichier sans élément `public` : il ne peut pas devenir un doctest.</value>
+    <comment>the explanation of example-without-library: what happened, why, how to fix it</comment>
+  </data>
+  <data name="unknown-example-option" xml:space="preserve">
+    <value>Une option de `@example` n'est pas celle de racedoc.md, section 4.2, ou nomme un diagnostic qui n'existe pas.</value>
+    <comment>the explanation of unknown-example-option: what happened, why, how to fix it</comment>
+  </data>
+  <data name="bad-without-good" xml:space="preserve">
+    <value>Un exemple `bad` n'est pas suivi d'un exemple `good`.</value>
+    <comment>the explanation of bad-without-good: what happened, why, how to fix it</comment>
+  </data>
+  <data name="use-after-move" xml:space="preserve">
+    <value>Un objet de classe est utilisé après être passé à un autre propriétaire (spec 12.2) ; `.copy()` en garde une copie.</value>
+    <comment>the explanation of use-after-move: what happened, why, how to fix it</comment>
+  </data>
+  <data name="internal-error" xml:space="preserve">
+    <value>race s'est arrêté sur une exception : c'est un bug de race, jamais de votre code. Signalez-le sur &lt;https://github.com/doozynvcs/racelang/issues&gt; avec la commande et le message.</value>
+    <comment>the explanation of internal-error: what happened, why, how to fix it</comment>
+  </data>
+</root>

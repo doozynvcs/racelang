@@ -1,4 +1,4 @@
-error[misaligned-dedent]: This line does not line up with any enclosing block: give it the indentation of the block it belongs to.
+error[RACE0501002]: This line does not line up with any enclosing block: give it the indentation of the block it belongs to.
  --> 24-misaligned-line.race:5:7
   |
 5 |       print("done")

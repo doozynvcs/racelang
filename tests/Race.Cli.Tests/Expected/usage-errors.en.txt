@@ -8,7 +8,8 @@ Usage:
   race <command> [options]
 
 Commands:
-  fmt   Formats .race files in their canonical layout (spec 3.5).
+  fmt       Formats .race files in their canonical layout (spec 3.5).
+  explain   Explains a diagnostic: what happened, why, and how to fix it.
 
 Options:
   -h, --help       Show this help: the usage, the commands and the options.
@@ -27,27 +28,34 @@ $ race build
 exit 2
 --- stdout
 --- stderr
-error: 'build' is not a race command.
+error[RACE0101001]: 'build' is not a race command.
 Run race --help to see what it accepts.
 
 $ race fmt --fix
 exit 2
 --- stdout
 --- stderr
-error: Unknown option '--fix'.
+error[RACE0101002]: Unknown option '--fix'.
 Run race fmt --help to see what it accepts.
 
 $ race fmt missing.race
 exit 2
 --- stdout
 --- stderr
-error: missing.race: no such file or folder.
+error[RACE0102001]: missing.race: no such file or folder.
 Run race fmt --help to see what it accepts.
 
 $ race --lang de
 exit 2
 --- stdout
 --- stderr
-error: 'de' is not a language of Race: choose en, fr.
+error[RACE0101003]: 'de' is not a language of Race: choose en, fr.
 Run race --help to see what it accepts.
+
+$ race fmt --lang
+exit 2
+--- stdout
+--- stderr
+error[RACE0101004]: Required argument missing for option: '--lang'.
+Run race fmt --help to see what it accepts.
 

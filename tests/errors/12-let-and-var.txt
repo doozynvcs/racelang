@@ -1,10 +1,10 @@
-error[let-and-var]: Race declares a name without `let`: write `mut count is ...`.
+error[RACE0605002]: Race declares a name without `let`: write `mut count is ...`.
  --> 12-let-and-var.race:3:5
   |
 3 |     let mut count = 0
   |     ^^^
 
-error[let-and-var]: Race declares a name without `var`: write `step is ...`, or `mut step is ...` for a name whose value changes.
+error[RACE0605002]: Race declares a name without `var`: write `step is ...`, or `mut step is ...` for a name whose value changes.
  --> 12-let-and-var.race:4:5
   |
 4 |     var step = 2

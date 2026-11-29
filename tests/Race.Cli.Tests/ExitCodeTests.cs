@@ -15,7 +15,7 @@ public sealed class ExitCodeTests : RaceRunner
         var error = new StringWriter();
         var code = RaceApp.Run(["fmt", file], Terminal.ForWriters(new BrokenWriter(), error));
         Assert.Equal(ExitCode.InternalError, code);
-        Assert.Contains("error: race stopped on an internal error.", error.ToString());
+        Assert.Contains("error[RACE9901001]: race stopped on an internal error.", error.ToString());
         Assert.Contains(RaceApp.IssuesUrl, error.ToString());
         Assert.Contains("InvalidOperationException: the output is broken", error.ToString());
     }
@@ -30,7 +30,7 @@ public sealed class ExitCodeTests : RaceRunner
         {
             var (code, output, error) = Race("fmt", file);
             Assert.Equal(ExitCode.Failure, code);
-            Assert.StartsWith($"error: cannot format {file}: ", error);
+            Assert.StartsWith($"error[RACE0301001]: cannot format {file}: ", error);
             Assert.Contains("1 file could not be read or written", output);
         }
         Assert.Equal(source, File.ReadAllText(file));

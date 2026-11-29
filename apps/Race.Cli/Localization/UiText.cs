@@ -161,4 +161,37 @@ internal enum UiText
 
     /// <summary>The mark of a failure where no cross shows.</summary>
     MarkFailure,
+
+    /// <summary>The description of race explain: a summary line, then details.</summary>
+    ExplainDescription,
+
+    /// <summary>The description of the code of race explain.</summary>
+    ExplainCodeArgument,
+
+    /// <summary>The name of the code in the usage line.</summary>
+    ExplainCodeName,
+
+    /// <summary>race explain with a code that is not one: code.</summary>
+    UnknownDiagnostic,
+
+    /// <summary>The severity of a diagnostic, in race explain.</summary>
+    SeverityError,
+
+    /// <summary>The severity of a diagnostic, in race explain.</summary>
+    SeverityWarning,
+
+    /// <summary>The status of a diagnostic that race reports: severity.</summary>
+    ExplainImplemented,
+
+    /// <summary>The status of a diagnostic of a later phase: severity, phase.</summary>
+    ExplainPlanned,
+
+    /// <summary>The status of a diagnostic race no longer reports: severity, version.</summary>
+    ExplainRemoved,
+
+    /// <summary>The title of the code that gives the diagnostic.</summary>
+    ExplainWrong,
+
+    /// <summary>The title of the same code, fixed.</summary>
+    ExplainRight,
 }

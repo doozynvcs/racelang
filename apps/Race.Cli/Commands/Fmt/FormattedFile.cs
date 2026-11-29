@@ -12,5 +12,5 @@ internal sealed record FormattedFile(
     string Text,
     FileOutcome Outcome,
     ImmutableArray<Diagnostic> Diagnostics,
-    string? Failure = null
+    (DiagnosticDescriptor Code, string Reason)? Failure = null
 );

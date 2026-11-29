@@ -18,7 +18,7 @@ public sealed class LayoutTests
 
     static SyntaxKind[] Kinds(string source) => [.. Apply(source).Tokens.Select(token => token.Kind)];
 
-    static string[] Codes(string source) => [.. Apply(source).Diagnostics.Select(diagnostic => diagnostic.Code)];
+    static string[] Codes(string source) => [.. Apply(source).Diagnostics.Select(diagnostic => diagnostic.Slug)];
 
     [Fact]
     public void The_token_stream_of_spec_3_3() =>

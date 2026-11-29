@@ -22,7 +22,7 @@ internal sealed partial class Parser
             case IdentifierToken when Current.Text is "let" or "var" && Peek(1) is IdentifierToken or MutKeyword:
                 return ParseVariable(head =>
                     (
-                        "let-and-var",
+                        DiagnosticCatalog.LetAndVar,
                         head.StartsWith("mut ", StringComparison.Ordinal) ? MessageId.LetOrVarMut : MessageId.LetOrVar
                     )
                 );
@@ -35,10 +35,10 @@ internal sealed partial class Parser
                 return incomplete;
             }
             case IdentifierToken when Current.Text == "def" && Peek(1) is IdentifierToken or MutKeyword or OpenParenToken:
-                return ParseVariable(_ => ("no-def", MessageId.NoDef));
+                return ParseVariable(_ => (DiagnosticCatalog.NoDef, MessageId.NoDef));
             case ElseKeyword:
             {
-                Report("else-without-if", CurrentSpan, MessageId.ElseWithoutIf);
+                Report(DiagnosticCatalog.ElseWithoutIf, CurrentSpan, MessageId.ElseWithoutIf);
                 var incomplete = GreenFactory.IncompleteStatement(SkipRestOfLine());
                 SkipBlock();
                 return incomplete;
@@ -112,7 +112,7 @@ internal sealed partial class Parser
 
     // `name is value`, `mut total: float is 0.0`, `(low, high) is bounds`. After a habit of another language (`let`,
     // `var`, `def`), the habit's word is skipped, then reported with the declaration it stands for: `mut count`.
-    GreenNode ParseVariable(Func<string, (string Code, MessageId Message)>? habit = null)
+    GreenNode ParseVariable(Func<string, (DiagnosticDescriptor Code, MessageId Message)>? habit = null)
     {
         var (habitSpan, habitWord) = (CurrentSpan, Current.Text);
         if (habit is not null)
@@ -121,7 +121,7 @@ internal sealed partial class Parser
         var binding = ParseSinglePattern();
         var type = ParseTypeAnnotationIfAny();
         var head = (modifier is null ? "" : modifier.Text + " ") + Text(binding) + (type is null ? "" : Text(type));
-        if (habit?.Invoke(head) is (string code, MessageId message))
+        if (habit?.Invoke(head) is (DiagnosticDescriptor code, MessageId message))
             Report(code, habitSpan, message, ("word", habitWord), ("head", head));
 
         GreenToken isKeyword;
@@ -130,7 +130,7 @@ internal sealed partial class Parser
             // Python and JavaScript habits, `total = 0`, and Race before its first release, `total as 0`.
             if (habit is null)
                 Report(
-                    "declare-with-is",
+                    DiagnosticCatalog.DeclareWithIs,
                     CurrentSpan,
                     CurrentKind == EqualsToken ? MessageId.DeclareWithEquals : MessageId.DeclareWithAs,
                     ("head", head)
@@ -154,7 +154,7 @@ internal sealed partial class Parser
         {
             if (CurrentKind == IdentifierToken)
             {
-                Report("elif", CurrentSpan, MessageId.Elif);
+                Report(DiagnosticCatalog.Elif, CurrentSpan, MessageId.Elif);
                 Skip();
                 clauses.Add(GreenFactory.ElseClause(Missing(ElseKeyword), Missing(IfKeyword), ParseExpression(), ParseBlock()));
                 continue;
@@ -219,7 +219,7 @@ internal sealed partial class Parser
         var guard = CurrentKind == IfKeyword ? GreenFactory.MatchGuard(Eat(), ParseOr()) : null;
         if (CurrentKind == NewLineToken || CurrentKind == ColonToken && Peek(1) == NewLineToken)
             return GreenFactory.MatchArm(pattern, guard, null, null, ParseBlock());
-        var arrow = Expect(FatArrowToken, "expected-arrow", MessageId.ExpectedArrow);
+        var arrow = Expect(FatArrowToken, DiagnosticCatalog.ExpectedArrow, MessageId.ExpectedArrow);
         // After `=>`: return, break, continue, pass, an assignment or an expression (an `if` there is a conditional).
         var body = CurrentKind is ReturnKeyword or BreakKeyword or ContinueKeyword or PassKeyword
             ? ParseStatement()

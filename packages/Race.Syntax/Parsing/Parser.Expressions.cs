@@ -11,7 +11,7 @@ internal sealed partial class Parser
         // A Python habit: `lambda w: w.length`.
         if (Current is { Kind: IdentifierToken, Text: "lambda" } && Peek(1) == IdentifierToken && Peek(2) == ColonToken)
         {
-            Report("python-lambda", CurrentSpan, MessageId.PythonLambda, ("parameter", TokenAt(index + 1).Text));
+            Report(DiagnosticCatalog.PythonLambda, CurrentSpan, MessageId.PythonLambda, ("parameter", TokenAt(index + 1).Text));
             Skip();
             var parameter = Eat();
             Skip();
@@ -36,7 +36,7 @@ internal sealed partial class Parser
         var condition = ParseExpression();
         if (CurrentKind != ThenKeyword)
         {
-            Report("conditional-without-then", new TextSpan(PreviousEnd(), 0), MessageId.ConditionalWithoutThen);
+            Report(DiagnosticCatalog.ConditionalWithoutThen, new TextSpan(PreviousEnd(), 0), MessageId.ConditionalWithoutThen);
             if (CurrentKind == NewLineToken)
                 return GreenFactory.ConditionalExpression(
                     ifKeyword,
@@ -52,7 +52,7 @@ internal sealed partial class Parser
         elseEndsExpression = true;
         var whenTrue = ParseExpression();
         elseEndsExpression = outer;
-        var elseKeyword = Expect(ElseKeyword, "conditional-without-else", MessageId.ConditionalWithoutElse);
+        var elseKeyword = Expect(ElseKeyword, DiagnosticCatalog.ConditionalWithoutElse, MessageId.ConditionalWithoutElse);
         // Without its `else`, the conditional has no second value either: nothing more to report.
         var whenFalse = elseKeyword.Text.Length > 0 ? ParseExpression() : GreenFactory.NameExpression(Missing(IdentifierToken));
         return GreenFactory.ConditionalExpression(ifKeyword, condition, then, whenTrue, elseKeyword, whenFalse);
@@ -75,7 +75,7 @@ internal sealed partial class Parser
             {
                 var (wordText, symbolText) = (SyntaxFacts.GetText(word), SyntaxFacts.GetText(symbol));
                 Report(
-                    word == AndKeyword ? "use-and" : "use-or",
+                    word == AndKeyword ? DiagnosticCatalog.UseAnd : DiagnosticCatalog.UseOr,
                     new TextSpan(CurrentSpan.Start, 2),
                     MessageId.UseWordOperator,
                     // `and` and `or` are keywords: they have a text.
@@ -96,7 +96,7 @@ internal sealed partial class Parser
     {
         if (CurrentKind == BangToken)
         {
-            Report("use-not", CurrentSpan, MessageId.UseNot);
+            Report(DiagnosticCatalog.UseNot, CurrentSpan, MessageId.UseNot);
             Skip();
             return GreenFactory.UnaryExpression(Missing(NotKeyword), ParseNot());
         }
@@ -123,7 +123,7 @@ internal sealed partial class Parser
         var second = Eat();
         var last = ParseFallback();
         Report(
-            "chained-comparison",
+            DiagnosticCatalog.ChainedComparison,
             span,
             MessageId.ChainedComparison,
             ("left", Text(left)),
@@ -276,7 +276,7 @@ internal sealed partial class Parser
         if (CurrentKind == ColonToken)
             return GreenFactory.Argument(name, Eat(), ParseExpression());
         // A Python habit: `height=3.0`.
-        Report("named-argument-equals", CurrentSpan, MessageId.NamedArgumentEquals, ("name", name.Text));
+        Report(DiagnosticCatalog.NamedArgumentEquals, CurrentSpan, MessageId.NamedArgumentEquals, ("name", name.Text));
         Skip();
         return GreenFactory.Argument(name, Missing(ColonToken), ParseExpression());
     }
@@ -286,7 +286,7 @@ internal sealed partial class Parser
         // A Python habit: f-strings.
         if (Current is { Kind: IdentifierToken, Text: "f" } && Peek(1) == StringStartToken && AtAdjacent())
         {
-            Report("f-string", CurrentSpan, MessageId.FString);
+            Report(DiagnosticCatalog.FString, CurrentSpan, MessageId.FString);
             Skip();
             return ParseText();
         }
@@ -311,7 +311,12 @@ internal sealed partial class Parser
             case AsyncKeyword or AwaitKeyword or PartialKeyword or SpawnKeyword or UnsafeKeyword:
                 return GreenFactory.NameExpression(ExpectName());
             default:
-                Report("expected-expression", CurrentSpan, MessageId.ExpectedExpression, Describe("found", Current));
+                Report(
+                    DiagnosticCatalog.ExpectedExpression,
+                    CurrentSpan,
+                    MessageId.ExpectedExpression,
+                    Describe("found", Current)
+                );
                 return GreenFactory.NameExpression(Missing(IdentifierToken));
         }
     }
@@ -360,7 +365,7 @@ internal sealed partial class Parser
         var expression = InBrackets(ParseExpression);
         if (CurrentKind is not (ColonToken or CloseBraceToken))
         {
-            Report("unexpected-token", CurrentSpan, MessageId.HoleShouldEnd, Describe("found", Current));
+            Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.HoleShouldEnd, Describe("found", Current));
             while (CurrentKind is not (ColonToken or CloseBraceToken or StringEndToken or EndOfFileToken))
                 Skip();
         }

@@ -162,7 +162,7 @@ internal sealed partial class Lexer
         var word = text[start..position];
         if (Ascii.IsValid(word))
             return SyntaxFacts.GetKeywordKind(word);
-        Report("non-ascii-name", start, word.Length, MessageId.NonAsciiName, ("word", word));
+        Report(DiagnosticCatalog.NonAsciiName, start, word.Length, MessageId.NonAsciiName, ("word", word));
         return IdentifierToken;
     }
 
@@ -181,11 +181,16 @@ internal sealed partial class Lexer
             if (!SyntaxFacts.IsTextDirectionCharacter(text[i]))
                 continue;
             var code = ((int)text[i]).ToString("X4", CultureInfo.InvariantCulture);
-            Report("text-direction", i, 1, message, ("character", $"U+{code}"), ("escape", $"\\u{{{code}}}"));
+            Report(DiagnosticCatalog.TextDirection, i, 1, message, ("character", $"U+{code}"), ("escape", $"\\u{{{code}}}"));
             return;
         }
     }
 
-    void Report(string code, int start, int length, MessageId message, params ReadOnlySpan<MessageArgument> arguments) =>
-        diagnostics.Add(new Diagnostic(code, message, [.. arguments], new TextSpan(start, length)));
+    void Report(
+        DiagnosticDescriptor code,
+        int start,
+        int length,
+        MessageId message,
+        params ReadOnlySpan<MessageArgument> arguments
+    ) => diagnostics.Add(new Diagnostic(code, message, [.. arguments], new TextSpan(start, length)));
 }

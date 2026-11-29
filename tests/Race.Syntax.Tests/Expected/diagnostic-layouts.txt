@@ -1,47 +1,47 @@
 === CRLF line endings
-error[declare-with-is]: Race declares a name with `is`, not `=`: write `x: int is ...`. `=` gives a new value to a name declared with `mut`.
+error[RACE0605001]: Race declares a name with `is`, not `=`: write `x: int is ...`. `=` gives a new value to a name declared with `mut`.
  --> main.race:2:12
   |
 2 |     x: int = 1
   |            ^
 
 === a tab in the indentation
-error[tab-indentation]: This line is indented with a tab: Race indents with spaces only, 4 per level.
+error[RACE0501001]: This line is indented with a tab: Race indents with spaces only, 4 per level.
  --> main.race:2:1
   |
 2 |  pass
   | ^
 
 === an error at the end of the file
-error[unclosed-bracket]: This `(` is never closed: add `)` at the end of the expression.
+error[RACE0502002]: This `(` is never closed: add `)` at the end of the expression.
  --> main.race:2:10
   |
 2 |     print(1
   |          ^
 
 === a declaration cut short
-error[expected-token]: Expected a name, found the end of the line.
+error[RACE0601001]: Expected a name, found the end of the line.
  --> main.race:1:11
   |
 1 | private fn
   |           ^
 
 === a span longer than its line
-error[unterminated-text]: This text has no closing `"""`. End it with `"""` alone on a line.
+error[RACE0403004]: This text has no closing `"""`. End it with `"""` alone on a line.
  --> main.race:2:10
   |
 2 |     x is """
   |          ^^^
 
 === characters two columns wide before the error
-error[missing-comma]: Expected `,` between these two elements.
+error[RACE0601003]: Expected `,` between these two elements.
  --> main.race:2:16
   |
 2 |     print("日本語" 1)
   |                ^
 
 === a character that changes the direction of the text
-error[text-direction]: This comment holds U+202E, which changes the direction of the text around it: an editor can then show the code in another order than the one Race reads (Trojan Source). Remove it.
+error[RACE0404002]: This comment holds U+202E, which changes the direction of the text around it: an editor can then show the code in another order than the one Race reads (Trojan Source). Remove it.
  --> main.race:2:15
   |
 2 |     x is 1 // �evil�

@@ -2,6 +2,7 @@ using System.CommandLine;
 using System.CommandLine.Help;
 using System.CommandLine.Parsing;
 using System.Globalization;
+using Race.Cli.Commands.Explain;
 using Race.Cli.Commands.Fmt;
 using Race.Cli.Localization;
 using Race.Cli.Output;
@@ -38,11 +39,7 @@ internal static class RaceApp
         // Any exception is a bug in race, wherever it comes from: building the command tree, parsing or running.
         catch (Exception exception)
         {
-            var separator = Ui.Text(UiText.LabelSeparator);
-            terminal.Error.WriteParts(
-                (Ui.Text(UiText.ErrorLabel), Theme.Error),
-                (separator + Ui.Text(UiText.InternalError), Theme.Strong)
-            );
+            terminal.Error.WriteError(DiagnosticCatalog.InternalError, Ui.Text(UiText.InternalError));
             terminal.Error.WriteParts((Ui.Text(UiText.InternalErrorReport, ("url", IssuesUrl)), Theme.Plain));
             terminal.Error.WriteParts(($"{exception.GetType().Name}: {exception.Message}", Theme.Muted));
             return ExitCode.InternalError;
@@ -65,11 +62,16 @@ internal static class RaceApp
         lang.Validators.Add(result =>
         {
             if (result.GetValueOrDefault<string>() is { } value && Supported(value) is null)
-                result.AddError(Ui.Text(UiText.UnknownLanguage, ("language", value), ("languages", string.Join(", ", names))));
+                AddError(
+                    result,
+                    DiagnosticCatalog.UnknownLanguage,
+                    Ui.Text(UiText.UnknownLanguage, ("language", value), ("languages", string.Join(", ", names)))
+                );
         });
 
         var root = new RootCommand(Ui.Text(UiText.AppDescription)) { Options = { lang } };
         root.Subcommands.Add(FmtCommand.Create(terminal));
+        root.Subcommands.Add(ExplainCommand.Create(terminal));
         foreach (var option in root.Options)
         {
             if (option is HelpOption help)
@@ -99,15 +101,30 @@ internal static class RaceApp
         var specific = result.Errors.Where(error => error.SymbolResult is not CommandResult { Command: RootCommand }).ToList();
         var errors =
             command is RootCommand && result.UnmatchedTokens is [var word, ..]
-                ? [Ui.Text(UiText.UnknownCommand, ("word", word))]
-                : (specific.Count > 0 ? specific : result.Errors).Select(error => error.Message);
-        var separator = Ui.Text(UiText.LabelSeparator);
-        foreach (var error in errors)
-            terminal.Error.WriteParts((Ui.Text(UiText.ErrorLabel), Theme.Error), (separator + error, Theme.Strong));
+                ? [(DiagnosticCatalog.UnknownCommand, Ui.Text(UiText.UnknownCommand, ("word", word)))]
+                : (specific.Count > 0 ? specific : result.Errors).Select(error => Coded(error.Message));
+        foreach (var (code, message) in errors)
+            terminal.Error.WriteError(code, message);
         var help = command is RootCommand ? "race --help" : $"race {command.Name} --help";
         terminal.Error.WriteTemplate(Ui.Text(UiText.UsageHint), Theme.Muted, ("command", help, Theme.Command));
         return ExitCode.Usage;
     }
+
+    /// <summary>
+    /// Reports a wrong command line with its code. System.CommandLine keeps only the text of an error, so the code
+    /// travels in front of it, then <see cref="UsageError"/> takes it back.
+    /// </summary>
+    internal static void AddError(SymbolResult result, DiagnosticDescriptor code, string message) =>
+        result.AddError($"{code.Code} {message}");
+
+    // An error of AddError, with its code; any other is an error of System.CommandLine itself.
+    static (DiagnosticDescriptor Code, string Message) Coded(string error) =>
+        error.Length > CodeLength && error[CodeLength] == ' ' && DiagnosticCatalog.Find(error[..CodeLength]) is { } code
+            ? (code, error[(CodeLength + 1)..])
+            : (DiagnosticCatalog.InvalidCommandLine, error);
+
+    // RACECCSSEEE.
+    const int CodeLength = 11;
 
     // The language of `--lang fr` or `--lang=fr`, read before the command line is parsed, and the other arguments: the
     // option has done its work, so `race --lang fr --version` parses as `race --version`. A language Race does not

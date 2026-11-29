@@ -4,14 +4,30 @@ using System.Globalization;
 namespace Race.Syntax;
 
 /// <summary>
-/// A problem found in a source text. <see cref="Code"/> is a stable slug in English, such as
-/// <c>unterminated-text</c>, the same in every language. The message says what is wrong and how to fix it, in Race
-/// terms (roadmap: errors are part of the product); it is written when it is shown, in the language asked for
-/// (decision 0038), from <see cref="Message"/> and its <see cref="Arguments"/>.
+/// A problem found in a source text: an entry of the catalog (<see cref="DiagnosticCatalog"/>), where it is, and its
+/// message. The message says what is wrong and how to fix it, in Race terms (roadmap: errors are part of the product);
+/// it is written when it is shown, in the language asked for (decision 0038), from <see cref="Message"/> and its
+/// <see cref="Arguments"/>.
 /// </summary>
-public sealed record Diagnostic(string Code, MessageId Message, ImmutableArray<MessageArgument> Arguments, TextSpan Span)
+/// <param name="Descriptor">What is wrong: its code, its slug and its severity.</param>
+/// <param name="Message">The message, among those of the entry, that fits this case.</param>
+/// <param name="Arguments">The values of the holes of the message.</param>
+/// <param name="Span">Where the problem is in the source.</param>
+public sealed record Diagnostic(
+    DiagnosticDescriptor Descriptor,
+    MessageId Message,
+    ImmutableArray<MessageArgument> Arguments,
+    TextSpan Span
+)
 {
-    /// <summary>The message in a language, or in the current UI language.</summary>
+    /// <summary>The stable code, the same in every language: <c>RACE0605001</c> (decision 0042).</summary>
+    public string Code => Descriptor.Code;
+
+    /// <summary>The readable name of the code, the same in every language: <c>declare-with-is</c>.</summary>
+    public string Slug => Descriptor.Slug;
+
+    /// <summary>The message in a language.</summary>
+    /// <param name="culture">The language; the current UI language when null.</param>
     public string GetMessage(CultureInfo? culture = null) =>
         Messages.Format(Message, culture ?? CultureInfo.CurrentUICulture, Arguments);
 }
