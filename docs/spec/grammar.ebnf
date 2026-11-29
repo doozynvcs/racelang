@@ -36,7 +36,7 @@ fn_signature    = "fn" IDENT [ generic_params ] [ param_list ] [ "->" value_type
 param_list      = "(" [ param { "," param } [ "," ] ] ")" ;
 param           = IDENT ":" type [ "=" expr ] ;
 generic_params  = "<" generic_param { "," generic_param } ">" ;
-generic_param   = IDENT [ ":" path { "+" path } ] ;
+generic_param   = IDENT [ ":" named_type { "+" named_type } ] ;
 
 (* ---------------------------------------------------------------- types you define *)
 
@@ -45,7 +45,7 @@ type_decl       = struct_decl | record_decl | class_decl | enum_decl | interface
 struct_decl     = "struct" type_head members ;
 record_decl     = "record" type_head members ;
 class_decl      = "class" type_head members ;
-type_head       = IDENT [ generic_params ] [ "implements" path { "," path } ] NEWLINE ;
+type_head       = IDENT [ generic_params ] [ "implements" named_type { "," named_type } ] NEWLINE ;
 members         = INDENT member { member } DEDENT ;
 
 member          = visibility [ "static" ] [ modifier ] ( field | property | fn_decl | const_decl )
@@ -69,10 +69,11 @@ type            = value_type [ "!" value_type ] ;               (* T ! E *)
 value_type      = array_type [ "?" ] ;                          (* T? *)
 array_type      = primary_type { "[" [ INT | path ] "]" } ;     (* T[] list, T[N] fixed-size array *)
 primary_type    = builtin_type
-                | path [ type_args ]                            (* Map<text, int>, RingBuffer<T>, pd.DataFrame *)
+                | named_type                                    (* Map<text, int>, RingBuffer<T>, pd.DataFrame *)
                 | "(" type "," type { "," type } [ "," ] ")"    (* tuple *)
                 | "fn" "(" [ type { "," type } ] ")" [ "->" type ] ;
 type_args       = "<" ( type | INT | path ) { "," ( type | INT | path ) } ">" ;
+named_type      = path [ type_args ] ;
 builtin_type    = "int" | "float" | "decimal" | "bool" | "char" | "text" | "never"
                 | "i8" | "i16" | "i32" | "i64" | "i128"
                 | "u8" | "u16" | "u32" | "u64" | "u128"
@@ -86,7 +87,7 @@ block           = NEWLINE INDENT statement { statement } DEDENT ;
 statement       = def_stmt | local_const | assign_stmt | return_stmt
                 | if_stmt | while_stmt | for_stmt | match_stmt | parallel_stmt | lock_stmt
                 | "break" NEWLINE | "continue" NEWLINE | "pass" NEWLINE
-                | assert_stmt | expr_stmt ;
+                | assert_stmt | yield_stmt | expr_stmt ;
 
 def_stmt        = "def" [ "mut" | "shared" | "atomic" ] binding [ ":" type ] "as" value ;
 binding         = IDENT | "_" | "(" binding "," binding { "," binding } [ "," ] ")" ;
@@ -101,6 +102,7 @@ return_stmt     = "return" ( NEWLINE | value ) ;
 value           = expr NEWLINE | match_expr ;                   (* a match expression ends the statement *)
 
 assert_stmt     = "assert" expr [ "," expr ] NEWLINE ;
+yield_stmt      = "yield" expr NEWLINE ;                        (* in a generator: race-v0.md 6.8 *)
 expr_stmt       = expr NEWLINE ;                                (* a call, or a try or fail expression *)
 
 if_stmt         = "if" expr block { "else" "if" expr block } [ "else" block ] ;

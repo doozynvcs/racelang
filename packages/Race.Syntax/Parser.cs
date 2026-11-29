@@ -187,7 +187,7 @@ internal sealed class Parser
                 }
                 var implements =
                     CurrentKind == ImplementsKeyword
-                        ? GreenFactory.ImplementsClause(Eat(), ParseSeparatedPaths(CommaToken))
+                        ? GreenFactory.ImplementsClause(Eat(), ParseSeparatedNamedTypes(CommaToken))
                         : null;
                 var outer = inInterface;
                 inInterface = keyword.Kind == InterfaceKeyword;
@@ -250,6 +250,7 @@ internal sealed class Parser
                     or ParallelKeyword
                     or LockKeyword
                     or TryKeyword
+                    or YieldKeyword
             || CurrentKind == IdentifierToken && char.IsLower(Current.Text[0])
         )
         {
@@ -336,7 +337,7 @@ internal sealed class Parser
     GreenNode ParseGenericParameter() =>
         GreenFactory.GenericParameter(
             ExpectName(),
-            CurrentKind == ColonToken ? GreenFactory.GenericConstraint(Eat(), ParseSeparatedPaths(PlusToken)) : null
+            CurrentKind == ColonToken ? GreenFactory.GenericConstraint(Eat(), ParseSeparatedNamedTypes(PlusToken)) : null
         );
 
     GreenNode ParseParameterList() =>
@@ -387,16 +388,7 @@ internal sealed class Parser
         switch (CurrentKind)
         {
             case IdentifierToken:
-                return GreenFactory.NamedType(
-                    ParsePath(),
-                    CurrentKind == LessThanToken
-                        ? GreenFactory.TypeArgumentList(
-                            Eat(),
-                            ParseSeparated(ParseTypeArgument, GreaterThanToken),
-                            Expect(GreaterThanToken)
-                        )
-                        : null
-                );
+                return ParseNamedType();
             case OpenParenToken:
                 return GreenFactory.TupleType(
                     Eat(),
@@ -485,6 +477,8 @@ internal sealed class Parser
                 return GreenFactory.ExpressionStatement(ParseMatch(), null);
             case BreakKeyword or ContinueKeyword or PassKeyword:
                 return GreenFactory.SimpleStatement(Eat(), ExpectNewLine());
+            case YieldKeyword:
+                return GreenFactory.YieldStatement(Eat(), ParseExpression(), ExpectNewLine());
             case AssertKeyword:
             {
                 var keyword = Eat();
@@ -1170,16 +1164,29 @@ internal sealed class Parser
         return List(elements);
     }
 
-    GreenNode ParseSeparatedPaths(SyntaxKind separator)
+    // `implements Sensor, Iterable<text>` and `T: Display + Clone`: named types with their separators.
+    GreenNode ParseSeparatedNamedTypes(SyntaxKind separator)
     {
-        var paths = new List<GreenElement> { ParsePath() };
+        var types = new List<GreenElement> { ParseNamedType() };
         while (CurrentKind == separator)
         {
-            paths.Add(Eat());
-            paths.Add(ParsePath());
+            types.Add(Eat());
+            types.Add(ParseNamedType());
         }
-        return List(paths)!;
+        return List(types)!;
     }
+
+    GreenNode ParseNamedType() =>
+        GreenFactory.NamedType(
+            ParsePath(),
+            CurrentKind == LessThanToken
+                ? GreenFactory.TypeArgumentList(
+                    Eat(),
+                    ParseSeparated(ParseTypeArgument, GreaterThanToken),
+                    Expect(GreaterThanToken)
+                )
+                : null
+        );
 
     // NEWLINE INDENT item {item} DEDENT, after a block header. A header without its block gets an empty one.
     (GreenToken NewLine, GreenToken Indent, GreenNode? Items, GreenToken Dedent) ParseIndented(Func<GreenNode> parseItem)

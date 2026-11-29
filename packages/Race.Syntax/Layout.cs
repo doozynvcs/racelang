@@ -192,5 +192,6 @@ internal static class Layout
                 or ClassKeyword
                 or EnumKeyword
                 or InterfaceKeyword
-                or TypeKeyword;
+                or TypeKeyword
+                or YieldKeyword;
 }

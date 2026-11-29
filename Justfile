@@ -26,6 +26,11 @@ test:
 update-errors $RACE_UPDATE_ERRORS="1":
     dotnet test --project tests/Race.Syntax.Tests
 
+[group("race")]
+[doc("Run the race command from the sources, for example: just race fmt --check examples")]
+race *args:
+    dotnet run --project apps/Race.Cli -- {{args}}
+
 [group("dependencies")]
 [doc("Restore .NET tools and project dependencies.")]
 restore:

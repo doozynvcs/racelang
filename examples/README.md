@@ -1,6 +1,6 @@
 # Golden examples
 
-Thirty Race programs, each with the Rust crate the compiler must generate for it (`expected/`). Together with the
+Thirty-three Race programs, each with the Rust crate the compiler must generate for it (`expected/`). Together with the
 [specification](../docs/spec/race-v0.md) they define Race v0. Layout and checks are described in
 [section 19 of the spec](../docs/spec/race-v0.md#19-golden-examples).
 
@@ -36,6 +36,9 @@ Thirty Race programs, each with the Rust crate the compiler must generate for it
 | 28 | [pandas-best-trade](28-pandas-best-trade/main.race) | **v0.1 demo** | `use python pandas`, `try`, compare with `original.py` |
 | 29 | [numpy-fft](29-numpy-fft/main.race) | signal processing | `use python numpy`, submodules |
 | 30 | [matplotlib-chart](30-matplotlib-chart/main.race) | reporting | `use python matplotlib.pyplot`, keyword arguments |
+| 31 | [fibonacci-generator](31-fibonacci-generator/main.race) | basics | a generator: `yield`, `Iterator<int>`, an endless sequence read with `take` and `for` |
+| 32 | [order-batches](32-order-batches/main.race) | logistics | a generator with parameters, yielding slices |
+| 33 | [command-history](33-command-history/main.race) | command-line tools | a class that implements `Iterable`, read by `for` and pipelines |
 
 Run an example's expected Rust from its folder, where its data files are:
 

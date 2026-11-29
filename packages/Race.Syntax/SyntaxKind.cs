@@ -132,6 +132,7 @@ public enum SyntaxKind : ushort
     TypeKeyword,
     UseKeyword,
     WhileKeyword,
+    YieldKeyword,
 
     // The names of the built-in types are reserved too.
     IntKeyword,
@@ -213,6 +214,7 @@ public enum SyntaxKind : ushort
     LockStatement,
     SimpleStatement,
     AssertStatement,
+    YieldStatement,
     IncompleteStatement,
     ExpressionStatement,
     MatchArm,

@@ -5,9 +5,8 @@ of a phase.
 
 | Idea | Phase |
 |------|-------|
-| Generators and iteration: `yield` in a function that returns a lazy sequence, and types that `for` can iterate (an iteration interface). Rust has no stable generators, so the lowering needs a decision (a state machine implementing `Iterator`, as C# does, or an eager list first). Designed at the end of P1 with three golden examples (rule 3), then parsed (P1), typed (P2) and emitted (P3) | P1 |
-| A maximum line width enforced by `race fmt`, with rules for wrapping long conditions and calls | P1 |
-| Raw strings for Windows paths and regexes | P1 |
+| A maximum line width enforced by `race fmt`, with rules for wrapping long conditions and calls (moved from P1: `race fmt` keeps the author's line breaks) | after v0.1 |
+| Raw strings for Windows paths and regexes (moved from P1: paths work with `/` or `\\` until regexes arrive) | P8 |
 | Custom error messages (a `message` property used when printing an error) | P2 |
 | Optional chaining `user?.address?.city` | P2 |
 | Chained comparisons `0 <= x < 10` | P2 |

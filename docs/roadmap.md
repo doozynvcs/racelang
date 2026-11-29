@@ -24,7 +24,10 @@ Design principles:
 - **No hidden cost.** Every copy or `Box` the compiler adds is shown discreetly in the editor.
 - **Automatic interop.** A crate or Python package published yesterday is usable without a hand-written wrapper.
 - **Errors are part of the product.** Each error says what, why, and proposes the fix, in Race terms, never in Rust
-  jargon.
+  jargon. Errors from rustc and from Python reach the user in the same format and on the right `.race` line, even
+  when they come from code the user did not write (decision 0032).
+- **Documentation everywhere.** Hover and completion show the documentation of Race, Python and Rust code alike:
+  RaceDoc, docstrings and rustdoc (decision 0032).
 - **Readable by humans, regular for AI.** Keyword-first syntax, one way to write each thing, one official formatter,
   structured JSON diagnostics.
 
@@ -86,14 +89,14 @@ start until it passes.
 | Phase | Weeks | What is built | Done when |
 |-------|-------|---------------|-----------|
 | **P0** Language design | 3 | Spec v0, EBNF grammar, keywords, indentation rules, RaceDoc, 30 golden examples with their expected Rust (including the pandas demo), .NET 10 solution, CI, decision log | The 30 examples are reviewed and frozen as golden tests |
-| **P1** Parser and syntax | 6 | Lexer with `INDENT`/`DEDENT`, recursive-descent parser, full trees, error recovery, teaching syntax errors, doc comments parsed, `race fmt` | The 30 examples parse and reformat identically; a broken file gives a clear error and analysis continues |
+| **P1** Parser and syntax | 6 | Lexer with `INDENT`/`DEDENT`, recursive-descent parser, full trees, error recovery, teaching syntax errors, doc comments parsed, `race fmt`; generators (`yield`, `Iterator<T>`, `Iterable<T>`) specified with three golden examples | The 33 examples parse and reformat identically; a broken file gives a clear error and analysis continues |
 | **P2** Semantic analysis | 8 | Modules and names, visibility, types and local inference, enums and exhaustive `match`, `! E`, layer 1 ownership inference (`&`, `&mut`, move, copy), class single-owner checks, concurrency checks (`shared`, `atomic`, `lock`), RaceDoc checks, cost reporting | Every example is typed; every added copy is listed; 50 wrong programs give the right Race error |
-| **P3** Rust emission and errors | 5 | Idiomatic Rust emitter (including rayon, scoped threads, rustdoc and doctests from RaceDoc), source maps, cargo driving, rustc errors mapped back to `.race`, error catalog (`RACE0001`... with slugs), `--json` output | The examples compile and run; a borrow-checker error shows on the right `.race` line with an explanation |
+| **P3** Rust emission and errors | 5 | Idiomatic Rust emitter (including rayon, scoped threads, rustdoc and doctests from RaceDoc), source maps, cargo driving, generators lowered to state machines, rustc errors mapped back to `.race` (also those in code the user did not write: derives, generated iterators, PyO3 glue), error catalog (`RACE0001`... with slugs), `--json` output | The examples compile and run; a borrow-checker error shows on the right `.race` line with an explanation; an error in generated code points to the Race code that produced it |
 | **P4** CLI and project | 3 | `race new`, `build`, `run`, `check`, `test` (`cargo test`, RaceDoc examples included), `clean`, `fmt`; `race.toml`, `race.lock`, `.race/` folder, Native AOT binary | A project is created, built and run without ever touching cargo |
-| **P5** Python interop | 6 | Managed 3.14t runtime through uv, `race add python`, API extraction to JSON, generated PyO3 bindings, typed NumPy arrays, catching Python exceptions, GIL fallback mode | The pandas demo runs, typed, with a measured speed-up → **v0.1** |
-| **P6** LSP and VS Code | 6 | Language server on the shared engine: live errors, completion (Race and Python), hover, go to definition, rename, greyed cost hints; VS Code extension on the Marketplace and Open VSX | `pd.` offers the pandas API; errors appear while typing in under 200 ms |
+| **P5** Python interop | 6 | Managed 3.14t runtime through uv, `race add python`, API extraction to JSON, generated PyO3 bindings, typed NumPy arrays, catching Python exceptions, Python errors in Race format (a traceback shows the `.race` lines that led to the call), docstrings extracted with the API, GIL fallback mode | The pandas demo runs, typed, with a measured speed-up; an exception raised inside pandas shows the `.race` line that called it → **v0.1** |
+| **P6** LSP and VS Code | 6 | Language server on the shared engine: live errors, completion and hover with documentation (RaceDoc for Race, docstrings for Python), go to definition, rename, greyed cost hints; VS Code extension on the Marketplace and Open VSX | `pd.` offers the pandas API with its documentation; errors appear while typing in under 200 ms |
 | **P7** Ready for AI | 2 | MCP server (check, explain an error, search the docs), compact spec as `llms.txt`, fixes in the JSON output | An AI agent writes the pandas demo and fixes its own errors → **v0.2** |
-| **P8** `use rust` | 6 | `race add rust`, API extraction through rustdoc JSON, Rust ↔ Race type mapping, crate completion | A program uses serde and regex with full completion |
+| **P8** `use rust` | 6 | `race add rust`, API extraction through rustdoc JSON, Rust ↔ Race type mapping, crate completion and hover with rustdoc documentation | A program uses serde and regex with full completion and documentation |
 | **P9** Async, tokio, gRPC | 7 | `async`/`await`, `spawn`, channels, blocking calls, tokio runtime, `use proto` (tonic) | The semantic search service runs → **v0.5** |
 | **P10** Layer 3 | 5 | Explicit lifetimes, `unsafe`, SIMD types, attributes (`@inline`...) | The SIMD vector index compiles and matches hand-written Rust |
 | **P11** Package registry | 7 | ASP.NET Core server, `race publish`, Race version resolution (Rust and Python stay with cargo and uv), signatures and checksums, `race doc` (RaceDoc to HTML) | A published package installs on another machine with its documentation → **v0.8** |

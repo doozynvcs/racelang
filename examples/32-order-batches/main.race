@@ -1,0 +1,20 @@
+//! Batching with a generator: orders leave for the warehouse in groups of a fixed size, the last group taking what
+//! is left. Each group is cut only when the loop asks for it.
+
+private record Order
+    public id: int
+    public weight_kg: float
+
+/// The orders in groups of `size`, in their order; the last group may be smaller.
+private fn batches(orders: Order[], size: int) -> Iterator<Order[]>
+    def mut start as 0
+    while start < orders.length
+        def end as min(start + size, orders.length)
+        yield orders[start:end]
+        start += size
+
+private fn main
+    def orders as range(1, 11) |> map(id => Order(id, weight_kg: 1.5 * float(id)))
+    for (number, batch) in batches(orders, 4) |> enumerate()
+        def weight as batch |> sum(order => order.weight_kg)
+        print("Batch {number + 1}: orders {batch |> map(order => order.id)}, {weight:.1} kg")

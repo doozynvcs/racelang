@@ -18,7 +18,7 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0008](0008-optionals.md) | Optionals `T?` and the `is` operator | amended by 0022 |
 | [0009](0009-value-semantics.md) | Value semantics in layer 1 | amended by 0021 |
 | [0010](0010-numbers.md) | 64-bit integers, no implicit conversion, overflow panics | amended by 0019 |
-| [0011](0011-collections.md) | Eager collection operations, Map update with a default | amended by 0024 |
+| [0011](0011-collections.md) | Eager collection operations, Map update with a default | amended by 0024, 0033 |
 | [0012](0012-stdlib-naming.md) | Standard library names follow Rust std | amended by 0023, 0027 |
 | [0013](0013-structs-traits-match.md) | Methods inside structs, traits, `match` without `case` | superseded by 0021 |
 | [0014](0014-no-generic-args-in-expressions.md) | No generic arguments in expressions | accepted |
@@ -39,3 +39,5 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0029](0029-racedoc-examples-are-doctests.md) | RaceDoc examples compile to rustdoc doctests | accepted |
 | [0030](0030-roslyn-syntax-trees.md) | Lossless syntax trees in the Roslyn style | amended by 0031 |
 | [0031](0031-syntax-tree-generated-at-build.md) | The syntax tree is generated at build time from Syntax.xml | accepted |
+| [0032](0032-errors-and-docs-in-race-terms.md) | Every error and every documentation reaches the user in Race terms | accepted |
+| [0033](0033-generators.md) | Generators: `yield`, `Iterator<T>` and `Iterable<T>` | accepted |

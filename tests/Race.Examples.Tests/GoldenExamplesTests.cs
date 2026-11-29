@@ -22,7 +22,7 @@ public sealed class GoldenExamplesTests
         );
 
     [Fact]
-    public void There_are_thirty_examples() => Assert.Equal(30, Examples().Count);
+    public void There_are_33_examples() => Assert.Equal(33, Examples().Count);
 
     [Theory]
     [MemberData(nameof(Examples))]
@@ -33,34 +33,13 @@ public sealed class GoldenExamplesTests
         Assert.True(File.Exists(Path.Combine(expected, "src", "main.rs")), $"{name}: missing expected/src/main.rs");
     }
 
-    // The checks race fmt (P1) will enforce, until it exists: spec section 3.5.
+    // Spec 3.5: every example is in canonical form, so race fmt gives it back unchanged.
     [Theory]
     [MemberData(nameof(Examples))]
     public void Source_is_in_canonical_form(string name)
     {
         var text = File.ReadAllText(Path.Combine(ExamplesDirectory, name, "main.race"));
-        var problems = new List<string>();
-        if (text.Contains('\r'))
-            problems.Add("CRLF line endings");
-        if (!text.EndsWith('\n') || text.EndsWith("\n\n"))
-            problems.Add("the file must end with exactly one line break");
-
-        var lines = text.Split('\n');
-        for (var i = 0; i < lines.Length; i++)
-        {
-            var line = lines[i];
-            var indentation = line[..(line.Length - line.TrimStart().Length)];
-            if (indentation.Contains('\t'))
-                problems.Add($"line {i + 1}: tab in indentation");
-            else if (indentation.Length % 4 != 0)
-                problems.Add($"line {i + 1}: indentation is not a multiple of 4 spaces");
-            if (line.Length > 0 && char.IsWhiteSpace(line[^1]))
-                problems.Add($"line {i + 1}: trailing whitespace");
-            if (i > 0 && i < lines.Length - 1 && line.Length == 0 && lines[i - 1].Length == 0)
-                problems.Add($"line {i + 1}: two blank lines in a row");
-        }
-
-        Assert.Empty(problems);
+        Assert.Equal(text, Formatter.Format(SyntaxTree.Parse(text)));
     }
 
     [Theory]

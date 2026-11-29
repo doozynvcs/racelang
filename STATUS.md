@@ -4,17 +4,18 @@ Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
 ## 2026-11-29 (P1)
 
-- Works: the typed syntax tree. `Syntax.xml` describes the 86 node kinds of the grammar; a source generator turns it
-  into red classes and green factories at every build (decision 0031). The parser (`SyntaxTree.Parse`) reads the
-  30 examples without diagnostics: each tree gives back its exact text, and every typed property of every node reads
-  back. A broken file still gives a whole tree: missing tokens are created empty, stray ones are kept as trivia, and
-  the declarations after an error are read. Syntax errors teach: `tests/errors` holds 26 broken files, most of them
-  Python, C# or Rust habits (`def x = 1`, `elif`, `&&`, `let`, braces...), each with the exact output Race prints,
-  one error per mistake. Doc comments read into their parts (`DocComment.Of`): summary, description, tags, examples
-  with their options, code and output, and links, each with its span for the checks of P2. `just test` passes (303
-  tests).
-- Blocks: same as 2026-11-28.
-- Next: `race fmt`, then the design of `yield` and iteration (IDEAS.md), then the P1 demo.
+- Works: P1 is built. The typed, lossless syntax tree comes from `Syntax.xml` through a source generator (decisions
+  0030, 0031), and the parser (`SyntaxTree.Parse`) reads the 33 examples without diagnostics, each tree giving back
+  its exact text. Syntax errors teach: `tests/errors` holds 26 broken files, most of them Python, C# or Rust habits,
+  each with the exact output Race prints, one error per mistake; a broken file still gives a whole tree. RaceDoc
+  comments read into their parts. `race fmt` (`just race fmt`) keeps the 33 examples unchanged, normalizes messy
+  files, and leaves a file with errors alone after printing them. Generators are specified (spec 6.8, decision 0033)
+  with examples 31 to 33, whose expected Rust compiles and runs. The roadmap now states that Rust and Python errors
+  reach the user in Race terms, and that documentation covers Race, Python and Rust (decision 0032). `just test`
+  passes (341 tests).
+- Blocks: rustfmt is not installed locally, so the expected Rust of examples 31 to 33 was formatted by hand and is
+  first checked by CI; the 3 Python examples are type-checked but never linked.
+- Next: record the P1 demo (roadmap rule 1), then P2, semantic analysis.
 
 ## 2026-11-28 (P1)
 

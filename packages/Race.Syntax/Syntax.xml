@@ -150,9 +150,9 @@
     </Node>
 
     <Node Name="ImplementsClause">
-        <Comment>`implements Sensor, Display`</Comment>
+        <Comment>`implements Sensor, Iterable&lt;text&gt;`</Comment>
         <Field Name="ImplementsKeyword" Type="Token" Kinds="ImplementsKeyword" />
-        <Field Name="Interfaces" Type="Path" List="separated" />
+        <Field Name="Interfaces" Type="NamedType" List="separated" />
     </Node>
 
     <Node Name="GenericParameterList">
@@ -170,7 +170,7 @@
     <Node Name="GenericConstraint">
         <Comment>`: Display + Clone`, the interfaces a generic parameter implements, separated by `+`.</Comment>
         <Field Name="Colon" Type="Token" Kinds="ColonToken" />
-        <Field Name="Interfaces" Type="Path" List="separated" />
+        <Field Name="Interfaces" Type="NamedType" List="separated" />
     </Node>
 
     <Node Name="ParameterList">
@@ -406,6 +406,13 @@
     <Node Name="SimpleStatement" Base="Statement">
         <Comment>`break`, `continue` or `pass`.</Comment>
         <Field Name="Keyword" Type="Token" Kinds="BreakKeyword ContinueKeyword PassKeyword" />
+        <Field Name="NewLine" Type="Token" Kinds="NewLineToken" />
+    </Node>
+
+    <Node Name="YieldStatement" Base="Statement">
+        <Comment>`yield value`: the next value of a generator (spec 6.8).</Comment>
+        <Field Name="YieldKeyword" Type="Token" Kinds="YieldKeyword" />
+        <Field Name="Value" Type="Expression" />
         <Field Name="NewLine" Type="Token" Kinds="NewLineToken" />
     </Node>
 

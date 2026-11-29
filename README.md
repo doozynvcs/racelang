@@ -70,7 +70,7 @@ A regular grammar, a single official formatter and machine-readable diagnostics 
 
 ## Project status
 
-Race is in early development. The language design (phase P0) is complete: the specification, the grammar and thirty example programs with the exact Rust the compiler must generate for them. The compiler itself starts with phase P1. The first preview will focus on one promise: take a slow Python program, rewrite it in Race in minutes and make it run dramatically faster, while keeping its Python libraries.
+Race is in early development. The language design (phase P0) is complete: the specification, the grammar and thirty-three example programs with the exact Rust the compiler must generate for them. The syntax (phase P1) is done too: the compiler reads every example into a lossless tree, explains syntax errors in Race terms, and `race fmt` gives every file its one canonical layout. Semantic analysis (P2) comes next. The first preview will focus on one promise: take a slow Python program, rewrite it in Race in minutes and make it run dramatically faster, while keeping its Python libraries.
 
 Race is not ready for production yet. Watch the repository to follow its progress.
 
@@ -83,8 +83,9 @@ Race is not ready for production yet. Watch the repository to follow its progres
 | [docs/spec/grammar.ebnf](docs/spec/grammar.ebnf) | Formal grammar |
 | [docs/decisions/](docs/decisions/) | Decision log |
 | [docs/roadmap.md](docs/roadmap.md) | Phases, versions and rules |
-| [examples/](examples/) | 30 golden examples with their expected Rust |
-| [packages/Race.Syntax/](packages/Race.Syntax/) | Lexer, layout pass, syntax tree ([Syntax.xml](packages/Race.Syntax/Syntax.xml)), parser and RaceDoc reader; the formatter follows in P1 |
+| [apps/Race.Cli/](apps/Race.Cli/) | The `race` command: `race fmt` today, the other commands in P4 |
+| [examples/](examples/) | 33 golden examples with their expected Rust |
+| [packages/Race.Syntax/](packages/Race.Syntax/) | Lexer, layout pass, syntax tree ([Syntax.xml](packages/Race.Syntax/Syntax.xml)), parser, RaceDoc reader and formatter |
 | [packages/Race.Syntax.Generator/](packages/Race.Syntax.Generator/) | Source generator of the syntax tree classes |
 | [tests/](tests/) | .NET test suite (`just test`) |
 | [tests/errors/](tests/errors/) | Broken files and the exact errors Race gives for them |

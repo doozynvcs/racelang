@@ -1,6 +1,7 @@
 # Race language specification, v0 (layer 1)
 
-Status: frozen at the end of phase P0, 2026-11-28.
+Status: frozen at the end of phase P0, 2026-11-28. Extended in P1, 2026-11-29: generators (6.8, decision 0033) and the
+layout rules of `race fmt` (3.5).
 
 Scope: layer 1 (the compiler manages memory), structured concurrency and `use python`. `use rust`, async, attributes,
 packages and layer 3 are out of scope (see [section 18](#18-out-of-scope-for-v0)).
@@ -8,7 +9,7 @@ packages and layer 3 are out of scope (see [section 18](#18-out-of-scope-for-v0)
 - The formal grammar is in [grammar.ebnf](grammar.ebnf).
 - Documentation comments are specified in [racedoc.md](racedoc.md).
 - Design choices and what was rejected are in [docs/decisions/](../decisions/).
-- The 30 golden examples in [examples/](../../examples/) are normative. When this document and an example disagree,
+- The 33 golden examples in [examples/](../../examples/) are normative. When this document and an example disagree,
   one of them is a bug: fix it, do not keep both.
 
 Contents:
@@ -75,7 +76,7 @@ that start with `__` are reserved for generated code.
 
 ### 2.3 Keywords
 
-Reserved keywords, never usable as identifiers (46):
+Reserved keywords, never usable as identifiers (47):
 
 ```
 and        as         assert     atomic     break      class      const      continue
@@ -83,7 +84,7 @@ def        else       enum       fail       false      fn         for        if
 implements in         interface  internal   is         lazy       lock       match
 module     mut        none       not        or         parallel   pass       private
 public     readonly   record     return     self       shared     static     struct
-then       true       try        type       use        while
+then       true       try        type       use        while      yield
 ```
 
 The names of the built-in types (5.1) are reserved too (19): `int`, `float`, `decimal`, `bool`, `char`, `text`,
@@ -97,7 +98,7 @@ Contextual keywords keep their meaning only in one position and stay valid ident
 - `some`, `ok`, `err` and `range` at the start of a pattern (section 9).
 
 Prelude names are always in scope and cannot be redefined: the library types of 5.2 (`Map`, `Set`, `Error`,
-`IoError`, `PyError`, `PyObject`) and the functions of 15.1.
+`IoError`, `PyError`, `PyObject`, `Iterator`), the interface `Iterable` (6.8) and the functions of 15.1.
 
 ### 2.4 Literals
 
@@ -229,8 +230,13 @@ def neighbors as (
 
 - 4 spaces per level, no tabs, no trailing spaces, one final line break, never two blank lines in a row.
 - Order at the top of a file: `module` line, `//!` module doc, `use` lines, then items. One blank line between these
-  groups and between top-level items and members, except between consecutive one-line `const` items. Fields are not
-  separated by blank lines. Inside a function, single blank lines are kept.
+  groups and between top-level items and members. No blank line between two `use` lines, two fields, two enum
+  variants, two required interface methods or two one-line `const` items, when neither has a doc comment. Inside a
+  function and a `match`, single blank lines are kept, except at the start of a block.
+- Line breaks inside brackets and before a chain line (`.`, `|>`, `||>`, `|*>`) are the author's, and kept. A line
+  inside a bracket is indented one level deeper than the line of the bracket, and its closing bracket goes back to
+  that level; a chain line is indented one level deeper than its expression. Comments keep their line, and a comment
+  at the end of a line keeps the spaces before it.
 - Modifiers in this order: visibility, `static`, then one of `readonly`, `lazy`, `shared`, `atomic`.
 - One space around binary operators, pipes, `=`, `as`, `=>` and `->`; none inside brackets; `name: Type` with no
   space before `:`; no spaces around `:` in `use` paths and slices.
@@ -360,6 +366,7 @@ Built-in types are lowercase keywords.
 | `PyError` | Python exception | `PyErr` |
 | `PyObject` | any Python object | `Bound<'py, PyAny>` |
 | `Instant`, `Duration` | from `std.time` | `std::time::Instant`, `std::time::Duration` |
+| `Iterator<T>` | a sequence computed on demand, read once (6.8) | the generator's struct (17, rule 29), `impl Iterator<Item = T>` (parameter), `Box<dyn Iterator<Item = T>>` (stored) |
 | an interface used as a type | any object whose type implements it | `&dyn I` (parameter), `Box<dyn I>` (stored) |
 
 There is no `List<T>` type: `T[]` is the list, as in C#. Suffixes combine from left to right: `int[][]` is a list of
@@ -485,7 +492,7 @@ for n in range(1, 101)
 ```
 
 - `for` iterates over a list, an array, a `Set`, a `Map` (as `(key, value)` tuples, in unspecified order), a
-  `range`, or a pipeline.
+  `range`, a pipeline, an `Iterator`, or a value whose type implements `Iterable` (6.8).
 - `range(stop)`, `range(start, stop)` and `range(start, stop, step)` count like Python: `start` included (default 0),
   `stop` excluded, `step` positive (default 1). `for i in range(xs.length)` visits every index.
 - The loop variable is the element itself, not a copy: changing one of its fields, or calling a mutating method on
@@ -525,10 +532,36 @@ public vat_percent: int => match category
 | `fail error` | Leaves the function with an error (section 11). |
 | `assert condition[, message]` | Panics when the condition is false, in every build mode. |
 | `pass` | Does nothing; fills an empty block. |
+| `yield value` | Gives the next value of a generator (6.8). |
 | `parallel`, `lock` | Concurrency blocks (section 13). |
 | expression | Only a call, a `try` or a `fail` can stand alone. `x + 1` alone is an error. |
 
 The result of a fallible call (`T ! E`) cannot be ignored: use `try`, `else`, `match`, or store it.
+
+### 6.8 Generators and iteration
+
+```race
+private fn fibonacci -> Iterator<int>
+    def mut (a, b) as (0, 1)
+    while true
+        yield a
+        (a, b) = (b, a + b)
+
+private fn main
+    print(fibonacci() |> take(10))
+```
+
+- A function whose result type is `Iterator<T>` and whose body contains `yield` is a generator. Calling it runs
+  nothing: it returns an `Iterator<T>`. Each time the code that reads it asks for a value, the body runs up to the
+  next `yield value`, gives that value, and pauses there. Reaching the end of the body, or a `return` without a
+  value, ends the sequence.
+- An `Iterator<T>` is read once, by `for` or by a pipeline. Stages stop reading as soon as they have their result:
+  `take(n)`, `find(f)`, `any(f)` and `all(f)` work on a sequence that never ends, while `sorted()`, `count()` or
+  `sum()` on one never end either.
+- A generator has no error type and cannot `fail`: to report a failure per value, yield `T ! E` values. `yield` cannot
+  appear inside `parallel`, `parallel for` or `lock`.
+- `Iterable<T>` is a prelude interface with one method, `fn iter -> Iterator<T>`, usually a generator. `for` and
+  pipelines accept any value whose type implements it: `for command in history` reads `history.iter()`.
 
 ## 7. Expressions
 
@@ -709,8 +742,8 @@ def names as tasks |> filter(t => t.needs.is_empty) |> map(t => t.name)
 
 ### 8.1 Stages
 
-Stages take a list, an array, a `Set`, a `Map`'s `items`/`keys`/`values`, a `range`, `text.lines()` or another
-stage's result.
+Stages take a list, an array, a `Set`, a `Map`'s `items`/`keys`/`values`, a `range`, `text.lines()`, another
+stage's result, an `Iterator` or an `Iterable` (6.8).
 
 | Stage | Result |
 |-------|--------|
@@ -1284,6 +1317,20 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
     `&str`.
 27. Race identifiers that are Rust keywords are emitted as raw identifiers (`r#match`).
 28. Integer overflow checks stay on in release builds: `race build` sets the cargo profile (P4).
+29. A generator (6.8) returns a struct that implements `Iterator`, named after the function in PascalCase
+    (`Fibonacci`) or, for a method, after its type and itself (`HistoryIter`), and placed after the function or the
+    type's `impl` blocks. Its fields are the parameters (for a method, `self`, named after its type in snake_case),
+    the locals used in a later state than the one that sets them, and `state: u8`; the function builds it with
+    each local at its type's default value. `next` is a `loop` over `match self.state`. State 0 starts the body; a
+    new state starts at the head of each loop that contains a `yield` and after each `yield`, numbered in source
+    order. A `yield v` stores the state after it and returns `Some(v)`, cloning a value read from a field or a
+    list and copying a slice with `.to_vec()`. The head of a loop goes to the state after the loop when its
+    condition is false, with the comparison inverted (`<` becomes `>=`); `while true` has no test. A state that
+    ends without a `yield` stores the next state. A `for` over a `range` or a list that contains a `yield` keeps
+    its counter in a field: set before the loop, tested at its head, increased at the end of its body. Other
+    locals stay `let` in their state. The state after the end of the body has no arm: `_ => return None`.
+30. A type that implements `Iterable<T>` gets `impl IntoIterator for &Type`, which calls `iter()`: `for x in value`
+    is `for x in &value`, and a pipeline on the value starts with `value.iter()`.
 
 ## 18. Out of scope for v0
 
