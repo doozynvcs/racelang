@@ -2,6 +2,18 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-11-29 (P1 hardening: safety net)
+
+- Works: every behavior has a test before the refactor: the whole output of `race` in English and French with its
+  exit codes, 101 and a file another process holds included; the layout of diagnostics at the edges of a source; the
+  three syntax errors no test reached; and properties checked on every example and broken file and 25 variations of
+  each: reading never throws and gives back the source, formatting is stable. Expected outputs live in files that
+  `just update-expected` rewrites. `race fmt` no longer corrupts a file that is not UTF-8, and characters that change
+  the direction of the text are refused in comments and text (decision 0041). `just test` passes (564 tests).
+- Blocks: nothing.
+- Next: the targeted refactor: one way to report a diagnostic and to fill a template, named slots in the formatter,
+  one error per bad character.
+
 ## 2026-11-29 (P1 hardening: audit, layout, tools)
 
 - Works: an audit of the whole repository found a data-loss bug in `race fmt` (a file that is not UTF-8 is rewritten
