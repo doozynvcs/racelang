@@ -1,21 +1,70 @@
-# Weekly pull requests for the actions of the workflows, the .NET packages and the .NET SDK. The crates of the golden
-# examples are not updated: their expected Rust is frozen on purpose (decision 0016).
+# Weekly pull requests for every pinned version (decision 0040), with Conventional Commits messages: `build(deps):` or
+# `ci(deps):`. The crates of the golden examples are not updated: their expected Rust is frozen on purpose (decision
+# 0016).
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
 
   - package-ecosystem: nuget
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
     ignore:
       # The source generator builds against the Roslyn of the .NET SDK, never a newer one (Directory.Packages.props).
       - dependency-name: Microsoft.CodeAnalysis.CSharp
 
+  # The SDK of global.json, within .NET 10: moving to another major version is a decision of its own.
   - package-ecosystem: dotnet-sdk
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  # The Rust of rust-toolchain.toml.
+  - package-ecosystem: rust-toolchain
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+
+  # The command-line tools of eng/pyproject.toml and eng/uv.lock.
+  - package-ecosystem: uv
+    directory: /eng
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+
+  # The images of the dev container's Dockerfile, and the features of devcontainer.json.
+  - package-ecosystem: docker
+    directory: /.devcontainer
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+
+  - package-ecosystem: devcontainers
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
