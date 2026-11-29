@@ -35,7 +35,10 @@ public sealed class LexerTests
         var words = ReservedWords.Split([' ', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
         Assert.Equal(70, words.Length);
         Assert.All(words, word => Assert.EndsWith("Keyword", SyntaxFacts.GetKeywordKind(word).ToString()));
-        Assert.Equal(words.Length, Enum.GetValues<SyntaxKind>().Count(kind => kind.ToString().EndsWith("Keyword")));
+        Assert.Equal(
+            words.Length,
+            Enum.GetValues<SyntaxKind>().Count(kind => kind.ToString().EndsWith("Keyword", StringComparison.Ordinal))
+        );
     }
 
     [Theory]

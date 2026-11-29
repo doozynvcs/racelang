@@ -13,8 +13,6 @@ public sealed class ParserTests
         return tree;
     }
 
-    static string[] Codes(string source) => [.. Parse(source).Diagnostics.Select(diagnostic => diagnostic.Code)];
-
     // A tree as (Kind children...), tokens as their text, without layout tokens and the "Expression" suffix.
     static string Show(GreenElement element) =>
         element switch

@@ -239,7 +239,7 @@ internal sealed partial class Parser
     // A pipeline stage is a function, by name or path, called with its other arguments: `map(f)`, `stats.mean()`.
     GreenNode ParseStage()
     {
-        GreenNode function = GreenFactory.NameExpression(ExpectName());
+        var function = GreenFactory.NameExpression(ExpectName());
         while (CurrentKind == DotToken)
             function = GreenFactory.MemberAccessExpression(function, Eat(), ExpectName());
         var arguments =

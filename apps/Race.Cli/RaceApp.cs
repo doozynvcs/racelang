@@ -99,7 +99,7 @@ public static class RaceApp
         // `race build`: one clear message, rather than "no command" and "unrecognized argument". `race --lang de`: the
         // error of the language, without the missing command that follows from it.
         var specific = result.Errors.Where(error => error.SymbolResult is not CommandResult { Command: RootCommand }).ToList();
-        IEnumerable<string> errors =
+        var errors =
             command is RootCommand && result.UnmatchedTokens is [var word, ..]
                 ? [Ui.Text(UiText.UnknownCommand, ("word", word))]
                 : (specific.Count > 0 ? specific : result.Errors).Select(error => error.Message);

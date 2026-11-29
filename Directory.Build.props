@@ -10,6 +10,30 @@
     <SatelliteResourceLanguages>en;fr</SatelliteResourceLanguages>
   </PropertyGroup>
 
+  <!--
+    The analyzers of the SDK at their recommended level, and the code style rules of .editorconfig, checked by every
+    build; TreatWarningsAsErrors makes each finding an error. The documentation file lets the compiler check XML docs
+    and report unused usings (IDE0005).
+  -->
+  <PropertyGroup Label="Analysis">
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- shortcut: public members may lack XML docs (CS1591) until T4 of the P1 hardening documents them; remove then. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <!--
+    Every restore audits every package, direct or not, for known vulnerabilities. There are no NuGet lock files: the
+    exact versions of Directory.Packages.props and the SDK of global.json already fix every package, and a lock file
+    would have to list the five release platforms, which makes each restore download their runtimes (decision 0040).
+  -->
+  <PropertyGroup Label="Packages">
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+  </PropertyGroup>
+
   <PropertyGroup Label="Product identity">
     <Product>RaceLang</Product>
     <Company>Permasoft Co. LLC</Company>
