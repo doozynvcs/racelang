@@ -1,6 +1,6 @@
 # 0001. The language is called Race
 
-Date: 2026-11-27. Status: accepted (P0).
+Date: 2026-11-27. Status: accepted (P0); amended by [0039](0039-product-name-racelang.md): the product is RaceLang.
 
 **Context.** The roadmap was written for a language named Oxy.
 

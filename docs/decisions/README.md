@@ -8,7 +8,7 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 
 | # | Decision | Status |
 |---|----------|--------|
-| [0001](0001-name-race.md) | The language is called Race | accepted |
+| [0001](0001-name-race.md) | The language is called Race | amended by 0039 |
 | [0002](0002-indentation-blocks.md) | Indentation blocks, no colon | accepted |
 | [0003](0003-declarations-and-types.md) | `fn`, `let`/`var`, PascalCase types with `<>` | superseded by 0018, 0019 |
 | [0004](0004-comments-hash.md) | `#` comments | superseded by 0017 |
@@ -46,3 +46,4 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0036](0036-dual-license.md) | Licensed under MIT or Apache-2.0 | accepted |
 | [0037](0037-calver-and-releases.md) | CalVer versions, released from one workflow | accepted |
 | [0038](0038-languages.md) | Race speaks English and French | accepted |
+| [0039](0039-product-name-racelang.md) | The product is RaceLang, the language is Race | accepted |

@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <PropertyGroup Label="Product identity">
-    <Product>Race</Product>
+    <Product>RaceLang</Product>
     <Company>Permasoft Co. LLC</Company>
     <Authors>$(Company)</Authors>
     <Copyright>Copyright © $([System.DateTime]::UtcNow.Year) $(Company)</Copyright>
