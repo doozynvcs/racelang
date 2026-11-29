@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Debugs race from the sources; change "args" to run another command.
+      "name": "race fmt --check examples",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build race",
+      "program": "${workspaceFolder}/apps/Race.Cli/bin/Debug/net10.0/race.dll",
+      "args": ["fmt", "--check", "examples"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+// The dev container of RaceLang, for VS Code Dev Containers and GitHub Codespaces (https://containers.dev). The
+// Dockerfile installs every tool at the version the repository pins (decision 0040); the first start then runs
+// `just setup`: .NET tools and packages, the tools of eng/uv.lock and the git hooks.
+{
+  "name": "RaceLang",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "remoteUser": "vscode",
+  "containerEnv": {
+    // The tools of eng/uv.lock live outside the workspace: a virtual environment cannot live on a Windows folder.
+    "UV_PROJECT_ENVIRONMENT": "/home/vscode/.local/share/racelang-tools",
+    "UV_LINK_MODE": "copy"
+  },
+  "remoteEnv": {
+    "PATH": "/home/vscode/.local/share/racelang-tools/bin:${containerEnv:PATH}"
+  },
+  // Caches kept across rebuilds, so that packages, crates and compiled examples are not fetched or built again.
+  "mounts": [
+    { "source": "racelang-nuget", "target": "/home/vscode/.nuget/packages", "type": "volume" },
+    { "source": "racelang-cargo-registry", "target": "/home/vscode/.cargo/registry", "type": "volume" },
+    { "source": "racelang-uv-cache", "target": "/home/vscode/.cache/uv", "type": "volume" },
+    {
+      "source": "racelang-examples-target-${devcontainerId}",
+      "target": "${containerWorkspaceFolder}/examples/target",
+      "type": "volume"
+    }
+  ],
+  // The image gives the cache folders to the user; examples/target is in the workspace, so Docker creates it for root.
+  "postCreateCommand": "sudo chown vscode:vscode examples/target && uv run --project eng --locked just setup",
+  "customizations": {
+    "vscode": {
+      // The same list as .vscode/extensions.json; the settings are in .vscode/settings.json.
+      "extensions": [
+        "charliermarsh.ruff",
+        "csharpier.csharpier-vscode",
+        "editorconfig.editorconfig",
+        "github.vscode-github-actions",
+        "ms-dotnettools.csharp",
+        "ms-python.mypy-type-checker",
+        "ms-python.python",
+        "nefrob.vscode-just-syntax",
+        "rust-lang.rust-analyzer",
+        "rvben.rumdl",
+        "tamasfe.even-better-toml",
+        "tekumara.typos-vscode"
+      ]
+    }
+  }
+}
