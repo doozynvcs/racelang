@@ -1,0 +1,80 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Race.Syntax;
+using Race.Tests;
+using Xunit;
+
+namespace Race.Cli.Tests;
+
+/// <summary>
+/// Freezes the whole output of the race command in every language: the help, the usage errors and the report of
+/// race fmt, with the exit code. Each case is a file of tests/Race.Cli.Tests/Expected/, which
+/// <c>just update-expected</c> rewrites. The version, the temporary folder and the time a run took are masked.
+/// </summary>
+public sealed partial class OutputTests : RaceRunner
+{
+    public static TheoryData<string> Cultures() => new(Languages.Supported.Select(language => language.Name));
+
+    [Theory]
+    [MemberData(nameof(Cultures))]
+    public void Help(string language) => Snapshot($"help.{language}", language, "--help");
+
+    [Theory]
+    [MemberData(nameof(Cultures))]
+    public void Help_of_fmt(string language) => Snapshot($"fmt-help.{language}", language, "fmt", "--help");
+
+    [Theory]
+    [MemberData(nameof(Cultures))]
+    public void Usage_errors(string language) =>
+        Snapshot(
+            $"usage-errors.{language}",
+            language,
+            [],
+            ["build"],
+            ["fmt", "--fix"],
+            ["fmt", "missing.race"],
+            ["--lang", "de"]
+        );
+
+    // A canonical file, one that is not, and one with an error: checked, then formatted.
+    [Theory]
+    [MemberData(nameof(Cultures))]
+    public void Fmt_report(string language)
+    {
+        Write("ok.race", "private fn main\n    pass\n");
+        Write("messy.race", "private fn  main\n    print( 1 )\n");
+        Write("broken.race", "private fn main\n    total: int = 0\n");
+        Snapshot($"fmt-report.{language}", language, ["fmt", "--check", Folder], ["fmt", Folder], ["fmt", Folder]);
+    }
+
+    void Snapshot(string name, string language, params string[] args) => Snapshot(name, language, [args]);
+
+    void Snapshot(string name, string language, params string[][] runs)
+    {
+        var text = new System.Text.StringBuilder();
+        foreach (var args in runs)
+        {
+            var (code, output, error) = RaceOn(CultureInfo.GetCultureInfo(language), args);
+            text.Append(
+                CultureInfo.InvariantCulture,
+                $"$ {string.Join(" ", ["race", .. args])}\nexit {code}\n--- stdout\n{output}--- stderr\n{error}\n"
+            );
+        }
+        Expected.Match(Path.Combine("tests", "Race.Cli.Tests", "Expected", name + ".txt"), Mask(text.ToString()));
+    }
+
+    string Mask(string text)
+    {
+        text = text.Replace(Folder, "<folder>").Replace('\\', '/');
+        text = Version().Replace(text, "<version>");
+        return Time().Replace(text, "(<time>)");
+    }
+
+    // `2026.11.0-dev (debug, 1a2b3c4)`, the version of the build.
+    [GeneratedRegex(@"\d{4}\.\d+\.\d+(-[0-9A-Za-z.]+)? \([^)]*\)")]
+    private static partial Regex Version();
+
+    // `(0.18s)` in English, `(0,18 s)` in French.
+    [GeneratedRegex(@"\(\d+[.,]\d+ ?s\)")]
+    private static partial Regex Time();
+}

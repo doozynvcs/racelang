@@ -1,0 +1,53 @@
+$ race
+exit 2
+--- stdout
+--- stderr
+race <version> — The Race compiler: formats, checks and builds .race programs.
+
+Usage:
+  race <command> [options]
+
+Commands:
+  fmt   Formats .race files in their canonical layout (spec 3.5).
+
+Options:
+  -h, --help       Show this help: the usage, the commands and the options.
+  --version        Show the version of race, the configuration and the commit it was built from.
+  --lang <en|fr>   The language of messages: en (English) or fr (French). Default: the language of the system.
+
+Exit codes:
+  0     success
+  1     a file has errors, or a check failed
+  2     the command line is wrong
+  101   a bug in race: please report it at https://github.com/doozynvcs/racelang/issues
+
+Run race <command> --help for the options of a command.
+
+$ race build
+exit 2
+--- stdout
+--- stderr
+error: 'build' is not a race command.
+Run race --help to see what it accepts.
+
+$ race fmt --fix
+exit 2
+--- stdout
+--- stderr
+error: Unknown option '--fix'.
+Run race fmt --help to see what it accepts.
+
+$ race fmt missing.race
+exit 2
+--- stdout
+--- stderr
+error: missing.race: no such file or folder.
+Run race fmt --help to see what it accepts.
+
+$ race --lang de
+exit 2
+--- stdout
+--- stderr
+error: 'de' is not a language of Race: choose en, fr.
+Run race --help to see what it accepts.
+
