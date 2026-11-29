@@ -59,7 +59,7 @@ When Race simplifies something for you, such as a copy, a shared pointer or a co
 **Errors that teach.**
 Every error explains what went wrong and how to fix it, in Race terms, on your line of code and in your language (English or French), including the habits you bring from other languages:
 
-```
+```text
 error[declare-with-is]: Race declares a name with `is`, not `=`: write `total: float is ...`. `=` gives a new value to a name declared with `mut`.
  --> main.race:3:18
   |
@@ -211,10 +211,10 @@ A standard library v0 ([spec, section 15](docs/spec/race-v0.md#15-standard-libra
 
 ## Building from source
 
-You need the [.NET 10 SDK](https://dotnet.microsoft.com/download), [just](https://just.systems), [Rust](https://rustup.rs) with rustfmt, and [Python 3.14](https://www.python.org/downloads/) for the golden examples that use pandas, NumPy and matplotlib.
+The [dev container](.devcontainer/) has every tool at the version the repository pins ([decision 0040](docs/decisions/0040-pinned-toolchains.md)): open the folder in VS Code with Dev Containers, or in GitHub Codespaces. Without it, install the [.NET SDK](https://dotnet.microsoft.com/download) of `global.json`, [rustup](https://rustup.rs), which installs the Rust of `rust-toolchain.toml`, [uv](https://docs.astral.sh/uv/), which installs the Python of `.python-version` and the tools of `eng/`, and [just](https://just.systems) 1.56 or later.
 
 ```sh
-just restore                        # .NET tools and packages
+just setup                          # .NET tools and packages, the tools of eng/, the git hooks
 just test                           # every test, the golden examples included
 just race fmt --check examples      # the race command, run from the sources
 just publish win-x64                # a native race binary in artifacts/, as a release builds it
@@ -240,8 +240,10 @@ just --list                         # every command; `just ci` runs what CI runs
 | [packages/Race.Syntax.Generator/](packages/Race.Syntax.Generator/) | Source generator of the syntax tree classes |
 | [tests/](tests/) | .NET test suite (`just test`) |
 | [tests/errors/](tests/errors/) | Broken files and the exact errors Race gives for them |
-| [eng/](eng/) | Build scripts: the version of the next release |
+| [eng/](eng/) | Build scripts (the version of the next release, the check of commit messages) and the pinned command-line tools |
 | [Justfile](Justfile) | Project commands: `just --list`; `just ci` runs what CI runs |
+| [.devcontainer/](.devcontainer/) | The development environment, with every tool at its pinned version |
+| [AGENTS.md](AGENTS.md) | How to work on the repository, for people and AI agents |
 | [STATUS.md](STATUS.md), [IDEAS.md](IDEAS.md) | Weekly status, ideas parked for later phases |
 | [SECURITY.md](SECURITY.md) | How to report a vulnerability |
 

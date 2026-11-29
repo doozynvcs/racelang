@@ -1,0 +1,14 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // Builds race for the debugger (launch.json).
+      "label": "build race",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "apps/Race.Cli"],
+      "group": "build",
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}
