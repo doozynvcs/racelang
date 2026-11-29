@@ -35,6 +35,18 @@ public static class RaceApp
         {
             return Run(rest, terminal, alone: rest.Length == 0);
         }
+        // Any exception is a bug in race, wherever it comes from: building the command tree, parsing or running.
+        catch (Exception exception)
+        {
+            var separator = Ui.Text(UiText.LabelSeparator);
+            terminal.Error.WriteParts(
+                (Ui.Text(UiText.ErrorLabel), Theme.Error),
+                (separator + Ui.Text(UiText.InternalError), Theme.Strong)
+            );
+            terminal.Error.WriteParts((Ui.Text(UiText.InternalErrorReport, ("url", IssuesUrl)), Theme.Plain));
+            terminal.Error.WriteParts(($"{exception.GetType().Name}: {exception.Message}", Theme.Muted));
+            return ExitCode.InternalError;
+        }
         finally
         {
             (CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture) = (ui, format);
@@ -69,21 +81,7 @@ public static class RaceApp
         var result = root.Parse(args);
         if (result.Errors.Count > 0)
             return UsageError(result, terminal, alone);
-        try
-        {
-            return result.Invoke(new InvocationConfiguration { EnableDefaultExceptionHandler = false });
-        }
-        catch (Exception exception)
-        {
-            var separator = Ui.Text(UiText.LabelSeparator);
-            terminal.Error.WriteParts(
-                (Ui.Text(UiText.ErrorLabel), Theme.Error),
-                (separator + Ui.Text(UiText.InternalError), Theme.Strong)
-            );
-            terminal.Error.WriteParts((Ui.Text(UiText.InternalErrorReport, ("url", IssuesUrl)), Theme.Plain));
-            terminal.Error.WriteParts(($"{exception.GetType().Name}: {exception.Message}", Theme.Muted));
-            return ExitCode.InternalError;
-        }
+        return result.Invoke(new InvocationConfiguration { EnableDefaultExceptionHandler = false });
     }
 
     // `race` alone, or with only its language, shows the commands; any other mistake is shown with where to find the
