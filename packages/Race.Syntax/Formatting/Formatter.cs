@@ -134,7 +134,7 @@ public sealed partial class Formatter
     void WriteBracketedList(GreenToken open, GreenNode? list, GreenToken close, SyntaxKind owner, SyntaxKind parent)
     {
         WriteToken(open, RoleOf(open, owner, parent));
-        var children = list is null ? [] : Enumerable.Range(0, list.SlotCount).Select(i => list.GetSlot(i)!).ToList();
+        var children = list is null ? [] : Enumerable.Range(0, list.SlotCount).Select(i => Element(list, i)).ToList();
         var multiLine =
             children.Count > 0 && (lineStarts.Contains(close) || children.SelectMany(Tokens).Any(lineStarts.Contains));
         var bracketBase = bracketBases.Peek();
@@ -164,7 +164,7 @@ public sealed partial class Formatter
         GreenNode? before = null;
         for (var i = 0; list is not null && i < list.SlotCount; i++)
         {
-            var declaration = (GreenNode)list.GetSlot(i)!;
+            var declaration = (GreenNode)Element(list, i);
             nextBlankLines =
                 before is null ? BlankLines.None
                 : Compact(before) is { } kind && Compact(declaration) == kind ? BlankLines.None
@@ -196,15 +196,18 @@ public sealed partial class Formatter
         for (var i = 0; list is not null && i < list.SlotCount; i++)
         {
             nextBlankLines = i == 0 ? BlankLines.None : BlankLines.Keep;
-            Write(list.GetSlot(i)!, owner, None);
+            Write(Element(list, i), owner, None);
         }
     }
+
+    // An element of a list is never null: GreenFactory.List takes only elements, and an empty list is null.
+    static GreenElement Element(GreenNode list, int index) => list.GetSlot(index)!;
 
     // Spec 3.5: visibility, then `static`, then one of `readonly`, `lazy`, `shared`, `atomic`. The comments above
     // the declaration stay first.
     void WriteModifiers(GreenNode list)
     {
-        var modifiers = Enumerable.Range(0, list.SlotCount).Select(i => (GreenToken)list.GetSlot(i)!).ToList();
+        var modifiers = Enumerable.Range(0, list.SlotCount).Select(i => (GreenToken)Element(list, i)).ToList();
         var ordered = modifiers
             .OrderBy(token =>
                 token.Kind switch

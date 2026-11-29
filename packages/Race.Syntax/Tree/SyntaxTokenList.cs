@@ -9,6 +9,7 @@ public readonly struct SyntaxTokenList : IReadOnlyList<SyntaxToken>
 
     internal SyntaxTokenList(SyntaxNode? list) => this.list = list;
 
+    // A list that has elements has its node, `list` (null only for an empty list).
     public int Count => list?.Green.SlotCount ?? 0;
 
     public SyntaxToken this[int index] =>

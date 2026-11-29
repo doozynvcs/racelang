@@ -69,6 +69,7 @@ internal sealed partial class Parser
             types.Add(Eat());
             types.Add(ParseNamedType());
         }
+        // At least one type: the list is not empty, so not null.
         return List(types)!;
     }
 

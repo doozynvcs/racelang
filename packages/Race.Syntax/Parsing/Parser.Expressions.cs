@@ -78,6 +78,7 @@ internal sealed partial class Parser
                     word == AndKeyword ? "use-and" : "use-or",
                     new TextSpan(CurrentSpan.Start, 2),
                     MessageId.UseWordOperator,
+                    // `and` and `or` are keywords: they have a text.
                     ("word", wordText!),
                     ("symbol", symbolText + symbolText)
                 );
@@ -252,6 +253,7 @@ internal sealed partial class Parser
     GreenNode ParseIndex()
     {
         var start = CurrentKind == ColonToken ? null : ParseExpression();
+        // Not a slice: the index was read, since only a `:` leaves it null.
         if (CurrentKind != ColonToken)
             return start!;
         var colon = Eat();

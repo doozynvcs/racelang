@@ -33,6 +33,7 @@ public sealed class SyntaxGenerator : IIncrementalGenerator
             .Select((file, cancellationToken) => file.GetText(cancellationToken)?.ToString() ?? "");
         context.RegisterSourceOutput(schemas, (output, schema) =>
         {
+            // XDocument.Parse throws rather than give a document without a root.
             var types = XDocument
                 .Parse(schema)
                 .Root!.Elements()

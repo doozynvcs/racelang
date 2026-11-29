@@ -10,6 +10,7 @@ public readonly struct SyntaxList<T> : IReadOnlyList<T>
 
     internal SyntaxList(SyntaxNode? list) => this.list = list;
 
+    // A list that has elements has its node, `list` (null only for an empty list), and its elements are nodes.
     public int Count => list?.Green.SlotCount ?? 0;
 
     public T this[int index] =>
