@@ -238,6 +238,14 @@ public sealed class ParserTests
         );
     }
 
+    // One error per place across the phases: the lexer explains a bad character, so the parser adds nothing there.
+    [Fact]
+    public void A_bad_character_gives_one_error()
+    {
+        var diagnostic = Assert.Single(SyntaxTree.Parse("private fn main\n    $ x is 1\n").Diagnostics);
+        Assert.Equal("unexpected-character", diagnostic.Code);
+    }
+
     // A broken file still gives a whole tree, and the declarations after the error are read.
     [Theory]
     [InlineData("private const X = 1 +\nprivate const Y = 2\n", "expected-expression")]
