@@ -64,6 +64,7 @@ internal static class FmtCommand
                 : formatted == text ? FileOutcome.Unchanged
                 : check ? FileOutcome.NotFormatted
                 : FileOutcome.Formatted;
+            // Formatted means that the formatter gave a text, so `formatted` is not null.
             if (outcome == FileOutcome.Formatted)
                 Replace(path, formatted!);
             return new FormattedFile(shown, text, outcome, tree.Diagnostics);

@@ -13,6 +13,7 @@ public readonly struct SeparatedSyntaxList<T> : IReadOnlyList<T>
 
     internal SeparatedSyntaxList(SyntaxNode? list) => this.list = list;
 
+    // A list that has elements has its node, `list` (null only for an empty list), and its elements are nodes.
     public int Count => ((list?.Green.SlotCount ?? 0) + 1) / 2;
 
     public T this[int index] =>

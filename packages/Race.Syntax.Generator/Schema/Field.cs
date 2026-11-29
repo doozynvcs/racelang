@@ -8,6 +8,7 @@ namespace Race.Syntax.Generator.Schema;
 /// </summary>
 internal sealed class Field(XElement element)
 {
+    // Every Field of Syntax.xml has a Name and a Type: a missing one fails the build, as it should.
     public string Name { get; } = element.Attribute("Name")!.Value;
 
     public string Type { get; } = element.Attribute("Type")!.Value;

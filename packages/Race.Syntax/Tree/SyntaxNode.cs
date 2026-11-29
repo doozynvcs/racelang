@@ -81,6 +81,7 @@ public abstract partial class SyntaxNode
         return Interlocked.CompareExchange(ref children[slot], child, null) ?? child;
     }
 
+    // Called for the slots of tokens only, which a green node never leaves null: a missing token is empty.
     internal SyntaxToken GetTokenSlot(int slot) => new(ChildParent, (GreenToken)Green.GetSlot(slot)!, SlotPosition(slot));
 
     // A list is invisible to its elements: their parent is the node that holds the list.

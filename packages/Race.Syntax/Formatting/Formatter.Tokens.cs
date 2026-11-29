@@ -101,7 +101,7 @@ public sealed partial class Formatter
         {
             var isComment = trivia?.Kind is CommentTrivia or DocCommentTrivia or ModuleDocCommentTrivia;
             // A run of doc lines ends at a blank line, another kind of comment, or the token.
-            if (run.Count > 0 && (trivia is null || blank > 0 || isComment && trivia!.Kind != run[0].Kind))
+            if (run.Count > 0 && (trivia is null || blank > 0 || isComment && trivia.Kind != run[0].Kind))
             {
                 foreach (var line in run[0].Kind == CommentTrivia ? run.Select(t => t.Text) : AlignTags(run))
                     output.Append(' ', indent * IndentWidth).Append(line.TrimEnd()).Append('\n');

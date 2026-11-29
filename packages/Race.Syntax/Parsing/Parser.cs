@@ -124,7 +124,7 @@ internal sealed partial class Parser
     {
         var first = element;
         while (first is GreenNode node)
-            first = Enumerable.Range(0, node.SlotCount).Select(node.GetSlot).First(slot => slot is not null)!;
+            first = Enumerable.Range(0, node.SlotCount).Select(node.GetSlot).OfType<GreenElement>().First();
         return element.ToFullString()[((GreenToken)first).LeadingWidth..].Trim();
     }
 

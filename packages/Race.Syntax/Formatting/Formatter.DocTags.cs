@@ -48,6 +48,7 @@ public sealed partial class Formatter
                 start--;
             while (end < bodies.Count - 1 && heads[end + 1]?.Key == head.Key)
                 end++;
+            // Every line of the group is a tag line: the loops above stop at the first that is not.
             var column = Enumerable.Range(start, end - start + 1).Max(j => heads[j]!.Value.Head.Length) + 2;
             lines.Add(head.Text.Length == 0 ? $"{prefix} {head.Head}" : $"{prefix} {head.Head.PadRight(column)}{head.Text}");
         }
