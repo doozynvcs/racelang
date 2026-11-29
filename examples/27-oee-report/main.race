@@ -27,11 +27,11 @@ private fn percent(ratio: float) -> text
     return "{ratio * 100.0:.1}%"
 
 private fn render(site: text, week: int, machines: Machine[]) -> text
-    def mut rows as ""
+    mut rows is ""
     for m in machines
-        def cells as [m.availability, m.performance, m.quality, m.oee] |> map(percent)
+        cells is [m.availability, m.performance, m.quality, m.oee] |> map(percent)
         rows += "| {m.name:<8} | {cells |> join(" | ")} | {rating(m.oee)} |\n"
-    def average as machines |> sum(m => m.oee) / float(machines.length)
+    average is machines |> sum(m => m.oee) / float(machines.length)
     return """
         # OEE report: {site}, week {week}
 
@@ -45,14 +45,14 @@ private fn below_world_class(machines: Machine[]) -> text[]
     return machines |> filter(m => m.oee < 0.85) |> map(m => m.name)
 
 private fn main ! Error
-    def machines as [
+    machines is [
         Machine("Press-01", 160.0, 152.0, 300.0, 41_800, 380),
         Machine("CNC-04", 160.0, 131.5, 25.0, 2_950, 21),
         Machine("Weld-02", 160.0, 158.2, 64.0, 9_720, 45),
         Machine("Pack-07", 160.0, 120.0, 240.0, 25_100, 610),
     ]
     // Both functions receive the same list and run at the same time.
-    def (report, laggards) as machines |*> [
+    (report, laggards) is machines |*> [
         list => render("Lyon plant", 47, list),
         below_world_class,
     ]

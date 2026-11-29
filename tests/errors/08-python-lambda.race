@@ -1,4 +1,4 @@
 // A Python habit: `lambda`.
 private fn main
-    def words as ["pear", "fig", "banana"]
+    words is ["pear", "fig", "banana"]
     print(words |> sorted_by(lambda w: w.length))

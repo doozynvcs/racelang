@@ -1,0 +1,117 @@
+using Race.Syntax.Green;
+using static Race.Syntax.SyntaxKind;
+
+namespace Race.Syntax;
+
+// The spacing role of each token.
+public sealed partial class Formatter
+{
+    // How a token is spaced: the text it follows and the text that follows it.
+    enum Role
+    {
+        Default,
+        Open, // ( [ { of a tuple, list, map, parenthesized expression or lambda parameters: a space before
+        AttachedOpen, // ( [ < of a call, index, parameters or type arguments: no space before
+        Close,
+        Comma,
+        Dot,
+        Prefix, // - and ~ before their operand
+        Colon, // name: Type, key: value, name: argument
+        TightColon, // slices, use selections and formats: xs[1:3], std:fs, {x:.2}
+        Question,
+        TextStart,
+        TextInner,
+        TextEnd,
+        Layout,
+    }
+
+    static bool Spaced(Role before, Role token) =>
+        before
+            is not (
+                Role.Layout
+                or Role.Open
+                or Role.AttachedOpen
+                or Role.Dot
+                or Role.Prefix
+                or Role.TightColon
+                or Role.TextStart
+                or Role.TextInner
+            )
+        && token
+            is not (
+                Role.Close
+                or Role.Comma
+                or Role.Dot
+                or Role.Question
+                or Role.Colon
+                or Role.TightColon
+                or Role.TextInner
+                or Role.TextEnd
+                or Role.AttachedOpen
+            );
+
+    static Role RoleOf(GreenToken token, SyntaxKind owner, SyntaxKind ownerParent) =>
+        token.Kind switch
+        {
+            StringStartToken => Role.TextStart,
+            StringTextToken or FormatSpecToken => Role.TextInner,
+            StringEndToken => Role.TextEnd,
+            OpenBraceToken or CloseBraceToken when owner == Interpolation => Role.TextInner,
+            CommaToken => Role.Comma,
+            DotToken => Role.Dot,
+            QuestionToken => Role.Question,
+            ColonToken when owner is SliceExpression or UseSelection or FormatClause => Role.TightColon,
+            ColonToken => Role.Colon,
+            MinusToken or TildeToken when owner == UnaryExpression => Role.Prefix,
+            OpenParenToken or OpenBracketToken or OpenBraceToken or LessThanToken when IsOpener(token, owner) => owner
+                is ArgumentList
+                    or TypeArgumentList
+                    or GenericParameterList
+                    or VariantPattern
+                    or RangePattern
+                    or ArrayType
+                    or IndexExpression
+                    or FunctionType
+            || owner == ParameterList && ownerParent != LambdaExpression
+                ? Role.AttachedOpen
+                : Role.Open,
+            CloseParenToken or CloseBracketToken or CloseBraceToken => Role.Close,
+            GreaterThanToken when owner is TypeArgumentList or GenericParameterList => Role.Close,
+            _ => Role.Default,
+        };
+
+    static bool IsOpener(GreenToken token, SyntaxKind owner) =>
+        token.Kind is OpenParenToken or OpenBracketToken or OpenBraceToken
+        || token.Kind == LessThanToken && owner is TypeArgumentList or GenericParameterList;
+
+    static bool IsChainToken(SyntaxKind kind) => kind is DotToken or PipeToken or ParallelPipeToken or FanOutToken;
+
+    static bool IsMember(SyntaxKind kind) =>
+        kind
+            is ConstDeclaration
+                or TypeAliasDeclaration
+                or FunctionDeclaration
+                or TypeDeclaration
+                or FieldDeclaration
+                or PropertyDeclaration
+                or EnumVariant
+                or PassMember
+                or IncompleteMember;
+
+    static bool HasComment(GreenToken token) =>
+        token.LeadingTrivia.Any(trivia => trivia.Kind is CommentTrivia or DocCommentTrivia or ModuleDocCommentTrivia);
+
+    static IEnumerable<GreenToken> Tokens(GreenElement element)
+    {
+        if (element is GreenToken token)
+        {
+            yield return token;
+            yield break;
+        }
+        var node = (GreenNode)element;
+        for (var i = 0; i < node.SlotCount; i++)
+            if (node.GetSlot(i) is { } child)
+                foreach (var descendant in Tokens(child))
+                    yield return descendant;
+    }
+}

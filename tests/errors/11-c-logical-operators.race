@@ -1,7 +1,7 @@
 // A C, C#, Rust and JavaScript habit: `&&`, `||` and `!`.
 private fn main
-    def a as true
-    def b as false
+    a is true
+    b is false
     if a && !b
         print("a only")
     if a || b

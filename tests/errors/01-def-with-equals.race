@@ -1,4 +1,0 @@
-// A Python and JavaScript habit: `=` gives a value to a new name.
-private fn main
-    def total = 0
-    print(total)

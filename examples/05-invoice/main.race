@@ -35,18 +35,18 @@ private fn money(cents: int) -> text
     return "{cents / 100}.{cents % 100:02}"
 
 private fn main
-    def invoice as Invoice(number: "INV-2026-0042", customer: "Acme Robotics")
+    invoice is Invoice(number: "INV-2026-0042", customer: "Acme Robotics")
     invoice.add(LineItem("Servo motor", Category.Goods, unit_price_cents: 4_990, quantity: 12))
     invoice.add(LineItem("Installation", Category.Service, unit_price_cents: 35_000))
     invoice.add(LineItem("Express shipping", Category.Shipping, unit_price_cents: 2_500))
 
     print("Invoice {invoice.number} for {invoice.customer}")
     for item in invoice.items
-        def unit as money(item.unit_price_cents)
-        def total as money(item.total_cents)
+        unit is money(item.unit_price_cents)
+        total is money(item.total_cents)
         print("  {item.description:<18} {item.quantity:>3} x {unit:>8} = {total:>9}")
-    def subtotal as invoice.subtotal_cents
-    def vat as invoice.vat_cents
+    subtotal is invoice.subtotal_cents
+    vat is invoice.vat_cents
     print("  Subtotal {money(subtotal):>36}")
     print("  VAT      {money(vat):>36}")
     print("  Total    {money(subtotal + vat):>36}")

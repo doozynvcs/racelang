@@ -1,5 +1,5 @@
 error[missing-comma]: Expected `,` between these two elements.
- --> 15-missing-comma.race:3:24
+ --> 15-missing-comma.race:3:20
   |
-3 |     def primes as [2, 3 5, 7]
-  |                        ^
+3 |     primes is [2, 3 5, 7]
+  |                    ^

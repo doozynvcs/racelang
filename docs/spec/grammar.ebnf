@@ -84,12 +84,12 @@ path            = IDENT { "." IDENT } ;
 
 block           = NEWLINE INDENT statement { statement } DEDENT ;
 
-statement       = def_stmt | local_const | assign_stmt | return_stmt
+statement       = var_stmt | local_const | assign_stmt | return_stmt
                 | if_stmt | while_stmt | for_stmt | match_stmt | parallel_stmt | lock_stmt
                 | "break" NEWLINE | "continue" NEWLINE | "pass" NEWLINE
                 | assert_stmt | yield_stmt | expr_stmt ;
 
-def_stmt        = "def" [ "mut" | "shared" | "atomic" ] binding [ ":" type ] "as" value ;
+var_stmt        = [ "mut" | "shared" | "atomic" ] binding [ ":" type ] "is" value ;   (* note 8 *)
 binding         = IDENT | "_" | "(" binding "," binding { "," binding } [ "," ] ")" ;
 local_const     = const_decl ;                                  (* no visibility inside a function *)
 
@@ -198,3 +198,7 @@ literal_pattern = [ "-" ] ( INT | FLOAT ) | CHAR | STRING | "true" | "false" ;
 (* 6. "some", "ok", "err" and "range" are keywords only at the start of a pattern; "python" only     *)
 (*    right after "use". They stay valid identifiers elsewhere.                                      *)
 (* 7. In a type, "[" after a type starts an array suffix; in an expression it starts an index.       *)
+(* 8. A statement that starts with "mut", "shared" or "atomic", or with a binding followed by "is"   *)
+(*    or ":", is a var_stmt. Elsewhere, "is" is the pattern test of `comparison`: a test alone on a  *)
+(*    line would be an expr_stmt that does nothing, so `name is value` at the start of a statement   *)
+(*    always declares.                                                                               *)

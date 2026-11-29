@@ -19,7 +19,7 @@ private record Trade
 
 /// Matches two orders; both quantities go down.
 private fn fill(buy: Order, sell: Order, price_ticks: int) -> Trade
-    def quantity as min(buy.quantity, sell.quantity)
+    quantity is min(buy.quantity, sell.quantity)
     buy.quantity -= quantity
     sell.quantity -= quantity
     return Trade(buy.id, sell.id, price_ticks, quantity)
@@ -29,17 +29,17 @@ private class OrderBook
     public asks: Order[] = []           // best (lowest) price first
 
     public fn submit(order: Order) -> Trade[]
-        def mut taker as order
-        def mut trades: Trade[] as []
+        mut taker is order
+        mut trades: Trade[] is []
         if taker.side == Side.Buy
             while taker.quantity > 0 and not asks.is_empty and asks[0].price_ticks <= taker.price_ticks
-                def price as asks[0].price_ticks
+                price is asks[0].price_ticks
                 trades.push(fill(taker, asks[0], price))
                 if asks[0].quantity == 0
                     asks.remove(0)
         else
             while taker.quantity > 0 and not bids.is_empty and bids[0].price_ticks >= taker.price_ticks
-                def price as bids[0].price_ticks
+                price is bids[0].price_ticks
                 trades.push(fill(bids[0], taker, price))
                 if bids[0].quantity == 0
                     bids.remove(0)
@@ -50,18 +50,18 @@ private class OrderBook
     /// Inserts after every order with the same or a better price (time priority).
     private fn rest(order: Order)
         if order.side == Side.Buy
-            def position as bids |> count(o => o.price_ticks >= order.price_ticks)
+            position is bids |> count(o => o.price_ticks >= order.price_ticks)
             bids.insert(position, order)
         else
-            def position as asks |> count(o => o.price_ticks <= order.price_ticks)
+            position is asks |> count(o => o.price_ticks <= order.price_ticks)
             asks.insert(position, order)
 
 private fn format_price(ticks: int) -> text
     return "{ticks / 100}.{ticks % 100:02}"
 
 private fn main
-    def book as OrderBook()
-    def orders as [
+    book is OrderBook()
+    orders is [
         Order(1, Side.Sell, 10_150, 300),
         Order(2, Side.Sell, 10_125, 200),
         Order(3, Side.Buy, 10_075, 500),

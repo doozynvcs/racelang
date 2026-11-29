@@ -6,7 +6,7 @@ Thirty-three Race programs, each with the Rust crate the compiler must generate 
 
 | # | Example | Field | Shows |
 |---|---------|-------|-------|
-| 01 | [hello](01-hello/main.race) | basics | `def`, `const`, functions, interpolation |
+| 01 | [hello](01-hello/main.race) | basics | variables (`is`), `const`, functions, interpolation |
 | 02 | [fizzbuzz](02-fizzbuzz/main.race) | basics | `range`, tuple and literal patterns, `if ... then ... else` |
 | 03 | [primes-sieve](03-primes-sieve/main.race) | performance | tight loops over `bool[]`, `std.time`, `.last else 0` |
 | 04 | [word-frequency](04-word-frequency/main.race) | text processing | files, `Map` counting, `sorted_by` on several keys, `try` |

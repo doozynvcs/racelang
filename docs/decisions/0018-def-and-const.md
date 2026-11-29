@@ -1,6 +1,7 @@
 # 0018. `def name as value`, `def mut`, `const`, `type` aliases
 
-Date: 2026-11-28. Status: accepted (P0). Supersedes the declaration part of [0003](0003-declarations-and-types.md).
+Date: 2026-11-28. Status: accepted (P0). Supersedes the declaration part of [0003](0003-declarations-and-types.md);
+its variable part (`def`) is superseded by [0034](0034-variables-with-is.md) (2026-11-29).
 
 **Context.** `let`/`var` read as two unrelated words. The language is keyword-first and must read like a sentence,
 for humans and for LLMs.

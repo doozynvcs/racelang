@@ -13,14 +13,14 @@ private class History implements Iterable<text>
     /// The commands, the most recent first.
     public fn iter -> Iterator<text>
         for i in range(entries.length)
-            def index as entries.length - 1 - i
+            index is entries.length - 1 - i
             yield entries[index]
 
 private fn main
-    def history as History(capacity: 3)
+    history is History(capacity: 3)
     for command in ["ls", "cd src", "git status", "git diff", "git commit"]
         history.add(command)
     for command in history
         print(command)
-    def git as history |> count(command => command.starts_with("git"))
+    git is history |> count(command => command.starts_with("git"))
     print("{git} of them use git")

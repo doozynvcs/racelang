@@ -1,5 +1,5 @@
 // A block header without its indented block.
 private fn main
-    def n as 3
+    n is 3
     if n > 2
     print(n)

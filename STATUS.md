@@ -2,6 +2,19 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-11-29 (end of P1)
+
+- Works: P1 is closed. Variables are written `x is y` and `mut x is y` (decision 0034): `def` is gone, the 33
+  examples, the spec and the grammar follow, and `x: int = 0`, `let`, `var` and `def ... as` each get a teaching
+  error (`tests/errors` now holds 27 files). The `race` command is rebuilt on System.CommandLine and Spectre.Console
+  (decision 0035): colored diagnostics in the layout `tests/errors` freezes, its own help, `--version`, a summary
+  line, and shared exit codes. The code is split into folders and partial classes (`docs/architecture.md`). The
+  repository has a license (MIT or Apache-2.0, decision 0036), a FAQ that answers two outside reviews, and a roadmap
+  with a reproducible benchmark and a free-threading report in P5. `just test` passes (364 tests).
+- Blocks: rustfmt is not installed locally, so the Rust half of `just format-check` only runs on CI; the 3 Python
+  examples are type-checked but never linked.
+- Next: record the P1 demo (roadmap rule 1), then P2, semantic analysis.
+
 ## 2026-11-29 (P1)
 
 - Works: P1 is built. The typed, lossless syntax tree comes from `Syntax.xml` through a source generator (decisions

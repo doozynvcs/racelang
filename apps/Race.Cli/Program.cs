@@ -1,1 +1,4 @@
-return Race.Cli.Commands.Run(args, Console.Out, Console.Error);
+using Race.Cli;
+using Race.Cli.Output;
+
+return RaceApp.Run(args, Terminal.ForConsole());

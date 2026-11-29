@@ -1,0 +1,224 @@
+using System.Text;
+using Race.Syntax.Green;
+using static Race.Syntax.SyntaxKind;
+
+namespace Race.Syntax;
+
+/// <summary>
+/// <c>race fmt</c>: prints a tree in the canonical form of spec 3.5. Indentation comes from the blocks, spaces from the
+/// role of each token, and line breaks inside brackets and before chain lines from the author; a bracketed list
+/// written over several lines gets one element per line and a trailing comma. Comments and single blank lines are
+/// kept, and RaceDoc tags are aligned (racedoc.md, section 3).
+/// </summary>
+public sealed partial class Formatter
+{
+    // How many blank lines go before a line: none, exactly one, or the author's choice of zero or one.
+    enum BlankLines
+    {
+        None,
+        One,
+        Keep,
+    }
+
+    const int IndentWidth = 4;
+
+    readonly StringBuilder output = new();
+    readonly HashSet<GreenToken> lineStarts = new(ReferenceEqualityComparer.Instance);
+    readonly Stack<int> bracketBases = new(); // indentation of the line of each open bracket
+    int level; // blocks open
+    int? pendingIndent; // the indentation of the next line, when a list or a kept break sets it
+    int lineIndent; // indentation of the current line
+    int anchor; // indentation of the line where the current expression started, for chain lines
+    bool atLineStart = true;
+    bool mustBreak; // the last token ended with a comment
+    Role previous = Role.Layout;
+    BlankLines nextBlankLines = BlankLines.None;
+
+    Formatter(GreenNode root)
+    {
+        // The tokens that start a line in the source. Layout tokens have no text and start nothing.
+        GreenToken? before = null;
+        foreach (var token in Tokens(root).Where(token => token.Text.Length > 0))
+        {
+            if (
+                before is null
+                || before.TrailingTrivia is [.., { Kind: EndOfLineTrivia }]
+                || token.LeadingTrivia.Any(trivia => trivia.Kind == EndOfLineTrivia)
+            )
+                lineStarts.Add(token);
+            before = token;
+        }
+    }
+
+    /// <summary>The canonical text of a file, or null when it has errors: only a whole tree is formatted.</summary>
+    public static string? Format(SyntaxTree tree)
+    {
+        if (!tree.Diagnostics.IsEmpty)
+            return null;
+        var formatter = new Formatter(tree.Root.Green);
+        formatter.Write(tree.Root.Green, None, None);
+        var text = formatter.output.ToString().TrimEnd('\n');
+        return text.Length == 0 ? "" : text + "\n";
+    }
+
+    void Write(GreenElement element, SyntaxKind owner, SyntaxKind ownerParent)
+    {
+        if (element is GreenToken token)
+        {
+            WriteToken(token, RoleOf(token, owner, ownerParent));
+            return;
+        }
+        var node = (GreenNode)element;
+        switch (node.Kind)
+        {
+            case List:
+                for (var i = 0; i < node.SlotCount; i++)
+                    if (node.GetSlot(i) is { } child)
+                        Write(child, owner, ownerParent);
+                return;
+            case CompilationUnit:
+                WriteDeclarations(node.GetSlot(0) as GreenNode, top: true);
+                Write(node.GetSlot(1)!, node.Kind, owner);
+                return;
+            case MemberBlock:
+                Write(node.GetSlot(0)!, node.Kind, owner);
+                Write(node.GetSlot(1)!, node.Kind, owner);
+                WriteDeclarations(node.GetSlot(2) as GreenNode, top: false);
+                Write(node.GetSlot(3)!, node.Kind, owner);
+                return;
+            case Block or MatchExpression:
+                var items = node.Kind == Block ? 2 : 4; // the slot of the statements or the arms
+                for (var i = 0; i < node.SlotCount; i++)
+                {
+                    if (i == items)
+                        WriteLines(node.GetSlot(i) as GreenNode, node.Kind);
+                    else if (node.GetSlot(i) is { } child)
+                        Write(child, node.Kind, owner);
+                }
+                return;
+        }
+        if (IsMember(node.Kind) && node.GetSlot(0) is GreenNode { Kind: List } modifiers)
+        {
+            WriteModifiers(modifiers);
+            WriteSlots(node, 1, owner);
+            return;
+        }
+        WriteSlots(node, 0, owner);
+    }
+
+    void WriteSlots(GreenNode node, int from, SyntaxKind parent)
+    {
+        for (var i = from; i < node.SlotCount; i++)
+        {
+            if (node.GetSlot(i) is not { } slot)
+                continue;
+            // A bracket, a list and its closing bracket: the list may be written over several lines.
+            if (
+                slot is GreenToken open
+                && IsOpener(open, node.Kind)
+                && i + 2 < node.SlotCount
+                && node.GetSlot(i + 1) is null or GreenNode { Kind: List }
+                && node.GetSlot(i + 2) is GreenToken close
+            )
+            {
+                WriteBracketedList(open, node.GetSlot(i + 1) as GreenNode, close, node.Kind, parent);
+                i += 2;
+                continue;
+            }
+            Write(slot, node.Kind, parent);
+        }
+    }
+
+    void WriteBracketedList(GreenToken open, GreenNode? list, GreenToken close, SyntaxKind owner, SyntaxKind parent)
+    {
+        WriteToken(open, RoleOf(open, owner, parent));
+        var children = list is null ? [] : Enumerable.Range(0, list.SlotCount).Select(i => list.GetSlot(i)!).ToList();
+        var multiLine =
+            children.Count > 0 && (lineStarts.Contains(close) || children.SelectMany(Tokens).Any(lineStarts.Contains));
+        var bracketBase = bracketBases.Peek();
+        for (var i = 0; i < children.Count; i++)
+        {
+            if (i % 2 == 1) // a separator
+            {
+                if (multiLine || i < children.Count - 1)
+                    Write(children[i], owner, parent);
+                continue;
+            }
+            if (multiLine)
+                BreakLine(bracketBase + 1);
+            Write(children[i], owner, parent);
+            if (multiLine && i == children.Count - 1)
+                WriteToken(new GreenToken(CommaToken, ",", [], []), Role.Comma);
+        }
+        if (multiLine)
+            BreakLine(bracketBase);
+        WriteToken(close, Role.Close);
+    }
+
+    // Declarations at the top of a file or in a type (spec 3.5): one blank line between them, none between two
+    // `use` lines, fields, variants, required methods or one-line constants written without a doc comment.
+    void WriteDeclarations(GreenNode? list, bool top)
+    {
+        GreenNode? before = null;
+        for (var i = 0; list is not null && i < list.SlotCount; i++)
+        {
+            var declaration = (GreenNode)list.GetSlot(i)!;
+            nextBlankLines =
+                before is null ? BlankLines.None
+                : Compact(before) is { } kind && Compact(declaration) == kind ? BlankLines.None
+                : BlankLines.One;
+            Write(declaration, top ? CompilationUnit : MemberBlock, None);
+            before = declaration;
+        }
+    }
+
+    SyntaxKind? Compact(GreenNode declaration)
+    {
+        if (Tokens(declaration).First().LeadingTrivia.Any(trivia => trivia.Kind == DocCommentTrivia))
+            return null;
+        var oneLine = !Tokens(declaration)
+            .Skip(1)
+            .Any(token => lineStarts.Contains(token) || token.Kind == StringTextToken && token.Text.Contains('\n'));
+        return declaration.Kind switch
+        {
+            UseDeclaration or FieldDeclaration or EnumVariant => declaration.Kind,
+            FunctionDeclaration when declaration.GetSlot(7) is null => declaration.Kind, // no body
+            ConstDeclaration when oneLine => declaration.Kind,
+            _ => null,
+        };
+    }
+
+    // Statements and match arms keep the author's single blank lines, except before the first one.
+    void WriteLines(GreenNode? list, SyntaxKind owner)
+    {
+        for (var i = 0; list is not null && i < list.SlotCount; i++)
+        {
+            nextBlankLines = i == 0 ? BlankLines.None : BlankLines.Keep;
+            Write(list.GetSlot(i)!, owner, None);
+        }
+    }
+
+    // Spec 3.5: visibility, then `static`, then one of `readonly`, `lazy`, `shared`, `atomic`. The comments above
+    // the declaration stay first.
+    void WriteModifiers(GreenNode list)
+    {
+        var modifiers = Enumerable.Range(0, list.SlotCount).Select(i => (GreenToken)list.GetSlot(i)!).ToList();
+        var ordered = modifiers
+            .OrderBy(token =>
+                token.Kind switch
+                {
+                    PublicKeyword or InternalKeyword or PrivateKeyword => 0,
+                    StaticKeyword => 1,
+                    _ => 2,
+                }
+            )
+            .ToList();
+        for (var i = 0; i < ordered.Count; i++)
+            WriteToken(
+                ordered.SequenceEqual(modifiers)
+                    ? ordered[i]
+                    : new GreenToken(ordered[i].Kind, ordered[i].Text, i == 0 ? modifiers[0].LeadingTrivia : [], []),
+                Role.Default
+            );
+    }
+}

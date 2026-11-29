@@ -3,7 +3,7 @@
 
 /// The Fibonacci numbers: 0, 1, 1, 2, 3, 5...
 private fn fibonacci -> Iterator<int>
-    def mut (a, b) as (0, 1)
+    mut (a, b) is (0, 1)
     while true
         yield a
         (a, b) = (b, a + b)
@@ -12,7 +12,7 @@ private fn main
     print("The first ten Fibonacci numbers: {fibonacci() |> take(10)}")
     print("The first one above a thousand: {fibonacci() |> find(n => n > 1000) else 0}")
 
-    def mut even_sum as 0
+    mut even_sum is 0
     for n in fibonacci()
         if n > 4_000_000
             break

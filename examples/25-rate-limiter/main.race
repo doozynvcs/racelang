@@ -11,7 +11,7 @@ private class TokenBucket
         return TokenBucket(capacity, refill_per_second, tokens: capacity, last_refill: 0.0)
 
     public fn try_acquire(now: float, cost: float = 1.0) -> bool
-        def refilled as tokens + (now - last_refill) * refill_per_second
+        refilled is tokens + (now - last_refill) * refill_per_second
         tokens = min(refilled, capacity)
         last_refill = now
         if tokens >= cost
@@ -21,7 +21,7 @@ private class TokenBucket
 
 private fn main
     // (time in seconds, client, cost of the endpoint)
-    def requests as [
+    requests is [
         (0.00, "mobile-app", 1.0),
         (0.05, "mobile-app", 1.0),
         (0.10, "mobile-app", 1.0),
@@ -32,8 +32,8 @@ private fn main
         (1.40, "mobile-app", 1.0),
         (2.00, "partner-api", 3.0),
     ]
-    def mut buckets: Map<text, TokenBucket> as {}
-    def mut rejected: Map<text, int> as {}
+    mut buckets: Map<text, TokenBucket> is {}
+    mut rejected: Map<text, int> is {}
     for (now, client, cost) in requests
         if client not in buckets
             buckets[client] = TokenBucket.new(capacity: 4.0, refill_per_second: 2.0)
@@ -42,6 +42,6 @@ private fn main
         else
             rejected[client] += 1
             print("t={now:.2}s {client:<12} cost {cost:.0}  429 Too Many Requests")
-    def summary as rejected.items |> sorted_by(entry => entry[0])
+    summary is rejected.items |> sorted_by(entry => entry[0])
     for (client, count) in summary
         print("{client}: {count} rejected")

@@ -11,7 +11,7 @@
 
   The tree is close to grammar.ebnf, with three simplifications that later phases check instead of the parser:
   items and members share one shape (MemberSyntax, with any modifiers), the five kinds of type declarations share
-  TypeDeclaration, and bindings (def, for) are patterns.
+  TypeDeclaration, and the names that variables and `for` declare are patterns.
 -->
 <Syntax>
     <!-- ============================================================================================ file -->
@@ -319,18 +319,17 @@
 
     <Abstract Name="Statement">
         <Comment>
-      A statement. Those that end with a value (`def`, assignment, `return`, expression) have no line break when the
+      A statement. Those that end with a value (variable, assignment, `return`, expression) have no line break when the
       value is a `match`, which ends with its arms.
     </Comment>
     </Abstract>
 
-    <Node Name="DefStatement" Base="Statement">
-        <Comment>`def mut total: float as 0.0`, `def (low, high) as bounds`</Comment>
-        <Field Name="DefKeyword" Type="Token" Kinds="DefKeyword" />
+    <Node Name="VariableStatement" Base="Statement">
+        <Comment>`mut total: float is 0.0`, `(low, high) is bounds`: a variable declared with its first value.</Comment>
         <Field Name="Modifier" Type="Token" Kinds="MutKeyword SharedKeyword AtomicKeyword" Optional="true" />
         <Field Name="Binding" Type="Pattern" />
         <Field Name="Type" Type="TypeAnnotation" Optional="true" />
-        <Field Name="AsKeyword" Type="Token" Kinds="AsKeyword" />
+        <Field Name="IsKeyword" Type="Token" Kinds="IsKeyword" />
         <Field Name="Value" Type="Expression" />
         <Field Name="NewLine" Type="Token" Kinds="NewLineToken" Optional="true" />
     </Node>

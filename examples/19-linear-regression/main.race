@@ -8,25 +8,25 @@ private record Model
         return slope * x + intercept
 
 private fn fit(xs: float[], ys: float[]) -> Model
-    def n as float(xs.length)
-    def mean_x as xs |> sum() / n
-    def mean_y as ys |> sum() / n
-    def covariance as xs |> zip(ys) |> sum((x, y) => (x - mean_x) * (y - mean_y))
-    def variance as xs |> sum(x => (x - mean_x) ** 2)
-    def slope as covariance / variance
+    n is float(xs.length)
+    mean_x is xs |> sum() / n
+    mean_y is ys |> sum() / n
+    covariance is xs |> zip(ys) |> sum((x, y) => (x - mean_x) * (y - mean_y))
+    variance is xs |> sum(x => (x - mean_x) ** 2)
+    slope is covariance / variance
     return Model(slope: slope, intercept: mean_y - slope * mean_x)
 
 private fn r_squared(model: Model, xs: float[], ys: float[]) -> float
-    def mean_y as ys |> sum() / float(ys.length)
-    def residual as xs |> zip(ys) |> sum((x, y) => (y - model.predict(x)) ** 2)
-    def total as ys |> sum(y => (y - mean_y) ** 2)
+    mean_y is ys |> sum() / float(ys.length)
+    residual is xs |> zip(ys) |> sum((x, y) => (y - model.predict(x)) ** 2)
+    total is ys |> sum(y => (y - mean_y) ** 2)
     return 1.0 - residual / total
 
 private fn main
     // Daily energy use of a cold-storage warehouse (kWh) against the outside temperature (°C)
-    def temperature as [12.0, 15.5, 18.1, 21.4, 24.0, 26.7, 29.3, 31.8, 33.5]
-    def energy_kwh as [410.0, 452.0, 489.0, 541.0, 577.0, 623.0, 661.0, 702.0, 731.0]
-    def model as fit(temperature, energy_kwh)
+    temperature is [12.0, 15.5, 18.1, 21.4, 24.0, 26.7, 29.3, 31.8, 33.5]
+    energy_kwh is [410.0, 452.0, 489.0, 541.0, 577.0, 623.0, 661.0, 702.0, 731.0]
+    model is fit(temperature, energy_kwh)
     print("energy = {model.slope:.2} x temperature + {model.intercept:.1}")
     print("R² = {r_squared(model, temperature, energy_kwh):.4}")
     for t in [10.0, 25.0, 38.0]

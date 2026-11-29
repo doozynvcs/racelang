@@ -12,26 +12,26 @@ private fn index(x: int, y: int) -> int
 private fn step(current: float[], next: float[])
     for y in range(1, HEIGHT - 1)
         for x in range(1, WIDTH - 1)
-            def center as current[index(x, y)]
-            def neighbors as (
+            center is current[index(x, y)]
+            neighbors is (
                 current[index(x - 1, y)] + current[index(x + 1, y)]
                 + current[index(x, y - 1)] + current[index(x, y + 1)]
             )
             next[index(x, y)] = center + ALPHA * (neighbors - 4.0 * center)
 
 private fn main
-    def mut grid as [20.0] * (WIDTH * HEIGHT)
+    mut grid is [20.0] * (WIDTH * HEIGHT)
     for y in range(HEIGHT)
         grid[index(0, y)] = 200.0           // hot plate on the left edge
         grid[index(WIDTH - 1, y)] = 5.0     // cold plate on the right edge
-    def mut buffer as grid
-    def start as time.now()
+    mut buffer is grid
+    start is time.now()
     for _ in range(5_000)
         step(grid, buffer)
         (grid, buffer) = (buffer, grid)
     print("5000 steps on a {WIDTH}x{HEIGHT} grid in {start.elapsed().millis} ms")
 
-    def mut profile as ""
+    mut profile is ""
     for x in range(0, WIDTH, 8)
         profile += "{grid[index(x, HEIGHT / 2)]:6.1}"
     print("Middle row: {profile}")

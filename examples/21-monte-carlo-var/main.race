@@ -18,13 +18,13 @@ private class Rng
         state ^= state >> 12
         state ^= state << 25
         state ^= state >> 27
-        def bits as state.wrapping_mul(0x2545F4914F6CDD1D) >> 11
+        bits is state.wrapping_mul(0x2545F4914F6CDD1D) >> 11
         return float(bits) / 9_007_199_254_740_992.0        // 2 ** 53
 
     /// Standard normal sample (Box-Muller transform).
     public fn normal -> float
-        def u1 as max(next_float(), 1e-12)
-        def u2 as next_float()
+        u1 is max(next_float(), 1e-12)
+        u2 is next_float()
         return (-2.0 * u1.ln()).sqrt() * (2.0 * math.PI * u2).cos()
 
 private record Position
@@ -35,17 +35,17 @@ private record Position
 /// Losses of one chunk of scenarios. Each chunk has its own seed, so the result does not depend on
 /// how the chunks are spread over the cores.
 private fn simulate(portfolio: Position[], chunk: int) -> float[]
-    def rng as Rng.seeded(0x9E3779B97F4A7C15 ^ u64(chunk + 1))
-    def mut losses: float[] as []
+    rng is Rng.seeded(0x9E3779B97F4A7C15 ^ u64(chunk + 1))
+    mut losses: float[] is []
     for _ in range(SCENARIOS_PER_CHUNK)
-        def mut pnl as 0.0
+        mut pnl is 0.0
         for position in portfolio
             pnl += position.value * position.daily_volatility * rng.normal()
         losses.push(-pnl)
     return losses
 
 private fn main
-    def portfolio as [
+    portfolio is [
         Position("Equities EU", 4_000_000.0, 0.012),
         Position("Equities US", 3_500_000.0, 0.011),
         Position("Corporate bonds", 2_000_000.0, 0.004),
@@ -54,12 +54,12 @@ private fn main
     for position in portfolio
         print("{position.name:<16} {position.value:>12.0} EUR  vol {position.daily_volatility * 100.0:.1}%")
 
-    def start as time.now()
-    def mut losses as range(CHUNKS) ||> flat_map(chunk => simulate(portfolio, chunk))
+    start is time.now()
+    mut losses is range(CHUNKS) ||> flat_map(chunk => simulate(portfolio, chunk))
     losses.sort()
-    def cutoff as int(float(losses.length) * 0.99)
-    def tail as losses[cutoff:]
-    def expected_shortfall as tail |> sum() / float(tail.length)
+    cutoff is int(float(losses.length) * 0.99)
+    tail is losses[cutoff:]
+    expected_shortfall is tail |> sum() / float(tail.length)
     print("1-day VaR 99%:      {losses[cutoff]:>12.0} EUR")
     print("Expected shortfall: {expected_shortfall:>12.0} EUR")
     print("{losses.length} scenarios in {start.elapsed().millis} ms")

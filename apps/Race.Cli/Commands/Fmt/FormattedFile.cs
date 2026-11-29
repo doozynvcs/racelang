@@ -1,0 +1,7 @@
+using System.Collections.Immutable;
+using Race.Syntax;
+
+namespace Race.Cli.Commands.Fmt;
+
+/// <summary>A file that <c>race fmt</c> read: its path as shown, its text, what was done, and its errors.</summary>
+public sealed record FormattedFile(string Path, string Text, FileOutcome Outcome, ImmutableArray<Diagnostic> Diagnostics);

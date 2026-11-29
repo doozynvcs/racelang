@@ -8,30 +8,30 @@ private record Payment
     public balance: float
 
 private fn monthly_payment(principal: float, annual_rate: float, years: int) -> float
-    def r as annual_rate / 12.0
-    def n as years * 12
+    r is annual_rate / 12.0
+    n is years * 12
     return principal * r / (1.0 - (1.0 + r) ** -n)
 
 private fn schedule(principal: float, annual_rate: float, years: int = 20) -> Payment[]
-    def payment as monthly_payment(principal, annual_rate, years)
-    def mut balance as principal
-    def mut rows: Payment[] as []
+    payment is monthly_payment(principal, annual_rate, years)
+    mut balance is principal
+    mut rows: Payment[] is []
     for month in range(1, years * 12 + 1)
-        def interest as balance * annual_rate / 12.0
-        def principal_part as payment - interest
+        interest is balance * annual_rate / 12.0
+        principal_part is payment - interest
         balance -= principal_part
         rows.push(Payment(month, interest, principal_part, max(balance, 0.0)))
     return rows
 
 private fn main
-    def principal as 250_000.0
-    def rate as 0.035
-    def rows as schedule(principal, rate, years: 25)
-    def payment as monthly_payment(principal, rate, 25)
+    principal is 250_000.0
+    rate is 0.035
+    rows is schedule(principal, rate, years: 25)
+    payment is monthly_payment(principal, rate, 25)
     print("Monthly payment: {payment:.2}")
     print("Month   Interest  Principal      Balance")
     for row in rows
         if row.month <= 3 or row.month % 60 == 0
             print("{row.month:>5} {row.interest:>10.2} {row.principal:>10.2} {row.balance:>12.2}")
-    def total_interest as rows |> sum(row => row.interest)
+    total_interest is rows |> sum(row => row.interest)
     print("Total interest over 25 years: {total_interest:.2}")

@@ -16,6 +16,7 @@ of a phase.
 | `partial` types split across files | P2 |
 | Properties in interfaces (`fn` signatures only today) | P2 |
 | Test syntax for `race test`, beside RaceDoc examples | P4 |
+| A warning for `x is not y` at the start of a statement, which declares `x` as `not y` but reads like a test | P2 |
 | The `.race/` build folder sits next to `.race` source files and may confuse globs: consider another name | P4 |
 | Catching specific Python exceptions (`err PyError.KeyError(...)`) | P5 |
 | Insertion-ordered `Map` (indexmap) as an option | P8 |
@@ -23,6 +24,7 @@ of a phase.
 | Channels (`Channel<T>`, `std.sync`) and long-lived tasks with `spawn` | P9 |
 | Operator overloading for vector math (`a + b` on `Vec3`) | P10 |
 | SIMD pipeline stages (`xs \|> simd_map(f)`) on top of P10's SIMD types | P10 |
+| Breakpoints and variables in `.race` files: a debug adapter that maps them onto the generated Rust through the source maps (asked by an outside review) | P6 |
 | `@alias` tag for search aliases in the docs (rustdoc `#[doc(alias)]`) | P11 |
 | Pipelines distributed over several machines, as NeuraLang planned | after v1.0 |
 | List comprehensions `[x * 2 for x in xs if x > 0]`, if v0.1 testers ask for them | after v0.1 |

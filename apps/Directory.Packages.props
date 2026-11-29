@@ -1,4 +1,10 @@
 <Project>
   <!-- Import the parent Directory.Packages.props -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Packages.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <ItemGroup>
+    <!-- The race command (decision 0035): System.CommandLine parses, Spectre.Console renders. Both support Native AOT. -->
+    <PackageVersion Include="Spectre.Console" Version="0.57.2" />
+    <PackageVersion Include="System.CommandLine" Version="3.0.0" />
+  </ItemGroup>
 </Project>

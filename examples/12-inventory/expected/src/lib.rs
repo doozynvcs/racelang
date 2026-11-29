@@ -55,7 +55,7 @@
 //! Structure of a shop program (not run: sketch: `...` stands for your own code):
 //!
 //! ```race
-//! def shop as Inventory()
+//! shop is Inventory()
 //! // ... register your products with shop.add(...) ...
 //! match shop.take(name, quantity)
 //!     ok product => ...

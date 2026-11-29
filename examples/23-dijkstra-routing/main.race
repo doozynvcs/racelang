@@ -7,8 +7,8 @@ private record Road
 
 /// The closest node that has not been visited yet.
 private fn next_node(distance: Map<text, float>, visited: Set<text>) -> text?
-    def mut best: text? as none
-    def mut best_distance as float.INFINITY
+    mut best: text? is none
+    mut best_distance is float.INFINITY
     for (node, d) in distance
         if node not in visited and d < best_distance
             best = node
@@ -16,27 +16,27 @@ private fn next_node(distance: Map<text, float>, visited: Set<text>) -> text?
     return best
 
 private fn shortest_path(graph: Map<text, Road[]>, start: text, goal: text) -> (float, text[])?
-    def mut distance: Map<text, float> as {start: 0.0}
-    def mut previous: Map<text, text> as {}
-    def mut visited: Set<text> as Set()
+    mut distance: Map<text, float> is {start: 0.0}
+    mut previous: Map<text, text> is {}
+    mut visited: Set<text> is Set()
     while next_node(distance, visited) is some node
         if node == goal
-            def mut path as [goal]
-            def mut cursor as goal
+            mut path is [goal]
+            mut cursor is goal
             while previous.get(cursor) is some step
                 path.insert(0, step)
                 cursor = step
             return (distance[goal], path)
         visited.insert(node)
         for road in graph.get(node) else []
-            def candidate as distance[node] + road.minutes
+            candidate is distance[node] + road.minutes
             if candidate < distance.get(road.to) else float.INFINITY
                 distance[road.to] = candidate
                 previous[road.to] = node
     return none
 
 private fn main
-    def roads as [
+    roads is [
         ("Depot", "Market", 7.0),
         ("Depot", "Station", 9.0),
         ("Depot", "Harbor", 14.0),
@@ -47,7 +47,7 @@ private fn main
         ("School", "Hospital", 6.0),
         ("Harbor", "Hospital", 9.0),
     ]
-    def mut graph: Map<text, Road[]> as {}
+    mut graph: Map<text, Road[]> is {}
     for (a, b, minutes) in roads
         graph[a].push(Road(to: b, minutes: minutes))        // a new place starts with an empty list
         graph[b].push(Road(to: a, minutes: minutes))

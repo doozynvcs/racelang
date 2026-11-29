@@ -23,9 +23,9 @@ private class Crc16
             value = (value >> 8) ^ table[int((value ^ u16(byte)) & 0xFF)]
 
 private fn build_table -> u16[256]
-    def mut table: u16[256] as [0] * 256
+    mut table: u16[256] is [0] * 256
     for n in range(256)
-        def mut crc as u16(n)
+        mut crc is u16(n)
         for _ in range(8)
             if crc & 1 != 0
                 crc = (crc >> 1) ^ 0xA001
@@ -35,13 +35,13 @@ private fn build_table -> u16[256]
     return table
 
 private fn crc16(data: u8[]) -> u16
-    def crc as Crc16()
+    crc is Crc16()
     crc.update(data)
     return crc.value
 
 /// Builds a "read holding registers" (function 0x03) request frame.
 private fn encode(request: ReadRequest) -> u8[]
-    def mut frame: u8[] as [
+    mut frame: u8[] is [
         request.slave,
         0x03,
         u8(request.start >> 8),
@@ -49,7 +49,7 @@ private fn encode(request: ReadRequest) -> u8[]
         u8(request.count >> 8),
         u8(request.count & 0xFF),
     ]
-    def crc as crc16(frame)
+    crc is crc16(frame)
     frame.push(u8(crc & 0xFF))              // Modbus sends the low byte first
     frame.push(u8(crc >> 8))
     return frame
@@ -57,9 +57,9 @@ private fn encode(request: ReadRequest) -> u8[]
 private fn decode(frame: u8[]) -> ReadRequest ! FrameError
     if frame.length < 8
         fail TooShort(length: frame.length)
-    def body as frame[:frame.length - 2]
-    def expected as u16(frame[frame.length - 2]) | (u16(frame[frame.length - 1]) << 8)
-    def actual as crc16(body)
+    body is frame[:frame.length - 2]
+    expected is u16(frame[frame.length - 2]) | (u16(frame[frame.length - 1]) << 8)
+    actual is crc16(body)
     if expected != actual
         fail BadCrc(expected: expected, actual: actual)
     if frame[1] != 0x03
@@ -76,14 +76,14 @@ private fn hex(bytes: u8[]) -> text
 private fn main
     assert crc16([0x01, 0x03, 0x00, 0x00, 0x00, 0x0A]) == 0xCDC5, "CRC-16/MODBUS reference vector"
 
-    def request as ReadRequest(slave: 0x11, start: 0x006B, count: 3)
-    def frame as encode(request)
+    request is ReadRequest(slave: 0x11, start: 0x006B, count: 3)
+    frame is encode(request)
     print("TX: {hex(frame)}")
     match decode(frame)
         ok decoded => print("RX ok: {decoded}")
         err e => print("RX error: {e}")
 
-    def mut corrupted as frame
+    mut corrupted is frame
     corrupted[3] ^= 0x10
     match decode(corrupted)
         ok _ => print("corruption not detected!")

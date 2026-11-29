@@ -4,5 +4,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Race speaks English: no translated messages from dependencies, whatever the system language. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- Builds before the first release are previews of 0.1.0; the version option of race shows it with the commit. -->
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <VersionSuffix>dev</VersionSuffix>
   </PropertyGroup>
 </Project>

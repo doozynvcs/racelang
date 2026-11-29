@@ -6,7 +6,7 @@ private fn greet(name: text) -> text
     return "Hello, {name}! Welcome to {LANGUAGE}."
 
 private fn main
-    def names as ["Ada", "Linus", "Grace"]
+    names is ["Ada", "Linus", "Grace"]
     for name in names
         print(greet(name))
     print("{names.length} people greeted.")

@@ -1,4 +1,4 @@
-error[python-def]: Functions are declared with `fn` and their visibility: write `private fn greet`. Inside a function, `def` gives a value to a name.
+error[python-def]: Functions are declared with `fn` and their visibility: write `private fn greet`.
  --> 07-python-def.race:2:1
   |
 2 | def greet(name):

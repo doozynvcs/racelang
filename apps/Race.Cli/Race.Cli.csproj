@@ -3,7 +3,14 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>race</AssemblyName>
     <RootNamespace>Race.Cli</RootNamespace>
+    <!-- The race command is published with Native AOT (roadmap, P4): the analyzers catch code that would break it. -->
+    <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Spectre.Console" />
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\packages\Race.Syntax\Race.Syntax.csproj" />

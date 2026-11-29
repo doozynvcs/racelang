@@ -10,7 +10,7 @@ module Shop.Inventory
 //!
 //! @example setup
 //! ```race
-//! def shop as Inventory()
+//! shop is Inventory()
 //! shop.add(Product("Keyboard", price: 49.90, stock: 3))
 //! shop.add(Product("Mouse", price: 19.90))
 //! ```
@@ -27,7 +27,7 @@ module Shop.Inventory
 //!
 //! @example ignore("sketch: `...` stands for your own code") Structure of a shop program
 //! ```race
-//! def shop as Inventory()
+//! shop is Inventory()
 //! // ... register your products with shop.add(...) ...
 //! match shop.take(name, quantity)
 //!     ok product => ...
@@ -38,9 +38,9 @@ module Shop.Inventory
 ///
 /// @example Creating a product
 /// ```race
-/// def keyboard as Product("Keyboard", price: 49.90, stock: 3)
+/// keyboard is Product("Keyboard", price: 49.90, stock: 3)
 /// // The stock defaults to 0.
-/// def mouse as Product("Mouse", price: 19.90)
+/// mouse is Product("Mouse", price: 19.90)
 /// print("{keyboard.name}: {keyboard.stock} in stock")
 /// print("{mouse.name}: {mouse.stock} in stock")
 /// ```
@@ -85,13 +85,13 @@ public enum StockError
 ///
 /// @example bad compile_fail(use-after-move) Using an inventory after giving it away
 /// ```race
-/// def backup as shop
+/// backup is shop
 /// print(shop.total_value)          // `shop` now belongs to `backup`
 /// ```
 ///
 /// @example good Copying it instead
 /// ```race
-/// def backup as shop.copy()
+/// backup is shop.copy()
 /// print(shop.total_value)
 /// ```
 /// ```output
@@ -122,7 +122,7 @@ public class Inventory
     ///
     /// @example Selling some units
     /// ```race
-    /// def sold as try shop.take("Keyboard", 2)
+    /// sold is try shop.take("Keyboard", 2)
     /// print("Sold {sold.name}, {sold.stock} left")
     /// ```
     /// ```output
@@ -131,7 +131,7 @@ public class Inventory
     ///
     /// @example The returned product is a copy
     /// ```race
-    /// def mut copy as try shop.take("Keyboard", 1)
+    /// mut copy is try shop.take("Keyboard", 1)
     /// copy.stock = 100                     // only changes the copy
     /// assert shop.total_value == 99.80
     /// ```
@@ -149,7 +149,7 @@ public class Inventory
     /// try fs.write_text("stock.txt", "{shop.total_value:.2}")
     /// ```
     public fn take(name: text, quantity: int) -> Product ! StockError
-        def product as items.get(name) else fail NotFound(name)
+        product is items.get(name) else fail NotFound(name)
         if product.stock < quantity
             fail OutOfStock(name, quantity)
         items[name].stock -= quantity
@@ -168,11 +168,11 @@ public class Inventory
     public total_value: decimal => items.values |> sum(p => p.price * p.stock)
 
 private fn main
-    def shop as Inventory()
+    shop is Inventory()
     shop.add(Product("Keyboard", price: 49.90, stock: 3))
     shop.add(Product("Mouse", price: 19.90))
 
-    def orders as [("Keyboard", 2), ("Keyboard", 5), ("Mouse", 1), ("Monitor", 1)]
+    orders is [("Keyboard", 2), ("Keyboard", 5), ("Mouse", 1), ("Monitor", 1)]
     for (name, quantity) in orders
         match shop.take(name, quantity)
             ok p => print("Sold {quantity} {p.name}, {p.stock} left, available: {p.is_available}")

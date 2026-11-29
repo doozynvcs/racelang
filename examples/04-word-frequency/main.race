@@ -5,19 +5,19 @@ use std:fs
 private const TOP = 8
 
 private fn count_words(content: text) -> Map<text, int>
-    def mut counts: Map<text, int> as {}
+    mut counts: Map<text, int> is {}
     for raw in content.split_whitespace()
-        def word as raw.trim_matches(c => not c.is_alphabetic()).to_lowercase()
+        word is raw.trim_matches(c => not c.is_alphabetic()).to_lowercase()
         if not word.is_empty
             counts[word] += 1               // a new word starts at 0
     return counts
 
 private fn main ! Error
-    def content as try fs.read_text("speech.txt")
-    def counts as count_words(content)
+    content is try fs.read_text("speech.txt")
+    counts is count_words(content)
 
     // Most frequent first, then alphabetical.
-    def ranked as counts.items |> sorted_by(entry => (-entry[1], entry[0]))
+    ranked is counts.items |> sorted_by(entry => (-entry[1], entry[0]))
     print("{counts.length} distinct words, top {TOP}:")
     for (word, n) in ranked |> take(TOP)
         print("{word:<10} {n:>3}")

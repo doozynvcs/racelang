@@ -1,0 +1,5 @@
+// The declarations of Race before version 0.1, still in older documents: `def ... as`.
+private fn main
+    def mut count as 0
+    count += 1
+    print(count)

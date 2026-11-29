@@ -4,9 +4,9 @@
 use python pandas as pd
 
 private fn main ! PyError
-    def prices: float[] as try pd.read_csv("trades.csv")["price"].to_list()
+    prices: float[] is try pd.read_csv("trades.csv")["price"].to_list()
 
-    def mut best as 0.0
+    mut best is 0.0
     for i in range(prices.length)
         for j in range(i + 1, prices.length)
             best = max(best, prices[j] - prices[i])

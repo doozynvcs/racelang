@@ -15,7 +15,7 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0005](0005-word-operators-and-literals.md) | `and`/`or`/`not`, `true`/`false`, `None` | amended by 0022 |
 | [0006](0006-strings-always-interpolated.md) | Every string is interpolated | accepted |
 | [0007](0007-errors-as-values.md) | Errors are values: `T ! E`, `raise`, `?`, `??` | superseded by 0022 |
-| [0008](0008-optionals.md) | Optionals `T?` and the `is` operator | amended by 0022 |
+| [0008](0008-optionals.md) | Optionals `T?` and the `is` operator | amended by 0022, 0034 |
 | [0009](0009-value-semantics.md) | Value semantics in layer 1 | amended by 0021 |
 | [0010](0010-numbers.md) | 64-bit integers, no implicit conversion, overflow panics | amended by 0019 |
 | [0011](0011-collections.md) | Eager collection operations, Map update with a default | amended by 0024, 0033 |
@@ -25,7 +25,7 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0015](0015-python-exceptions.md) | Python exceptions propagate like in Python | superseded by 0028 |
 | [0016](0016-golden-examples.md) | Golden examples are full crates checked by cargo | accepted |
 | [0017](0017-comments-slash.md) | `//` comments, `///` and `//!` doc comments | accepted |
-| [0018](0018-def-and-const.md) | `def name as value`, `def mut`, `const`, `type` aliases | accepted |
+| [0018](0018-def-and-const.md) | `def name as value`, `def mut`, `const`, `type` aliases | superseded in part by 0034 |
 | [0019](0019-builtin-types-lowercase.md) | Built-in types are lowercase keywords; `T[]` lists, `T[N]` arrays | accepted |
 | [0020](0020-mandatory-visibility.md) | Mandatory visibility: `public`, `internal`, `private` | accepted |
 | [0021](0021-struct-record-class-interface.md) | `struct`, `record`, `class`, `interface`; no inheritance | accepted |
@@ -41,3 +41,6 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0031](0031-syntax-tree-generated-at-build.md) | The syntax tree is generated at build time from Syntax.xml | accepted |
 | [0032](0032-errors-and-docs-in-race-terms.md) | Every error and every documentation reaches the user in Race terms | accepted |
 | [0033](0033-generators.md) | Generators: `yield`, `Iterator<T>` and `Iterable<T>` | accepted |
+| [0034](0034-variables-with-is.md) | Variables: `name is value`, `mut name is value` | accepted |
+| [0035](0035-command-line-libraries.md) | The `race` command: System.CommandLine and Spectre.Console | accepted |
+| [0036](0036-dual-license.md) | Licensed under MIT or Apache-2.0 | accepted |

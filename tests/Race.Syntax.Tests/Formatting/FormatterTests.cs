@@ -1,0 +1,177 @@
+using Xunit;
+
+namespace Race.Syntax.Tests;
+
+public sealed class FormatterTests
+{
+    // Every test also checks that formatting is stable: the canonical form formats to itself.
+    static string Format(string source)
+    {
+        var formatted = Formatter.Format(SyntaxTree.Parse(source));
+        Assert.NotNull(formatted);
+        Assert.Equal(formatted, Formatter.Format(SyntaxTree.Parse(formatted)));
+        return formatted;
+    }
+
+    [Theory]
+    [InlineData(
+        "private fn  main( )\n    x is(1+2 )*-3\n    print( x )\n",
+        "private fn main()\n    x is (1 + 2) * -3\n    print(x)\n"
+    )]
+    [InlineData("private const X = xs[ 1 : n ] else ys [0]\n", "private const X = xs[1:n] else ys[0]\n")]
+    [InlineData("private const X = \"a { b }{c:.2} d\"\n", "private const X = \"a {b}{c:.2} d\"\n")]
+    [InlineData("use std . time : { now , Instant }\n", "use std.time:{now, Instant}\n")]
+    [InlineData(
+        "private fn f ( x : int , y : Map < text , int [ ] > ) -> int ? ! E\n    pass\n",
+        "private fn f(x: int, y: Map<text, int[]>) -> int? ! E\n    pass\n"
+    )]
+    [InlineData(
+        "private const X = Point( x : 1 , y:2 ) |> map( p=>p.x )\n",
+        "private const X = Point(x: 1, y: 2) |> map(p => p.x)\n"
+    )]
+    [InlineData("private const X = [ 1 , 2 , ]\n", "private const X = [1, 2]\n")]
+    [InlineData("static private const X = 1\n", "private static const X = 1\n")]
+    [InlineData("private fn main\r\n    pass\r\n", "private fn main\n    pass\n")]
+    public void Spaces_inside_a_line(string source, string expected) => Assert.Equal(expected, Format(source));
+
+    [Fact]
+    public void Indentation_comes_from_the_blocks()
+    {
+        Assert.Equal(
+            "private fn main\n    if true\n        print(1)\n    else\n        print(2)\n",
+            Format("private fn main\n  if true\n         print(1)\n  else\n   print(2)\n")
+        );
+    }
+
+    [Fact]
+    public void Blank_lines()
+    {
+        Assert.Equal(
+            """
+            private struct Point
+                public x: float
+                public y: float
+
+                public length: float => x
+
+            private fn main
+                a is 1
+
+                b is 2
+
+            """,
+            Format(
+                """
+
+
+                private struct Point
+                    public x: float
+
+                    public y: float
+                    public length: float => x
+                private fn main
+
+                    a is 1
+
+
+                    b is 2
+
+
+
+                """
+            )
+        );
+    }
+
+    [Fact]
+    public void A_list_over_several_lines_has_one_element_per_line_and_a_trailing_comma()
+    {
+        Assert.Equal(
+            "private const X = f(\n    1,\n    [2, 3],\n    g(\n        4,\n    ),\n)\n",
+            Format("private const X = f(1,\n        [2, 3], g(4\n  ))\n")
+        );
+    }
+
+    [Fact]
+    public void Chain_lines_and_lines_inside_brackets_keep_their_breaks()
+    {
+        Assert.Equal(
+            "private fn f\n    r is xs\n        |> sorted()\n        |> take(3)\n    n is (\n        a + b\n        + c\n    )\n",
+            Format(
+                "private fn f\n    r is xs\n            |> sorted()\n     |> take(3)\n    n is (\n  a + b\n            + c\n                )\n"
+            )
+        );
+    }
+
+    [Fact]
+    public void Comments_stay_with_their_line()
+    {
+        Assert.Equal(
+            "private fn main\n    // Start.\n    a is 1   // one\n    print(a)\n\n// The end.\n",
+            Format("private fn main\n        // Start.\n    a is 1   // one   \n    print(a)\n\n\n// The end.\n")
+        );
+    }
+
+    [Fact]
+    public void Doc_tags_line_up()
+    {
+        Assert.Equal(
+            """
+            /// Removes units.
+            ///
+            /// @param name      The product.
+            /// @param quantity  How many.
+            /// @returns         A copy.
+            /// @fails NotFound    If it is missing.
+            /// @fails OutOfStock  If there are not enough.
+            ///
+            /// @example Selling
+            /// ```race
+            /// @not_a_tag    kept
+            /// ```
+            public fn take(name: text, quantity: int) -> Product ! StockError
+                pass
+
+            """,
+            Format(
+                """
+                /// Removes units.
+                ///
+                /// @param name The product.
+                /// @param   quantity    How many.
+                /// @returns A copy.
+                /// @fails NotFound If it is missing.
+                /// @fails OutOfStock If there are not enough.
+                ///
+                /// @example Selling
+                /// ```race
+                /// @not_a_tag    kept
+                /// ```
+                public fn take(name: text, quantity: int) -> Product ! StockError
+                    pass
+
+                """
+            )
+        );
+    }
+
+    [Fact]
+    public void The_module_comment_is_a_group_of_its_own()
+    {
+        Assert.Equal(
+            "module Shop\n\n//! The shop.\n\nuse std:fs\nuse std:env\n\npublic const X = 1\npublic const Y = 2\n",
+            Format("module Shop\n//! The shop.\nuse std:fs\n\nuse std:env\npublic const X = 1\n\npublic const Y = 2\n")
+        );
+    }
+
+    [Fact]
+    public void Multi_line_text_is_kept_as_written()
+    {
+        const string source = "private fn f -> text\n    return \"\"\"\n        a  {x}\n\n          b\n        \"\"\"\n";
+        Assert.Equal(source, Format(source));
+    }
+
+    [Fact]
+    public void A_file_with_errors_is_not_formatted() =>
+        Assert.Null(Formatter.Format(SyntaxTree.Parse("private fn main\n    x: int = 1\n")));
+}

@@ -1,0 +1,224 @@
+using System.Collections.Immutable;
+using Race.Syntax.Green;
+using static Race.Syntax.SyntaxKind;
+
+namespace Race.Syntax;
+
+/// <summary>
+/// Builds the green tree of a file from its tokens after layout, by recursive descent over grammar.ebnf. It never
+/// stops at an error: a missing token is created empty and reported, and a token that fits nowhere is reported and
+/// kept in the trivia of the next one, so the tree always holds the whole source.
+/// </summary>
+internal sealed partial class Parser
+{
+    readonly ImmutableArray<GreenToken> tokens;
+    readonly int[] starts; // where each token's full text starts in the source
+    readonly List<Diagnostic> diagnostics = [];
+    readonly List<GreenTrivia> skipped = []; // skipped tokens, waiting for the next token to carry them
+    int index;
+
+    // Grammar note 2: in the then branch of a conditional, the first `else` at its level ends the branch.
+    bool elseEndsExpression;
+
+    // Only in an interface may a function have no body: it is then a required method.
+    bool inInterface;
+
+    // Statements at the top of a file are reported once per run of lines, not once per line.
+    bool strayCodeReported;
+
+    Parser(ImmutableArray<GreenToken> tokens)
+    {
+        this.tokens = tokens;
+        starts = new int[tokens.Length];
+        for (var i = 1; i < tokens.Length; i++)
+            starts[i] = starts[i - 1] + tokens[i - 1].FullWidth;
+    }
+
+    public static (GreenNode Root, ImmutableArray<Diagnostic> Diagnostics) Parse(ImmutableArray<GreenToken> tokens)
+    {
+        var parser = new Parser(tokens);
+        var root = parser.ParseCompilationUnit();
+        return (root, [.. parser.diagnostics]);
+    }
+
+    GreenToken Current => tokens[index];
+
+    SyntaxKind CurrentKind => tokens[index].Kind;
+
+    SyntaxKind Peek(int offset) => TokenAt(index + offset).Kind;
+
+    GreenToken TokenAt(int i) => tokens[Math.Min(i, tokens.Length - 1)];
+
+    // The end of the file is eaten once, by the compilation unit; until then the parser stays on it.
+    GreenToken Eat()
+    {
+        var token = tokens[index];
+        if (token.Kind != EndOfFileToken)
+            index++;
+        if (skipped.Count == 0)
+            return token;
+        var carrier = new GreenToken(token.Kind, token.Text, [.. skipped, .. token.LeadingTrivia], token.TrailingTrivia);
+        skipped.Clear();
+        return carrier;
+    }
+
+    GreenToken? Accept(SyntaxKind kind) => CurrentKind == kind ? Eat() : null;
+
+    GreenToken Expect(SyntaxKind kind) =>
+        Expect(kind, "expected-token", $"Expected {Describe(kind)}, found {Describe(Current)}.");
+
+    // A token the grammar requires here: when it is missing, it is created empty and reported where it belongs.
+    GreenToken Expect(SyntaxKind kind, string code, string message)
+    {
+        if (CurrentKind == kind)
+            return Eat();
+        Report(code, new TextSpan(PreviousEnd(), 0), message);
+        return Missing(kind);
+    }
+
+    // The rest of a line that cannot be read, already reported: skipped, up to and including its line break.
+    GreenToken SkipRestOfLine()
+    {
+        while (CurrentKind is not (NewLineToken or EndOfFileToken))
+            Skip();
+        return Expect(NewLineToken);
+    }
+
+    // The indented block of a line that could not be read, if any: skipped too, since the error is on the line.
+    void SkipBlock()
+    {
+        if (CurrentKind != IndentToken)
+            return;
+        var depth = 0;
+        do
+        {
+            if (CurrentKind == IndentToken)
+                depth++;
+            else if (CurrentKind == DedentToken)
+                depth--;
+            Skip();
+        } while (depth > 0 && CurrentKind != EndOfFileToken);
+    }
+
+    void SkipParenthesized()
+    {
+        var depth = 0;
+        do
+        {
+            if (CurrentKind == OpenParenToken)
+                depth++;
+            else if (CurrentKind == CloseParenToken)
+                depth--;
+            Skip();
+        } while (depth > 0 && CurrentKind is not (NewLineToken or EndOfFileToken));
+    }
+
+    // The current token and the next one touch, with no space between them.
+    bool AtAdjacent() => Current.TrailingTrivia.IsEmpty && TokenAt(index + 1).LeadingTrivia.IsEmpty;
+
+    // `&&` or `||`: the symbol twice, touching.
+    bool AtDoubled(SyntaxKind kind) => CurrentKind == kind && Peek(1) == kind && AtAdjacent();
+
+    // The source of a node, to quote it in a message, without the trivia before it: comments, or the tokens skipped.
+    static string Text(GreenElement element)
+    {
+        var first = element;
+        while (first is GreenNode node)
+            first = Enumerable.Range(0, node.SlotCount).Select(node.GetSlot).First(slot => slot is not null)!;
+        return element.ToFullString()[((GreenToken)first).LeadingWidth..].Trim();
+    }
+
+    // A name. Words reserved for later phases are reported, then read as names.
+    GreenToken ExpectName()
+    {
+        if (CurrentKind is not (AsyncKeyword or AwaitKeyword or PartialKeyword or SpawnKeyword or UnsafeKeyword))
+            return Expect(IdentifierToken);
+        Report(
+            "reserved-word",
+            CurrentSpan,
+            $"`{Current.Text}` is reserved for a later version of Race and cannot be a name: choose another one."
+        );
+        var token = Eat();
+        return new GreenToken(IdentifierToken, token.Text, token.LeadingTrivia, token.TrailingTrivia);
+    }
+
+    // A statement or a declaration ends with its line: what is left on it is reported once and skipped.
+    GreenToken ExpectNewLine()
+    {
+        if (CurrentKind is not (NewLineToken or EndOfFileToken))
+        {
+            Report("unexpected-token", CurrentSpan, $"Unexpected {Describe(Current)}: the line should end here.");
+            while (CurrentKind is not (NewLineToken or EndOfFileToken))
+                Skip();
+        }
+        return Expect(NewLineToken);
+    }
+
+    // `>` directly followed by `kind`, with nothing between them: the parser joins them into `>>` or `>>=`.
+    bool AtJoined(SyntaxKind kind) => CurrentKind == GreaterThanToken && Peek(1) == kind && AtAdjacent();
+
+    GreenToken EatJoined(SyntaxKind kind)
+    {
+        var first = Eat();
+        var second = Eat();
+        return new GreenToken(kind, first.Text + second.Text, first.LeadingTrivia, second.TrailingTrivia);
+    }
+
+    static GreenToken Missing(SyntaxKind kind) => new(kind, "", [], []);
+
+    // Moves the current token into the trivia of the next token eaten, so that the tree keeps every character.
+    void Skip()
+    {
+        var token = tokens[index];
+        if (token.Kind == EndOfFileToken)
+            return;
+        skipped.AddRange(token.LeadingTrivia);
+        if (token.Text.Length > 0)
+            skipped.Add(new GreenTrivia(SkippedTokensTrivia, token.Text));
+        skipped.AddRange(token.TrailingTrivia);
+        index++;
+    }
+
+    // A token without text, such as the end of a line, is shown where the text before it ends.
+    TextSpan CurrentSpan => Current.Text.Length == 0 ? new TextSpan(PreviousEnd(), 0) : SpanOf(index);
+
+    TextSpan SpanOf(int i)
+    {
+        var token = tokens[Math.Min(i, tokens.Length - 1)];
+        return new TextSpan(starts[Math.Min(i, tokens.Length - 1)] + token.LeadingWidth, token.Text.Length);
+    }
+
+    // Where a missing token goes: right after the last token that has text.
+    int PreviousEnd()
+    {
+        for (var i = index - 1; i >= 0; i--)
+            if (tokens[i].Text.Length > 0)
+                return SpanOf(i).End;
+        return 0;
+    }
+
+    // One error per place: the first one explains the others.
+    void Report(string code, TextSpan span, string message)
+    {
+        if (diagnostics is [.., var last] && last.Span.Start == span.Start)
+            return;
+        diagnostics.Add(new Diagnostic(code, message, span));
+    }
+
+    static string Describe(GreenToken token) =>
+        token.Text.Length > 0 && token.Kind != StringStartToken ? $"`{token.Text}`" : Describe(token.Kind);
+
+    static string Describe(SyntaxKind kind) =>
+        kind switch
+        {
+            NewLineToken => "the end of the line",
+            IndentToken => "an indented block",
+            DedentToken => "the end of the block",
+            EndOfFileToken => "the end of the file",
+            IdentifierToken => "a name",
+            StringStartToken => "text",
+            StringEndToken => "the end of the text",
+            IntLiteralToken or FloatLiteralToken => "a number",
+            _ => $"`{SyntaxFacts.GetText(kind)}`",
+        };
+}

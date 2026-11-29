@@ -25,7 +25,7 @@ private class Order
     public history: text[] = []
 
     public fn apply(event: Event) ! TransitionError
-        def next as match (state, event)
+        next is match (state, event)
             (Created, Pay(amount_cents)) if amount_cents == total_cents => Paid(amount_cents: amount_cents)
             (Created, Pay(amount_cents)) => fail WrongAmount(expected: total_cents, received: amount_cents)
             (Paid(_), Ship(tracking)) => Shipped(tracking: tracking)
@@ -36,8 +36,8 @@ private class Order
         state = next
 
 private fn main
-    def order as Order(id: 1042, total_cents: 12_900)
-    def events as [
+    order is Order(id: 1042, total_cents: 12_900)
+    events is [
         Event.Pay(amount_cents: 12_000),
         Event.Pay(amount_cents: 12_900),
         Event.Deliver,

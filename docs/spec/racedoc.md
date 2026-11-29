@@ -37,7 +37,7 @@ A doc comment between attributes or on a local variable is an error (`misplaced-
 ///
 /// @example Selling some units                                <- examples, last
 /// ```race
-/// def sold as try shop.take("Keyboard", 2)
+/// sold is try shop.take("Keyboard", 2)
 /// print("{sold.stock} left")
 /// ```
 /// ```output
@@ -120,7 +120,7 @@ Examples of one module usually start from the same state. Write it once in the m
 ```race
 //! @example setup
 //! ```race
-//! def shop as Inventory()
+//! shop is Inventory()
 //! shop.add(Product("Keyboard", price: 49.90, stock: 3))
 //! ```
 ```

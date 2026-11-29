@@ -1,0 +1,17 @@
+namespace Race.Cli.Commands.Fmt;
+
+/// <summary>What <c>race fmt</c> did with a file.</summary>
+public enum FileOutcome
+{
+    /// <summary>Already in canonical form.</summary>
+    Unchanged,
+
+    /// <summary>Rewritten in canonical form.</summary>
+    Formatted,
+
+    /// <summary>Not in canonical form, and left as it is because of <c>--check</c>.</summary>
+    NotFormatted,
+
+    /// <summary>Has errors, shown, and left as it is: only a whole tree is formatted.</summary>
+    HasErrors,
+}

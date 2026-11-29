@@ -1,0 +1,39 @@
+using Spectre.Console;
+
+namespace Race.Cli.Output;
+
+/// <summary>
+/// Where a command writes: <see cref="Out"/> for its results, <see cref="Error"/> for diagnostics and failures. Each
+/// is a Spectre console: colored and wrapped to the window in a terminal, plain and never wrapped in a file or a pipe.
+/// </summary>
+public sealed record Terminal(IAnsiConsole Out, IAnsiConsole Error)
+{
+    // A file or a pipe has no width: lines are not wrapped there, so that logs keep one diagnostic line per line.
+    const int UnlimitedWidth = 1000;
+
+    /// <summary>The process's standard output and error. Colors follow the terminal and <c>NO_COLOR</c>.</summary>
+    public static Terminal ForConsole() =>
+        new(Create(Console.Out, !Console.IsOutputRedirected), Create(Console.Error, !Console.IsErrorRedirected));
+
+    /// <summary>Plain text into two writers, as in a pipe: for tests and tools.</summary>
+    public static Terminal ForWriters(TextWriter output, TextWriter error) => new(Create(output, false), Create(error, false));
+
+    static IAnsiConsole Create(TextWriter writer, bool interactive)
+    {
+        var console = AnsiConsole.Create(
+            new AnsiConsoleSettings
+            {
+                Out = new AnsiConsoleOutput(writer),
+                Ansi = interactive ? AnsiSupport.Detect : AnsiSupport.No,
+                ColorSystem = interactive ? ColorSystemSupport.Detect : ColorSystemSupport.NoColors,
+                Interactive = interactive ? InteractionSupport.Detect : InteractionSupport.No,
+            }
+        );
+        if (!interactive)
+        {
+            console.Profile.Width = UnlimitedWidth;
+            console.Profile.Capabilities.Unicode = false;
+        }
+        return console;
+    }
+}

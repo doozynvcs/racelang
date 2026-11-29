@@ -28,18 +28,18 @@ private fn parse_command(args: text[]) -> Command
 private fn load -> Task[]
     if not fs.exists(DB)
         return []
-    def content as fs.read_text(DB) else ""
+    content is fs.read_text(DB) else ""
     return content.lines() |> map(line => Task(done: line.starts_with("[x]"), title: line[4:]))
 
 private fn save(tasks: Task[]) ! IoError
-    def mut content as ""
+    mut content is ""
     for task in tasks
-        def mark as if task.done then "x" else " "
+        mark is if task.done then "x" else " "
         content += "[{mark}] {task.title}\n"
     try fs.write_text(DB, content)
 
 private fn main ! Error
-    def mut tasks as load()
+    mut tasks is load()
     match parse_command(env.args())
         Add(title)
             tasks.push(Task(done: false, title: title))
@@ -53,7 +53,7 @@ private fn main ! Error
             print("Completed #{id}: {tasks[id - 1].title}")
         List
             for (index, task) in tasks |> enumerate()
-                def mark as if task.done then "x" else " "
+                mark is if task.done then "x" else " "
                 print("{index + 1}. [{mark}] {task.title}")
             if tasks.is_empty
                 print("Nothing to do.")

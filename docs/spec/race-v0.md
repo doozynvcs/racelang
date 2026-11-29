@@ -1,7 +1,7 @@
 # Race language specification, v0 (layer 1)
 
-Status: frozen at the end of phase P0, 2026-11-28. Extended in P1, 2026-11-29: generators (6.8, decision 0033) and the
-layout rules of `race fmt` (3.5).
+Status: frozen at the end of phase P0, 2026-11-28. Extended in P1, 2026-11-29: variables declared with `is` (6.1,
+decision 0034), generators (6.8, decision 0033) and the layout rules of `race fmt` (3.5).
 
 Scope: layer 1 (the compiler manages memory), structured concurrency and `use python`. `use rust`, async, attributes,
 packages and layer 3 are out of scope (see [section 18](#18-out-of-scope-for-v0)).
@@ -76,15 +76,15 @@ that start with `__` are reserved for generated code.
 
 ### 2.3 Keywords
 
-Reserved keywords, never usable as identifiers (47):
+Reserved keywords, never usable as identifiers (46):
 
 ```
 and        as         assert     atomic     break      class      const      continue
-def        else       enum       fail       false      fn         for        if
-implements in         interface  internal   is         lazy       lock       match
-module     mut        none       not        or         parallel   pass       private
-public     readonly   record     return     self       shared     static     struct
-then       true       try        type       use        while      yield
+else       enum       fail       false      fn         for        if         implements
+in         interface  internal   is         lazy       lock       match      module
+mut        none       not        or         parallel   pass       private    public
+readonly   record     return     self       shared     static     struct     then
+true       try        type       use        while      yield
 ```
 
 The names of the built-in types (5.1) are reserved too (19): `int`, `float`, `decimal`, `bool`, `char`, `text`,
@@ -131,7 +131,7 @@ Every text literal is interpolated. A hole is `{expression}` or `{expression:spe
 Multi-line text:
 
 ```race
-def report as """
+report is """
     # Report for {site}
 
     Total: {total:.2}
@@ -200,7 +200,7 @@ Example token stream:
 
 ```
 private fn main          PRIVATE FN IDENT NEWLINE
-    def x as 1           INDENT DEF IDENT AS INT NEWLINE
+    x is 1               INDENT IDENT IS INT NEWLINE
     if x > 0             IF IDENT > INT NEWLINE
         print(x)         INDENT IDENT ( IDENT ) NEWLINE
                          DEDENT DEDENT EOF
@@ -214,11 +214,11 @@ private fn main          PRIVATE FN IDENT NEWLINE
 - There is no `\` line continuation. Use parentheses.
 
 ```race
-def restock as items.values
+restock is items.values
     |> filter(item => item.quantity <= item.reorder_level)
     |> sorted_by(item => item.sku)
 
-def neighbors as (
+neighbors is (
     grid[index(x - 1, y)] + grid[index(x + 1, y)]
     + grid[index(x, y - 1)] + grid[index(x, y + 1)]
 )
@@ -238,7 +238,7 @@ def neighbors as (
   that level; a chain line is indented one level deeper than its expression. Comments keep their line, and a comment
   at the end of a line keeps the spaces before it.
 - Modifiers in this order: visibility, `static`, then one of `readonly`, `lazy`, `shared`, `atomic`.
-- One space around binary operators, pipes, `=`, `as`, `=>` and `->`; none inside brackets; `name: Type` with no
+- One space around binary operators, pipes, `=`, `is`, `=>` and `->`; none inside brackets; `name: Type` with no
   space before `:`; no spaces around `:` in `use` paths and slices.
 - A multi-line bracketed list has one element per line and a trailing comma.
 
@@ -395,7 +395,7 @@ Conversions are written as calls to the type: `float(n)`, `int(x)`, `u8(n)`, `de
 
 ### 5.5 Optionals `T?`
 
-A `T?` holds a `T` or `none`. A `T` is accepted where a `T?` is expected: `def x: int? as 5`, `return value`. Read an
+A `T?` holds a `T` or `none`. A `T` is accepted where a `T?` is expected: `x: int? is 5`, `return value`. Read an
 optional with `match`, `is` (7.5) or `else` (7.6).
 
 ### 5.6 Results `T ! E`
@@ -409,7 +409,7 @@ Functions, types and interfaces take type parameters with optional interface bou
 `class RingBuffer<T>`.
 
 Generic arguments appear only in type positions (annotations, signatures, fields), never in expressions. Write
-`def window: RingBuffer<float> as RingBuffer.new(5)`, not `RingBuffer<float>.new(5)`. This keeps `<` unambiguous.
+`window: RingBuffer<float> is RingBuffer.new(5)`, not `RingBuffer<float>.new(5)`. This keeps `<` unambiguous.
 
 ### 5.8 Equality and ordering
 
@@ -419,26 +419,30 @@ functions have no `==`. A type used as a `Map` key or a `Set` element cannot con
 
 ## 6. Declarations and statements
 
-### 6.1 `def`
+### 6.1 Variables
 
 ```race
-def rate as 0.035                       // cannot change
-def mut balance: float as 250_000.0     // can change
-def (minutes, path) as route            // tuple destructuring
-def shared tags: text[] as []           // read by many tasks, written under a lock (13.4)
-def atomic count as 0                   // updated by many tasks without a lock (13.5)
+rate is 0.035                           // cannot change
+mut balance: float is 250_000.0         // can change
+(minutes, path) is route                // tuple destructuring
+shared tags: text[] is []               // read by many tasks, written under a lock (13.4)
+atomic count is 0                       // updated by many tasks without a lock (13.5)
 ```
 
-`def name as value` reads "define name as value".
+`name is value` declares a variable and gives it its first value: "the rate is 0.035". A statement that starts with
+a name or a tuple of names followed by `is` or `:`, or with `mut`, `shared` or `atomic`, declares a variable. Inside an
+expression, `is` tests a pattern instead (7.5); an `is` test alone on a line would do nothing, so the two never meet.
+`=` changes the value of a `mut` variable (6.3).
 
-- A `def` without `mut` cannot be assigned again, and its value cannot be modified: no field assignment, no element
+- A variable without `mut` cannot be assigned again, and its value cannot be modified: no field assignment, no element
   assignment, no mutating method. A class object is the exception: its own methods and fields can still change it,
   because the name refers to the object, not to a copy of it (12.2).
-- An initializer is always required.
+- An initializer is always required. Assigning a name that is not declared (`total = 0`, the Python habit) is an error
+  that suggests `total is 0`.
 - A name cannot be declared while a variable with the same name is visible, even from an enclosing block (no
   shadowing). Two sibling blocks may each declare the same name.
 - A variable lives until the end of the block that declares it. Unlike Python, a variable declared inside an `if` is
-  not visible after it: declare it before with `def mut`, or use a conditional expression or `match`. The `parallel`
+  not visible after it: declare it before with `mut`, or use a conditional expression or `match`. The `parallel`
   block is the exception (13.1).
 - In an instance method or property, a local or parameter cannot have the name of a member of the type (10.4).
 
@@ -455,9 +459,9 @@ items[name].stock -= quantity
 (grid, buffer) = (buffer, grid)
 ```
 
-- `=` assigns; `as` only appears in `def` and imports.
+- `=` assigns, `is` declares (6.1), and `as` only renames an import (4.1).
 - The target is a variable, a field or an index, possibly nested.
-- The target must be reachable from a `def mut`, a class object, a member inside a method, or a parameter the
+- The target must be reachable from a `mut` variable, a class object, a member inside a method, or a parameter the
   function may modify (12.3).
 - Compound operators: `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>=`.
 - A tuple of targets receives a tuple: `(a, b) = (b, a)`.
@@ -515,8 +519,8 @@ match parse_command(env.args())
 - Each arm is a pattern (section 9), an optional guard `if condition`, then either `=> statement` on the same line or
   an indented block.
 - The arms must cover every possible value (checked in P2). `_` matches anything.
-- `match` is also an expression when it gives a value: in `def`, assignment, `return` and properties, every arm is
-  `pattern => expression`.
+- `match` is also an expression when it gives a value: in a variable, an assignment, a `return` and a property,
+  every arm is `pattern => expression`.
 
 ```race
 public vat_percent: int => match category
@@ -542,7 +546,7 @@ The result of a fallible call (`T ! E`) cannot be ignored: use `try`, `else`, `m
 
 ```race
 private fn fibonacci -> Iterator<int>
-    def mut (a, b) as (0, 1)
+    mut (a, b) is (0, 1)
     while true
         yield a
         (a, b) = (b, a + b)
@@ -617,14 +621,15 @@ Consequences worth knowing:
 `if condition then a else b` evaluates `condition`, then only the chosen branch. Both branches have the same type.
 
 ```race
-def mark as if task.done then "x" else " "
+mark is if task.done then "x" else " "
 pixels[i] = if inside then 230 else if stripe then 90 else 40
 ```
 
 ### 7.5 `is`
 
 `value is pattern` is `true` when the pattern matches. When an `is` is the condition of an `if` or a `while`, alone or
-joined to other conditions with `and`, the names it binds are available in the block.
+joined to other conditions with `and`, the names it binds are available in the block. At the start of a statement,
+`name is value` declares a variable instead (6.1).
 
 ```race
 if int.parse(fields[2]) is some units and float.parse(fields[3]) is some price
@@ -642,8 +647,8 @@ while next_node(distance, visited) is some node
 and is the result. `b` can be `fail error` or `panic(message)`.
 
 ```race
-def port as int.parse(content) else 8080
-def host as pairs.get("host") else fail MissingKey(key: "host")
+port is int.parse(content) else 8080
+host is pairs.get("host") else fail MissingKey(key: "host")
 for road in graph.get(node) else []
 ```
 
@@ -692,7 +697,7 @@ items |> sorted_by((item: Item) => item.sku)
   a static constructor. Outside the package (in another package or a doc example), a type with non-public fields is
   built either as `Type()` when every field has a default, or through a static constructor.
 - An enum value is `Enum.Variant` or `Enum.Variant(fields...)`. Where the expected type is already the enum (an
-  argument, a field, an annotated `def`, an assignment, a `return`, a `fail`), the enum name can be left out:
+  argument, a field, an annotated variable, an assignment, a `return`, a `fail`), the enum name can be left out:
   `return Done(id: id)`, `fail NotFound(name)`.
 - Every optional and result is built implicitly: `return value` in a function returning `T?` or `T ! E` wraps it.
 
@@ -734,10 +739,10 @@ A pipe sends a value into a stage: `x |> stage(args)`. Pipelines replace chains 
 left to right, like LINQ and Unix pipes, and each stage is a small, named step.
 
 ```race
-def ranked as counts.items |> sorted_by(entry => (-entry[1], entry[0]))
-def errors as requests |> count(r => r.status >= 500)
-def total as sales |> sum(sale => sale.revenue)
-def names as tasks |> filter(t => t.needs.is_empty) |> map(t => t.name)
+ranked is counts.items |> sorted_by(entry => (-entry[1], entry[0]))
+errors is requests |> count(r => r.status >= 500)
+total is sales |> sum(sale => sale.revenue)
+names is tasks |> filter(t => t.needs.is_empty) |> map(t => t.name)
 ```
 
 ### 8.1 Stages
@@ -767,8 +772,8 @@ stage's result, an `Iterator` or an `Iterable` (6.8).
 result, as long as the functions it calls do not depend on each other.
 
 ```race
-def lines as sensors ||> map(sensor => status_line(sensor, limits))
-def mut losses as range(CHUNKS) ||> flat_map(chunk => simulate(portfolio, chunk))
+lines is sensors ||> map(sensor => status_line(sensor, limits))
+mut losses is range(CHUNKS) ||> flat_map(chunk => simulate(portfolio, chunk))
 ```
 
 - After the first `||>`, every later stage of the same pipeline must also be `||>` (they run in the same parallel
@@ -782,7 +787,7 @@ def mut losses as range(CHUNKS) ||> flat_map(chunk => simulate(portfolio, chunk)
 `x |*> [f, g, ...]` calls each function with `x` at the same time and gives a tuple of their results, in order.
 
 ```race
-def (report, laggards) as machines |*> [
+(report, laggards) is machines |*> [
     list => render("Lyon plant", 47, list),
     below_world_class,
 ]
@@ -849,7 +854,7 @@ A property's body is an expression or a `match` expression. A property cannot ha
 
 ### 10.2 `struct`
 
-A struct is plain data. A `def` struct cannot change; a `def mut` struct can.
+A struct is plain data. A struct in a variable without `mut` cannot change; in a `mut` variable it can.
 
 ```race
 private struct LineItem
@@ -887,7 +892,7 @@ private class Pid
     private integral: float = 0.0
 
     public fn update(setpoint: float, measured: float, dt: float) -> float
-        def error as setpoint - measured
+        error is setpoint - measured
         integral += error * dt
         return kp * error + integral
 ```
@@ -919,7 +924,7 @@ private interface Sensor
     fn value -> float
 
     fn in_range(low: float, high: float) -> bool
-        def reading as value()
+        reading is value()
         return reading >= low and reading <= high
 
 private class Thermocouple implements Sensor
@@ -956,8 +961,8 @@ private enum ConfigError
     BadNumber(key: text, value: text)
 
 private fn load(content: text) -> ServerConfig ! ConfigError
-    def pairs as try parse_pairs(content)                               // pass the failure on
-    def host as pairs.get("host") else fail MissingKey(key: "host")     // turn a none into an error
+    pairs is try parse_pairs(content)                                   // pass the failure on
+    host is pairs.get("host") else fail MissingKey(key: "host")         // turn a none into an error
     ...
 
 private fn main
@@ -988,21 +993,21 @@ or `Arc` is ever written.
 ### 12.1 Values
 
 - Assigning a struct, record, enum, list or map, passing it, or storing it behaves like a copy: changing one copy never
-  changes another. `def mut corrupted as frame` gives an independent list.
+  changes another. `mut corrupted is frame` gives an independent list.
 - Two exceptions, both visible in the editor:
   - A function that modifies a parameter's fields or elements, or calls a mutating method on it, modifies the
     caller's value (like a Python object). The caller must pass something it may modify. Reassigning a parameter is an
-    error: copy it into a `def mut`.
+    error: copy it into a `mut` variable.
   - A `for` loop variable is the element itself (6.5).
 
 ### 12.2 Class objects
 
 A class object has exactly one owner: a variable, a field, or a collection element.
 
-- `def b as a`, passing `a` to a parameter that stores it, or returning it, moves the object. Using `a` afterwards is an
+- `b is a`, passing `a` to a parameter that stores it, or returning it, moves the object. Using `a` afterwards is an
   error (`use-after-move`) that suggests `a.copy()`.
 - Passing `a` to a parameter that only uses it lends the object for the duration of the call; `a` stays usable.
-- A class object can be changed through any name that owns or borrows it, even a `def` without `mut`: the name refers
+- A class object can be changed through any name that owns or borrows it, even a variable without `mut`: the name refers
   to the object.
 
 ### 12.3 What the compiler emits
@@ -1038,8 +1043,8 @@ Each statement of a `parallel` block runs at the same time as the others. The bl
 
 ```race
 parallel
-    def by_region as revenue_by_region(sales)
-    def total as sales |> sum(sale => sale.revenue)
+    by_region is revenue_by_region(sales)
+    total is sales |> sum(sale => sale.revenue)
 
 print("TOTAL {total:.2}")
 ```
@@ -1067,7 +1072,7 @@ private class AlarmLog
 
     public fn scan(sensors: Sensor[], limits: Map<text, (float, float)>)
         parallel for sensor in sensors
-            def (low, high) as limits[sensor.unit()]
+            (low, high) is limits[sensor.unit()]
             if not sensor.in_range(low, high)
                 lock tags
                     tags.push(sensor.tag())
@@ -1099,7 +1104,7 @@ task touches must be safe to send between threads: Python objects are not, so a 
 use python pandas as pd
 
 private fn main ! PyError
-    def prices: float[] as try pd.read_csv("trades.csv")["price"].to_list()
+    prices: float[] is try pd.read_csv("trades.csv")["price"].to_list()
 ```
 
 - `use python package[.module] [as alias]` imports a Python module; `use python numpy:ndarray` imports one name.
@@ -1109,7 +1114,7 @@ private fn main ! PyError
 - Attributes, methods, indexing and calls use Race syntax. Named arguments become keyword arguments:
   `plt.savefig("chart.png", dpi: 150)`.
 - Race to Python: numbers, `bool`, `text`, lists, maps, tuples and `none` convert automatically when passed to Python.
-- Python to Race: by annotation (`def xs: float[] as ...`) or a conversion (`float(obj)`). A value of the wrong type
+- Python to Race: by annotation (`xs: float[] is ...`) or a conversion (`float(obj)`). A value of the wrong type
   fails with a Python `TypeError`.
 - Every Python call can raise, so it is fallible: its error type is `PyError`. Use `try` (or `else`, `match`) on it, in
   a function declared `! PyError` or `! Error`. One `try` covers a whole expression.
@@ -1137,7 +1142,7 @@ public class Embedder
         return Embedder(model: try SentenceTransformer(name))
 
     public fn embed(sentences: text[]) -> Embedding[] ! PyError
-        def matrix: Matrix as try model.encode(sentences, normalize_embeddings: true)
+        matrix: Matrix is try model.encode(sentences, normalize_embeddings: true)
         return try matrix.tolist()          // fails if a row does not have DIM values
 ```
 
@@ -1263,9 +1268,9 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
    `Python::attach` by a `fn main()` that prints the Python traceback and exits with code 1 on failure. Module
    functions are `call_method0`, `call_method1` or `call_method` (with `into_py_dict` for named arguments),
    submodules and attributes are `getattr`, indexing is `get_item`, and conversions to Race types are `extract()`.
-9. A `def` is `let`, a `def mut` is `let mut`; a `def` of a class object that is changed later is `let mut`. A `def`
-   initialized by a number literal gets an explicit type: `let mut total: f64 = 0.0;`. A range of integer literals
-   whose variable is used and whose type nothing else fixes starts with `_i64`: `0_i64..1_201`.
+9. A variable is `let`, a `mut` variable is `let mut`, and so is a variable whose class object is changed later. A
+   variable initialized by a number literal gets an explicit type: `let mut total: f64 = 0.0;`. A range of integer
+   literals whose variable is used and whose type nothing else fixes starts with `_i64`: `0_i64..1_201`.
 10. Members reached by their bare name become `self.name`; properties become methods without parameters, and reading
     one is a call (`invoice.subtotal_cents()`). Construction becomes a struct literal with every field, defaults
     filled in.
@@ -1273,7 +1278,7 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
     `return Err(e)`, with `.into()` for `fail "message"`. `return Ok(e?)` is emitted `return e` when the error types
     are the same.
 12. `int` indexes are cast `as usize`. A local variable used only as an index or a bound compared with `length` (like
-    `for i in range(xs.length)`, or `def cutoff as int(...)` used only to index) is emitted as `usize`, without casts.
+    `for i in range(xs.length)`, or `cutoff is int(...)` used only to index) is emitted as `usize`, without casts.
     `.length` becomes `len()`, cast `as i64` only where an `int` is required. A cast before `<` or `<<` is
     parenthesized.
 13. A pipeline becomes a single iterator chain with one `collect()`, or none when the result is consumed directly

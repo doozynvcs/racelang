@@ -5,9 +5,10 @@
 | [spec/race-v0.md](spec/race-v0.md) | The language specification, v0: syntax, types, semantics, standard library, lowering to Rust |
 | [spec/grammar.ebnf](spec/grammar.ebnf) | The formal grammar |
 | [spec/racedoc.md](spec/racedoc.md) | RaceDoc: documentation comments, tags, runnable examples, checks |
+| [architecture.md](architecture.md) | How the compiler is built: the pipeline, the projects and their folders, conventions, tests |
 | [decisions/](decisions/) | The decision log: why each choice was made and what was rejected |
 | [roadmap.md](roadmap.md) | Vision, technical approach, phases P0 to P12, versions, rules, risks |
-| [background/](background/) | Source documents the design started from (not maintained) |
+| [background/](background/) | Source documents the design started from, and outside reviews (not maintained) |
 
 The normative examples are in [examples/](../examples/); progress is tracked in [STATUS.md](../STATUS.md) and ideas
 for later phases in [IDEAS.md](../IDEAS.md).

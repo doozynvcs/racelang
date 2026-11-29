@@ -1,0 +1,278 @@
+using Race.Syntax.Green;
+using Xunit;
+
+namespace Race.Syntax.Tests;
+
+public sealed class ParserTests
+{
+    // Every test also checks that the tree gives back its source exactly, errors or not.
+    static SyntaxTree Parse(string source)
+    {
+        var tree = SyntaxTree.Parse(source);
+        Assert.Equal(source, tree.Root.ToFullString());
+        return tree;
+    }
+
+    static string[] Codes(string source) => [.. Parse(source).Diagnostics.Select(diagnostic => diagnostic.Code)];
+
+    // A tree as (Kind children...), tokens as their text, without layout tokens and the "Expression" suffix.
+    static string Show(GreenElement element) =>
+        element switch
+        {
+            GreenToken token => token.Text,
+            GreenNode node => node.Kind == SyntaxKind.List
+                ? string.Join(" ", Children(node).Select(Show))
+                : $"({node.Kind.ToString().Replace("Expression", "")} {string.Join(" ", Children(node).Select(Show))})",
+            _ => "",
+        };
+
+    static IEnumerable<GreenElement> Children(GreenNode node) =>
+        Enumerable
+            .Range(0, node.SlotCount)
+            .Select(node.GetSlot)
+            .OfType<GreenElement>()
+            .Where(child => child is not GreenToken { Text: "" });
+
+    static string Expression(string source)
+    {
+        var tree = Parse($"private const X = {source}\n");
+        Assert.Empty(tree.Diagnostics);
+        return Show(Assert.IsType<ConstDeclarationSyntax>(Assert.Single(tree.Root.Declarations)).Value.Green);
+    }
+
+    static StatementSyntax Statement(string source)
+    {
+        var tree = Parse($"private fn f\n    {source.Replace("\n", "\n    ")}\n");
+        Assert.Empty(tree.Diagnostics);
+        var function = Assert.IsType<FunctionDeclarationSyntax>(Assert.Single(tree.Root.Declarations));
+        return Assert.Single(function.Body!.Statements);
+    }
+
+    [Theory]
+    [InlineData("a + b * c", "(Binary (Name a) + (Binary (Name b) * (Name c)))")]
+    [InlineData("a - b - c", "(Binary (Binary (Name a) - (Name b)) - (Name c))")]
+    [InlineData("-x ** 2", "(Unary - (Binary (Name x) ** (Literal 2)))")]
+    [InlineData("2 ** 3 ** 2", "(Binary (Literal 2) ** (Binary (Literal 3) ** (Literal 2)))")]
+    [InlineData("a or b and not c", "(Binary (Name a) or (Binary (Name b) and (Unary not (Name c))))")]
+    [InlineData("x & 1 != 0", "(Binary (Binary (Name x) & (Literal 1)) != (Literal 0))")]
+    [InlineData("x else y + 1", "(Binary (Name x) else (Binary (Name y) + (Literal 1)))")]
+    [InlineData("a >> 8 | b", "(Binary (Binary (Name a) >> (Literal 8)) | (Name b))")]
+    [InlineData("x not in xs", "(Binary (Name x) not in (Name xs))")]
+    [InlineData(
+        "line is some value and ok",
+        "(Binary (Is (Name line) is (WrappedPattern some (NamePattern value))) and (Name ok))"
+    )]
+    [InlineData("if c then a else b", "(Conditional if (Name c) then (Name a) else (Name b))")]
+    [InlineData(
+        "if c then (a else d) else b",
+        "(Conditional if (Name c) then (Parenthesized ( (Binary (Name a) else (Name d)) )) else (Name b))"
+    )]
+    [InlineData("if c then a else b else d", "(Conditional if (Name c) then (Name a) else (Binary (Name b) else (Name d)))")]
+    [InlineData(
+        "try parse(s) else 0",
+        "(Try try (Binary (Call (Name parse) (ArgumentList ( (Argument (Name s)) ))) else (Literal 0)))"
+    )]
+    [InlineData("item => item.price", "(Lambda item => (MemberAccess (Name item) . price))")]
+    [InlineData(
+        "(a, b) => a + b",
+        "(Lambda (ParameterList ( (Parameter a) , (Parameter b) )) => (Binary (Name a) + (Name b)))"
+    )]
+    [InlineData(
+        "xs |> map(f) |> sum()",
+        "(Pipe (Pipe (Name xs) |> (Call (Name map) (ArgumentList ( (Argument (Name f)) )))) |> (Call (Name sum) (ArgumentList ( ))))"
+    )]
+    [InlineData("x |*> [f, g]", "(Pipe (Name x) |*> (List [ (Name f) , (Name g) ]))")]
+    [InlineData("xs[1:]", "(Index (Name xs) [ (Slice (Literal 1) :) ])")]
+    [InlineData("{\"a\": (1, 2)}", "(Map { (MapEntry (Text \" (TextPart a) \") : (Tuple ( (Literal 1) , (Literal 2) ))) })")]
+    [InlineData("float.INFINITY", "(MemberAccess (Name float) . INFINITY)")]
+    [InlineData("Point(x: 1.0)", "(Call (Name Point) (ArgumentList ( (Argument x : (Literal 1.0)) )))")]
+    [InlineData("\"{price:>8.2} €\"", "(Text \" (Interpolation { (Name price) (FormatClause : >8.2) }) (TextPart  €) \")")]
+    public void Expressions(string source, string tree) => Assert.Equal(tree, Expression(source));
+
+    [Fact]
+    public void Shift_assignment_joins_its_tokens()
+    {
+        var assignment = Assert.IsType<AssignmentStatementSyntax>(Statement("crc >>= 1"));
+        Assert.Equal(SyntaxKind.GreaterThanGreaterThanEqualsToken, assignment.Operator.Kind);
+        Assert.Equal(">>=", assignment.Operator.Text);
+    }
+
+    [Fact]
+    public void A_match_can_be_the_value_of_a_statement()
+    {
+        var variable = Assert.IsType<VariableStatementSyntax>(
+            Statement("label is match n\n    0 => \"zero\"\n    range(1, 10) | 42 => \"small\"\n    _ => \"big\"")
+        );
+        var match = Assert.IsType<MatchExpressionSyntax>(variable.Value);
+        Assert.Null(variable.NewLine);
+        Assert.Equal(3, match.Arms.Count);
+        Assert.IsType<OrPatternSyntax>(match.Arms[1].Pattern);
+    }
+
+    // Spec 6.1: a name or a tuple of names followed by `is` declares a variable; `=` assigns; inside an expression,
+    // `is` tests a pattern.
+    [Theory]
+    [InlineData("rate is 0.035", SyntaxKind.VariableStatement)]
+    [InlineData("mut total: float is 0.0", SyntaxKind.VariableStatement)]
+    [InlineData("(low, high) is bounds", SyntaxKind.VariableStatement)]
+    [InlineData("mut (a, b): (int, int) is (0, 1)", SyntaxKind.VariableStatement)]
+    [InlineData("shared tags: text[] is []", SyntaxKind.VariableStatement)]
+    [InlineData("atomic count is 0", SyntaxKind.VariableStatement)]
+    [InlineData("found is line is some value", SyntaxKind.VariableStatement)]
+    [InlineData("total = 0", SyntaxKind.AssignmentStatement)]
+    [InlineData("(a, b) = (b, a)", SyntaxKind.AssignmentStatement)]
+    [InlineData("print(line is some value)", SyntaxKind.ExpressionStatement)]
+    public void Variables_are_declared_with_is(string source, SyntaxKind kind) => Assert.Equal(kind, Statement(source).Kind);
+
+    [Fact]
+    public void A_variable_reads_into_its_parts()
+    {
+        var variable = Assert.IsType<VariableStatementSyntax>(Statement("mut (a, b): (int, int) is (0, 1)"));
+        Assert.Equal("mut", variable.Modifier?.Text);
+        Assert.Equal(2, Assert.IsType<TuplePatternSyntax>(variable.Binding).Elements.Count);
+        Assert.IsType<TupleTypeSyntax>(variable.Type!.Type);
+        Assert.IsType<TupleExpressionSyntax>(variable.Value);
+    }
+
+    // Each habit gives one error, which shows the declaration to write.
+    [Theory]
+    [InlineData("total: float = 0.0", "declare-with-is", "write `total: float is ...`")]
+    [InlineData("mut total = 0", "declare-with-is", "write `mut total is ...`")]
+    [InlineData("total as 0", "declare-with-is", "not `as`: write `total is ...`")]
+    [InlineData("let mut count = 0", "let-and-var", "write `mut count is ...`.")]
+    [InlineData("var step = 2", "let-and-var", "write `step is ...`, or `mut step is ...`")]
+    [InlineData("def (low, high) as bounds", "no-def", "write `(low, high) is ...`")]
+    [InlineData("def greet(name):\n    pass", "python-def", "write `private fn greet`")]
+    public void Declaration_habits_of_other_languages(string source, string code, string fix)
+    {
+        var diagnostic = Assert.Single(Parse($"private fn f\n    {source.Replace("\n", "\n    ")}\n").Diagnostics);
+        Assert.Equal(code, diagnostic.Code);
+        Assert.Contains(fix, diagnostic.Message);
+    }
+
+    [Fact]
+    public void Match_arms_take_a_statement_or_a_block()
+    {
+        var match = Assert.IsType<MatchExpressionSyntax>(
+            Assert
+                .IsType<ExpressionStatementSyntax>(
+                    Statement("match command\n    Done(id) if id > 0 => total += 1\n    _\n        return")
+                )
+                .Expression
+        );
+        Assert.IsType<AssignmentStatementSyntax>(match.Arms[0].Body);
+        Assert.NotNull(match.Arms[0].Guard);
+        Assert.IsType<ReturnStatementSyntax>(Assert.Single(match.Arms[1].Block!.Statements));
+    }
+
+    [Fact]
+    public void If_with_its_else_clauses()
+    {
+        var statement = Assert.IsType<IfStatementSyntax>(Statement("if a\n    pass\nelse if b\n    pass\nelse\n    pass"));
+        Assert.Equal(2, statement.ElseClauses.Count);
+        Assert.NotNull(statement.ElseClauses[0].Condition);
+        Assert.Null(statement.ElseClauses[1].IfKeyword);
+    }
+
+    [Fact]
+    public void Declarations()
+    {
+        var tree = Parse(
+            """
+            module Shop.Inventory
+
+            use std.time:now
+            use python pandas as pd
+
+            /// A product.
+            public record Product implements Display
+                public name: text
+                public price: decimal = 0
+                public label: text => "{name}"
+
+            public enum StockError
+                NotFound(name: text)
+                Empty
+
+            public interface Shelf<T: Display + Clone>
+                fn take(name: text) -> T ! StockError
+
+            private fn main
+                pass
+
+            """
+        );
+        Assert.Empty(tree.Diagnostics);
+        Assert.Equal(
+            [
+                SyntaxKind.ModuleDeclaration,
+                SyntaxKind.UseDeclaration,
+                SyntaxKind.UseDeclaration,
+                SyntaxKind.TypeDeclaration,
+                SyntaxKind.TypeDeclaration,
+                SyntaxKind.TypeDeclaration,
+                SyntaxKind.FunctionDeclaration,
+            ],
+            tree.Root.Declarations.Select(declaration => declaration.Kind)
+        );
+        var product = (TypeDeclarationSyntax)tree.Root.Declarations[3];
+        Assert.Equal(
+            [SyntaxKind.FieldDeclaration, SyntaxKind.FieldDeclaration, SyntaxKind.PropertyDeclaration],
+            product.Body.Members.Select(member => member.Kind)
+        );
+        Assert.Equal("public", Assert.Single(product.Modifiers).Text);
+        var take = (FunctionDeclarationSyntax)((TypeDeclarationSyntax)tree.Root.Declarations[5]).Body.Members[0];
+        Assert.Null(take.Body);
+        Assert.Equal("StockError", take.ErrorType!.Type.ToString().Trim());
+    }
+
+    [Fact]
+    public void Types()
+    {
+        var tree = Parse("private const X: Map<text, (int, u8[256])?>[] ! fn(int) -> text = 0\n");
+        Assert.Empty(tree.Diagnostics);
+        var type = ((ConstDeclarationSyntax)tree.Root.Declarations[0]).Type!.Type;
+        Assert.Equal(
+            "(ResultType (ArrayType (NamedType (Path Map) (TypeArgumentList < (PredefinedType text) , "
+                + "(OptionalType (TupleType ( (PredefinedType int) , (ArrayType (PredefinedType u8) [ (LiteralType 256) ]) )) ?) >)) [ ]) ! "
+                + "(FunctionType fn ( (PredefinedType int) ) (ReturnClause -> (PredefinedType text))))",
+            Show(type.Green)
+        );
+    }
+
+    // A broken file still gives a whole tree, and the declarations after the error are read.
+    [Theory]
+    [InlineData("private const X = 1 +\nprivate const Y = 2\n", "expected-expression")]
+    [InlineData("private const X = 1 2\nprivate const Y = 2\n", "unexpected-token")]
+    [InlineData("print(1)\nprivate const Y = 2\n", "code-outside-function")]
+    [InlineData("1 + 2\nprivate const Y = 2\n", "expected-declaration")]
+    [InlineData("private fn f\nprivate const Y = 2\n", "expected-block")]
+    [InlineData("private const X = f(1\nprivate const Y = 2\n", "unclosed-bracket")]
+    [InlineData("private const spawn = 1\nprivate const Y = 2\n", "reserved-word")]
+    public void Errors_leave_the_rest_of_the_file_readable(string source, string code)
+    {
+        var tree = Parse(source);
+        Assert.Equal([code], tree.Diagnostics.Select(diagnostic => diagnostic.Code));
+        Assert.Contains(tree.Root.Declarations, declaration => declaration is ConstDeclarationSyntax { Name.Text: "Y" });
+    }
+
+    [Fact]
+    public void Unexpected_indentation_keeps_the_indented_lines()
+    {
+        var tree = Parse("private fn f\n    pass\n        pass\n    pass\n");
+        Assert.Equal(["unexpected-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Code));
+        var function = (FunctionDeclarationSyntax)tree.Root.Declarations[0];
+        Assert.Equal(3, function.Body!.Statements.Count);
+    }
+
+    [Theory]
+    [InlineData("private fn f(\n")]
+    [InlineData("private fn\n    )\n")]
+    [InlineData("match\n")]
+    [InlineData("private const X = \"{\n")]
+    [InlineData("private struct S\n    x:\n")]
+    [InlineData("private fn f\n    (a, is 1\n")]
+    [InlineData("    \n  x\n")]
+    [InlineData("| ||> |*> => -> ! ?\n")]
+    public void Broken_sources_still_give_back_their_text(string source) => Parse(source);
+}

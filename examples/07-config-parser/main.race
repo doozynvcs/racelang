@@ -25,12 +25,12 @@ private const BROKEN = """
     """
 
 private fn parse_pairs(content: text) -> Map<text, text> ! ConfigError
-    def mut pairs: Map<text, text> as {}
+    mut pairs: Map<text, text> is {}
     for (index, raw) in content.lines() |> enumerate()
-        def line as raw.trim()
+        line is raw.trim()
         if line.is_empty or line.starts_with("#")
             continue
-        def (key, value) as line.split_once("=") else fail BadLine(number: index + 1, line: line)
+        (key, value) is line.split_once("=") else fail BadLine(number: index + 1, line: line)
         pairs[key.trim()] = value.trim()
     return pairs
 
@@ -40,9 +40,9 @@ private fn int_setting(pairs: Map<text, text>, key: text, default: int) -> int !
     return default
 
 private fn load(content: text) -> ServerConfig ! ConfigError
-    def pairs as try parse_pairs(content)
-    def host as pairs.get("host") else fail MissingKey(key: "host")
-    def mut config as ServerConfig(host: host)
+    pairs is try parse_pairs(content)
+    host is pairs.get("host") else fail MissingKey(key: "host")
+    mut config is ServerConfig(host: host)
     config.port = try int_setting(pairs, "port", config.port)
     config.workers = try int_setting(pairs, "workers", config.workers)
     config.debug = (pairs.get("debug") else "false") == "true"

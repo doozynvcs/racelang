@@ -1,0 +1,113 @@
+using Race.Syntax.Green;
+
+namespace Race.Syntax;
+
+/// <summary>
+/// A node of the red tree: a green node with its parent and its position, created on demand (decision 0030). Each
+/// kind of node has a typed subclass generated from Syntax.xml, with one property per child.
+/// </summary>
+public abstract partial class SyntaxNode
+{
+    // Child nodes are created on first access and kept, so that reading a child twice gives the same object.
+    readonly SyntaxNode?[] children;
+
+    private protected SyntaxNode(GreenNode green, SyntaxNode? parent, int position)
+    {
+        Green = green;
+        Parent = parent;
+        Position = position;
+        children = new SyntaxNode?[green.SlotCount];
+    }
+
+    internal GreenNode Green { get; }
+
+    public SyntaxNode? Parent { get; }
+
+    /// <summary>Where the node's full text starts, leading trivia included.</summary>
+    public int Position { get; }
+
+    public SyntaxKind Kind => Green.Kind;
+
+    /// <summary>The node's text with the trivia around it.</summary>
+    public TextSpan FullSpan => new(Position, Green.FullWidth);
+
+    /// <summary>The node's text without the trivia around it, from its first to its last token that has text.</summary>
+    public TextSpan Span
+    {
+        get
+        {
+            var tokens = DescendantTokens().Where(token => token.Text.Length > 0).Select(token => token.Span).ToList();
+            return tokens.Count == 0 ? new(Position, 0) : new(tokens[0].Start, tokens[^1].End - tokens[0].Start);
+        }
+    }
+
+    /// <summary>The exact source of the node, trivia included.</summary>
+    public string ToFullString() => Green.ToFullString();
+
+    public override string ToString() => ToFullString();
+
+    /// <summary>The child nodes in source order, the elements of a list taking the list's place.</summary>
+    public IEnumerable<SyntaxNode> ChildNodes()
+    {
+        for (var slot = 0; slot < Green.SlotCount; slot++)
+        {
+            if (GetNodeSlot(slot) is SyntaxListNode list)
+                foreach (var element in list.ChildNodes())
+                    yield return element;
+            else if (GetNodeSlot(slot) is { } child)
+                yield return child;
+        }
+    }
+
+    public IEnumerable<SyntaxToken> DescendantTokens()
+    {
+        for (var slot = 0; slot < Green.SlotCount; slot++)
+        {
+            if (Green.GetSlot(slot) is GreenToken)
+                yield return GetTokenSlot(slot);
+            else if (GetNodeSlot(slot) is { } child)
+                foreach (var token in child.DescendantTokens())
+                    yield return token;
+        }
+    }
+
+    internal SyntaxNode? GetNodeSlot(int slot)
+    {
+        if (children[slot] is { } cached)
+            return cached;
+        if (Green.GetSlot(slot) is not GreenNode green)
+            return null;
+        var child = CreateRed(green, ChildParent, SlotPosition(slot));
+        return Interlocked.CompareExchange(ref children[slot], child, null) ?? child;
+    }
+
+    internal SyntaxToken GetTokenSlot(int slot) => new(ChildParent, (GreenToken)Green.GetSlot(slot)!, SlotPosition(slot));
+
+    // A list is invisible to its elements: their parent is the node that holds the list.
+    SyntaxNode ChildParent => this is SyntaxListNode ? Parent ?? this : this;
+
+    // A child starts after the full text of the children before it.
+    int SlotPosition(int slot)
+    {
+        var position = Position;
+        for (var i = 0; i < slot; i++)
+            position += Green.GetSlot(i)?.FullWidth ?? 0;
+        return position;
+    }
+
+    // Accessors of the generated properties.
+    private protected T? GetNode<T>(int slot)
+        where T : SyntaxNode => (T?)GetNodeSlot(slot);
+
+    private protected SyntaxToken GetToken(int slot) => GetTokenSlot(slot);
+
+    private protected SyntaxToken? GetOptionalToken(int slot) => Green.GetSlot(slot) is null ? null : GetTokenSlot(slot);
+
+    private protected SyntaxList<T> GetList<T>(int slot)
+        where T : SyntaxNode => new(GetNodeSlot(slot));
+
+    private protected SeparatedSyntaxList<T> GetSeparatedList<T>(int slot)
+        where T : SyntaxNode => new(GetNodeSlot(slot));
+
+    private protected SyntaxTokenList GetTokenList(int slot) => new(GetNodeSlot(slot));
+}
