@@ -59,7 +59,9 @@ internal sealed partial class Lexer
             if (
                 closed
                 && digits.Length is >= 1 and <= 6
-                && int.Parse(digits, NumberStyles.HexNumber) is <= 0x10FFFF and not (>= 0xD800 and <= 0xDFFF)
+                && int.Parse(digits, NumberStyles.HexNumber, CultureInfo.InvariantCulture)
+                    is <= 0x10FFFF
+                        and not (>= 0xD800 and <= 0xDFFF)
             )
                 return;
             Report("invalid-escape", start, position - start, MessageId.InvalidUnicodeEscape);

@@ -10,7 +10,7 @@ namespace Race.Cli.Tests;
 /// </summary>
 public abstract class RaceRunner : IDisposable
 {
-    protected readonly string Folder = Directory.CreateTempSubdirectory("race-cli-").FullName;
+    protected string Folder { get; } = Directory.CreateTempSubdirectory("race-cli-").FullName;
 
     public void Dispose()
     {

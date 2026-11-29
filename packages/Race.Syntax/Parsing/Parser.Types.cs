@@ -18,7 +18,7 @@ internal sealed partial class Parser
         while (CurrentKind == OpenBracketToken)
         {
             var open = Eat();
-            GreenNode? size = CurrentKind switch
+            var size = CurrentKind switch
             {
                 IntLiteralToken => GreenFactory.LiteralType(Eat()),
                 IdentifierToken => GreenFactory.NamedType(ParsePath(), null),

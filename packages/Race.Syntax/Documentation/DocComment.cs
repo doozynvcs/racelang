@@ -26,10 +26,9 @@ public sealed record DocComment(
     /// <summary>The <c>//!</c> comment of a file, after its optional <c>module</c> line, or null.</summary>
     public static DocComment? OfModule(CompilationUnitSyntax root)
     {
-        var first =
-            root.Declarations.Count > 0 && root.Declarations[0] is ModuleDeclarationSyntax
-                ? root.Declarations.Skip(1).FirstOrDefault()
-                : root.Declarations.FirstOrDefault();
+        var declarations = root.Declarations;
+        var skip = declarations.Count > 0 && declarations[0] is ModuleDeclarationSyntax ? 1 : 0;
+        var first = declarations.Count > skip ? declarations[skip] : null;
         var token = first?.DescendantTokens().First() ?? root.EndOfFile;
         return DocCommentParser.Parse(DocCommentParser.ModuleLines(token));
     }

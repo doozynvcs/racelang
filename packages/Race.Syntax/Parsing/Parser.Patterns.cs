@@ -68,7 +68,7 @@ internal sealed partial class Parser
 
     GreenNode ParseLiteralPattern()
     {
-        GreenNode value = CurrentKind switch
+        var value = CurrentKind switch
         {
             MinusToken => GreenFactory.UnaryExpression(
                 Eat(),
