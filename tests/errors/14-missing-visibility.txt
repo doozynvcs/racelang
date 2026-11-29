@@ -1,11 +1,11 @@
-error[RACE0603002]: Every declaration starts with its visibility, which has no default: write `private struct Point` to keep it to itself, or `internal` or `public` to share it.
- --> 14-missing-visibility.race:2:1
+error[missing-visibility]: Every declaration starts with its visibility, which has no default: write `private struct Point` to keep it to itself, or `internal` or `public` to share it.
+ --> 14-missing-visibility.race:2:1  4302
   |
 2 | struct Point
   | ^^^^^^
 
-error[RACE0603002]: Every declaration starts with its visibility, which has no default: write `private y: ...` to keep it to itself, or `internal` or `public` to share it.
- --> 14-missing-visibility.race:4:5
+error[missing-visibility]: Every declaration starts with its visibility, which has no default: write `private y: ...` to keep it to itself, or `internal` or `public` to share it.
+ --> 14-missing-visibility.race:4:5  4302
   |
 4 |     y: float
   |     ^

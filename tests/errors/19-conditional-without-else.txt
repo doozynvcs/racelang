@@ -1,5 +1,5 @@
-error[RACE0602003]: A conditional value needs both branches: add `else` and the value to use when the condition is false.
- --> 19-conditional-without-else.race:4:33
+error[conditional-without-else]: A conditional value needs both branches: add `else` and the value to use when the condition is false.
+ --> 19-conditional-without-else.race:4:33  4203
   |
 4 |     label is if n > 2 then "big"
   |                                 ^

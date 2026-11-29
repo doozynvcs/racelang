@@ -232,19 +232,19 @@ Files are rewritten in place. A file with errors is left unchanged and its error
   </data>
   <data name="ExplainDescription" xml:space="preserve">
     <value>Explains a diagnostic: what happened, why, and how to fix it.
-Takes a code, such as RACE0605001, or its name, such as declare-with-is. docs/diagnostics.md lists them all.</value>
+Takes the name of a diagnostic, such as declare-with-is, or its code, such as 4501. docs/diagnostics.md lists them all.</value>
     <comment>The description of race explain: a summary line, then details.</comment>
   </data>
   <data name="ExplainCodeArgument" xml:space="preserve">
-    <value>The code or the name of a diagnostic.</value>
+    <value>The name or the code of a diagnostic.</value>
     <comment>The description of the code of race explain.</comment>
   </data>
   <data name="ExplainCodeName" xml:space="preserve">
-    <value>code</value>
+    <value>diagnostic</value>
     <comment>The name of the code in the usage line.</comment>
   </data>
   <data name="UnknownDiagnostic" xml:space="preserve">
-    <value>'{code}' is not a code of Race: docs/diagnostics.md lists them.</value>
+    <value>'{code}' is not a diagnostic of Race: docs/diagnostics.md lists them.</value>
     <comment>race explain with a code that is not one: code.</comment>
   </data>
   <data name="SeverityError" xml:space="preserve">

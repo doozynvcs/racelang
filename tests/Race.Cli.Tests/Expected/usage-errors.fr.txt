@@ -28,34 +28,34 @@ $ race build
 exit 2
 --- stdout
 --- stderr
-erreur[RACE0101001] : « build » n'est pas une commande de race.
+erreur[unknown-command] : « build » n'est pas une commande de race.  1101
 Lancez race --help pour voir ce qu'elle accepte.
 
 $ race fmt --fix
 exit 2
 --- stdout
 --- stderr
-erreur[RACE0101002] : Option inconnue : « --fix ».
+erreur[unknown-option] : Option inconnue : « --fix ».  1102
 Lancez race fmt --help pour voir ce qu'elle accepte.
 
 $ race fmt missing.race
 exit 2
 --- stdout
 --- stderr
-erreur[RACE0102001] : missing.race : aucun fichier ni dossier de ce nom.
+erreur[no-such-path] : missing.race : aucun fichier ni dossier de ce nom.  1201
 Lancez race fmt --help pour voir ce qu'elle accepte.
 
 $ race --lang de
 exit 2
 --- stdout
 --- stderr
-erreur[RACE0101003] : « de » n'est pas une langue de Race : choisissez en, fr.
+erreur[unknown-language] : « de » n'est pas une langue de Race : choisissez en, fr.  1103
 Lancez race --help pour voir ce qu'elle accepte.
 
 $ race fmt --lang
 exit 2
 --- stdout
 --- stderr
-erreur[RACE0101004] : Argument obligatoire manquant pour l'option : '--lang'.
+erreur[invalid-command-line] : Argument obligatoire manquant pour l'option : '--lang'.  1104
 Lancez race fmt --help pour voir ce qu'elle accepte.
 

@@ -1,5 +1,5 @@
-error[RACE0605006]: Race writes a function value with `=>`, without `lambda`: `w => ...`.
- --> 08-python-lambda.race:4:30
+error[python-lambda]: Race writes a function value with `=>`, without `lambda`: `w => ...`.
+ --> 08-python-lambda.race:4:30  4506
   |
 4 |     print(words |> sorted_by(lambda w: w.length))
   |                              ^^^^^^

@@ -32,6 +32,7 @@ internal static class DiagnosticView
             DiagnosticStyle.Message => Theme.Strong,
             DiagnosticStyle.Gutter => Theme.Frame,
             DiagnosticStyle.Marks => Theme.Error,
+            DiagnosticStyle.Code => Theme.Muted,
             _ => Theme.Plain,
         };
 }

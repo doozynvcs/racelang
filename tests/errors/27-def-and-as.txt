@@ -1,5 +1,5 @@
-error[RACE0605003]: Race declares a name without `def`: write `mut count is ...`.
- --> 27-def-and-as.race:3:5
+error[no-def]: Race declares a name without `def`: write `mut count is ...`.
+ --> 27-def-and-as.race:3:5  4503
   |
 3 |     def mut count as 0
   |     ^^^

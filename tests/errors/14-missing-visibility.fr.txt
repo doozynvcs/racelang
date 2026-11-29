@@ -1,11 +1,11 @@
-erreur[RACE0603002] : Chaque déclaration commence par sa visibilité, qui n'a pas de valeur par défaut : écrivez `private struct Point` pour la garder privée, ou `internal` ou `public` pour la partager.
- --> 14-missing-visibility.race:2:1
+erreur[missing-visibility] : Chaque déclaration commence par sa visibilité, qui n'a pas de valeur par défaut : écrivez `private struct Point` pour la garder privée, ou `internal` ou `public` pour la partager.
+ --> 14-missing-visibility.race:2:1  4302
   |
 2 | struct Point
   | ^^^^^^
 
-erreur[RACE0603002] : Chaque déclaration commence par sa visibilité, qui n'a pas de valeur par défaut : écrivez `private y: ...` pour la garder privée, ou `internal` ou `public` pour la partager.
- --> 14-missing-visibility.race:4:5
+erreur[missing-visibility] : Chaque déclaration commence par sa visibilité, qui n'a pas de valeur par défaut : écrivez `private y: ...` pour la garder privée, ou `internal` ou `public` pour la partager.
+ --> 14-missing-visibility.race:4:5  4302
   |
 4 |     y: float
   |     ^

@@ -1,5 +1,5 @@
-error[RACE0604001]: Expected a pattern, found `=>`: a value such as `0` or `"GET"`, a name, `_`, a variant such as `Done(id)`, or `some v`.
- --> 30-missing-pattern.race:5:9
+error[expected-pattern]: Expected a pattern, found `=>`: a value such as `0` or `"GET"`, a name, `_`, a variant such as `Done(id)`, or `some v`.
+ --> 30-missing-pattern.race:5:9  4401
   |
 5 |         => print("no pattern")
   |         ^^

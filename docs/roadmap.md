@@ -119,7 +119,7 @@ milestones v0.1 to v1.0 became Alpha, Preview, Services, Ecosystem and Stable; e
 documentation of Python and Rust packages, became explicit deliverables of P3, P5, P6 and P8 (decision 0032); P5
 gained a reproducible benchmark and a free-threading report, after two outside reviews asked how the speed-up would be
 measured and what happens when a package needs the GIL ([background/](background/README.md)). The catalog of
-diagnostics, planned for P3, came with the hardening of P1: every diagnostic has a stable `RACECCSSEEE` code, an
+diagnostics, planned for P3, came with the hardening of P1: every diagnostic has a name and a hexadecimal code, an
 explanation that `race explain` shows, and a generated reference (decision 0042).
 
 ## Milestones and versions

@@ -60,8 +60,8 @@ When Race simplifies something for you, such as a copy, a shared pointer or a co
 Every error explains what went wrong and how to fix it, in Race terms, on your line of code and in your language (English or French), including the habits you bring from other languages:
 
 ```text
-error[RACE0605001]: Race declares a name with `is`, not `=`: write `total: float is ...`. `=` gives a new value to a name declared with `mut`.
- --> main.race:3:18
+error[declare-with-is]: Race declares a name with `is`, not `=`: write `total: float is ...`. `=` gives a new value to a name declared with `mut`.
+ --> main.race:3:18  4501
   |
 3 |     total: float = 0.0
   |                  ^
@@ -98,7 +98,7 @@ Releases are published on the [Releases page](https://github.com/doozynvcs/racel
 ```sh
 race fmt --check src          # check that every .race file is in its canonical layout
 race fmt src                  # format them
-race explain RACE0605001      # what an error means and how to fix it
+race explain declare-with-is  # what an error means and how to fix it
 race --lang fr --help         # English or French; the default is the language of the system
 ```
 

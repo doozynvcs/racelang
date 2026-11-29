@@ -1,5 +1,5 @@
-erreur[RACE0403004] : Ce texte n'a pas de `"` fermant sur sa ligne. Pour un texte sur plusieurs lignes, utilisez `"""`.
- --> 25-unterminated-text.race:3:11
+erreur[unterminated-text] : Ce texte n'a pas de `"` fermant sur sa ligne. Pour un texte sur plusieurs lignes, utilisez `"""`.
+ --> 25-unterminated-text.race:3:11  3304
   |
 3 |     print("Hello)
   |           ^

@@ -1,5 +1,5 @@
-error[RACE0605012]: Race names an argument with `:`, not `=`: write `height: ...`.
- --> 09-named-argument-equals.race:6:27
+error[named-argument-equals]: Race names an argument with `:`, not `=`: write `height: ...`.
+ --> 09-named-argument-equals.race:6:27  450C
   |
 6 |     print(area(2.0, height=3.0))
   |                           ^

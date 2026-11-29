@@ -1,5 +1,5 @@
-erreur[RACE0605016] : Race n'a pas d'héritage : les types partagent un comportement par des interfaces, comme dans `class Dog implements Animal`.
- --> 10-inheritance.race:5:18
+erreur[inheritance] : Race n'a pas d'héritage : les types partagent un comportement par des interfaces, comme dans `class Dog implements Animal`.
+ --> 10-inheritance.race:5:18  4510
   |
 5 | private class Dog(Animal)
   |                  ^

@@ -1,5 +1,5 @@
-error[RACE0602002]: A conditional value reads `if condition then a else b`: add `then` after the condition. An `if` that starts a block is a statement of its own.
- --> 28-conditional-without-then.race:4:25
+error[conditional-without-then]: A conditional value reads `if condition then a else b`: add `then` after the condition. An `if` that starts a block is a statement of its own.
+ --> 28-conditional-without-then.race:4:25  4202
   |
 4 |     label is if size > 2 "big" else "small"
   |                         ^

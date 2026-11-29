@@ -2,47 +2,36 @@
 
 <!-- Written by tests/Race.Syntax.Tests/Diagnostics/DiagnosticReferenceTests.cs from DiagnosticCatalog and Resources/Explanations.resx: change those, then run `just update-expected`. -->
 
-Every error and warning of Race has a stable code, `RACECCSSEEE`: two digits of category, two of subcategory and three
-of element (decision 0042). A code never changes and is never given to another diagnostic, and `race explain <code>`
-shows its explanation in your language. A planned entry belongs to a later phase: Race does not report it yet. A
-category without entries keeps its number for its phase.
+Every error and warning of Race has a name that never changes, such as `declare-with-is`, which the output shows,
+`error[declare-with-is]`, and a code of four hexadecimal digits that files it, such as `4501`: category, subcategory and
+number (decision 0042). `race explain` takes either and shows the explanation in your language; links to this page use
+the name. A planned entry belongs to a later phase: Race does not report it yet. A category without entries keeps its
+digit for its phase.
 
 | Category | Name | Phase | Entries |
 |---|---|---|---|
-| `RACE01` | The command line | P1 | 7 |
-| `RACE02` | Project configuration (race.toml, race.lock) | P4 | 0 |
-| `RACE03` | Files | P1 | 2 |
-| `RACE04` | Lexical structure | P1 | 16 |
-| `RACE05` | Indentation and line joining | P1 | 6 |
-| `RACE06` | Syntax | P1 | 31 |
-| `RACE07` | RaceDoc | P2 | 17 |
-| `RACE08` | Formatting | P1 | 0 |
-| `RACE09` | Names, scopes, modules and visibility | P2 | 0 |
-| `RACE10` | Types and inference | P2 | 0 |
-| `RACE11` | Semantics and control flow | P2 | 0 |
-| `RACE12` | Ownership and copies | P2 | 1 |
-| `RACE13` | Concurrency | P2 | 0 |
-| `RACE14` | Style and conventions | P2 | 0 |
-| `RACE15` | Rust generation | P3 | 0 |
-| `RACE16` | Errors of rustc and cargo | P3 | 0 |
-| `RACE17` | The embedded toolchain | P3 | 0 |
-| `RACE18` | Python interop | P5 | 0 |
-| `RACE19` | Rust interop (use rust) | P8 | 0 |
-| `RACE20` | Lua interop, reserved | later | 0 |
-| `RACE21` | JavaScript interop with Bun, reserved | later | 0 |
-| `RACE22` | Packages and dependencies | P5 | 0 |
-| `RACE23` | Build, packaging and release | P4 | 0 |
-| `RACE24` | Running Race programs | P3 | 0 |
-| `RACE25` | Languages and resources | P1 | 0 |
-| `RACE99` | Bugs in race | P1 | 1 |
+| `1` | The command line | P1 | 7 |
+| `2` | Files and projects | P1 | 2 |
+| `3` | Lexical structure and layout | P1 | 22 |
+| `4` | Syntax | P1 | 31 |
+| `5` | RaceDoc | P2 | 17 |
+| `6` | Names, scopes, modules and visibility | P2 | 0 |
+| `7` | Types and inference | P2 | 0 |
+| `8` | Semantics and control flow | P2 | 0 |
+| `9` | Ownership and copies | P2 | 1 |
+| `A` | Concurrency | P2 | 0 |
+| `B` | Style, conventions and formatting | P2 | 0 |
+| `C` | Rust: generation, rustc and cargo, the embedded toolchain, running programs | P3 | 0 |
+| `D` | Interop with Python, Rust, Lua and JavaScript | P5 | 0 |
+| `F` | Bugs in race | P1 | 1 |
 
-## RACE01 The command line
+## 1 The command line
 
-### RACE0101 Commands, options and arguments
+### 11 Commands, options and arguments
 
-#### RACE0101001 `unknown-command`
+#### `unknown-command`
 
-Severity: error. Status: implemented (P1).
+Code: `1101`. Severity: error. Status: implemented (P1).
 
 The first word after race names a command, and race has no command by that name. `race --help` lists the commands; the
 others arrive in later phases (P4).
@@ -59,9 +48,9 @@ Right:
 race fmt
 ```
 
-#### RACE0101002 `unknown-option`
+#### `unknown-option`
 
-Severity: error. Status: implemented (P1).
+Code: `1102`. Severity: error. Status: implemented (P1).
 
 An argument that starts with `-` is an option, and this command has none by that name. `race <command> --help` lists the
 options of a command.
@@ -78,9 +67,9 @@ Right:
 race fmt --check
 ```
 
-#### RACE0101003 `unknown-language`
+#### `unknown-language`
 
-Severity: error. Status: implemented (P1).
+Code: `1103`. Severity: error. Status: implemented (P1).
 
 `--lang` chooses the language of the messages among those Race speaks: `en` and `fr`. Without it, race speaks the
 language of the system, or English.
@@ -97,9 +86,9 @@ Right:
 race --lang fr --help
 ```
 
-#### RACE0101004 `invalid-command-line`
+#### `invalid-command-line`
 
-Severity: error. Status: implemented (P1).
+Code: `1104`. Severity: error. Status: implemented (P1).
 
 The command line does not fit what the command accepts: an option without its value, or too many arguments. The message
 says what is missing; `race <command> --help` shows the form.
@@ -116,30 +105,30 @@ Right:
 race --lang fr --help
 ```
 
-#### RACE0101005 `unknown-diagnostic`
+#### `unknown-diagnostic`
 
-Severity: error. Status: implemented (P1).
+Code: `1105`. Severity: error. Status: implemented (P1).
 
-`race explain` takes the code of a diagnostic, such as `RACE0605001`, or its name, such as `declare-with-is`.
-docs/diagnostics.md lists every code.
+`race explain` takes the name of a diagnostic, such as `declare-with-is`, or its code, such as `4501`.
+docs/diagnostics.md lists them all.
 
 Wrong:
 
 ```sh
-race explain RACE0000000
+race explain 0000
 ```
 
 Right:
 
 ```sh
-race explain RACE0605001
+race explain declare-with-is
 ```
 
-### RACE0102 Paths
+### 12 Paths
 
-#### RACE0102001 `no-such-path`
+#### `no-such-path`
 
-Severity: error. Status: implemented (P1).
+Code: `1201`. Severity: error. Status: implemented (P1).
 
 A path on the command line names no file and no folder. A relative path starts from the current folder.
 
@@ -155,9 +144,9 @@ Right:
 race fmt src
 ```
 
-#### RACE0102002 `not-race-file`
+#### `not-race-file`
 
-Severity: error. Status: implemented (P1).
+Code: `1202`. Severity: error. Status: implemented (P1).
 
 A file named on the command line would be read, and maybe rewritten, as Race, but it does not end with `.race`. race
 refuses it rather than change a file of another language.
@@ -174,31 +163,31 @@ Right:
 race fmt main.race
 ```
 
-## RACE03 Files
+## 2 Files and projects
 
-### RACE0301 Reading and writing
+### 21 Reading and writing
 
-#### RACE0301001 `file-access`
+#### `file-access`
 
-Severity: error. Status: implemented (P1).
+Code: `2101`. Severity: error. Status: implemented (P1).
 
 race could not read or write a file: it may lack the permission, or another program may hold the file. The file is left
 as it was; the message gives the reason of the system.
 
-#### RACE0301002 `file-not-utf8`
+#### `file-not-utf8`
 
-Severity: error. Status: implemented (P1).
+Code: `2102`. Severity: error. Status: implemented (P1).
 
 Every Race source is UTF-8 text. This file has bytes that are not UTF-8, so race leaves it alone rather than replace
 them. Save the file as UTF-8 in your editor.
 
-## RACE04 Lexical structure
+## 3 Lexical structure and layout
 
-### RACE0401 Names
+### 31 Names
 
-#### RACE0401001 `non-ascii-name`
+#### `non-ascii-name`
 
-Severity: error. Status: implemented (P1).
+Code: `3101`. Severity: error. Status: implemented (P1).
 
 In Race v0, a name uses only ASCII letters, digits and `_`, because the Rust that Race generates must use it too. Any
 letter is fine inside text and comments.
@@ -215,11 +204,11 @@ Right:
 cafe is 1
 ```
 
-### RACE0402 Numbers
+### 32 Numbers
 
-#### RACE0402001 `invalid-number`
+#### `invalid-number`
 
-Severity: error. Status: implemented (P1).
+Code: `3201`. Severity: error. Status: implemented (P1).
 
 A number has digits of its base, with `_` only between two digits to group them: `1_000_000`, `0xFF`, `0b1010`, `0o755`.
 
@@ -235,9 +224,9 @@ Right:
 limit is 1_000
 ```
 
-#### RACE0402002 `float-without-fraction`
+#### `float-without-fraction`
 
-Severity: error. Status: implemented (P1).
+Code: `3202`. Severity: error. Status: implemented (P1).
 
 A floating-point number has digits on both sides of its point, so that `1.` never reads like the start of a method call.
 Write `1.0`.
@@ -254,9 +243,9 @@ Right:
 rate is 1.0
 ```
 
-#### RACE0402003 `number-suffix`
+#### `number-suffix`
 
-Severity: error. Status: implemented (P1).
+Code: `3203`. Severity: error. Status: implemented (P1).
 
 A number has no type suffix: its type comes from the context, or from a conversion such as `u8(10)`.
 
@@ -272,11 +261,11 @@ Right:
 size is u8(10)
 ```
 
-### RACE0403 Characters and text
+### 33 Characters and text
 
-#### RACE0403001 `unterminated-char`
+#### `unterminated-char`
 
-Severity: error. Status: implemented (P1).
+Code: `3301`. Severity: error. Status: implemented (P1).
 
 A character literal is one character between single quotes: `'a'`. The closing quote is missing on its line.
 
@@ -292,9 +281,9 @@ Right:
 letter is 'a'
 ```
 
-#### RACE0403002 `invalid-char`
+#### `invalid-char`
 
-Severity: error. Status: implemented (P1).
+Code: `3302`. Severity: error. Status: implemented (P1).
 
 A character literal holds exactly one character. For several characters, or none, write text between double quotes.
 
@@ -310,9 +299,9 @@ Right:
 word is "ab"
 ```
 
-#### RACE0403003 `invalid-escape`
+#### `invalid-escape`
 
-Severity: error. Status: implemented (P1).
+Code: `3303`. Severity: error. Status: implemented (P1).
 
 A backslash in text starts an escape: `\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'` or `\u{20AC}`. To write a backslash
 itself, double it.
@@ -329,9 +318,9 @@ Right:
 path is "\\q"
 ```
 
-#### RACE0403004 `unterminated-text`
+#### `unterminated-text`
 
-Severity: error. Status: implemented (P1).
+Code: `3304`. Severity: error. Status: implemented (P1).
 
 Text ends with its closing quote on its own line. For text over several lines, use `"""`.
 
@@ -347,9 +336,9 @@ Right:
 print("Hello")
 ```
 
-#### RACE0403005 `multiline-text-opening`
+#### `multiline-text-opening`
 
-Severity: error. Status: implemented (P1).
+Code: `3305`. Severity: error. Status: implemented (P1).
 
 Multi-line text starts on the line after its opening `"""`: nothing may follow `"""` on its line.
 
@@ -368,9 +357,9 @@ report is """
     """
 ```
 
-#### RACE0403006 `multiline-text-closing`
+#### `multiline-text-closing`
 
-Severity: error. Status: implemented (P1).
+Code: `3306`. Severity: error. Status: implemented (P1).
 
 The closing `"""` stands alone on its line, because its indentation is removed from every line of the text.
 
@@ -389,9 +378,9 @@ report is """
     """
 ```
 
-#### RACE0403007 `multiline-text-indentation`
+#### `multiline-text-indentation`
 
-Severity: error. Status: implemented (P1).
+Code: `3307`. Severity: error. Status: implemented (P1).
 
 The indentation of the closing `"""` is removed from every line of the text, so no line may be indented less than it.
 
@@ -411,9 +400,9 @@ report is """
     """
 ```
 
-#### RACE0403008 `lone-brace`
+#### `lone-brace`
 
-Severity: error. Status: implemented (P1).
+Code: `3308`. Severity: error. Status: implemented (P1).
 
 In text, `{` opens a hole and `}` closes it. A brace that belongs to the text is doubled: `{{` and `}}`.
 
@@ -429,9 +418,9 @@ Right:
 print("a }} b")
 ```
 
-#### RACE0403009 `unclosed-hole`
+#### `unclosed-hole`
 
-Severity: error. Status: implemented (P1).
+Code: `3309`. Severity: error. Status: implemented (P1).
 
 A hole of text, `{expression}`, ends with `}` on the same line. A brace that belongs to the text is doubled: `{{`.
 
@@ -447,9 +436,9 @@ Right:
 print("Total: {total}")
 ```
 
-#### RACE0403010 `invalid-format-spec`
+#### `invalid-format-spec`
 
-Severity: error. Status: implemented (P1).
+Code: `330A`. Severity: error. Status: implemented (P1).
 
 A format after the `:` of a hole follows Rust: `[[fill]align][sign][#][0][width][.precision][type]`. The type comes from
 the value, so Python's `f`, `d` and `s` are not needed.
@@ -466,11 +455,11 @@ Right:
 print("{price:.2}")
 ```
 
-### RACE0404 Characters that start nothing
+### 34 Characters that start nothing
 
-#### RACE0404001 `unexpected-character`
+#### `unexpected-character`
 
-Severity: error. Status: implemented (P1).
+Code: `3401`. Severity: error. Status: implemented (P1).
 
 This character starts no name, number, operator or text. Race has no `;`, no `\` to continue a line, and its comments
 start with `//`.
@@ -487,9 +476,9 @@ Right:
 total is 1
 ```
 
-#### RACE0404002 `text-direction`
+#### `text-direction`
 
-Severity: error. Status: implemented (P1).
+Code: `3402`. Severity: error. Status: implemented (P1).
 
 Some Unicode characters change the direction of the text around them (U+202A to U+202E, U+2066 to U+2069). In a comment
 or a literal, they can make an editor show code in another order than the one the compiler reads (Trojan Source). Remove
@@ -501,20 +490,18 @@ Right:
 mark is "\u{202E}"
 ```
 
-## RACE05 Indentation and line joining
+### 35 Indentation
 
-### RACE0501 Indentation
+#### `tab-indentation`
 
-#### RACE0501001 `tab-indentation`
-
-Severity: error. Status: implemented (P1).
+Code: `3501`. Severity: error. Status: implemented (P1).
 
 Race indents with spaces only, 4 per level, so that every editor shows the same blocks. Replace the tabs of the
 indentation with spaces; `race fmt` keeps them right afterwards.
 
-#### RACE0501002 `misaligned-dedent`
+#### `misaligned-dedent`
 
-Severity: error. Status: implemented (P1).
+Code: `3502`. Severity: error. Status: implemented (P1).
 
 A line that ends a block goes back to the indentation of a block around it. This one stops between two levels.
 
@@ -534,9 +521,9 @@ if ready
 stop()
 ```
 
-#### RACE0501003 `unexpected-indentation`
+#### `unexpected-indentation`
 
-Severity: error. Status: implemented (P1).
+Code: `3503`. Severity: error. Status: implemented (P1).
 
 A line is indented deeper only to start the block of the line above, such as an `if` or a `fn`. Here the line above
 starts no block.
@@ -555,9 +542,9 @@ total is 1
 print(total)
 ```
 
-#### RACE0501004 `expected-block`
+#### `expected-block`
 
-Severity: error. Status: implemented (P1).
+Code: `3504`. Severity: error. Status: implemented (P1).
 
 A line such as `if`, `for` or `fn` is followed by its block, indented one level deeper. An empty block holds `pass`.
 
@@ -575,11 +562,11 @@ if ready
     go()
 ```
 
-### RACE0502 Line joining
+### 36 Line joining
 
-#### RACE0502001 `continuation-indentation`
+#### `continuation-indentation`
 
-Severity: error. Status: implemented (P1).
+Code: `3601`. Severity: error. Status: implemented (P1).
 
 A line that starts with `.`, `|>`, `||>` or `|*>` continues the line above, and is indented deeper than it so that the
 reader sees it belongs there.
@@ -598,9 +585,9 @@ names is people
     |> map(p => p.name)
 ```
 
-#### RACE0502002 `unclosed-bracket`
+#### `unclosed-bracket`
 
-Severity: error. Status: implemented (P1).
+Code: `3602`. Severity: error. Status: implemented (P1).
 
 A `(`, `[` or `{` is closed before the next statement starts. Race closes it there to read on, and points at the bracket
 that was left open.
@@ -617,13 +604,13 @@ Right:
 print(max(1, 2))
 ```
 
-## RACE06 Syntax
+## 4 Syntax
 
-### RACE0601 Tokens and separators
+### 41 Tokens and separators
 
-#### RACE0601001 `expected-token`
+#### `expected-token`
 
-Severity: error. Status: implemented (P1).
+Code: `4101`. Severity: error. Status: implemented (P1).
 
 The grammar needs a precise word or symbol here, which the message names. Add it, or check the line above.
 
@@ -641,9 +628,9 @@ for x in xs
     pass
 ```
 
-#### RACE0601002 `unexpected-token`
+#### `unexpected-token`
 
-Severity: error. Status: implemented (P1).
+Code: `4102`. Severity: error. Status: implemented (P1).
 
 The statement is complete, and something else follows it on the line. Race has one statement per line.
 
@@ -659,9 +646,9 @@ Right:
 total is 1 + 2
 ```
 
-#### RACE0601003 `missing-comma`
+#### `missing-comma`
 
-Severity: error. Status: implemented (P1).
+Code: `4103`. Severity: error. Status: implemented (P1).
 
 Two elements of a list, of arguments or of parameters follow each other without the `,` between them.
 
@@ -677,11 +664,11 @@ Right:
 print(a, b)
 ```
 
-### RACE0602 Expressions
+### 42 Expressions
 
-#### RACE0602001 `expected-expression`
+#### `expected-expression`
 
-Severity: error. Status: implemented (P1).
+Code: `4201`. Severity: error. Status: implemented (P1).
 
 A value is needed here: a literal, a name, a call, an operation. The message says what was found instead.
 
@@ -697,9 +684,9 @@ Right:
 total is 1 + 2
 ```
 
-#### RACE0602002 `conditional-without-then`
+#### `conditional-without-then`
 
-Severity: error. Status: implemented (P1).
+Code: `4202`. Severity: error. Status: implemented (P1).
 
 A conditional value reads `if condition then a else b`. An `if` that starts a block is a statement of its own.
 
@@ -715,9 +702,9 @@ Right:
 size is if big then 2 else 1
 ```
 
-#### RACE0602003 `conditional-without-else`
+#### `conditional-without-else`
 
-Severity: error. Status: implemented (P1).
+Code: `4203`. Severity: error. Status: implemented (P1).
 
 A conditional value has both branches: a value for each case. Add `else` and the value to use when the condition is
 false.
@@ -734,9 +721,9 @@ Right:
 size is if big then 2 else 1
 ```
 
-#### RACE0602004 `chained-comparison`
+#### `chained-comparison`
 
-Severity: error. Status: implemented (P1).
+Code: `4204`. Severity: error. Status: implemented (P1).
 
 Race does not chain comparisons: `0 <= x < 10` would compare a `bool` with `10`. Join two comparisons with `and`.
 
@@ -754,11 +741,11 @@ if 0 <= x and x < 10
     pass
 ```
 
-### RACE0603 Declarations and types
+### 43 Declarations and types
 
-#### RACE0603001 `expected-declaration`
+#### `expected-declaration`
 
-Severity: error. Status: implemented (P1).
+Code: `4301`. Severity: error. Status: implemented (P1).
 
 A file holds `module` and `use` lines, then declarations: functions, types, constants. Statements belong inside a
 function.
@@ -775,9 +762,9 @@ Right:
 private const THREE = 1 + 2
 ```
 
-#### RACE0603002 `missing-visibility`
+#### `missing-visibility`
 
-Severity: error. Status: implemented (P1).
+Code: `4302`. Severity: error. Status: implemented (P1).
 
 Every declaration states who may use it, `private`, `internal` or `public`, because Race has no default visibility: the
 choice is made, never assumed.
@@ -796,9 +783,9 @@ private fn main
     pass
 ```
 
-#### RACE0603003 `code-outside-function`
+#### `code-outside-function`
 
-Severity: error. Status: implemented (P1).
+Code: `4303`. Severity: error. Status: implemented (P1).
 
 Statements run inside a function. A program starts with `private fn main`, which holds the statements to run.
 
@@ -815,9 +802,9 @@ private fn main
     print(1)
 ```
 
-#### RACE0603004 `expected-type`
+#### `expected-type`
 
-Severity: error. Status: implemented (P1).
+Code: `4304`. Severity: error. Status: implemented (P1).
 
 A type is needed here, after a `:` or in a signature: `int`, `text`, `Product`, `int[]`, `text?`.
 
@@ -835,9 +822,9 @@ private fn square(x: int) -> int
     return x * x
 ```
 
-#### RACE0603005 `reserved-word`
+#### `reserved-word`
 
-Severity: error. Status: implemented (P1).
+Code: `4305`. Severity: error. Status: implemented (P1).
 
 `async`, `await`, `partial`, `spawn` and `unsafe` are reserved for later versions of Race, so a program written today
 keeps working then. Choose another name.
@@ -854,11 +841,11 @@ Right:
 spawned is 1
 ```
 
-### RACE0604 Statements and patterns
+### 44 Statements and patterns
 
-#### RACE0604001 `expected-pattern`
+#### `expected-pattern`
 
-Severity: error. Status: implemented (P1).
+Code: `4401`. Severity: error. Status: implemented (P1).
 
 A pattern is needed here: a value, a name, `_`, a variant such as `Done(id)`, or `some v`.
 
@@ -876,9 +863,9 @@ match code
     _ => print(code)
 ```
 
-#### RACE0604002 `expected-arrow`
+#### `expected-arrow`
 
-Severity: error. Status: implemented (P1).
+Code: `4402`. Severity: error. Status: implemented (P1).
 
 A `match` arm is a pattern, then `=>` and what to do on the same line, or a block below it.
 
@@ -896,9 +883,9 @@ match code
     404 => print("lost")
 ```
 
-#### RACE0604003 `else-without-if`
+#### `else-without-if`
 
-Severity: error. Status: implemented (P1).
+Code: `4403`. Severity: error. Status: implemented (P1).
 
 An `else` continues the `if` just above it, at the same indentation. Line it up with its `if`, or remove it.
 
@@ -919,11 +906,11 @@ else
     print(1)
 ```
 
-### RACE0605 Habits of other languages
+### 45 Habits of other languages
 
-#### RACE0605001 `declare-with-is`
+#### `declare-with-is`
 
-Severity: error. Status: implemented (P1).
+Code: `4501`. Severity: error. Status: implemented (P1).
 
 Race declares a name with `is` and changes the value of a `mut` name with `=`, so a declaration and a change never look
 alike.
@@ -940,9 +927,9 @@ Right:
 total: float is 0.0
 ```
 
-#### RACE0605002 `let-and-var`
+#### `let-and-var`
 
-Severity: error. Status: implemented (P1).
+Code: `4502`. Severity: error. Status: implemented (P1).
 
 Race declares a name without a keyword: `total is 0`, or `mut total is 0` for a name whose value changes.
 
@@ -958,9 +945,9 @@ Right:
 total is 0
 ```
 
-#### RACE0605003 `no-def`
+#### `no-def`
 
-Severity: error. Status: implemented (P1).
+Code: `4503`. Severity: error. Status: implemented (P1).
 
 Race declares a name with `name is value`; the `def name as value` of earlier documents is gone.
 
@@ -976,9 +963,9 @@ Right:
 total is 0
 ```
 
-#### RACE0605004 `python-def`
+#### `python-def`
 
-Severity: error. Status: implemented (P1).
+Code: `4504`. Severity: error. Status: implemented (P1).
 
 Race declares a function with `fn`, its visibility, and the type of each parameter, without a `:` at the end of the
 line.
@@ -997,9 +984,9 @@ private fn greet(name: text)
     pass
 ```
 
-#### RACE0605005 `python-import`
+#### `python-import`
 
-Severity: error. Status: implemented (P1).
+Code: `4505`. Severity: error. Status: implemented (P1).
 
 Race imports with `use`: `use python pandas as pd` for a Python package, `use std:math` for the standard library.
 
@@ -1015,9 +1002,9 @@ Right:
 use python pandas as pd
 ```
 
-#### RACE0605006 `python-lambda`
+#### `python-lambda`
 
-Severity: error. Status: implemented (P1).
+Code: `4506`. Severity: error. Status: implemented (P1).
 
 A function value is written `x => expression`, without `lambda`, and `(a, b) => a + b` for several parameters.
 
@@ -1033,9 +1020,9 @@ Right:
 xs |> map(x => x * 2)
 ```
 
-#### RACE0605007 `f-string`
+#### `f-string`
 
-Severity: error. Status: implemented (P1).
+Code: `4507`. Severity: error. Status: implemented (P1).
 
 Every text is interpolated in Race: `"Total: {total}"` needs no `f` before its quote.
 
@@ -1051,9 +1038,9 @@ Right:
 print("Total: {total}")
 ```
 
-#### RACE0605008 `elif`
+#### `elif`
 
-Severity: error. Status: implemented (P1).
+Code: `4508`. Severity: error. Status: implemented (P1).
 
 Race writes `else if`, not `elif`.
 
@@ -1075,9 +1062,9 @@ else if x > 0
     print(2)
 ```
 
-#### RACE0605009 `use-and`
+#### `use-and`
 
-Severity: error. Status: implemented (P1).
+Code: `4509`. Severity: error. Status: implemented (P1).
 
 Race writes the logical operators as words: `and`, not `&&`.
 
@@ -1095,9 +1082,9 @@ if a and b
     pass
 ```
 
-#### RACE0605010 `use-or`
+#### `use-or`
 
-Severity: error. Status: implemented (P1).
+Code: `450A`. Severity: error. Status: implemented (P1).
 
 Race writes the logical operators as words: `or`, not `||`.
 
@@ -1115,9 +1102,9 @@ if a or b
     pass
 ```
 
-#### RACE0605011 `use-not`
+#### `use-not`
 
-Severity: error. Status: implemented (P1).
+Code: `450B`. Severity: error. Status: implemented (P1).
 
 Race writes the logical operators as words: `not x`, not `!x`.
 
@@ -1135,9 +1122,9 @@ if not done
     pass
 ```
 
-#### RACE0605012 `named-argument-equals`
+#### `named-argument-equals`
 
-Severity: error. Status: implemented (P1).
+Code: `450C`. Severity: error. Status: implemented (P1).
 
 A named argument is written with `:`, `port: 9000`, as a field is; `=` only changes a variable.
 
@@ -1153,9 +1140,9 @@ Right:
 connect(port: 9000)
 ```
 
-#### RACE0605013 `header-colon`
+#### `header-colon`
 
-Severity: error. Status: implemented (P1).
+Code: `450D`. Severity: error. Status: implemented (P1).
 
 A block starts with its indentation: the first line of an `if`, a `for` or a `fn` needs no `:` at its end.
 
@@ -1173,9 +1160,9 @@ for n in range(3)
     print(n)
 ```
 
-#### RACE0605014 `braces-block`
+#### `braces-block`
 
-Severity: error. Status: implemented (P1).
+Code: `450E`. Severity: error. Status: implemented (P1).
 
 Race marks blocks by indentation, not braces: remove `{` and `}`, and indent the lines of the block by 4 spaces.
 
@@ -1194,9 +1181,9 @@ if ready
     go()
 ```
 
-#### RACE0605015 `equals-in-condition`
+#### `equals-in-condition`
 
-Severity: error. Status: implemented (P1).
+Code: `450F`. Severity: error. Status: implemented (P1).
 
 `=` changes the value of a variable, in a statement of its own. To compare two values, write `==`.
 
@@ -1214,9 +1201,9 @@ if x == 1
     pass
 ```
 
-#### RACE0605016 `inheritance`
+#### `inheritance`
 
-Severity: error. Status: implemented (P1).
+Code: `4510`. Severity: error. Status: implemented (P1).
 
 Race has no inheritance: types share behavior through interfaces, `implements`, and share data by holding values of
 other types.
@@ -1235,135 +1222,135 @@ private class Circle implements Shape
     pass
 ```
 
-## RACE07 RaceDoc
+## 5 RaceDoc
 
-### RACE0701 Where doc comments go
+### 51 Where doc comments go
 
-#### RACE0701001 `missing-doc`
+#### `missing-doc`
 
-Severity: warning. Status: planned (P2).
+Code: `5101`. Severity: warning. Status: planned (P2).
 
 A `public` item or member has no doc comment (racedoc.md, section 6).
 
-#### RACE0701002 `misplaced-doc`
+#### `misplaced-doc`
 
-Severity: error. Status: planned (P2).
+Code: `5102`. Severity: error. Status: planned (P2).
 
 A doc comment documents nothing, or `@example setup` is outside the module comment.
 
-#### RACE0701003 `empty-summary`
+#### `empty-summary`
 
-Severity: warning. Status: planned (P2).
+Code: `5103`. Severity: warning. Status: planned (P2).
 
 A doc comment starts with a tag, without its summary sentence.
 
-### RACE0702 Tags
+### 52 Tags
 
-#### RACE0702001 `missing-param-doc`
+#### `missing-param-doc`
 
-Severity: error. Status: planned (P2).
+Code: `5201`. Severity: error. Status: planned (P2).
 
 A documented function or variant does not document every parameter or field.
 
-#### RACE0702002 `unknown-param`
+#### `unknown-param`
 
-Severity: error. Status: planned (P2).
+Code: `5202`. Severity: error. Status: planned (P2).
 
 `@param` names a parameter or a field that does not exist.
 
-#### RACE0702003 `duplicate-tag`
+#### `duplicate-tag`
 
-Severity: error. Status: planned (P2).
+Code: `5203`. Severity: error. Status: planned (P2).
 
 The same `@param` or `@fails` appears twice, or `@returns` twice.
 
-#### RACE0702004 `tag-order`
+#### `tag-order`
 
-Severity: warning. Status: planned (P2).
+Code: `5204`. Severity: warning. Status: planned (P2).
 
 The tags are out of the order of racedoc.md, section 2, or `@param` out of the order of the signature.
 
-#### RACE0702005 `returns-without-result`
+#### `returns-without-result`
 
-Severity: error. Status: planned (P2).
+Code: `5205`. Severity: error. Status: planned (P2).
 
 `@returns` documents a function that has no result.
 
-#### RACE0702006 `unknown-fails`
+#### `unknown-fails`
 
-Severity: error. Status: planned (P2).
+Code: `5206`. Severity: error. Status: planned (P2).
 
 `@fails` names a variant that is not in the error type of the function.
 
-#### RACE0702007 `missing-fails-doc`
+#### `missing-fails-doc`
 
-Severity: warning. Status: planned (P2).
+Code: `5207`. Severity: warning. Status: planned (P2).
 
 A documented `public` function can fail with a variant that has no `@fails`.
 
-#### RACE0702008 `deprecated-use`
+#### `deprecated-use`
 
-Severity: warning. Status: planned (P2).
+Code: `5208`. Severity: warning. Status: planned (P2).
 
 Code uses an item marked `@deprecated`.
 
-### RACE0703 Links
+### 53 Links
 
-#### RACE0703001 `broken-doc-link`
+#### `broken-doc-link`
 
-Severity: error. Status: planned (P2).
+Code: `5301`. Severity: error. Status: planned (P2).
 
 A link of a doc comment names a symbol that does not exist.
 
-### RACE0704 Examples
+### 54 Examples
 
-#### RACE0704001 `example-without-code`
+#### `example-without-code`
 
-Severity: error. Status: planned (P2).
+Code: `5401`. Severity: error. Status: planned (P2).
 
 `@example` is not followed by a code fence, or an `output` fence has no example.
 
-#### RACE0704002 `example-uses-non-public`
+#### `example-uses-non-public`
 
-Severity: error. Status: planned (P2).
+Code: `5402`. Severity: error. Status: planned (P2).
 
 An example uses an `internal` or `private` item, which a doctest cannot see.
 
-#### RACE0704003 `example-without-library`
+#### `example-without-library`
 
-Severity: error. Status: planned (P2).
+Code: `5403`. Severity: error. Status: planned (P2).
 
 An example is in a file that has no `public` item, so it cannot become a doctest.
 
-#### RACE0704004 `unknown-example-option`
+#### `unknown-example-option`
 
-Severity: error. Status: planned (P2).
+Code: `5404`. Severity: error. Status: planned (P2).
 
 An option of `@example` is not one of racedoc.md, section 4.2, or names a diagnostic that does not exist.
 
-#### RACE0704005 `bad-without-good`
+#### `bad-without-good`
 
-Severity: warning. Status: planned (P2).
+Code: `5405`. Severity: warning. Status: planned (P2).
 
 A `bad` example is not followed by a `good` one.
 
-## RACE12 Ownership and copies
+## 9 Ownership and copies
 
-### RACE1201 Moves
+### 91 Moves
 
-#### RACE1201001 `use-after-move`
+#### `use-after-move`
 
-Severity: error. Status: planned (P2).
+Code: `9101`. Severity: error. Status: planned (P2).
 
 A class object is used after it moved to another owner (spec 12.2); `.copy()` keeps a copy.
 
-## RACE99 Bugs in race
+## F Bugs in race
 
-### RACE9901 Internal errors
+### F1 Internal errors
 
-#### RACE9901001 `internal-error`
+#### `internal-error`
 
-Severity: error. Status: implemented (P1).
+Code: `F101`. Severity: error. Status: implemented (P1).
 
 race stopped on an exception: it is a bug in race, never in your code. Please report it at
 <https://github.com/doozynvcs/racelang/issues> with the command and the message.

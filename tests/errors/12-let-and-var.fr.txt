@@ -1,11 +1,11 @@
-erreur[RACE0605002] : Race déclare un nom sans `let` : écrivez `mut count is ...`.
- --> 12-let-and-var.race:3:5
+erreur[let-and-var] : Race déclare un nom sans `let` : écrivez `mut count is ...`.
+ --> 12-let-and-var.race:3:5  4502
   |
 3 |     let mut count = 0
   |     ^^^
 
-erreur[RACE0605002] : Race déclare un nom sans `var` : écrivez `step is ...`, ou `mut step is ...` pour un nom dont la valeur change.
- --> 12-let-and-var.race:4:5
+erreur[let-and-var] : Race déclare un nom sans `var` : écrivez `step is ...`, ou `mut step is ...` pour un nom dont la valeur change.
+ --> 12-let-and-var.race:4:5  4502
   |
 4 |     var step = 2
   |     ^^^

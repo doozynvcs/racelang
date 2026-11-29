@@ -9,7 +9,7 @@ their exit codes are planned.
 | Command | What it does |
 |---------|--------------|
 | `race fmt [--check] [<paths>...]` | Formats `.race` files in their canonical layout (spec 3.5), in place. Folders are searched recursively, skipping those whose name starts with a dot; the default path is the current folder. A file with errors, or one that is not UTF-8, is left unchanged and reported. With `--check`, nothing changes and the command fails if a file is not in canonical form. |
-| `race explain <code>` | Explains a diagnostic: what happened, why, and how to fix it, with an example. Takes a code, `RACE0605001`, or its name, `declare-with-is`, in any case. [diagnostics.md](diagnostics.md) lists every code. |
+| `race explain <diagnostic>` | Explains a diagnostic: what happened, why, and how to fix it, with an example. Takes its name, `declare-with-is`, or its code, `4501` or `0x4501`, in any case. [diagnostics.md](diagnostics.md) lists them all. |
 
 `new`, `build`, `run`, `check`, `test` and `clean` come with P4 ([roadmap](roadmap.md)).
 
@@ -23,8 +23,9 @@ their exit codes are planned.
 
 ## Messages
 
-Every error has a code: `error[RACE0605001]: message`, then, for an error in a source, its place and its line. The code
-is the same in every language; [diagnostics.md](diagnostics.md) explains each one (decision 0042). In a terminal, the
+Every error has a name and a code (decision 0042): `error[declare-with-is]: message`, then, for an error in a source, its
+place, its code, muted, and its line: ` --> main.race:3:18  4501`; an error of the command line ends with its code.
+Both are the same in every language; [diagnostics.md](diagnostics.md) explains each one. In a terminal, the
 output has colors; in a file, a pipe or CI it is plain text, never wrapped. `NO_COLOR` turns colors off in a terminal
 too.
 
@@ -33,9 +34,9 @@ too.
 | Code | Meaning | Diagnostics |
 |------|---------|-------------|
 | `0` | Success. | none |
-| `1` | A problem was found: an error in a file, a file that could not be read or written, or, with `--check`, a file to format. | categories `RACE03` to `RACE08` |
-| `2` | The command line is wrong: an unknown command or option, a path that does not exist, an unknown code for `race explain`. | category `RACE01` |
-| `101` | A bug in `race`: please report it at <https://github.com/doozynvcs/racelang/issues>. | category `RACE99` |
+| `1` | A problem was found: an error in a file, a file that could not be read or written, or, with `--check`, a file to format. | categories `2` to `D` |
+| `2` | The command line is wrong: an unknown command or option, a path that does not exist, an unknown code for `race explain`. | category `1` |
+| `101` | A bug in `race`: please report it at <https://github.com/doozynvcs/racelang/issues>. | category `F` |
 
 The codes are defined once, in `apps/Race.Cli/ExitCode.cs` (decision 0035), and kept within 0 to 255, so that every
 shell receives them whole. `race` does not use the codes of `sysexits.h` (64 to 78): cargo and rustc, which Race users

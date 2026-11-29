@@ -26,20 +26,29 @@ public sealed partial class DiagnosticCatalogTests
         Assert.Equal(DiagnosticCatalog.All.Length, DiagnosticCatalog.All.Select(entry => entry.Slug).Distinct().Count());
     }
 
-    // RACECCSSEEE with no 00 and no 000; the subcategory is declared in its category; slugs are kebab-case.
+    // Four hexadecimal digits, no 0 as category or subcategory and no 00 as number; one digit per category and per
+    // subcategory of a category; the category is listed; slugs are kebab-case.
     [Fact]
-    public void Every_code_is_well_formed_and_in_a_declared_subcategory()
+    public void Every_code_is_well_formed_and_in_a_listed_category()
     {
-        var subcategories = DiagnosticCatalog.Categories.SelectMany(category => category.Subcategories).ToHashSet();
         Assert.All(DiagnosticCatalog.All, entry =>
         {
             Assert.Matches(Code(), entry.Code);
             Assert.Matches("^[a-z0-9]+(-[a-z0-9]+)*$", entry.Slug);
-            Assert.Contains(entry.Subcategory, subcategories);
+            Assert.Contains(entry.Category, DiagnosticCatalog.Categories);
         });
-        Assert.All(DiagnosticCatalog.Categories, category =>
-            Assert.All(category.Subcategories, sub => Assert.StartsWith(category.Number, sub))
-        );
+        // The categories, then the subcategories of each category.
+        var groups = DiagnosticCatalog
+            .All.Select(entry => entry.Subcategory)
+            .Distinct()
+            .GroupBy(sub => sub.Category)
+            .Select(group => group.Select(sub => (sub.Digit, sub.Slug)).ToList())
+            .Prepend([.. DiagnosticCatalog.Categories.Select(category => (category.Digit, category.Slug))]);
+        Assert.All(groups, group =>
+        {
+            Assert.Equal(group.Count, group.Select(each => each.Digit).Distinct().Count());
+            Assert.Equal(group.Count, group.Select(each => each.Slug).Distinct().Count());
+        });
     }
 
     public static TheoryData<string> Cultures() => new(Languages.Supported.Select(language => language.Name));
@@ -56,8 +65,13 @@ public sealed partial class DiagnosticCatalogTests
             .Select(entry => (string)entry.Key)
             .Order();
         var expected = DiagnosticCatalog
-            .Categories.SelectMany(category => category.Subcategories.Prepend(category.Number))
-            .Select(digits => $"category-{digits}")
+            .Categories.Select(category => $"category-{category.Slug}")
+            .Concat(
+                DiagnosticCatalog
+                    .All.Select(entry => entry.Subcategory)
+                    .Distinct()
+                    .Select(sub => $"category-{sub.Category.Slug}-{sub.Slug}")
+            )
             .Concat(DiagnosticCatalog.All.Select(entry => entry.Slug))
             .Order();
         Assert.Equal(expected, keys);
@@ -66,7 +80,7 @@ public sealed partial class DiagnosticCatalogTests
     public static TheoryData<string> ExampleSlugs() =>
         new(
             DiagnosticCatalog
-                .All.Where(entry => entry.Category is "04" or "05" or "06" && entry.Right is not null)
+                .All.Where(entry => entry.Category.Slug is "lexical" or "syntax" && entry.Right is not null)
                 .Select(entry => entry.Slug)
         );
 
@@ -87,8 +101,8 @@ public sealed partial class DiagnosticCatalogTests
             Assert.Empty(SyntaxTree.Parse(form(entry.Right)).Diagnostics.Select(diagnostic => diagnostic.Code));
     }
 
-    // An implemented code that no test reaches could break unseen: its code, its slug or its property must appear in a
-    // test or in an expected output.
+    // An implemented code that no test reaches could break unseen: its slug or its property must appear in a test or in
+    // an expected output.
     [Fact]
     public void Every_implemented_code_is_reached_by_a_test()
     {
@@ -110,7 +124,7 @@ public sealed partial class DiagnosticCatalogTests
             .All.Where(entry => entry.Status == DiagnosticStatus.Implemented)
             .Where(entry =>
                 !texts.Any(text =>
-                    text.Contains(entry.Code, StringComparison.Ordinal)
+                    text.Contains($"[{entry.Slug}]", StringComparison.Ordinal)
                     || text.Contains($"\"{entry.Slug}\"", StringComparison.Ordinal)
                     || text.Contains($"DiagnosticCatalog.{property[entry]}", StringComparison.Ordinal)
                 )
@@ -122,6 +136,6 @@ public sealed partial class DiagnosticCatalogTests
     // Each line indented by one level, as the body of `private fn main`.
     static string Body(string code) => "private fn main\n" + string.Concat(code.Split('\n').Select(line => $"    {line}\n"));
 
-    [GeneratedRegex("^RACE(0[1-9]|[1-9][0-9])(0[1-9]|[1-9][0-9])(00[1-9]|0[1-9][0-9]|[1-9][0-9]{2})$")]
+    [GeneratedRegex("^[1-9A-F][1-9A-F](0[1-9A-F]|[1-9A-F][0-9A-F])$")]
     private static partial Regex Code();
 }

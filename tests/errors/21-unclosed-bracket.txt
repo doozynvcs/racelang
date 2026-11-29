@@ -1,5 +1,5 @@
-error[RACE0502002]: This `(` is never closed: add `)` at the end of the expression.
- --> 21-unclosed-bracket.race:3:17
+error[unclosed-bracket]: This `(` is never closed: add `)` at the end of the expression.
+ --> 21-unclosed-bracket.race:3:17  3602
   |
 3 |     total is sum([1, 2, 3]
   |                 ^

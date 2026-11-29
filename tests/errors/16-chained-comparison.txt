@@ -1,5 +1,5 @@
-error[RACE0602004]: Race does not chain comparisons: write `0 <= x and x < 10`.
- --> 16-chained-comparison.race:3:19
+error[chained-comparison]: Race does not chain comparisons: write `0 <= x and x < 10`.
+ --> 16-chained-comparison.race:3:19  4204
   |
 3 |     return 0 <= x < 10
   |                   ^

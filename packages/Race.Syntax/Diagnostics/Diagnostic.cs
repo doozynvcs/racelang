@@ -9,7 +9,7 @@ namespace Race.Syntax;
 /// it is written when it is shown, in the language asked for (decision 0038), from <see cref="Message"/> and its
 /// <see cref="Arguments"/>.
 /// </summary>
-/// <param name="Descriptor">What is wrong: its code, its slug and its severity.</param>
+/// <param name="Descriptor">What is wrong: its slug, its code and its severity.</param>
 /// <param name="Message">The message, among those of the entry, that fits this case.</param>
 /// <param name="Arguments">The values of the holes of the message.</param>
 /// <param name="Span">Where the problem is in the source.</param>
@@ -20,10 +20,10 @@ public sealed record Diagnostic(
     TextSpan Span
 )
 {
-    /// <summary>The stable code, the same in every language: <c>RACE0605001</c> (decision 0042).</summary>
+    /// <summary>The code that files the entry, the same in every language: <c>4501</c> (decision 0042).</summary>
     public string Code => Descriptor.Code;
 
-    /// <summary>The readable name of the code, the same in every language: <c>declare-with-is</c>.</summary>
+    /// <summary>The name of the entry, the same in every language, that the output shows: <c>declare-with-is</c>.</summary>
     public string Slug => Descriptor.Slug;
 
     /// <summary>The message in a language.</summary>

@@ -1,7 +1,7 @@
 $ race explain declare-with-is
 exit 0
 --- stdout
-RACE0605001 declare-with-is
+declare-with-is  4501
 error, reported by race
 
 Race declares a name with `is` and changes the value of a `mut` name with `=`, so a declaration and a change never look alike.
@@ -13,19 +13,19 @@ Right:
     total: float is 0.0
 --- stderr
 
-$ race explain race0701001
+$ race explain 0x5101
 exit 0
 --- stdout
-RACE0701001 missing-doc
+missing-doc  5101
 warning, planned for P2: race does not report it yet
 
 A `public` item or member has no doc comment (racedoc.md, section 6).
 --- stderr
 
-$ race explain RACE0000000
+$ race explain 0000
 exit 2
 --- stdout
 --- stderr
-error[RACE0101005]: 'RACE0000000' is not a code of Race: docs/diagnostics.md lists them.
+error[unknown-diagnostic]: '0000' is not a diagnostic of Race: docs/diagnostics.md lists them.  1105
 Run race explain --help to see what it accepts.
 

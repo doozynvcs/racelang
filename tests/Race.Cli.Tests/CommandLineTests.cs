@@ -1,4 +1,5 @@
 using Race.Cli.Output;
+using Race.Syntax;
 using Xunit;
 
 namespace Race.Cli.Tests;
@@ -50,7 +51,10 @@ public sealed class CommandLineTests : RaceRunner
     {
         var (code, _, error) = Race("build");
         Assert.Equal(ExitCode.Usage, code);
-        Assert.StartsWith("error[RACE0101001]: 'build' is not a race command.\n", error);
+        Assert.StartsWith(
+            $"error[unknown-command]: 'build' is not a race command.  {DiagnosticCatalog.UnknownCommand.Code}\n",
+            error
+        );
         Assert.Contains("Run race --help to see what it accepts.", error);
     }
 }
