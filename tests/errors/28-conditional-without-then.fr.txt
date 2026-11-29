@@ -1,0 +1,5 @@
+erreur[conditional-without-then] : Une valeur conditionnelle s'écrit `if condition then a else b` : ajoutez `then` après la condition. Un `if` qui ouvre un bloc est une instruction à part entière.
+ --> 28-conditional-without-then.race:4:25
+  |
+4 |     label is if size > 2 "big" else "small"
+  |                         ^
