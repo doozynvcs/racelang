@@ -6,7 +6,7 @@ namespace Race.Cli.Output;
 /// Where a command writes: <see cref="Out"/> for its results, <see cref="Error"/> for diagnostics and failures. Each
 /// is a Spectre console: colored and wrapped to the window in a terminal, plain and never wrapped in a file or a pipe.
 /// </summary>
-public sealed record Terminal(IAnsiConsole Out, IAnsiConsole Error)
+internal sealed record Terminal(IAnsiConsole Out, IAnsiConsole Error)
 {
     // A file or a pipe has no width: lines are not wrapped there, so that logs keep one diagnostic line per line.
     const int UnlimitedWidth = 1000;

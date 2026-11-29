@@ -5,7 +5,7 @@ using System.Reflection;
 namespace Race.Cli.Output;
 
 /// <summary><c>race --version</c>: the version, then the configuration and the commit of the build.</summary>
-public sealed class VersionView(Terminal terminal) : SynchronousCommandLineAction
+internal sealed class VersionView(Terminal terminal) : SynchronousCommandLineAction
 {
     /// <summary><c>2026.11.0-alpha.2 (release, 1a2b3c4)</c>; a build outside git has no commit.</summary>
     public static string Version { get; } =

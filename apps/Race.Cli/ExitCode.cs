@@ -1,7 +1,7 @@
 namespace Race.Cli;
 
 /// <summary>The exit codes of the <c>race</c> command, the same for every command.</summary>
-public static class ExitCode
+internal static class ExitCode
 {
     /// <summary>The command did what was asked.</summary>
     public const int Success = 0;

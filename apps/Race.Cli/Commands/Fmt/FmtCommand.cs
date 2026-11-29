@@ -13,7 +13,7 @@ namespace Race.Cli.Commands.Fmt;
 /// file with errors is not formatted: its errors are shown. With <c>--check</c>, nothing changes and the command
 /// fails when a file is not in canonical form, as in CI.
 /// </summary>
-public static class FmtCommand
+internal static class FmtCommand
 {
     public static Command Create(Terminal terminal)
     {

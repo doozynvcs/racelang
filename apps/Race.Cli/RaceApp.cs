@@ -15,7 +15,7 @@ namespace Race.Cli;
 /// <c>test</c> and <c>clean</c> come with P4. Each command is a folder of <c>Commands/</c>, with the command line it
 /// accepts and the code that runs it.
 /// </summary>
-public static class RaceApp
+internal static class RaceApp
 {
     public const string IssuesUrl = "https://github.com/doozynvcs/racelang/issues";
 

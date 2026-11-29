@@ -10,7 +10,7 @@ namespace Race.Cli.Output;
 /// descriptions, and the exit codes, in aligned columns, in the current UI language. It replaces the help of
 /// System.CommandLine so that the help looks like the rest of the output.
 /// </summary>
-public sealed class HelpView(Terminal terminal) : SynchronousCommandLineAction
+internal sealed class HelpView(Terminal terminal) : SynchronousCommandLineAction
 {
     public override bool ClearsParseErrors => true;
 
