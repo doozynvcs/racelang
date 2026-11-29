@@ -12,5 +12,7 @@
   <ItemGroup>
     <!-- Every test project runs in English, whatever the language of the machine. -->
     <Compile Include="$(MSBuildThisFileDirectory)TestCulture.cs" Link="TestCulture.cs" />
+    <!-- Expected outputs kept in files of the repository, rewritten by `just update-expected`. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Expected.cs" Link="Expected.cs" />
   </ItemGroup>
 </Project>

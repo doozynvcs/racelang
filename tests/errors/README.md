@@ -9,4 +9,4 @@ A message says what is wrong and how to fix it, in Race terms (roadmap: errors a
 gives one error: the parser reads on without reporting what follows from it.
 
 After changing a message, in `packages/Race.Syntax/Resources/Messages.resx` and its translations, rewrite the
-expected files with `just update-errors` and review them with `git diff`.
+expected files with `just update-expected` and review them with `git diff`.

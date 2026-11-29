@@ -50,9 +50,9 @@ test:
     dotnet test
 
 [group("checks")]
-[doc("Rewrite the expected messages of tests/errors from the current compiler; review them with git diff.")]
-update-errors $RACE_UPDATE_ERRORS="1":
-    dotnet test --project tests/Race.Syntax.Tests
+[doc("Rewrite every expected output (tests/errors and the snapshots of the tests) from the current code; review with git diff.")]
+update-expected $RACE_UPDATE_EXPECTED="1":
+    dotnet test
 
 [group("hooks")]
 [doc("The checks of the pre-commit hook: formatting, lint and spelling, without cargo.")]

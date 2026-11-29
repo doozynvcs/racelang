@@ -98,7 +98,7 @@ too, and gives the previous one back at the end.
   written from left to right (`Theme.WriteCode`).
 
 To add a language: add it to `Languages.Supported` and to `SatelliteResourceLanguages` in `Directory.Build.props`,
-translate `Messages.resx` and `Strings.resx` into `.<language>.resx` files, then run `just update-errors` and review
+translate `Messages.resx` and `Strings.resx` into `.<language>.resx` files, then run `just update-expected` and review
 the new `.<language>.txt` files of `tests/errors`. The tests read `Languages.Supported`: they check the new language
 with no change of their own.
 
@@ -122,8 +122,9 @@ with no change of their own.
 | `Race.Examples.Tests` | The 33 golden examples: each parses without errors, gives back its text, is in canonical form, and its expected Rust passes `cargo check` and its doctests |
 
 Every test project runs in English with invariant number formats, whatever the language of the machine
-([tests/TestCulture.cs](../tests/TestCulture.cs)); a test that checks another language asks for it. `just
-update-errors` rewrites the expected outputs of `tests/errors` from the current compiler, to review with `git diff`.
+([tests/TestCulture.cs](../tests/TestCulture.cs)); a test that checks another language asks for it. An
+expected output lives in a file of the repository ([tests/Expected.cs](../tests/Expected.cs)): `just update-expected`
+rewrites each one from the current code, `tests/errors` included, to review with `git diff`.
 `eng/next-version.py --test`, run by `just test`, checks how the next version is computed (decision 0037).
 
 ## What later phases add
