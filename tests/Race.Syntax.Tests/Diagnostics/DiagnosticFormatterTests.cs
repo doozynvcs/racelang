@@ -1,0 +1,37 @@
+using System.Globalization;
+using Race.Tests;
+using Xunit;
+
+namespace Race.Syntax.Tests;
+
+/// <summary>
+/// Freezes how a diagnostic is laid out at the edges of a source: line endings, tabs, the end of the file, a span that
+/// runs past its line, and characters wider than one column. The cases are in
+/// tests/Race.Syntax.Tests/Expected/diagnostic-layouts.txt, which <c>just update-expected</c> rewrites.
+/// </summary>
+public sealed class DiagnosticFormatterTests
+{
+    static readonly (string Name, string Source)[] Cases =
+    [
+        ("CRLF line endings", "private fn main\r\n    x: int = 1\r\n"),
+        ("a tab in the indentation", "private fn main\n\tpass\n"),
+        ("an error at the end of the file", "private fn main\n    print(1"),
+        ("a declaration cut short", "private fn"),
+        ("a span longer than its line", "private fn main\n    x is \"\"\"\n    text\n"),
+        ("characters two columns wide before the error", "private fn main\n    print(\"日本語\" 1)\n"),
+    ];
+
+    [Fact]
+    public void Layouts_at_the_edges_of_a_source()
+    {
+        var text = new System.Text.StringBuilder();
+        foreach (var (name, source) in Cases)
+        {
+            text.Append(CultureInfo.InvariantCulture, $"=== {name}\n");
+            foreach (var diagnostic in SyntaxTree.Parse(source).Diagnostics)
+                text.Append(DiagnosticFormatter.Format(diagnostic, source, "main.race", CultureInfo.GetCultureInfo("en")));
+            text.Append('\n');
+        }
+        Expected.Match(Path.Combine("tests", "Race.Syntax.Tests", "Expected", "diagnostic-layouts.txt"), text.ToString());
+    }
+}
