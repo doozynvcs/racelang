@@ -2,6 +2,19 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-11-29 (P1 hardening: audit, layout, tools)
+
+- Works: an audit of the whole repository found a data-loss bug in `race fmt` (a file that is not UTF-8 is rewritten
+  with U+FFFD in place of its bytes) and no check of bidirectional control characters (Trojan Source); both are fixed
+  next. Every tool has one pinned version (decision 0040): the .NET 10.0.404 SDK with C# 14, Rust 1.100.1,
+  free-threaded CPython 3.15 and the tools of `eng/uv.lock`. A dev container has them all, and `just ci` passes in it,
+  the Rust formatting and the type-check of the Python examples included. Every build checks the code style and the
+  recommended analyzers; git hooks check formatting, lint, spelling and Conventional Commits. The product is named
+  RaceLang (decision 0039). `just test` passes (412 tests).
+- Blocks: commits are not signed (`commit.gpgsign` is off), which a protected `main` will require; CI has not run the
+  new workflow yet.
+- Next: the safety net: characterization tests of every behavior, then the fixes of the two bugs.
+
 ## 2026-11-29 (P1, releases and languages)
 
 - Works: Race speaks English and French (decision 0038): every message of the compiler and every text of the command
