@@ -78,7 +78,7 @@ that start with `__` are reserved for generated code.
 
 Reserved keywords, never usable as identifiers (46):
 
-```
+```text
 and        as         assert     atomic     break      class      const      continue
 else       enum       fail       false      fn         for        if         implements
 in         interface  internal   is         lazy       lock       match      module
@@ -147,7 +147,7 @@ report is """
 
 ### 2.6 Operators and punctuation
 
-```
+```text
 +   -   *   /   %   **  ==  !=  <   <=  >   >=  &   |   ^   ~   <<  >>
 =   +=  -=  *=  /=  %=  &=  |=  ^=  <<= >>=
 |>  ||> |*> ->  =>  !   ?   .   ,   :   (   )   [   ]   {   }   @
@@ -199,7 +199,7 @@ The lexer accepts any consistent width. The canonical width is 4 spaces, produce
 
 Example token stream:
 
-```
+```text
 private fn main          PRIVATE FN IDENT NEWLINE
     x is 1               INDENT IDENT IS INT NEWLINE
     if x > 0             IF IDENT > INT NEWLINE
@@ -1122,7 +1122,7 @@ private fn main ! PyError
 - Every Python call can raise, so it is fallible: its error type is `PyError`. Use `try` (or `else`, `match`) on it, in
   a function declared `! PyError` or `! Error`. One `try` covers a whole expression.
 - If a `PyError` reaches the end of `main`, the Python traceback is printed and the exit code is 1.
-- The interpreter is CPython 3.14 free-threaded, managed by `race` (P5).
+- The interpreter is CPython 3.15 free-threaded, managed by `race` (P5, decision 0040).
 
 Typed NumPy arrays (`ndarray<T, N>`, read without copying) are specified with P5. This sketch shows where they fit; it
 is not a golden example yet:

@@ -1,0 +1,7 @@
+# The Rust toolchain of the repository (decision 0040). rustup installs it, with these components, wherever cargo runs
+# in this folder or below it, so the expected crates of examples/ are checked with the same Rust everywhere. A nightly
+# is chosen only when a feature needs one, such as the JSON output of rustdoc (P8).
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

@@ -134,13 +134,13 @@ No, that is the goal. Race reports its own errors before Rust sees the code, tra
 
 Not yet: no Race program runs before P3. The figure comes from the kind of code in the [pandas demo](examples/28-pandas-best-trade/main.race), a double loop over floats, where CPython runs every iteration in its interpreter. pandas only reads the file there; the column is converted once into a Race list, then the loop runs natively. Code that calls Python inside its hot loop gains little, and the editor shows each crossing as a cost.
 
-P5 publishes a reproducible benchmark: the same program in CPython 3.14t, in Race and in hand-written Rust, with run time, build time and memory, and the machine they ran on.
+P5 publishes a reproducible benchmark: the same program in CPython 3.15t, in Race and in hand-written Rust, with run time, build time and memory, and the machine they ran on.
 </details>
 
 <details>
 <summary><b>What about Python packages that do not support free-threading?</b></summary>
 
-In CPython 3.14t, importing a native extension that does not declare free-threading support turns the GIL back on. Race detects it when the package is added, says which package it is and what it changes, and runs the program with the GIL: it stays correct, only Python code stops running in parallel. Race's own parallel code (`parallel`, `||>`) never needs the GIL.
+In free-threaded CPython, importing a native extension that does not declare free-threading support turns the GIL back on. Race detects it when the package is added, says which package it is and what it changes, and runs the program with the GIL: it stays correct, only Python code stops running in parallel. Race's own parallel code (`parallel`, `||>`) never needs the GIL.
 </details>
 
 <details>
