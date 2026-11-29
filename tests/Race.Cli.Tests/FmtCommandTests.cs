@@ -78,4 +78,29 @@ public sealed class FmtCommandTests : RaceRunner
         Assert.StartsWith($"error: {notes}: not a .race file.", error);
         Assert.Equal("// not Race\n", File.ReadAllText(notes));
     }
+
+    // `été` in Latin-1 is not UTF-8: the file is refused and keeps its bytes, never rewritten with U+FFFD.
+    [Fact]
+    public void A_file_that_is_not_utf8_is_refused_and_keeps_its_bytes()
+    {
+        var file = Path.Combine(Folder, "latin1.race");
+        byte[] bytes = [.. "private fn  main\n    print(\""u8, 0xE9, (byte)'t', 0xE9, .. "\")\n"u8];
+        File.WriteAllBytes(file, bytes);
+        var (code, output, error) = Race("fmt", file);
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Equal($"error: cannot format {file}: it is not UTF-8 text, the encoding of every Race source\n", error);
+        Assert.Contains("1 file could not be read or written", output);
+        Assert.Equal(bytes, File.ReadAllBytes(file));
+    }
+
+    // A UTF-8 byte order mark is read like any UTF-8, and the formatted file is written without it.
+    [Fact]
+    public void A_utf8_file_with_a_byte_order_mark_is_formatted()
+    {
+        var file = Path.Combine(Folder, "bom.race");
+        File.WriteAllBytes(file, [0xEF, 0xBB, 0xBF, .. "private fn  main\n    pass\n"u8]);
+        var (code, _, _) = Race("fmt", file);
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal("private fn main\n    pass\n"u8.ToArray(), File.ReadAllBytes(file));
+    }
 }

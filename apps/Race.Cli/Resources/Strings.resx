@@ -154,6 +154,10 @@ Files are rewritten in place. A file with errors is left unchanged and its error
     <value>cannot format {path}: {reason}</value>
     <comment>a file that could not be read or written</comment>
   </data>
+  <data name="FmtNotUtf8" xml:space="preserve">
+    <value>it is not UTF-8 text, the encoding of every Race source</value>
+    <comment>the {reason} of FmtCannotFormat for a file whose bytes are not UTF-8; it is never rewritten</comment>
+  </data>
   <data name="FmtNoFile" xml:space="preserve">
     <value>No .race file to format.</value>
     <comment>race fmt on a folder without .race files</comment>

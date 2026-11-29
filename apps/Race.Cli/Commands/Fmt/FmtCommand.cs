@@ -1,5 +1,6 @@
 using System.CommandLine;
 using System.Diagnostics;
+using System.Text;
 using Race.Cli.Files;
 using Race.Cli.Localization;
 using Race.Cli.Output;
@@ -55,7 +56,7 @@ public static class FmtCommand
         var shown = SourceFiles.Display(path);
         try
         {
-            var text = File.ReadAllText(path);
+            var text = ReadUtf8(path);
             var tree = SyntaxTree.Parse(text);
             var formatted = Formatter.Format(tree);
             var outcome =
@@ -67,11 +68,26 @@ public static class FmtCommand
                 Replace(path, formatted!);
             return new FormattedFile(shown, text, outcome, tree.Diagnostics);
         }
+        catch (DecoderFallbackException)
+        {
+            return new FormattedFile(shown, "", FileOutcome.Failed, [], Ui.Text(UiText.FmtNotUtf8));
+        }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             return new FormattedFile(shown, "", FileOutcome.Failed, [], exception.Message);
         }
     }
+
+    // Every Race source is UTF-8 (spec 1). A byte that is not UTF-8 refuses the file rather than become U+FFFD, which
+    // a rewrite would save in place of the original bytes. A UTF-8 byte order mark is read, then not written back.
+    static string ReadUtf8(string path)
+    {
+        ReadOnlySpan<byte> byteOrderMark = [0xEF, 0xBB, 0xBF];
+        var bytes = File.ReadAllBytes(path).AsSpan();
+        return StrictUtf8.GetString(bytes.StartsWith(byteOrderMark) ? bytes[byteOrderMark.Length..] : bytes);
+    }
+
+    static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
     // The new text goes to a file beside the old one, which then replaces it in one step: a crash or a full disk
     // never leaves a half-written source.

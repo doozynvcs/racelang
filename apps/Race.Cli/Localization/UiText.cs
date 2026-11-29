@@ -105,6 +105,9 @@ public enum UiText
     /// <summary>A file that could not be read or written.</summary>
     FmtCannotFormat,
 
+    /// <summary>Why race fmt leaves a file alone when it is not UTF-8.</summary>
+    FmtNotUtf8,
+
     /// <summary>Race fmt on a folder without .race files.</summary>
     FmtNoFile,
 
