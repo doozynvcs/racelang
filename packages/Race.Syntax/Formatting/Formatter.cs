@@ -76,18 +76,19 @@ public sealed partial class Formatter
                     if (node.GetSlot(i) is { } child)
                         Write(child, owner, ownerParent);
                 return;
+            // The `!` below read tokens that Syntax.xml requires: a green node always has them, empty when missing.
             case CompilationUnit:
-                WriteDeclarations(node.GetSlot(0) as GreenNode, top: true);
-                Write(node.GetSlot(1)!, node.Kind, owner);
+                WriteDeclarations(node.GetSlot(CompilationUnitSyntax.DeclarationsSlot) as GreenNode, top: true);
+                Write(node.GetSlot(CompilationUnitSyntax.EndOfFileSlot)!, node.Kind, owner);
                 return;
             case MemberBlock:
-                Write(node.GetSlot(0)!, node.Kind, owner);
-                Write(node.GetSlot(1)!, node.Kind, owner);
-                WriteDeclarations(node.GetSlot(2) as GreenNode, top: false);
-                Write(node.GetSlot(3)!, node.Kind, owner);
+                Write(node.GetSlot(MemberBlockSyntax.NewLineSlot)!, node.Kind, owner);
+                Write(node.GetSlot(MemberBlockSyntax.IndentSlot)!, node.Kind, owner);
+                WriteDeclarations(node.GetSlot(MemberBlockSyntax.MembersSlot) as GreenNode, top: false);
+                Write(node.GetSlot(MemberBlockSyntax.DedentSlot)!, node.Kind, owner);
                 return;
             case Block or MatchExpression:
-                var items = node.Kind == Block ? 2 : 4; // the slot of the statements or the arms
+                var items = node.Kind == Block ? BlockSyntax.StatementsSlot : MatchExpressionSyntax.ArmsSlot;
                 for (var i = 0; i < node.SlotCount; i++)
                 {
                     if (i == items)
@@ -97,6 +98,7 @@ public sealed partial class Formatter
                 }
                 return;
         }
+        // Every member starts with its modifiers (Syntax.xml, Member).
         if (IsMember(node.Kind) && node.GetSlot(0) is GreenNode { Kind: List } modifiers)
         {
             WriteModifiers(modifiers);
@@ -182,7 +184,7 @@ public sealed partial class Formatter
         return declaration.Kind switch
         {
             UseDeclaration or FieldDeclaration or EnumVariant => declaration.Kind,
-            FunctionDeclaration when declaration.GetSlot(7) is null => declaration.Kind, // no body
+            FunctionDeclaration when declaration.GetSlot(FunctionDeclarationSyntax.BodySlot) is null => declaration.Kind,
             ConstDeclaration when oneLine => declaration.Kind,
             _ => null,
         };

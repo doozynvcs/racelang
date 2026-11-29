@@ -17,6 +17,31 @@ internal static class Names
         return CSharpFacts.GetKeywordKind(name) == CSharpKind.None ? name : "@" + name;
     }
 
+    // The documentation of a field's property, from its type, its token kinds, and whether it is optional or a list.
+    public static string FieldDoc(Field field)
+    {
+        var what = Words(field.Name);
+        var absent = field.Optional ? ", or null when it is absent" : "";
+        var node = $"<see cref=\"{ClassName(field.Type)}\"/>";
+        return (field.IsToken, field.List) switch
+        {
+            (true, null) => $"The {Regex.Replace(what, " token$", "")} token{Kinds(field)}{absent}.",
+            (true, _) => $"The {what}: tokens in source order, empty when there are none.",
+            (false, "plain") => $"The {what}: {node} nodes in source order, empty when there are none.",
+            (false, "separated") =>
+                $"The {what}: {node} nodes in source order, between their separators; empty when there are none.",
+            _ => $"The {what}: a {node}{absent}.",
+        };
+    }
+
+    static string Kinds(Field field) =>
+        field.Kinds.Length == 0
+            ? ""
+            : ", " + string.Join(" or ", field.Kinds.Select(kind => $"<see cref=\"SyntaxKind.{kind}\"/>"));
+
+    // `GenericParameters` reads "generic parameters".
+    static string Words(string name) => Regex.Replace(name, "(?<=[a-z0-9])(?=[A-Z])", " ").ToLowerInvariant();
+
     // Comments are plain text with `code` spans.
     public static string DocText(string comment)
     {
