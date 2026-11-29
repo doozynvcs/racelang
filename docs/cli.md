@@ -1,0 +1,54 @@
+# The race command
+
+For people who run `race`: its commands, its options, the language of its messages and its exit codes. The `race
+--help` of each command shows the same, in your language. Race programs do not run yet; the last section says how
+their exit codes are planned.
+
+## Commands
+
+| Command | What it does |
+|---------|--------------|
+| `race fmt [--check] [<paths>...]` | Formats `.race` files in their canonical layout (spec 3.5), in place. Folders are searched recursively, skipping those whose name starts with a dot; the default path is the current folder. A file with errors, or one that is not UTF-8, is left unchanged and reported. With `--check`, nothing changes and the command fails if a file is not in canonical form. |
+| `race explain <code>` | Explains a diagnostic: what happened, why, and how to fix it, with an example. Takes a code, `RACE0605001`, or its name, `declare-with-is`, in any case. [diagnostics.md](diagnostics.md) lists every code. |
+
+`new`, `build`, `run`, `check`, `test` and `clean` come with P4 ([roadmap](roadmap.md)).
+
+## Options
+
+| Option | Meaning |
+|--------|---------|
+| `-h`, `--help` | Shows the usage, the commands, the options and the exit codes. |
+| `--version` | Shows the version of `race`, the configuration and the commit it was built from: `race 2026.11.0-dev (release, 1a2b3c4)`. |
+| `--lang <en\|fr>` | The language of the messages; it works with every command. Without it, `race` speaks the language of the system, or English when it does not speak that one. |
+
+## Messages
+
+Every error has a code: `error[RACE0605001]: message`, then, for an error in a source, its place and its line. The code
+is the same in every language; [diagnostics.md](diagnostics.md) explains each one (decision 0042). In a terminal, the
+output has colors; in a file, a pipe or CI it is plain text, never wrapped. `NO_COLOR` turns colors off in a terminal
+too.
+
+## Exit codes
+
+| Code | Meaning | Diagnostics |
+|------|---------|-------------|
+| `0` | Success. | none |
+| `1` | A problem was found: an error in a file, a file that could not be read or written, or, with `--check`, a file to format. | categories `RACE03` to `RACE08` |
+| `2` | The command line is wrong: an unknown command or option, a path that does not exist, an unknown code for `race explain`. | category `RACE01` |
+| `101` | A bug in `race`: please report it at <https://github.com/doozynvcs/racelang/issues>. | category `RACE99` |
+
+The codes are defined once, in `apps/Race.Cli/ExitCode.cs` (decision 0035), and kept within 0 to 255, so that every
+shell receives them whole. `race` does not use the codes of `sysexits.h` (64 to 78): cargo and rustc, which Race users
+meet too, use 0, 1 and 101.
+
+## Exit codes of Race programs (P3)
+
+A Race program runs as the Rust that Race generates. The [golden examples](../examples/) fix what it does:
+
+- `private fn main` ends: code `0`.
+- `private fn main ! Error` fails: the error is printed to standard error as `error: <error>`, and the code is `1`
+  (spec 4.5, rule 7 of spec 17).
+- A Python call fails and its `PyError` reaches the end of `main`: the Python traceback is printed, and the code is `1`
+  (spec 14, rule 8 of spec 17).
+- The program panics: Rust prints the panic message and the code is `101`. With `panic = "abort"`, which the `prod`
+  profile plans (roadmap, project layout), the process is stopped by `SIGABRT` instead: a POSIX shell reports `134`.
