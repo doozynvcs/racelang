@@ -8,6 +8,12 @@ artifacts/
 # Cargo build output of the golden examples workspace
 examples/target/
 
+# The tools of eng/uv.lock, installed by uv, and their caches
+eng/.venv/
+.mypy_cache/
+.ruff_cache/
+.rumdl_cache/
+
 # Files written when the examples run
 examples/10-cli-todo/todo.txt
 examples/26-image-blur/*.pgm

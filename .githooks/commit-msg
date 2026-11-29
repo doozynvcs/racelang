@@ -1,0 +1,3 @@
+#!/bin/sh
+# Conventional Commits, with the types and scopes of eng/commit-message.py.
+exec uv run --quiet eng/commit-message.py "$1"

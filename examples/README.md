@@ -42,14 +42,14 @@ Thirty-three Race programs, each with the Rust crate the compiler must generate 
 
 Run an example's expected Rust from its folder, where its data files are:
 
-```
+```text
 cd examples/08-csv-sales-report
 cargo run --manifest-path expected/Cargo.toml
 ```
 
 Check every expected crate at once and run the doc examples, as the test suite does:
 
-```
+```text
 cd examples
 RUSTFLAGS="-D warnings" cargo check --workspace
 cargo test --workspace --doc

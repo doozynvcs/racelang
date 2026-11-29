@@ -1,0 +1,17 @@
+# Spelling of every file of the repository, checked by `just lint` with typos (eng/pyproject.toml). typos skips what
+# .gitignore ignores; the files below are skipped too.
+[files]
+extend-exclude = [
+    "*.fr.*",         # French translations: typos knows English words only
+    "*.pdf",
+    "docs/background/", # an archive, mostly in French, kept as it was written
+    "examples/28-pandas-best-trade/trades.csv",
+    # Temporary French files of the P1 hardening, deleted before it is merged.
+    "AUDIT.md",
+    "AUDIT_PROMPT.md",
+    "PROGRESS.md",
+]
+
+# French words that tests compare with the French output of race.
+[default.extend-words]
+Commandes = "Commandes"
