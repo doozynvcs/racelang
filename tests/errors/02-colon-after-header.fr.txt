@@ -1,5 +1,5 @@
-erreur[RACE0605013] : Un bloc n'a pas besoin de `:` à la fin de sa première ligne : supprimez-le, l'indentation ouvre le bloc.
- --> 02-colon-after-header.race:3:22
+erreur[header-colon] : Un bloc n'a pas besoin de `:` à la fin de sa première ligne : supprimez-le, l'indentation ouvre le bloc.
+ --> 02-colon-after-header.race:3:22  450D
   |
 3 |     for n in range(3):
   |                      ^

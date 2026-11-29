@@ -111,20 +111,18 @@ internal static class RaceApp
     }
 
     /// <summary>
-    /// Reports a wrong command line with its code. System.CommandLine keeps only the text of an error, so the code
-    /// travels in front of it, then <see cref="UsageError"/> takes it back.
+    /// Reports a wrong command line with its diagnostic. System.CommandLine keeps only the text of an error, so the
+    /// slug travels in front of it, then <see cref="UsageError"/> takes it back.
     /// </summary>
     internal static void AddError(SymbolResult result, DiagnosticDescriptor code, string message) =>
-        result.AddError($"{code.Code} {message}");
+        result.AddError($"{code.Slug} {message}");
 
-    // An error of AddError, with its code; any other is an error of System.CommandLine itself.
+    // An error of AddError, with its diagnostic; any other is an error of System.CommandLine itself.
     static (DiagnosticDescriptor Code, string Message) Coded(string error) =>
-        error.Length > CodeLength && error[CodeLength] == ' ' && DiagnosticCatalog.Find(error[..CodeLength]) is { } code
-            ? (code, error[(CodeLength + 1)..])
+        error.IndexOf(' ', StringComparison.Ordinal) is > 0 and var space
+        && DiagnosticCatalog.All.FirstOrDefault(entry => entry.Slug == error[..space]) is { } code
+            ? (code, error[(space + 1)..])
             : (DiagnosticCatalog.InvalidCommandLine, error);
-
-    // RACECCSSEEE.
-    const int CodeLength = 11;
 
     // The language of `--lang fr` or `--lang=fr`, read before the command line is parsed, and the other arguments: the
     // option has done its work, so `race --lang fr --version` parses as `race --version`. A language Race does not

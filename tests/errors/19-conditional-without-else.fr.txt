@@ -1,5 +1,5 @@
-erreur[RACE0602003] : Une valeur conditionnelle a besoin de ses deux branches : ajoutez `else` et la valeur à utiliser quand la condition est fausse.
- --> 19-conditional-without-else.race:4:33
+erreur[conditional-without-else] : Une valeur conditionnelle a besoin de ses deux branches : ajoutez `else` et la valeur à utiliser quand la condition est fausse.
+ --> 19-conditional-without-else.race:4:33  4203
   |
 4 |     label is if n > 2 then "big"
   |                                 ^

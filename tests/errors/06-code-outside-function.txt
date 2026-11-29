@@ -1,5 +1,5 @@
-error[RACE0603003]: Statements belong inside a function: move this line into `private fn main`, which runs when the program starts.
- --> 06-code-outside-function.race:2:1
+error[code-outside-function]: Statements belong inside a function: move this line into `private fn main`, which runs when the program starts.
+ --> 06-code-outside-function.race:2:1  4303
   |
 2 | print("Starting")
   | ^^^^^

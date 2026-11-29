@@ -65,14 +65,18 @@ internal static class Theme
     }
 
     /// <summary>
-    /// Writes an error of the command line with its code (decision 0042): <c>error[RACE0101001]: message</c>, the
-    /// layout of the diagnostics of the compiler.
+    /// Writes an error of the command line as the compiler writes its diagnostics (decision 0042):
+    /// <c>error[unknown-command]: message  1101</c>, the code muted at the end, as no place line follows.
     /// </summary>
     public static void WriteError(this IAnsiConsole console, DiagnosticDescriptor code, string message) =>
         console.WriteParts(
-            ($"{Localization.Ui.Text(Localization.UiText.ErrorLabel)}[{code.Code}]", Error),
-            (Localization.Ui.Text(Localization.UiText.LabelSeparator) + message, Strong)
+            ($"{Localization.Ui.Text(Localization.UiText.ErrorLabel)}[{code.Slug}]", Error),
+            (Localization.Ui.Text(Localization.UiText.LabelSeparator) + message, Strong),
+            (CodeSeparator + code.Code, Muted)
         );
+
+    /// <summary>What separates a code from the text before it: <see cref="DiagnosticFormatter.CodeSeparator"/>.</summary>
+    public const string CodeSeparator = DiagnosticFormatter.CodeSeparator;
 
     /// <summary>The mark of a run that succeeded, and of one that failed: a check mark and a cross where they show.</summary>
     public static (string Success, string Failure) Marks(IAnsiConsole console) =>

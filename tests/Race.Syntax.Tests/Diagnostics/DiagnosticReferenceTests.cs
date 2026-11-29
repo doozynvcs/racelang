@@ -19,11 +19,13 @@ public sealed class DiagnosticReferenceTests
     {
         ["en"] = new(
             "Diagnostics",
-            "Every error and warning of Race has a stable code, `RACECCSSEEE`: two digits of category, two of subcategory "
-                + "and three of element (decision 0042). A code never changes and is never given to another diagnostic, "
-                + "and `race explain <code>` shows its explanation in your language. A planned entry belongs to a later "
-                + "phase: Race does not report it yet. A category without entries keeps its number for its phase.",
+            "Every error and warning of Race has a name that never changes, such as `declare-with-is`, which the output "
+                + "shows, `error[declare-with-is]`, and a code of four hexadecimal digits that files it, such as `4501`: "
+                + "category, subcategory and number (decision 0042). `race explain` takes either and shows the explanation "
+                + "in your language; links to this page use the name. A planned entry belongs to a later phase: Race does "
+                + "not report it yet. A category without entries keeps its digit for its phase.",
             ["Category", "Name", "Phase", "Entries"],
+            "Code",
             "Severity",
             "Status",
             "error",
@@ -36,12 +38,14 @@ public sealed class DiagnosticReferenceTests
         ),
         ["fr"] = new(
             "Diagnostics",
-            "Chaque erreur et chaque avertissement de Race a un code stable, `RACECCSSEEE` : deux chiffres de catégorie, "
-                + "deux de sous-catégorie et trois d'élément (décision 0042). Un code ne change jamais et n'est jamais donné "
-                + "à un autre diagnostic, et `race explain <code>` affiche son explication dans votre langue. Une entrée "
+            "Chaque erreur et chaque avertissement de Race a un nom qui ne change jamais, comme `declare-with-is`, que "
+                + "la sortie affiche, `erreur[declare-with-is]`, et un code de quatre chiffres hexadécimaux qui le range, "
+                + "comme `4501` : catégorie, sous-catégorie et numéro (décision 0042). `race explain` prend l'un ou l'autre "
+                + "et affiche l'explication dans votre langue ; les liens vers cette page utilisent le nom. Une entrée "
                 + "prévue appartient à une phase suivante : Race ne la signale pas encore. Une catégorie sans entrée garde "
-                + "son numéro pour sa phase.",
+                + "son chiffre pour sa phase.",
             ["Catégorie", "Nom", "Phase", "Entrées"],
+            "Code",
             "Gravité",
             "Statut",
             "erreur",
@@ -77,23 +81,21 @@ public sealed class DiagnosticReferenceTests
         text.Append(CultureInfo.InvariantCulture, $"|{string.Concat(words.Columns.Select(_ => "---|"))}\n");
         foreach (var category in DiagnosticCatalog.Categories)
         {
-            var count = DiagnosticCatalog.All.Count(entry => entry.Category == category.Number);
+            var count = DiagnosticCatalog.All.Count(entry => entry.Category == category);
             text.Append(
                 CultureInfo.InvariantCulture,
-                $"| `RACE{category.Number}` | {category.Name(culture)} | {category.Phase} | {count} |\n"
+                $"| `{category.Code}` | {category.Name(culture)} | {category.Phase} | {count} |\n"
             );
         }
 
-        foreach (var category in DiagnosticCatalog.Categories.Where(category => category.Subcategories.Length > 0))
+        // The entries are in the order of their codes, so their categories and subcategories are too.
+        foreach (var category in DiagnosticCatalog.All.GroupBy(entry => entry.Category))
         {
-            text.Append(CultureInfo.InvariantCulture, $"\n## RACE{category.Number} {category.Name(culture)}\n");
-            foreach (var subcategory in category.Subcategories)
+            text.Append(CultureInfo.InvariantCulture, $"\n## {category.Key.Code} {category.Key.Name(culture)}\n");
+            foreach (var subcategory in category.GroupBy(entry => entry.Subcategory))
             {
-                text.Append(
-                    CultureInfo.InvariantCulture,
-                    $"\n### RACE{subcategory} {DiagnosticCategory.NameOf(subcategory, culture)}\n"
-                );
-                foreach (var entry in DiagnosticCatalog.All.Where(entry => entry.Subcategory == subcategory))
+                text.Append(CultureInfo.InvariantCulture, $"\n### {subcategory.Key.Code} {subcategory.Key.Name(culture)}\n");
+                foreach (var entry in subcategory)
                     WriteEntry(text, entry, culture, words);
             }
         }
@@ -109,13 +111,15 @@ public sealed class DiagnosticReferenceTests
             DiagnosticStatus.Planned => words.Planned,
             _ => $"{words.RemovedIn} {entry.RemovedIn}",
         };
-        text.Append(CultureInfo.InvariantCulture, $"\n#### {entry.Code} `{entry.Slug}`\n\n");
+        // The heading is the slug alone, so that links to it survive a new code.
+        text.Append(CultureInfo.InvariantCulture, $"\n#### `{entry.Slug}`\n\n");
         text.Append(
             CultureInfo.InvariantCulture,
-            $"{words.SeverityTitle}{words.Colon}{severity}. {words.StatusTitle}{words.Colon}{status} ({entry.Phase}).\n\n"
+            $"{words.CodeTitle}{words.Colon}`{entry.Code}`. {words.SeverityTitle}{words.Colon}{severity}. "
+                + $"{words.StatusTitle}{words.Colon}{status} ({entry.Phase}).\n\n"
         );
         Paragraph(text, entry.Explain(culture));
-        var language = entry.Category == "01" ? "sh" : "race";
+        var language = entry.Category.Slug == "command-line" ? "sh" : "race";
         foreach (var (title, code) in new[] { (words.Wrong, entry.Wrong), (words.Right, entry.Right) })
             if (code is not null)
                 text.Append(CultureInfo.InvariantCulture, $"{title}\n\n```{language}\n{code}\n```\n\n");
@@ -142,6 +146,7 @@ public sealed class DiagnosticReferenceTests
         string Title,
         string Introduction,
         string[] Columns,
+        string CodeTitle,
         string SeverityTitle,
         string StatusTitle,
         string Error,

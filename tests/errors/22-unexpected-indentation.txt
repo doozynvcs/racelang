@@ -1,5 +1,5 @@
-error[RACE0501003]: This line is indented, but the line above does not start a block: remove the indentation.
- --> 22-unexpected-indentation.race:4:9
+error[unexpected-indentation]: This line is indented, but the line above does not start a block: remove the indentation.
+ --> 22-unexpected-indentation.race:4:9  3503
   |
 4 |         print(n)
   |         ^^^^^

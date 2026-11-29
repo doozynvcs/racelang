@@ -27,7 +27,7 @@ Three properties hold at every step:
   `tree.Root.ToFullString()` gives back the file. The formatter, automatic fixes and incremental reparsing rely on it.
 - **Whole trees.** An error never stops the parser: a missing token is created empty, a token that fits nowhere is
   kept as trivia of the next one, and the rest of the file is read. Each mistake gives one error.
-- **Errors in Race terms.** Each diagnostic has a stable code (`RACE0605001`, `declare-with-is`, decision 0042), says
+- **Errors in Race terms.** Each diagnostic has a name and a code (`declare-with-is`, `4501`, decision 0042), says
   what is wrong and how to fix it, and recognizes the habits of Python, C#, Rust and JavaScript (decision 0032).
   `tests/errors` freezes the exact output.
 
@@ -45,7 +45,7 @@ Three properties hold at every step:
 | Folder | Content |
 |--------|---------|
 | `Text/` | `TextSpan` |
-| `Diagnostics/` | `DiagnosticCatalog`, every diagnostic with its code, slug, severity, phase and status (decision 0042), each one explained in `Resources/Explanations.resx`; `Diagnostic` (an entry of the catalog, a message key and its arguments, a span); the messages (`MessageId`, `Messages`); and `DiagnosticFormatter`, the one layout of an error, as styled pieces |
+| `Diagnostics/` | `DiagnosticCatalog`, every diagnostic with its slug, its code from the digits of its category and subcategory, its severity, phase and status (decision 0042), each one explained in `Resources/Explanations.resx`; `Diagnostic` (an entry of the catalog, a message key and its arguments, a span); the messages (`MessageId`, `Messages`); and `DiagnosticFormatter`, the one layout of an error, as styled pieces |
 | `Localization/` | `Languages`: the languages Race speaks, how a template is filled, when a count takes the singular |
 | `Resources/` | `Messages.resx`, the English text of every message, and `Messages.fr.resx`, its French translation |
 | `Lexing/` | `Lexer` (partial by topic: numbers, text, punctuation) and `Layout` |

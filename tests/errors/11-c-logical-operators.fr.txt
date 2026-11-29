@@ -1,17 +1,17 @@
-erreur[RACE0605009] : Race écrit `and`, pas `&&`.
- --> 11-c-logical-operators.race:5:10
+erreur[use-and] : Race écrit `and`, pas `&&`.
+ --> 11-c-logical-operators.race:5:10  4509
   |
 5 |     if a && !b
   |          ^^
 
-erreur[RACE0605011] : Race écrit `not x`, pas `!x`.
- --> 11-c-logical-operators.race:5:13
+erreur[use-not] : Race écrit `not x`, pas `!x`.
+ --> 11-c-logical-operators.race:5:13  450B
   |
 5 |     if a && !b
   |             ^
 
-erreur[RACE0605010] : Race écrit `or`, pas `||`.
- --> 11-c-logical-operators.race:7:10
+erreur[use-or] : Race écrit `or`, pas `||`.
+ --> 11-c-logical-operators.race:7:10  450A
   |
 7 |     if a || b
   |          ^^

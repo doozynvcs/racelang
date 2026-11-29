@@ -1,5 +1,5 @@
-erreur[RACE0601003] : Une virgule `,` est attendue entre ces deux éléments.
- --> 15-missing-comma.race:3:20
+erreur[missing-comma] : Une virgule `,` est attendue entre ces deux éléments.
+ --> 15-missing-comma.race:3:20  4103
   |
 3 |     primes is [2, 3 5, 7]
   |                    ^

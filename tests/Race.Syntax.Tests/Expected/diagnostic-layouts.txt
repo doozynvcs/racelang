@@ -1,48 +1,48 @@
 === CRLF line endings
-error[RACE0605001]: Race declares a name with `is`, not `=`: write `x: int is ...`. `=` gives a new value to a name declared with `mut`.
- --> main.race:2:12
+error[declare-with-is]: Race declares a name with `is`, not `=`: write `x: int is ...`. `=` gives a new value to a name declared with `mut`.
+ --> main.race:2:12  4501
   |
 2 |     x: int = 1
   |            ^
 
 === a tab in the indentation
-error[RACE0501001]: This line is indented with a tab: Race indents with spaces only, 4 per level.
- --> main.race:2:1
+error[tab-indentation]: This line is indented with a tab: Race indents with spaces only, 4 per level.
+ --> main.race:2:1  3501
   |
 2 |  pass
   | ^
 
 === an error at the end of the file
-error[RACE0502002]: This `(` is never closed: add `)` at the end of the expression.
- --> main.race:2:10
+error[unclosed-bracket]: This `(` is never closed: add `)` at the end of the expression.
+ --> main.race:2:10  3602
   |
 2 |     print(1
   |          ^
 
 === a declaration cut short
-error[RACE0601001]: Expected a name, found the end of the line.
- --> main.race:1:11
+error[expected-token]: Expected a name, found the end of the line.
+ --> main.race:1:11  4101
   |
 1 | private fn
   |           ^
 
 === a span longer than its line
-error[RACE0403004]: This text has no closing `"""`. End it with `"""` alone on a line.
- --> main.race:2:10
+error[unterminated-text]: This text has no closing `"""`. End it with `"""` alone on a line.
+ --> main.race:2:10  3304
   |
 2 |     x is """
   |          ^^^
 
 === characters two columns wide before the error
-error[RACE0601003]: Expected `,` between these two elements.
- --> main.race:2:16
+error[missing-comma]: Expected `,` between these two elements.
+ --> main.race:2:16  4103
   |
 2 |     print("日本語" 1)
   |                ^
 
 === a character that changes the direction of the text
-error[RACE0404002]: This comment holds U+202E, which changes the direction of the text around it: an editor can then show the code in another order than the one Race reads (Trojan Source). Remove it.
- --> main.race:2:15
+error[text-direction]: This comment holds U+202E, which changes the direction of the text around it: an editor can then show the code in another order than the one Race reads (Trojan Source). Remove it.
+ --> main.race:2:15  3402
   |
 2 |     x is 1 // �evil�
   |               ^

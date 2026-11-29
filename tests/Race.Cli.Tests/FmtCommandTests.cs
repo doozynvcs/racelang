@@ -64,7 +64,9 @@ public sealed class FmtCommandTests : RaceRunner
     {
         var (code, _, error) = Race(args);
         Assert.Equal(ExitCode.Usage, code);
-        Assert.StartsWith("error[RACE01", error);
+        Assert.Contains(DiagnosticCatalog.All.Where(entry => entry.Category.Slug == "command-line"), entry =>
+            error.StartsWith($"error[{entry.Slug}]: ", StringComparison.Ordinal)
+        );
         Assert.Contains("Run race fmt --help to see what it accepts.", error);
     }
 
@@ -75,7 +77,7 @@ public sealed class FmtCommandTests : RaceRunner
         var notes = Write("notes.txt", "// not Race\n");
         var (code, _, error) = Race("fmt", notes);
         Assert.Equal(ExitCode.Usage, code);
-        Assert.StartsWith($"error[RACE0102002]: {notes}: not a .race file.", error);
+        Assert.StartsWith($"error[not-race-file]: {notes}: not a .race file.", error);
         Assert.Equal("// not Race\n", File.ReadAllText(notes));
     }
 
@@ -89,7 +91,8 @@ public sealed class FmtCommandTests : RaceRunner
         var (code, output, error) = Race("fmt", file);
         Assert.Equal(ExitCode.Failure, code);
         Assert.Equal(
-            $"error[RACE0301002]: cannot format {file}: it is not UTF-8 text, the encoding of every Race source\n",
+            $"error[file-not-utf8]: cannot format {file}: it is not UTF-8 text, the encoding of every Race source  "
+                + $"{DiagnosticCatalog.FileNotUtf8.Code}\n",
             error
         );
         Assert.Contains("1 file could not be read or written", output);

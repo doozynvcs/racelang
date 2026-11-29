@@ -1,5 +1,5 @@
-error[RACE0603004]: Expected a type, found `,`: `int`, `text`, `Product`, `int[]`, `text?`...
- --> 29-missing-type.race:2:24
+error[expected-type]: Expected a type, found `,`: `int`, `text`, `Product`, `int[]`, `text?`...
+ --> 29-missing-type.race:2:24  4304
   |
 2 | private fn area(width: , height: float) -> float
   |                        ^

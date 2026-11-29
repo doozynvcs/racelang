@@ -27,9 +27,10 @@ internal static class FmtReport
                 break;
             case FileOutcome.Failed:
                 terminal.Error.WriteTemplate(
-                    "{label}" + Ui.Text(UiText.LabelSeparator) + Ui.Text(UiText.FmtCannotFormat),
+                    "{label}" + Ui.Text(UiText.LabelSeparator) + Ui.Text(UiText.FmtCannotFormat) + "{code}",
                     Theme.Strong,
-                    ("label", $"{Ui.Text(UiText.ErrorLabel)}[{file.Failure?.Code.Code}]", Theme.Error),
+                    ("label", $"{Ui.Text(UiText.ErrorLabel)}[{file.Failure?.Code.Slug}]", Theme.Error),
+                    ("code", Theme.CodeSeparator + file.Failure?.Code.Code, Theme.Muted),
                     ("path", file.Path, Theme.Path),
                     ("reason", file.Failure?.Reason ?? "", Theme.Strong)
                 );

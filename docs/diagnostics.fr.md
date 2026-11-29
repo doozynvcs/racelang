@@ -2,47 +2,36 @@
 
 <!-- Written by tests/Race.Syntax.Tests/Diagnostics/DiagnosticReferenceTests.cs from DiagnosticCatalog and Resources/Explanations.resx: change those, then run `just update-expected`. -->
 
-Chaque erreur et chaque avertissement de Race a un code stable, `RACECCSSEEE` : deux chiffres de catégorie, deux de
-sous-catégorie et trois d'élément (décision 0042). Un code ne change jamais et n'est jamais donné à un autre diagnostic,
-et `race explain <code>` affiche son explication dans votre langue. Une entrée prévue appartient à une phase suivante :
-Race ne la signale pas encore. Une catégorie sans entrée garde son numéro pour sa phase.
+Chaque erreur et chaque avertissement de Race a un nom qui ne change jamais, comme `declare-with-is`, que la sortie
+affiche, `erreur[declare-with-is]`, et un code de quatre chiffres hexadécimaux qui le range, comme `4501` : catégorie,
+sous-catégorie et numéro (décision 0042). `race explain` prend l'un ou l'autre et affiche l'explication dans votre
+langue ; les liens vers cette page utilisent le nom. Une entrée prévue appartient à une phase suivante : Race ne la
+signale pas encore. Une catégorie sans entrée garde son chiffre pour sa phase.
 
 | Catégorie | Nom | Phase | Entrées |
 |---|---|---|---|
-| `RACE01` | La ligne de commande | P1 | 7 |
-| `RACE02` | Configuration du projet (race.toml, race.lock) | P4 | 0 |
-| `RACE03` | Fichiers | P1 | 2 |
-| `RACE04` | Structure lexicale | P1 | 16 |
-| `RACE05` | Indentation et jonction des lignes | P1 | 6 |
-| `RACE06` | Syntaxe | P1 | 31 |
-| `RACE07` | RaceDoc | P2 | 17 |
-| `RACE08` | Formatage | P1 | 0 |
-| `RACE09` | Noms, portées, modules et visibilité | P2 | 0 |
-| `RACE10` | Types et inférence | P2 | 0 |
-| `RACE11` | Sémantique et flot de contrôle | P2 | 0 |
-| `RACE12` | Possession et copies | P2 | 1 |
-| `RACE13` | Concurrence | P2 | 0 |
-| `RACE14` | Style et conventions | P2 | 0 |
-| `RACE15` | Génération de Rust | P3 | 0 |
-| `RACE16` | Erreurs de rustc et de cargo | P3 | 0 |
-| `RACE17` | La toolchain embarquée | P3 | 0 |
-| `RACE18` | Interopérabilité Python | P5 | 0 |
-| `RACE19` | Interopérabilité Rust (use rust) | P8 | 0 |
-| `RACE20` | Interopérabilité Lua, réservée | later | 0 |
-| `RACE21` | Interopérabilité JavaScript avec Bun, réservée | later | 0 |
-| `RACE22` | Paquets et dépendances | P5 | 0 |
-| `RACE23` | Compilation, empaquetage et publication | P4 | 0 |
-| `RACE24` | Exécution des programmes Race | P3 | 0 |
-| `RACE25` | Langues et ressources | P1 | 0 |
-| `RACE99` | Bugs de race | P1 | 1 |
+| `1` | La ligne de commande | P1 | 7 |
+| `2` | Fichiers et projets | P1 | 2 |
+| `3` | Structure lexicale et mise en page | P1 | 22 |
+| `4` | Syntaxe | P1 | 31 |
+| `5` | RaceDoc | P2 | 17 |
+| `6` | Noms, portées, modules et visibilité | P2 | 0 |
+| `7` | Types et inférence | P2 | 0 |
+| `8` | Sémantique et flot de contrôle | P2 | 0 |
+| `9` | Possession et copies | P2 | 1 |
+| `A` | Concurrence | P2 | 0 |
+| `B` | Style, conventions et formatage | P2 | 0 |
+| `C` | Rust : génération, rustc et cargo, toolchain embarquée, exécution des programmes | P3 | 0 |
+| `D` | Interopérabilité avec Python, Rust, Lua et JavaScript | P5 | 0 |
+| `F` | Bugs de race | P1 | 1 |
 
-## RACE01 La ligne de commande
+## 1 La ligne de commande
 
-### RACE0101 Commandes, options et arguments
+### 11 Commandes, options et arguments
 
-#### RACE0101001 `unknown-command`
+#### `unknown-command`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `1101`. Gravité : erreur. Statut : implémenté (P1).
 
 Le premier mot après race nomme une commande, et race n'a aucune commande de ce nom. `race --help` liste les commandes ;
 les autres arrivent dans des phases suivantes (P4).
@@ -59,9 +48,9 @@ Juste :
 race fmt
 ```
 
-#### RACE0101002 `unknown-option`
+#### `unknown-option`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `1102`. Gravité : erreur. Statut : implémenté (P1).
 
 Un argument qui commence par `-` est une option, et cette commande n'en a aucune de ce nom. `race <commande> --help`
 liste les options d'une commande.
@@ -78,9 +67,9 @@ Juste :
 race fmt --check
 ```
 
-#### RACE0101003 `unknown-language`
+#### `unknown-language`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `1103`. Gravité : erreur. Statut : implémenté (P1).
 
 `--lang` choisit la langue des messages parmi celles que Race parle : `en` et `fr`. Sans elle, race parle la langue du
 système, ou l'anglais.
@@ -97,9 +86,9 @@ Juste :
 race --lang fr --help
 ```
 
-#### RACE0101004 `invalid-command-line`
+#### `invalid-command-line`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `1104`. Gravité : erreur. Statut : implémenté (P1).
 
 La ligne de commande ne correspond pas à ce que la commande accepte : une option sans sa valeur, ou trop d'arguments. Le
 message dit ce qui manque ; `race <commande> --help` montre la forme.
@@ -116,30 +105,30 @@ Juste :
 race --lang fr --help
 ```
 
-#### RACE0101005 `unknown-diagnostic`
+#### `unknown-diagnostic`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `1105`. Gravité : erreur. Statut : implémenté (P1).
 
-`race explain` prend le code d'un diagnostic, comme `RACE0605001`, ou son nom, comme `declare-with-is`.
-docs/diagnostics.md liste tous les codes.
+`race explain` prend le nom d'un diagnostic, comme `declare-with-is`, ou son code, comme `4501`. docs/diagnostics.md les
+liste tous.
 
 Faux :
 
 ```sh
-race explain RACE0000000
+race explain 0000
 ```
 
 Juste :
 
 ```sh
-race explain RACE0605001
+race explain declare-with-is
 ```
 
-### RACE0102 Chemins
+### 12 Chemins
 
-#### RACE0102001 `no-such-path`
+#### `no-such-path`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `1201`. Gravité : erreur. Statut : implémenté (P1).
 
 Un chemin de la ligne de commande ne désigne aucun fichier ni dossier. Un chemin relatif part du dossier courant.
 
@@ -155,9 +144,9 @@ Juste :
 race fmt src
 ```
 
-#### RACE0102002 `not-race-file`
+#### `not-race-file`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `1202`. Gravité : erreur. Statut : implémenté (P1).
 
 Un fichier nommé sur la ligne de commande serait lu, et peut-être réécrit, comme du Race, mais son nom ne finit pas par
 `.race`. race le refuse plutôt que de modifier un fichier d'un autre langage.
@@ -174,31 +163,31 @@ Juste :
 race fmt main.race
 ```
 
-## RACE03 Fichiers
+## 2 Fichiers et projets
 
-### RACE0301 Lecture et écriture
+### 21 Lecture et écriture
 
-#### RACE0301001 `file-access`
+#### `file-access`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `2101`. Gravité : erreur. Statut : implémenté (P1).
 
 race n'a pas pu lire ou écrire un fichier : il n'en a peut-être pas le droit, ou un autre programme le tient. Le fichier
 reste tel quel ; le message donne la raison du système.
 
-#### RACE0301002 `file-not-utf8`
+#### `file-not-utf8`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `2102`. Gravité : erreur. Statut : implémenté (P1).
 
 Toute source Race est du texte UTF-8. Ce fichier a des octets qui ne sont pas de l'UTF-8 : race le laisse tel quel
 plutôt que de les remplacer. Enregistrez le fichier en UTF-8 dans votre éditeur.
 
-## RACE04 Structure lexicale
+## 3 Structure lexicale et mise en page
 
-### RACE0401 Noms
+### 31 Noms
 
-#### RACE0401001 `non-ascii-name`
+#### `non-ascii-name`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3101`. Gravité : erreur. Statut : implémenté (P1).
 
 Dans Race v0, un nom n'utilise que des lettres ASCII, des chiffres et `_`, parce que le Rust que Race génère doit
 l'utiliser aussi. Toutes les lettres sont permises dans le texte et les commentaires.
@@ -215,11 +204,11 @@ Juste :
 cafe is 1
 ```
 
-### RACE0402 Nombres
+### 32 Nombres
 
-#### RACE0402001 `invalid-number`
+#### `invalid-number`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3201`. Gravité : erreur. Statut : implémenté (P1).
 
 Un nombre a les chiffres de sa base, avec `_` seulement entre deux chiffres pour les grouper : `1_000_000`, `0xFF`,
 `0b1010`, `0o755`.
@@ -236,9 +225,9 @@ Juste :
 limit is 1_000
 ```
 
-#### RACE0402002 `float-without-fraction`
+#### `float-without-fraction`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3202`. Gravité : erreur. Statut : implémenté (P1).
 
 Un nombre à virgule a des chiffres des deux côtés de son point, pour que `1.` ne se lise jamais comme le début d'un
 appel de méthode. Écrivez `1.0`.
@@ -255,9 +244,9 @@ Juste :
 rate is 1.0
 ```
 
-#### RACE0402003 `number-suffix`
+#### `number-suffix`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3203`. Gravité : erreur. Statut : implémenté (P1).
 
 Un nombre n'a pas de suffixe de type : son type vient du contexte, ou d'une conversion comme `u8(10)`.
 
@@ -273,11 +262,11 @@ Juste :
 size is u8(10)
 ```
 
-### RACE0403 Caractères et texte
+### 33 Caractères et texte
 
-#### RACE0403001 `unterminated-char`
+#### `unterminated-char`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3301`. Gravité : erreur. Statut : implémenté (P1).
 
 Un caractère est un seul caractère entre apostrophes : `'a'`. L'apostrophe fermante manque sur sa ligne.
 
@@ -293,9 +282,9 @@ Juste :
 letter is 'a'
 ```
 
-#### RACE0403002 `invalid-char`
+#### `invalid-char`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3302`. Gravité : erreur. Statut : implémenté (P1).
 
 Un caractère contient exactement un caractère. Pour plusieurs caractères, ou aucun, écrivez un texte entre guillemets.
 
@@ -311,9 +300,9 @@ Juste :
 word is "ab"
 ```
 
-#### RACE0403003 `invalid-escape`
+#### `invalid-escape`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3303`. Gravité : erreur. Statut : implémenté (P1).
 
 Une barre oblique inverse dans un texte commence un échappement : `\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'` ou
 `\u{20AC}`. Pour écrire la barre elle-même, doublez-la.
@@ -330,9 +319,9 @@ Juste :
 path is "\\q"
 ```
 
-#### RACE0403004 `unterminated-text`
+#### `unterminated-text`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3304`. Gravité : erreur. Statut : implémenté (P1).
 
 Un texte se termine par son guillemet fermant sur sa ligne. Pour un texte sur plusieurs lignes, utilisez `"""`.
 
@@ -348,9 +337,9 @@ Juste :
 print("Hello")
 ```
 
-#### RACE0403005 `multiline-text-opening`
+#### `multiline-text-opening`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3305`. Gravité : erreur. Statut : implémenté (P1).
 
 Un texte sur plusieurs lignes commence à la ligne qui suit son `"""` ouvrant : rien ne peut suivre `"""` sur sa ligne.
 
@@ -369,9 +358,9 @@ report is """
     """
 ```
 
-#### RACE0403006 `multiline-text-closing`
+#### `multiline-text-closing`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3306`. Gravité : erreur. Statut : implémenté (P1).
 
 Le `"""` fermant est seul sur sa ligne, parce que son indentation est retirée de chaque ligne du texte.
 
@@ -390,9 +379,9 @@ report is """
     """
 ```
 
-#### RACE0403007 `multiline-text-indentation`
+#### `multiline-text-indentation`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3307`. Gravité : erreur. Statut : implémenté (P1).
 
 L'indentation du `"""` fermant est retirée de chaque ligne du texte : aucune ligne ne peut être moins indentée que lui.
 
@@ -412,9 +401,9 @@ report is """
     """
 ```
 
-#### RACE0403008 `lone-brace`
+#### `lone-brace`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3308`. Gravité : erreur. Statut : implémenté (P1).
 
 Dans un texte, `{` ouvre un emplacement et `}` le ferme. Une accolade qui appartient au texte se double : `{{` et `}}`.
 
@@ -430,9 +419,9 @@ Juste :
 print("a }} b")
 ```
 
-#### RACE0403009 `unclosed-hole`
+#### `unclosed-hole`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3309`. Gravité : erreur. Statut : implémenté (P1).
 
 Un emplacement de texte, `{expression}`, se termine par `}` sur la même ligne. Une accolade qui appartient au texte se
 double : `{{`.
@@ -449,9 +438,9 @@ Juste :
 print("Total: {total}")
 ```
 
-#### RACE0403010 `invalid-format-spec`
+#### `invalid-format-spec`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `330A`. Gravité : erreur. Statut : implémenté (P1).
 
 Un format après le `:` d'un emplacement suit Rust : `[[remplissage]alignement][signe][#][0][largeur][.précision][type]`.
 Le type vient de la valeur : les `f`, `d` et `s` de Python sont inutiles.
@@ -468,11 +457,11 @@ Juste :
 print("{price:.2}")
 ```
 
-### RACE0404 Caractères qui ne commencent rien
+### 34 Caractères qui ne commencent rien
 
-#### RACE0404001 `unexpected-character`
+#### `unexpected-character`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3401`. Gravité : erreur. Statut : implémenté (P1).
 
 Ce caractère ne commence ni un nom, ni un nombre, ni un opérateur, ni un texte. Race n'a pas de `;`, pas de `\` pour
 continuer une ligne, et ses commentaires commencent par `//`.
@@ -489,9 +478,9 @@ Juste :
 total is 1
 ```
 
-#### RACE0404002 `text-direction`
+#### `text-direction`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3402`. Gravité : erreur. Statut : implémenté (P1).
 
 Certains caractères Unicode changent le sens du texte autour d'eux (U+202A à U+202E, U+2066 à U+2069). Dans un
 commentaire ou un littéral, ils peuvent faire afficher le code dans un autre ordre que celui que le compilateur lit
@@ -503,20 +492,18 @@ Juste :
 mark is "\u{202E}"
 ```
 
-## RACE05 Indentation et jonction des lignes
+### 35 Indentation
 
-### RACE0501 Indentation
+#### `tab-indentation`
 
-#### RACE0501001 `tab-indentation`
-
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3501`. Gravité : erreur. Statut : implémenté (P1).
 
 Race n'indente qu'avec des espaces, 4 par niveau, pour que tous les éditeurs montrent les mêmes blocs. Remplacez les
 tabulations de l'indentation par des espaces ; `race fmt` les garde justes ensuite.
 
-#### RACE0501002 `misaligned-dedent`
+#### `misaligned-dedent`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3502`. Gravité : erreur. Statut : implémenté (P1).
 
 Une ligne qui termine un bloc revient à l'indentation d'un bloc qui l'entoure. Celle-ci s'arrête entre deux niveaux.
 
@@ -536,9 +523,9 @@ if ready
 stop()
 ```
 
-#### RACE0501003 `unexpected-indentation`
+#### `unexpected-indentation`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3503`. Gravité : erreur. Statut : implémenté (P1).
 
 Une ligne n'est plus indentée que pour ouvrir le bloc de la ligne du dessus, comme un `if` ou un `fn`. Ici, la ligne du
 dessus n'ouvre aucun bloc.
@@ -557,9 +544,9 @@ total is 1
 print(total)
 ```
 
-#### RACE0501004 `expected-block`
+#### `expected-block`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3504`. Gravité : erreur. Statut : implémenté (P1).
 
 Une ligne comme `if`, `for` ou `fn` est suivie de son bloc, indenté d'un niveau de plus. Un bloc vide contient `pass`.
 
@@ -577,11 +564,11 @@ if ready
     go()
 ```
 
-### RACE0502 Jonction des lignes
+### 36 Jonction des lignes
 
-#### RACE0502001 `continuation-indentation`
+#### `continuation-indentation`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3601`. Gravité : erreur. Statut : implémenté (P1).
 
 Une ligne qui commence par `.`, `|>`, `||>` ou `|*>` continue la ligne du dessus, et elle est plus indentée qu'elle pour
 que le lecteur voie qu'elle en fait partie.
@@ -600,9 +587,9 @@ names is people
     |> map(p => p.name)
 ```
 
-#### RACE0502002 `unclosed-bracket`
+#### `unclosed-bracket`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `3602`. Gravité : erreur. Statut : implémenté (P1).
 
 Une `(`, `[` ou `{` se ferme avant que l'instruction suivante commence. Race la ferme à cet endroit pour continuer, et
 désigne le crochet resté ouvert.
@@ -619,13 +606,13 @@ Juste :
 print(max(1, 2))
 ```
 
-## RACE06 Syntaxe
+## 4 Syntaxe
 
-### RACE0601 Jetons et séparateurs
+### 41 Jetons et séparateurs
 
-#### RACE0601001 `expected-token`
+#### `expected-token`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4101`. Gravité : erreur. Statut : implémenté (P1).
 
 La grammaire attend ici un mot ou un symbole précis, que le message nomme. Ajoutez-le, ou vérifiez la ligne du dessus.
 
@@ -643,9 +630,9 @@ for x in xs
     pass
 ```
 
-#### RACE0601002 `unexpected-token`
+#### `unexpected-token`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4102`. Gravité : erreur. Statut : implémenté (P1).
 
 L'instruction est complète, et autre chose la suit sur la ligne. Race a une instruction par ligne.
 
@@ -661,9 +648,9 @@ Juste :
 total is 1 + 2
 ```
 
-#### RACE0601003 `missing-comma`
+#### `missing-comma`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4103`. Gravité : erreur. Statut : implémenté (P1).
 
 Deux éléments d'une liste, d'arguments ou de paramètres se suivent sans la `,` qui les sépare.
 
@@ -679,11 +666,11 @@ Juste :
 print(a, b)
 ```
 
-### RACE0602 Expressions
+### 42 Expressions
 
-#### RACE0602001 `expected-expression`
+#### `expected-expression`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4201`. Gravité : erreur. Statut : implémenté (P1).
 
 Une valeur est attendue ici : un littéral, un nom, un appel, une opération. Le message dit ce qui a été trouvé à la
 place.
@@ -700,9 +687,9 @@ Juste :
 total is 1 + 2
 ```
 
-#### RACE0602002 `conditional-without-then`
+#### `conditional-without-then`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4202`. Gravité : erreur. Statut : implémenté (P1).
 
 Une valeur conditionnelle s'écrit `if condition then a else b`. Un `if` qui ouvre un bloc est une instruction à part
 entière.
@@ -719,9 +706,9 @@ Juste :
 size is if big then 2 else 1
 ```
 
-#### RACE0602003 `conditional-without-else`
+#### `conditional-without-else`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4203`. Gravité : erreur. Statut : implémenté (P1).
 
 Une valeur conditionnelle a ses deux branches : une valeur pour chaque cas. Ajoutez `else` et la valeur à utiliser quand
 la condition est fausse.
@@ -738,9 +725,9 @@ Juste :
 size is if big then 2 else 1
 ```
 
-#### RACE0602004 `chained-comparison`
+#### `chained-comparison`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4204`. Gravité : erreur. Statut : implémenté (P1).
 
 Race n'enchaîne pas les comparaisons : `0 <= x < 10` comparerait un `bool` à `10`. Reliez deux comparaisons par `and`.
 
@@ -758,11 +745,11 @@ if 0 <= x and x < 10
     pass
 ```
 
-### RACE0603 Déclarations et types
+### 43 Déclarations et types
 
-#### RACE0603001 `expected-declaration`
+#### `expected-declaration`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4301`. Gravité : erreur. Statut : implémenté (P1).
 
 Un fichier contient des lignes `module` et `use`, puis des déclarations : fonctions, types, constantes. Les instructions
 vont dans une fonction.
@@ -779,9 +766,9 @@ Juste :
 private const THREE = 1 + 2
 ```
 
-#### RACE0603002 `missing-visibility`
+#### `missing-visibility`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4302`. Gravité : erreur. Statut : implémenté (P1).
 
 Chaque déclaration dit qui peut l'utiliser, `private`, `internal` ou `public`, parce que Race n'a pas de visibilité par
 défaut : le choix est fait, jamais supposé.
@@ -800,9 +787,9 @@ private fn main
     pass
 ```
 
-#### RACE0603003 `code-outside-function`
+#### `code-outside-function`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4303`. Gravité : erreur. Statut : implémenté (P1).
 
 Les instructions s'exécutent dans une fonction. Un programme commence par `private fn main`, qui contient les
 instructions à exécuter.
@@ -820,9 +807,9 @@ private fn main
     print(1)
 ```
 
-#### RACE0603004 `expected-type`
+#### `expected-type`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4304`. Gravité : erreur. Statut : implémenté (P1).
 
 Un type est attendu ici, après un `:` ou dans une signature : `int`, `text`, `Product`, `int[]`, `text?`.
 
@@ -840,9 +827,9 @@ private fn square(x: int) -> int
     return x * x
 ```
 
-#### RACE0603005 `reserved-word`
+#### `reserved-word`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4305`. Gravité : erreur. Statut : implémenté (P1).
 
 `async`, `await`, `partial`, `spawn` et `unsafe` sont réservés à des versions futures de Race, pour qu'un programme
 écrit aujourd'hui fonctionne encore alors. Choisissez un autre nom.
@@ -859,11 +846,11 @@ Juste :
 spawned is 1
 ```
 
-### RACE0604 Instructions et motifs
+### 44 Instructions et motifs
 
-#### RACE0604001 `expected-pattern`
+#### `expected-pattern`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4401`. Gravité : erreur. Statut : implémenté (P1).
 
 Un motif est attendu ici : une valeur, un nom, `_`, une variante comme `Done(id)`, ou `some v`.
 
@@ -881,9 +868,9 @@ match code
     _ => print(code)
 ```
 
-#### RACE0604002 `expected-arrow`
+#### `expected-arrow`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4402`. Gravité : erreur. Statut : implémenté (P1).
 
 Un bras de `match` est un motif, puis `=>` et ce qu'il faut faire sur la même ligne, ou un bloc en dessous.
 
@@ -901,9 +888,9 @@ match code
     404 => print("lost")
 ```
 
-#### RACE0604003 `else-without-if`
+#### `else-without-if`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4403`. Gravité : erreur. Statut : implémenté (P1).
 
 Un `else` continue le `if` juste au-dessus de lui, à la même indentation. Alignez-le sur son `if`, ou supprimez-le.
 
@@ -924,11 +911,11 @@ else
     print(1)
 ```
 
-### RACE0605 Habitudes d'autres langages
+### 45 Habitudes d'autres langages
 
-#### RACE0605001 `declare-with-is`
+#### `declare-with-is`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4501`. Gravité : erreur. Statut : implémenté (P1).
 
 Race déclare un nom avec `is` et change la valeur d'un nom `mut` avec `=` : une déclaration et une modification ne se
 ressemblent jamais.
@@ -945,9 +932,9 @@ Juste :
 total: float is 0.0
 ```
 
-#### RACE0605002 `let-and-var`
+#### `let-and-var`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4502`. Gravité : erreur. Statut : implémenté (P1).
 
 Race déclare un nom sans mot-clé : `total is 0`, ou `mut total is 0` pour un nom dont la valeur change.
 
@@ -963,9 +950,9 @@ Juste :
 total is 0
 ```
 
-#### RACE0605003 `no-def`
+#### `no-def`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4503`. Gravité : erreur. Statut : implémenté (P1).
 
 Race déclare un nom avec `nom is valeur` ; le `def nom as valeur` d'anciens documents n'existe plus.
 
@@ -981,9 +968,9 @@ Juste :
 total is 0
 ```
 
-#### RACE0605004 `python-def`
+#### `python-def`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4504`. Gravité : erreur. Statut : implémenté (P1).
 
 Race déclare une fonction avec `fn`, sa visibilité et le type de chaque paramètre, sans `:` en fin de ligne.
 
@@ -1001,9 +988,9 @@ private fn greet(name: text)
     pass
 ```
 
-#### RACE0605005 `python-import`
+#### `python-import`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4505`. Gravité : erreur. Statut : implémenté (P1).
 
 Race importe avec `use` : `use python pandas as pd` pour un paquet Python, `use std:math` pour la bibliothèque standard.
 
@@ -1019,9 +1006,9 @@ Juste :
 use python pandas as pd
 ```
 
-#### RACE0605006 `python-lambda`
+#### `python-lambda`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4506`. Gravité : erreur. Statut : implémenté (P1).
 
 Une valeur de fonction s'écrit `x => expression`, sans `lambda`, et `(a, b) => a + b` pour plusieurs paramètres.
 
@@ -1037,9 +1024,9 @@ Juste :
 xs |> map(x => x * 2)
 ```
 
-#### RACE0605007 `f-string`
+#### `f-string`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4507`. Gravité : erreur. Statut : implémenté (P1).
 
 Tout texte est interpolé en Race : `"Total: {total}"` n'a pas besoin de `f` avant son guillemet.
 
@@ -1055,9 +1042,9 @@ Juste :
 print("Total: {total}")
 ```
 
-#### RACE0605008 `elif`
+#### `elif`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4508`. Gravité : erreur. Statut : implémenté (P1).
 
 Race écrit `else if`, pas `elif`.
 
@@ -1079,9 +1066,9 @@ else if x > 0
     print(2)
 ```
 
-#### RACE0605009 `use-and`
+#### `use-and`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4509`. Gravité : erreur. Statut : implémenté (P1).
 
 Race écrit les opérateurs logiques en mots : `and`, pas `&&`.
 
@@ -1099,9 +1086,9 @@ if a and b
     pass
 ```
 
-#### RACE0605010 `use-or`
+#### `use-or`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `450A`. Gravité : erreur. Statut : implémenté (P1).
 
 Race écrit les opérateurs logiques en mots : `or`, pas `||`.
 
@@ -1119,9 +1106,9 @@ if a or b
     pass
 ```
 
-#### RACE0605011 `use-not`
+#### `use-not`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `450B`. Gravité : erreur. Statut : implémenté (P1).
 
 Race écrit les opérateurs logiques en mots : `not x`, pas `!x`.
 
@@ -1139,9 +1126,9 @@ if not done
     pass
 ```
 
-#### RACE0605012 `named-argument-equals`
+#### `named-argument-equals`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `450C`. Gravité : erreur. Statut : implémenté (P1).
 
 Un argument nommé s'écrit avec `:`, `port: 9000`, comme un champ ; `=` ne fait que changer une variable.
 
@@ -1157,9 +1144,9 @@ Juste :
 connect(port: 9000)
 ```
 
-#### RACE0605013 `header-colon`
+#### `header-colon`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `450D`. Gravité : erreur. Statut : implémenté (P1).
 
 Un bloc commence par son indentation : la première ligne d'un `if`, d'un `for` ou d'un `fn` n'a pas besoin de `:` à la
 fin.
@@ -1178,9 +1165,9 @@ for n in range(3)
     print(n)
 ```
 
-#### RACE0605014 `braces-block`
+#### `braces-block`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `450E`. Gravité : erreur. Statut : implémenté (P1).
 
 Race marque les blocs par l'indentation, pas par des accolades : supprimez `{` et `}`, et indentez les lignes du bloc de
 4 espaces.
@@ -1200,9 +1187,9 @@ if ready
     go()
 ```
 
-#### RACE0605015 `equals-in-condition`
+#### `equals-in-condition`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `450F`. Gravité : erreur. Statut : implémenté (P1).
 
 `=` change la valeur d'une variable, dans une instruction à part. Pour comparer deux valeurs, écrivez `==`.
 
@@ -1220,9 +1207,9 @@ if x == 1
     pass
 ```
 
-#### RACE0605016 `inheritance`
+#### `inheritance`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `4510`. Gravité : erreur. Statut : implémenté (P1).
 
 Race n'a pas d'héritage : les types partagent un comportement par des interfaces, `implements`, et partagent des données
 en contenant des valeurs d'autres types.
@@ -1241,135 +1228,135 @@ private class Circle implements Shape
     pass
 ```
 
-## RACE07 RaceDoc
+## 5 RaceDoc
 
-### RACE0701 Place des commentaires de documentation
+### 51 Place des commentaires de documentation
 
-#### RACE0701001 `missing-doc`
+#### `missing-doc`
 
-Gravité : avertissement. Statut : prévu (P2).
+Code : `5101`. Gravité : avertissement. Statut : prévu (P2).
 
 Un élément ou un membre `public` n'a pas de commentaire de documentation (racedoc.md, section 6).
 
-#### RACE0701002 `misplaced-doc`
+#### `misplaced-doc`
 
-Gravité : erreur. Statut : prévu (P2).
+Code : `5102`. Gravité : erreur. Statut : prévu (P2).
 
 Un commentaire de documentation ne documente rien, ou `@example setup` est hors du commentaire de module.
 
-#### RACE0701003 `empty-summary`
+#### `empty-summary`
 
-Gravité : avertissement. Statut : prévu (P2).
+Code : `5103`. Gravité : avertissement. Statut : prévu (P2).
 
 Un commentaire de documentation commence par une balise, sans sa phrase de résumé.
 
-### RACE0702 Balises
+### 52 Balises
 
-#### RACE0702001 `missing-param-doc`
+#### `missing-param-doc`
 
-Gravité : erreur. Statut : prévu (P2).
+Code : `5201`. Gravité : erreur. Statut : prévu (P2).
 
 Une fonction ou une variante documentée ne documente pas chaque paramètre ou champ.
 
-#### RACE0702002 `unknown-param`
+#### `unknown-param`
 
-Gravité : erreur. Statut : prévu (P2).
+Code : `5202`. Gravité : erreur. Statut : prévu (P2).
 
 `@param` nomme un paramètre ou un champ qui n'existe pas.
 
-#### RACE0702003 `duplicate-tag`
+#### `duplicate-tag`
 
-Gravité : erreur. Statut : prévu (P2).
+Code : `5203`. Gravité : erreur. Statut : prévu (P2).
 
 Le même `@param` ou `@fails` apparaît deux fois, ou `@returns` deux fois.
 
-#### RACE0702004 `tag-order`
+#### `tag-order`
 
-Gravité : avertissement. Statut : prévu (P2).
+Code : `5204`. Gravité : avertissement. Statut : prévu (P2).
 
 Les balises ne suivent pas l'ordre de racedoc.md, section 2, ou `@param` pas l'ordre de la signature.
 
-#### RACE0702005 `returns-without-result`
+#### `returns-without-result`
 
-Gravité : erreur. Statut : prévu (P2).
+Code : `5205`. Gravité : erreur. Statut : prévu (P2).
 
 `@returns` documente une fonction qui n'a pas de résultat.
 
-#### RACE0702006 `unknown-fails`
+#### `unknown-fails`
 
-Gravité : erreur. Statut : prévu (P2).
+Code : `5206`. Gravité : erreur. Statut : prévu (P2).
 
 `@fails` nomme une variante qui n'est pas dans le type d'erreur de la fonction.
 
-#### RACE0702007 `missing-fails-doc`
+#### `missing-fails-doc`
 
-Gravité : avertissement. Statut : prévu (P2).
+Code : `5207`. Gravité : avertissement. Statut : prévu (P2).
 
 Une fonction `public` documentée peut échouer avec une variante qui n'a pas de `@fails`.
 
-#### RACE0702008 `deprecated-use`
+#### `deprecated-use`
 
-Gravité : avertissement. Statut : prévu (P2).
+Code : `5208`. Gravité : avertissement. Statut : prévu (P2).
 
 Du code utilise un élément marqué `@deprecated`.
 
-### RACE0703 Liens
+### 53 Liens
 
-#### RACE0703001 `broken-doc-link`
+#### `broken-doc-link`
 
-Gravité : erreur. Statut : prévu (P2).
+Code : `5301`. Gravité : erreur. Statut : prévu (P2).
 
 Un lien d'un commentaire de documentation nomme un symbole qui n'existe pas.
 
-### RACE0704 Exemples
+### 54 Exemples
 
-#### RACE0704001 `example-without-code`
+#### `example-without-code`
 
-Gravité : erreur. Statut : prévu (P2).
+Code : `5401`. Gravité : erreur. Statut : prévu (P2).
 
 `@example` n'est pas suivi d'un bloc de code, ou un bloc `output` n'a pas d'exemple.
 
-#### RACE0704002 `example-uses-non-public`
+#### `example-uses-non-public`
 
-Gravité : erreur. Statut : prévu (P2).
+Code : `5402`. Gravité : erreur. Statut : prévu (P2).
 
 Un exemple utilise un élément `internal` ou `private`, qu'un doctest ne voit pas.
 
-#### RACE0704003 `example-without-library`
+#### `example-without-library`
 
-Gravité : erreur. Statut : prévu (P2).
+Code : `5403`. Gravité : erreur. Statut : prévu (P2).
 
 Un exemple est dans un fichier sans élément `public` : il ne peut pas devenir un doctest.
 
-#### RACE0704004 `unknown-example-option`
+#### `unknown-example-option`
 
-Gravité : erreur. Statut : prévu (P2).
+Code : `5404`. Gravité : erreur. Statut : prévu (P2).
 
 Une option de `@example` n'est pas celle de racedoc.md, section 4.2, ou nomme un diagnostic qui n'existe pas.
 
-#### RACE0704005 `bad-without-good`
+#### `bad-without-good`
 
-Gravité : avertissement. Statut : prévu (P2).
+Code : `5405`. Gravité : avertissement. Statut : prévu (P2).
 
 Un exemple `bad` n'est pas suivi d'un exemple `good`.
 
-## RACE12 Possession et copies
+## 9 Possession et copies
 
-### RACE1201 Déplacements
+### 91 Déplacements
 
-#### RACE1201001 `use-after-move`
+#### `use-after-move`
 
-Gravité : erreur. Statut : prévu (P2).
+Code : `9101`. Gravité : erreur. Statut : prévu (P2).
 
 Un objet de classe est utilisé après être passé à un autre propriétaire (spec 12.2) ; `.copy()` en garde une copie.
 
-## RACE99 Bugs de race
+## F Bugs de race
 
-### RACE9901 Erreurs internes
+### F1 Erreurs internes
 
-#### RACE9901001 `internal-error`
+#### `internal-error`
 
-Gravité : erreur. Statut : implémenté (P1).
+Code : `F101`. Gravité : erreur. Statut : implémenté (P1).
 
 race s'est arrêté sur une exception : c'est un bug de race, jamais de votre code. Signalez-le sur
 <https://github.com/doozynvcs/racelang/issues> avec la commande et le message.

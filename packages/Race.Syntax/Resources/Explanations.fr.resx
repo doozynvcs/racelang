@@ -15,189 +15,141 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="category-01" xml:space="preserve">
+  <data name="category-command-line" xml:space="preserve">
     <value>La ligne de commande</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-0101" xml:space="preserve">
+  <data name="category-command-line-commands" xml:space="preserve">
     <value>Commandes, options et arguments</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+    <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-0102" xml:space="preserve">
+  <data name="category-command-line-paths" xml:space="preserve">
     <value>Chemins</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-02" xml:space="preserve">
-    <value>Configuration du projet (race.toml, race.lock)</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-03" xml:space="preserve">
-    <value>Fichiers</value>
+  <data name="category-files" xml:space="preserve">
+    <value>Fichiers et projets</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-0301" xml:space="preserve">
+  <data name="category-files-access" xml:space="preserve">
     <value>Lecture et écriture</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-04" xml:space="preserve">
-    <value>Structure lexicale</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-0401" xml:space="preserve">
+  <data name="category-lexical" xml:space="preserve">
+    <value>Structure lexicale et mise en page</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-lexical-names" xml:space="preserve">
     <value>Noms</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-0402" xml:space="preserve">
-    <value>Nombres</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-0403" xml:space="preserve">
-    <value>Caractères et texte</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-0404" xml:space="preserve">
-    <value>Caractères qui ne commencent rien</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-05" xml:space="preserve">
-    <value>Indentation et jonction des lignes</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-0501" xml:space="preserve">
+  <data name="category-lexical-numbers" xml:space="preserve">
+    <value>Nombres</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-lexical-text" xml:space="preserve">
+    <value>Caractères et texte</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-lexical-stray" xml:space="preserve">
+    <value>Caractères qui ne commencent rien</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-lexical-indentation" xml:space="preserve">
     <value>Indentation</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+    <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-0502" xml:space="preserve">
+  <data name="category-lexical-joining" xml:space="preserve">
     <value>Jonction des lignes</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+    <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-06" xml:space="preserve">
+  <data name="category-syntax" xml:space="preserve">
     <value>Syntaxe</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-0601" xml:space="preserve">
+  <data name="category-syntax-tokens" xml:space="preserve">
     <value>Jetons et séparateurs</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+    <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-0602" xml:space="preserve">
+  <data name="category-syntax-expressions" xml:space="preserve">
     <value>Expressions</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+    <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-0603" xml:space="preserve">
+  <data name="category-syntax-declarations" xml:space="preserve">
     <value>Déclarations et types</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+    <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-0604" xml:space="preserve">
+  <data name="category-syntax-statements" xml:space="preserve">
     <value>Instructions et motifs</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+    <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-0605" xml:space="preserve">
+  <data name="category-syntax-habits" xml:space="preserve">
     <value>Habitudes d'autres langages</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+    <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-07" xml:space="preserve">
+  <data name="category-racedoc" xml:space="preserve">
     <value>RaceDoc</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-0701" xml:space="preserve">
+  <data name="category-racedoc-placement" xml:space="preserve">
     <value>Place des commentaires de documentation</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-0702" xml:space="preserve">
-    <value>Balises</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-0703" xml:space="preserve">
-    <value>Liens</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-0704" xml:space="preserve">
-    <value>Exemples</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-08" xml:space="preserve">
-    <value>Formatage</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-09" xml:space="preserve">
+  <data name="category-racedoc-tags" xml:space="preserve">
+    <value>Balises</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-racedoc-links" xml:space="preserve">
+    <value>Liens</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-racedoc-examples" xml:space="preserve">
+    <value>Exemples</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
+  <data name="category-scopes" xml:space="preserve">
     <value>Noms, portées, modules et visibilité</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-10" xml:space="preserve">
+  <data name="category-types" xml:space="preserve">
     <value>Types et inférence</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-11" xml:space="preserve">
+  <data name="category-semantics" xml:space="preserve">
     <value>Sémantique et flot de contrôle</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-12" xml:space="preserve">
+  <data name="category-ownership" xml:space="preserve">
     <value>Possession et copies</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-1201" xml:space="preserve">
+  <data name="category-ownership-moves" xml:space="preserve">
     <value>Déplacements</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+    <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-13" xml:space="preserve">
+  <data name="category-concurrency" xml:space="preserve">
     <value>Concurrence</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-14" xml:space="preserve">
-    <value>Style et conventions</value>
+  <data name="category-style" xml:space="preserve">
+    <value>Style, conventions et formatage</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-15" xml:space="preserve">
-    <value>Génération de Rust</value>
+  <data name="category-rust" xml:space="preserve">
+    <value>Rust : génération, rustc et cargo, toolchain embarquée, exécution des programmes</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-16" xml:space="preserve">
-    <value>Erreurs de rustc et de cargo</value>
+  <data name="category-interop" xml:space="preserve">
+    <value>Interopérabilité avec Python, Rust, Lua et JavaScript</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-17" xml:space="preserve">
-    <value>La toolchain embarquée</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-18" xml:space="preserve">
-    <value>Interopérabilité Python</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-19" xml:space="preserve">
-    <value>Interopérabilité Rust (use rust)</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-20" xml:space="preserve">
-    <value>Interopérabilité Lua, réservée</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-21" xml:space="preserve">
-    <value>Interopérabilité JavaScript avec Bun, réservée</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-22" xml:space="preserve">
-    <value>Paquets et dépendances</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-23" xml:space="preserve">
-    <value>Compilation, empaquetage et publication</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-24" xml:space="preserve">
-    <value>Exécution des programmes Race</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-25" xml:space="preserve">
-    <value>Langues et ressources</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-99" xml:space="preserve">
+  <data name="category-bugs" xml:space="preserve">
     <value>Bugs de race</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-9901" xml:space="preserve">
+  <data name="category-bugs-internal" xml:space="preserve">
     <value>Erreurs internes</value>
-    <comment>the name of a subcategory of the catalog of diagnostics</comment>
+    <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
   <data name="unknown-command" xml:space="preserve">
     <value>Le premier mot après race nomme une commande, et race n'a aucune commande de ce nom. `race --help` liste les commandes ; les autres arrivent dans des phases suivantes (P4).</value>
@@ -216,7 +168,7 @@
     <comment>the explanation of invalid-command-line: what happened, why, how to fix it</comment>
   </data>
   <data name="unknown-diagnostic" xml:space="preserve">
-    <value>`race explain` prend le code d'un diagnostic, comme `RACE0605001`, ou son nom, comme `declare-with-is`. docs/diagnostics.md liste tous les codes.</value>
+    <value>`race explain` prend le nom d'un diagnostic, comme `declare-with-is`, ou son code, comme `4501`. docs/diagnostics.md les liste tous.</value>
     <comment>the explanation of unknown-diagnostic: what happened, why, how to fix it</comment>
   </data>
   <data name="no-such-path" xml:space="preserve">

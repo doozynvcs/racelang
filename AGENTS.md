@@ -43,9 +43,9 @@ just race fmt --check examples
   `examples/*/expected/` are frozen: change them only when a decision asks for it.
 - Update every place a change reaches in the same change: code, tests, `tests/errors`, spec, grammar, docs, both
   languages of the resource files.
-- A diagnostic is an entry of `DiagnosticCatalog` (decision 0042): its code is never renumbered or reused, its
-  explanation is in `Resources/Explanations.resx` in every language, and `just update-expected` writes
-  `docs/diagnostics.md` from them.
+- A diagnostic is an entry of `DiagnosticCatalog` (decision 0042): its slug is never renamed or reused, its code comes
+  from the digits of its category and subcategory, its explanation is in `Resources/Explanations.resx` in every
+  language, and `just update-expected` writes `docs/diagnostics.md` and every output that shows codes.
 - Ideas outside the current phase go to `IDEAS.md`; `STATUS.md` gets three lines at each step.
 - Commits follow Conventional Commits, with the types and scopes of `eng/commit-message.py`; the commit-msg hook and
   CI check them. Branches are `<type>/<topic>`. Never skip the hooks (`--no-verify`).

@@ -1,11 +1,11 @@
-erreur[RACE0605005] : Race importe avec `use` : écrivez `use python math` pour un paquet Python. La bibliothèque standard est sous `std`, comme dans `use std:math`.
- --> 05-python-import.race:2:1
+erreur[python-import] : Race importe avec `use` : écrivez `use python math` pour un paquet Python. La bibliothèque standard est sous `std`, comme dans `use std:math`.
+ --> 05-python-import.race:2:1  4505
   |
 2 | import math
   | ^^^^^^
 
-erreur[RACE0605005] : Race importe avec `use` : écrivez `use python collections:Counter` pour prendre un nom d'un paquet Python. La bibliothèque standard est sous `std`, comme dans `use std.time:now`.
- --> 05-python-import.race:3:1
+erreur[python-import] : Race importe avec `use` : écrivez `use python collections:Counter` pour prendre un nom d'un paquet Python. La bibliothèque standard est sous `std`, comme dans `use std.time:now`.
+ --> 05-python-import.race:3:1  4505
   |
 3 | from collections import Counter
   | ^^^^

@@ -30,8 +30,11 @@ public sealed class DocExamplesTests
         var source = "private fn main\n    total: int = 0\n";
         var diagnostic = SyntaxTree.Parse(source).Diagnostics[0];
         var lines = DiagnosticFormatter.Format(diagnostic, source, "main.race", CultureInfo.GetCultureInfo("en")).Split('\n');
-        Assert.StartsWith("error[RACE0605001]: Race declares a name with `is`, not `=`: write `total: int is ...`.", lines[0]);
-        Assert.Equal(" --> main.race:2:16", lines[1]);
+        Assert.StartsWith(
+            "error[declare-with-is]: Race declares a name with `is`, not `=`: write `total: int is ...`.",
+            lines[0]
+        );
+        Assert.Equal(" --> main.race:2:16  " + DiagnosticCatalog.DeclareWithIs.Code, lines[1]);
     }
 
     [Fact]

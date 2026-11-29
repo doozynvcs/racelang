@@ -1,5 +1,5 @@
-erreur[RACE0605004] : Les fonctions se déclarent avec `fn` et leur visibilité : écrivez `private fn greet`.
- --> 07-python-def.race:2:1
+erreur[python-def] : Les fonctions se déclarent avec `fn` et leur visibilité : écrivez `private fn greet`.
+ --> 07-python-def.race:2:1  4504
   |
 2 | def greet(name):
   | ^^^

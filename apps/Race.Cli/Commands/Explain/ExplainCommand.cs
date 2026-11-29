@@ -7,14 +7,14 @@ using Spectre.Console;
 namespace Race.Cli.Commands.Explain;
 
 /// <summary>
-/// <c>race explain &lt;code&gt;</c>: what a diagnostic means, why it is a problem and how to fix it, with an example
-/// (decision 0042). It takes a code, <c>RACE0605001</c>, or its name, <c>declare-with-is</c>, in any case.
+/// <c>race explain &lt;diagnostic&gt;</c>: what a diagnostic means, why it is a problem and how to fix it, with an
+/// example (decision 0042). It takes a name, <c>declare-with-is</c>, or a code, <c>4501</c>, in any case.
 /// </summary>
 internal static class ExplainCommand
 {
     public static Command Create(Terminal terminal)
     {
-        var code = new Argument<string>("code")
+        var code = new Argument<string>("diagnostic")
         {
             Description = Ui.Text(UiText.ExplainCodeArgument),
             HelpName = Ui.Text(UiText.ExplainCodeName),
@@ -46,7 +46,7 @@ internal static class ExplainCommand
             DiagnosticStatus.Planned => Ui.Text(UiText.ExplainPlanned, ("severity", severity), ("phase", entry.Phase)),
             _ => Ui.Text(UiText.ExplainRemoved, ("severity", severity), ("version", entry.RemovedIn ?? "")),
         };
-        console.WriteParts((entry.Code, Theme.Strong), (" " + entry.Slug, Theme.Command));
+        console.WriteParts((entry.Slug, Theme.Command), (Theme.CodeSeparator + entry.Code, Theme.Muted));
         console.WriteParts((status, Theme.Muted));
         console.WriteLine();
         console.WriteParts((entry.Explain(), Theme.Plain));
