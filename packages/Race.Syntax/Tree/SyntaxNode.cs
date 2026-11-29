@@ -21,11 +21,13 @@ public abstract partial class SyntaxNode
 
     internal GreenNode Green { get; }
 
+    /// <summary>The node that holds this one; null for the root, a <see cref="CompilationUnitSyntax"/>.</summary>
     public SyntaxNode? Parent { get; }
 
     /// <summary>Where the node's full text starts, leading trivia included.</summary>
     public int Position { get; }
 
+    /// <summary>What the node is: each kind has its class, such as <see cref="SyntaxKind.Block"/> and <see cref="BlockSyntax"/>.</summary>
     public SyntaxKind Kind => Green.Kind;
 
     /// <summary>The node's text with the trivia around it.</summary>
@@ -44,6 +46,7 @@ public abstract partial class SyntaxNode
     /// <summary>The exact source of the node, trivia included.</summary>
     public string ToFullString() => Green.ToFullString();
 
+    /// <summary>The exact source of the node, as <see cref="ToFullString"/>.</summary>
     public override string ToString() => ToFullString();
 
     /// <summary>The child nodes in source order, the elements of a list taking the list's place.</summary>
@@ -59,6 +62,7 @@ public abstract partial class SyntaxNode
         }
     }
 
+    /// <summary>Every token of the node, in source order, layout tokens and tokens missing from the source included.</summary>
     public IEnumerable<SyntaxToken> DescendantTokens()
     {
         for (var slot = 0; slot < Green.SlotCount; slot++)

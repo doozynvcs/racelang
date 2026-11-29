@@ -64,6 +64,20 @@ public static class DiagnosticFormatter
     }
 
     /// <summary>The layout of <see cref="Layout"/> as plain text, one line break after each line.</summary>
+    /// <param name="diagnostic">A diagnostic of <paramref name="text"/>.</param>
+    /// <param name="text">The source the diagnostic was found in.</param>
+    /// <param name="path">The path to show, as the user typed it.</param>
+    /// <param name="culture">The language of the message; the current UI language when null.</param>
+    /// <returns>The lines of the diagnostic, as <c>tests/errors</c> freezes them.</returns>
+    /// <example>
+    /// <code>
+    /// var source = "private fn main\n    total: int = 0\n";
+    /// var diagnostic = SyntaxTree.Parse(source).Diagnostics[0];
+    /// Console.Write(DiagnosticFormatter.Format(diagnostic, source, "main.race", CultureInfo.GetCultureInfo("en")));
+    /// // error[declare-with-is]: Race declares a name with `is`, not `=`: write `total: int is ...`. ...
+    /// //  --> main.race:2:16
+    /// </code>
+    /// </example>
     public static string Format(Diagnostic diagnostic, string text, string path, CultureInfo? culture = null) =>
         string.Concat(Layout(diagnostic, text, path, culture).Select(line => line + "\n"));
 }

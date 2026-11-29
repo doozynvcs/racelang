@@ -50,7 +50,15 @@ public sealed partial class Formatter
         }
     }
 
-    /// <summary>The canonical text of a file, or null when it has errors: only a whole tree is formatted.</summary>
+    /// <summary>The canonical text of a file (spec 3.5): what <c>race fmt</c> writes.</summary>
+    /// <param name="tree">A parsed file.</param>
+    /// <returns>The canonical text, with one final line break; null when the tree has errors, never formatted.</returns>
+    /// <example>
+    /// <code>
+    /// var text = Formatter.Format(SyntaxTree.Parse("private fn  main\n  print( 1 )\n"));
+    /// // "private fn main\n    print(1)\n"
+    /// </code>
+    /// </example>
     public static string? Format(SyntaxTree tree)
     {
         if (!tree.Diagnostics.IsEmpty)
