@@ -118,6 +118,14 @@
     <value>The character {character} cannot start a name, a number, an operator or a text literal.</value>
     <comment>unexpected-character: character</comment>
   </data>
+  <data name="TextDirectionInComment" xml:space="preserve">
+    <value>This comment holds {character}, which changes the direction of the text around it: an editor can then show the code in another order than the one Race reads (Trojan Source). Remove it.</value>
+    <comment>text-direction: character, as U+202E</comment>
+  </data>
+  <data name="TextDirectionInText" xml:space="preserve">
+    <value>This text holds {character}, which changes the direction of the text around it: an editor can then show the code in another order than the one Race reads (Trojan Source). If the text needs it, write the escape `{escape}`.</value>
+    <comment>text-direction: character, as U+202E; escape, as \u{202E}</comment>
+  </data>
   <data name="TabIndentation" xml:space="preserve">
     <value>This line is indented with a tab: Race indents with spaces only, 4 per level.</value>
     <comment>tab-indentation</comment>

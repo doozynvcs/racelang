@@ -344,6 +344,31 @@ public sealed class LexerTests
     [Fact]
     public void Names_are_ascii() => Assert.Equal(["non-ascii-name"], Codes("café"));
 
+    // Decision 0041 (Trojan Source): once per comment or literal, at its first such character; text takes an escape.
+    [Theory]
+    [InlineData("x is 1 // ‮admin‬\n", 10)]
+    [InlineData("/// ⁦doc⁩\n", 4)]
+    [InlineData("x is \"user‮ ⁦admin\"\n", 10)]
+    [InlineData("x is \"\"\"\n    ‫line\n    \"\"\"\n", 13)]
+    [InlineData("x is '‭'\n", 6)]
+    public void Text_direction_characters_are_refused_in_comments_and_text(string source, int at)
+    {
+        var diagnostic = Assert.Single(Lex(source).Diagnostics);
+        Assert.Equal("text-direction", diagnostic.Code);
+        Assert.Equal(new TextSpan(at, 1), diagnostic.Span);
+    }
+
+    [Fact]
+    public void A_text_direction_character_is_named_and_its_escape_is_fine()
+    {
+        Assert.Contains("write the escape `\\u{202E}`", Lex("\"a‮b\"").Diagnostics.Single().GetMessage());
+        Assert.Empty(Lex("\"a\\u{202E}b\"").Diagnostics);
+        Assert.Equal(
+            "The character U+202E cannot start a name, a number, an operator or a text literal.",
+            Lex("‮").Diagnostics.Single().GetMessage()
+        );
+    }
+
     // Broken input must still end, and give back its source (checked by Lex).
     [Theory]
     [InlineData("\"")]

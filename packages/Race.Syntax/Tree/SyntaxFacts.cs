@@ -75,4 +75,10 @@ public static class SyntaxFacts
 
     /// <summary>The built-in type names, from <c>int</c> to <c>f64</c>, which are contiguous in SyntaxKind.</summary>
     public static bool IsPredefinedType(SyntaxKind kind) => kind is >= IntKeyword and <= F64Keyword;
+
+    /// <summary>
+    /// The embedding, override and isolate controls of Unicode (UAX #9): they reorder how the text around them shows,
+    /// so code can read in another order than the one the compiler reads (Trojan Source, CVE-2021-42574).
+    /// </summary>
+    internal static bool IsTextDirectionCharacter(char c) => c is >= '‪' and <= '‮' or >= '⁦' and <= '⁩';
 }

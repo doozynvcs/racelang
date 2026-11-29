@@ -40,3 +40,10 @@ error[missing-comma]: Expected `,` between these two elements.
 2 |     print("日本語" 1)
   |                ^
 
+=== a character that changes the direction of the text
+error[text-direction]: This comment holds U+202E, which changes the direction of the text around it: an editor can then show the code in another order than the one Race reads (Trojan Source). Remove it.
+ --> main.race:2:15
+  |
+2 |     x is 1 // �evil�
+  |               ^
+

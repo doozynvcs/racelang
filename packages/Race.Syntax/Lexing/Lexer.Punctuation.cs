@@ -1,3 +1,4 @@
+using System.Globalization;
 using static Race.Syntax.SyntaxKind;
 
 namespace Race.Syntax;
@@ -52,8 +53,12 @@ internal sealed partial class Lexer
         if (kind == BadToken)
         {
             var character = text.Substring(position, length);
+            // An invisible character is named rather than printed; printed, a format character such as U+202E would
+            // reorder the message itself.
             var shown =
-                char.IsControl(character[0]) || char.IsWhiteSpace(character[0])
+                char.IsControl(character[0])
+                || char.IsWhiteSpace(character[0])
+                || char.GetUnicodeCategory(character[0]) == UnicodeCategory.Format
                     ? $"U+{(int)character[0]:X4}"
                     : $"`{character}`";
             Report(

@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using System.Text;
 using Race.Syntax.Green;
 using static Race.Syntax.SyntaxKind;
@@ -94,6 +95,7 @@ internal sealed partial class Lexer
                     : CommentTrivia;
                 while (position < text.Length && !IsLineBreak())
                     position++;
+                CheckTextDirection(start, MessageId.TextDirectionInComment);
             }
             else if (IsLineBreak() && !InSingleLineHole)
             {
@@ -169,6 +171,20 @@ internal sealed partial class Lexer
     bool At(string expected) => text.AsSpan(position).StartsWith(expected, StringComparison.Ordinal);
 
     bool IsLineBreak() => Peek() == '\n' || Peek() == '\r' && Peek(1) == '\n';
+
+    // Spec 2.1 and 2.4 (decision 0041): a comment or a literal cannot hold a character that changes the direction of
+    // the text; text holds it as an escape. Reported once per comment or literal, at its first such character.
+    void CheckTextDirection(int start, MessageId message)
+    {
+        for (var i = start; i < position; i++)
+        {
+            if (!SyntaxFacts.IsTextDirectionCharacter(text[i]))
+                continue;
+            var code = ((int)text[i]).ToString("X4", CultureInfo.InvariantCulture);
+            Report("text-direction", i, 1, message, ("character", $"U+{code}"), ("escape", $"\\u{{{code}}}"));
+            return;
+        }
+    }
 
     void Report(string code, int start, int length, MessageId message, params ReadOnlySpan<MessageArgument> arguments) =>
         diagnostics.Add(new Diagnostic(code, message, [.. arguments], new TextSpan(start, length)));

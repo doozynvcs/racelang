@@ -82,6 +82,12 @@ public enum MessageId
     /// <summary><c>unexpected-character</c></summary>
     UnexpectedCharacter,
 
+    /// <summary><c>text-direction</c></summary>
+    TextDirectionInComment,
+
+    /// <summary><c>text-direction</c></summary>
+    TextDirectionInText,
+
     /// <summary><c>tab-indentation</c></summary>
     TabIndentation,
 
