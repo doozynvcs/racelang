@@ -1,0 +1,25 @@
+$ race --help
+exit 0
+--- stdout
+race <version> — Le compilateur Race : formate, vérifie et compile les programmes .race.
+
+Utilisation :
+  race <commande> [options]
+
+Commandes :
+  fmt   Formate les fichiers .race dans leur forme canonique (spec 3.5).
+
+Options :
+  -h, --help       Affiche cette aide : l'utilisation, les commandes et les options.
+  --version        Affiche la version de race, avec la configuration et le commit de sa compilation.
+  --lang <en|fr>   La langue des messages : en (anglais) ou fr (français). Par défaut : la langue du système.
+
+Codes de sortie :
+  0     succès
+  1     un fichier a des erreurs, ou une vérification a échoué
+  2     la ligne de commande est incorrecte
+  101   un bug de race : signalez-le sur https://github.com/doozynvcs/racelang/issues
+
+Lancez race <commande> --help pour voir les options d'une commande.
+--- stderr
+
