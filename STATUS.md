@@ -2,6 +2,16 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-11-29 (P1 hardening: diagnostic codes and exit codes)
+
+- Works: every diagnostic of the compiler and of `race` has a stable code, `error[RACE0605001]: message`, from one
+  catalog (decision 0042): 63 reported today and 18 that the specification names for P2, each explained in English
+  and French with a wrong and a right example. `race explain` shows an entry; `docs/diagnostics.md` is generated from
+  the catalog, and tests check that every example gives its code and that a test reaches every reported code. The exit
+  codes stay 0, 1, 2 and 101, now documented with the commands in `docs/cli.md`. `just test` passes (630 tests).
+- Blocks: nothing.
+- Next: the `is` and `if ... else` syntax (T5), with the table of every `=` to validate first.
+
 ## 2026-11-29 (P1 hardening: targeted refactor)
 
 - Works: a mistake gives one error across lexing, layout and parsing, and any exception in `race` is reported as a
