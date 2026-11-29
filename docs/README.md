@@ -5,6 +5,8 @@
 | [spec/race-v0.md](spec/race-v0.md) | The language specification, v0: syntax, types, semantics, standard library, lowering to Rust |
 | [spec/grammar.ebnf](spec/grammar.ebnf) | The formal grammar |
 | [spec/racedoc.md](spec/racedoc.md) | RaceDoc: documentation comments, tags, runnable examples, checks |
+| [cli.md](cli.md) | The `race` command: commands, options, messages and exit codes |
+| [diagnostics.md](diagnostics.md) | Every diagnostic with its code, its explanation and an example, generated from the catalog |
 | [architecture.md](architecture.md) | How the compiler is built: the pipeline, the projects and their folders, conventions, tests |
 | [decisions/](decisions/) | The decision log: why each choice was made and what was rejected |
 | [roadmap.md](roadmap.md) | Vision, technical approach, phases P0 to P12, milestones, rules, risks |

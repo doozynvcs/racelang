@@ -60,7 +60,7 @@ When Race simplifies something for you, such as a copy, a shared pointer or a co
 Every error explains what went wrong and how to fix it, in Race terms, on your line of code and in your language (English or French), including the habits you bring from other languages:
 
 ```text
-error[declare-with-is]: Race declares a name with `is`, not `=`: write `total: float is ...`. `=` gives a new value to a name declared with `mut`.
+error[RACE0605001]: Race declares a name with `is`, not `=`: write `total: float is ...`. `=` gives a new value to a name declared with `mut`.
  --> main.race:3:18
   |
 3 |     total: float = 0.0
@@ -98,6 +98,7 @@ Releases are published on the [Releases page](https://github.com/doozynvcs/racel
 ```sh
 race fmt --check src          # check that every .race file is in its canonical layout
 race fmt src                  # format them
+race explain RACE0605001      # what an error means and how to fix it
 race --lang fr --help         # English or French; the default is the language of the system
 ```
 
@@ -230,6 +231,8 @@ just --list                         # every command; `just ci` runs what CI runs
 | [docs/spec/race-v0.md](docs/spec/race-v0.md) | Language specification v0 |
 | [docs/spec/racedoc.md](docs/spec/racedoc.md) | RaceDoc, the documentation comment format |
 | [docs/spec/grammar.ebnf](docs/spec/grammar.ebnf) | Formal grammar |
+| [docs/cli.md](docs/cli.md) | The `race` command: commands, options, exit codes |
+| [docs/diagnostics.md](docs/diagnostics.md) | Every error and warning, with its code and explanation |
 | [docs/architecture.md](docs/architecture.md) | How the compiler is built, and where each phase adds to it |
 | [docs/releasing.md](docs/releasing.md) | Versions, releases, and what a release contains |
 | [docs/decisions/](docs/decisions/) | Decision log |

@@ -27,9 +27,9 @@ Three properties hold at every step:
   `tree.Root.ToFullString()` gives back the file. The formatter, automatic fixes and incremental reparsing rely on it.
 - **Whole trees.** An error never stops the parser: a missing token is created empty, a token that fits nowhere is
   kept as trivia of the next one, and the rest of the file is read. Each mistake gives one error.
-- **Errors in Race terms.** Each diagnostic has a stable code (`declare-with-is`), says what is wrong and how to fix
-  it, and recognizes the habits of Python, C#, Rust and JavaScript (decision 0032). `tests/errors` freezes the exact
-  output.
+- **Errors in Race terms.** Each diagnostic has a stable code (`RACE0605001`, `declare-with-is`, decision 0042), says
+  what is wrong and how to fix it, and recognizes the habits of Python, C#, Rust and JavaScript (decision 0032).
+  `tests/errors` freezes the exact output.
 
 ## Projects
 
@@ -45,7 +45,7 @@ Three properties hold at every step:
 | Folder | Content |
 |--------|---------|
 | `Text/` | `TextSpan` |
-| `Diagnostics/` | `Diagnostic` (a code, a message key and its arguments, a span), the message catalog (`MessageId`, `Messages`) and `DiagnosticFormatter`, the one layout of an error, as styled pieces |
+| `Diagnostics/` | `DiagnosticCatalog`, every diagnostic with its code, slug, severity, phase and status (decision 0042), each one explained in `Resources/Explanations.resx`; `Diagnostic` (an entry of the catalog, a message key and its arguments, a span); the messages (`MessageId`, `Messages`); and `DiagnosticFormatter`, the one layout of an error, as styled pieces |
 | `Localization/` | `Languages`: the languages Race speaks, how a template is filled, when a count takes the singular |
 | `Resources/` | `Messages.resx`, the English text of every message, and `Messages.fr.resx`, its French translation |
 | `Lexing/` | `Lexer` (partial by topic: numbers, text, punctuation) and `Layout` |
@@ -68,8 +68,8 @@ debug builds assert that every child has the kind the schema gives it.
 | Path | Content |
 |------|---------|
 | `RaceApp.cs` | The command tree (System.CommandLine), usage errors and internal errors |
-| `ExitCode.cs` | The codes shared by every command: 0 success, 1 a problem found, 2 a wrong command line, 101 a bug |
-| `Commands/<Name>/` | One folder per command: its command line, the code that runs it, and its report |
+| `ExitCode.cs` | The codes shared by every command: 0 success, 1 a problem found, 2 a wrong command line, 101 a bug ([cli.md](cli.md)) |
+| `Commands/<Name>/` | One folder per command, `Fmt/` and `Explain/`: its command line, the code that runs it, and its report |
 | `Files/` | Finding the `.race` files that paths name, and showing a path |
 | `Output/` | The terminal (Spectre.Console), the theme, and the views shared by commands: diagnostics, help, version |
 | `Localization/` | `UiText`, the keys of the texts of the command line, and `Ui`, which writes them in the current language |
