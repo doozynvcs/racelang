@@ -12,7 +12,7 @@ updates:
     schedule:
       interval: weekly
     ignore:
-      # The source generator builds against the Roslyn of the .NET SDK, never a newer one (packages/Directory.Packages.props).
+      # The source generator builds against the Roslyn of the .NET SDK, never a newer one (Directory.Packages.props).
       - dependency-name: Microsoft.CodeAnalysis.CSharp
 
   - package-ecosystem: dotnet-sdk
