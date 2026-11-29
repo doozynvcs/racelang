@@ -1,0 +1,5 @@
+erreur[unexpected-indentation] : Cette ligne est indentée, mais la ligne du dessus n'ouvre pas de bloc : supprimez l'indentation.
+ --> 22-unexpected-indentation.race:4:9
+  |
+4 |         print(n)
+  |         ^^^^^

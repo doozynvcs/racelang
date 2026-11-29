@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- The race command is published with Native AOT (roadmap): keep the compiler free of reflection. -->
+    <Description>The syntax of the Race language: lexer, parser, lossless syntax trees, formatter and RaceDoc reader.</Description>
+    <!-- The race command is published with Native AOT (P4): the analyzers catch code that would break it. -->
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
 
@@ -9,7 +10,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The typed syntax tree is generated from Syntax.xml at build time (decision 0030). -->
+    <!-- The typed syntax tree is generated from Syntax.xml at build time (decision 0031). -->
     <AdditionalFiles Include="Syntax.xml" />
     <ProjectReference
       Include="..\Race.Syntax.Generator\Race.Syntax.Generator.csproj"

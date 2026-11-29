@@ -4,10 +4,10 @@ using System.Reflection;
 
 namespace Race.Cli.Output;
 
-/// <summary><c>race --version</c>: the version, and the commit it was built from when the build knows it.</summary>
+/// <summary><c>race --version</c>: the version, then the configuration and the commit of the build.</summary>
 public sealed class VersionView(Terminal terminal) : SynchronousCommandLineAction
 {
-    /// <summary><c>0.1.0-dev</c>, or <c>0.1.0-dev (1a2b3c4)</c> when the build records its commit.</summary>
+    /// <summary><c>2026.11.0-alpha.2 (release, 1a2b3c4)</c>; a build outside git has no commit.</summary>
     public static string Version { get; } =
         Describe(
             typeof(VersionView).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
@@ -20,9 +20,15 @@ public sealed class VersionView(Terminal terminal) : SynchronousCommandLineActio
         return ExitCode.Success;
     }
 
-    // The SDK writes the commit after a `+`: `0.1.0-dev+1a2b3c4d...`.
-    static string Describe(string informational) =>
-        informational.Split('+', 2) is [var version, var commit]
-            ? $"{version} ({commit[..Math.Min(7, commit.Length)]})"
-            : informational;
+    // Directory.Build.targets writes the configuration after a `+`, then the SDK adds the commit after a dot:
+    // `2026.11.0-dev+debug.1a2b3c4d...`.
+    static string Describe(string informational)
+    {
+        if (informational.Split('+', 2) is not [var version, var metadata])
+            return informational;
+        var details = metadata.Split('.', 2) is [var configuration, var commit]
+            ? $"{configuration}, {commit[..Math.Min(7, commit.Length)]}"
+            : metadata;
+        return $"{version} ({details})";
+    }
 }

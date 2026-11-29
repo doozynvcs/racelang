@@ -1,18 +1,27 @@
+using System.Globalization;
 using Race.Syntax;
 using Spectre.Console;
 
 namespace Race.Cli.Output;
 
 /// <summary>
-/// Shows a diagnostic in color. Its layout comes from <see cref="DiagnosticFormatter"/>, the one that tests/errors
-/// freezes, so the command line prints exactly the frozen text, colors aside.
+/// Shows a diagnostic in color, in the current UI language. Its layout comes from <see cref="DiagnosticFormatter"/>,
+/// the one that tests/errors freezes, so the command line prints exactly the frozen text, colors aside.
 /// </summary>
 public static class DiagnosticView
 {
     public static void Write(IAnsiConsole console, Diagnostic diagnostic, string text, string path)
     {
-        foreach (var line in DiagnosticFormatter.Layout(diagnostic, text, path))
-            console.WriteParts([.. line.Pieces.Select(piece => (piece.Text, StyleOf(piece.Style)))]);
+        var lines = DiagnosticFormatter.Layout(diagnostic, text, path, CultureInfo.CurrentUICulture);
+        for (var i = 0; i < lines.Length; i++)
+        {
+            (string, Style)[] pieces = [.. lines[i].Pieces.Select(piece => (piece.Text, StyleOf(piece.Style)))];
+            // The message reads the way the language does; the location and the source are code.
+            if (i == 0)
+                console.WriteParts(pieces);
+            else
+                console.WriteCode(pieces);
+        }
         console.WriteLine();
     }
 

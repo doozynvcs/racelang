@@ -65,14 +65,14 @@ internal sealed partial class Parser
     GreenToken? Accept(SyntaxKind kind) => CurrentKind == kind ? Eat() : null;
 
     GreenToken Expect(SyntaxKind kind) =>
-        Expect(kind, "expected-token", $"Expected {Describe(kind)}, found {Describe(Current)}.");
+        Expect(kind, "expected-token", MessageId.ExpectedToken, Describe("expected", kind), Describe("found", Current));
 
     // A token the grammar requires here: when it is missing, it is created empty and reported where it belongs.
-    GreenToken Expect(SyntaxKind kind, string code, string message)
+    GreenToken Expect(SyntaxKind kind, string code, MessageId message, params ReadOnlySpan<MessageArgument> arguments)
     {
         if (CurrentKind == kind)
             return Eat();
-        Report(code, new TextSpan(PreviousEnd(), 0), message);
+        Report(code, new TextSpan(PreviousEnd(), 0), message, arguments);
         return Missing(kind);
     }
 
@@ -133,11 +133,7 @@ internal sealed partial class Parser
     {
         if (CurrentKind is not (AsyncKeyword or AwaitKeyword or PartialKeyword or SpawnKeyword or UnsafeKeyword))
             return Expect(IdentifierToken);
-        Report(
-            "reserved-word",
-            CurrentSpan,
-            $"`{Current.Text}` is reserved for a later version of Race and cannot be a name: choose another one."
-        );
+        Report("reserved-word", CurrentSpan, MessageId.ReservedWord, ("word", Current.Text));
         var token = Eat();
         return new GreenToken(IdentifierToken, token.Text, token.LeadingTrivia, token.TrailingTrivia);
     }
@@ -147,7 +143,7 @@ internal sealed partial class Parser
     {
         if (CurrentKind is not (NewLineToken or EndOfFileToken))
         {
-            Report("unexpected-token", CurrentSpan, $"Unexpected {Describe(Current)}: the line should end here.");
+            Report("unexpected-token", CurrentSpan, MessageId.LineShouldEnd, Describe("found", Current));
             while (CurrentKind is not (NewLineToken or EndOfFileToken))
                 Skip();
         }
@@ -198,27 +194,28 @@ internal sealed partial class Parser
     }
 
     // One error per place: the first one explains the others.
-    void Report(string code, TextSpan span, string message)
+    void Report(string code, TextSpan span, MessageId message, params ReadOnlySpan<MessageArgument> arguments)
     {
         if (diagnostics is [.., var last] && last.Span.Start == span.Start)
             return;
-        diagnostics.Add(new Diagnostic(code, message, span));
+        diagnostics.Add(new Diagnostic(code, message, [.. arguments], span));
     }
 
-    static string Describe(GreenToken token) =>
-        token.Text.Length > 0 && token.Kind != StringStartToken ? $"`{token.Text}`" : Describe(token.Kind);
+    // A token as a message shows it: its text in backticks, or a phrase for a token without text of its own.
+    static MessageArgument Describe(string name, GreenToken token) =>
+        token.Text.Length > 0 && token.Kind != StringStartToken ? (name, $"`{token.Text}`") : Describe(name, token.Kind);
 
-    static string Describe(SyntaxKind kind) =>
+    static MessageArgument Describe(string name, SyntaxKind kind) =>
         kind switch
         {
-            NewLineToken => "the end of the line",
-            IndentToken => "an indented block",
-            DedentToken => "the end of the block",
-            EndOfFileToken => "the end of the file",
-            IdentifierToken => "a name",
-            StringStartToken => "text",
-            StringEndToken => "the end of the text",
-            IntLiteralToken or FloatLiteralToken => "a number",
-            _ => $"`{SyntaxFacts.GetText(kind)}`",
+            NewLineToken => MessageArgument.Of(name, MessageId.PhraseEndOfLine),
+            IndentToken => MessageArgument.Of(name, MessageId.PhraseIndentedBlock),
+            DedentToken => MessageArgument.Of(name, MessageId.PhraseEndOfBlock),
+            EndOfFileToken => MessageArgument.Of(name, MessageId.PhraseEndOfFile),
+            IdentifierToken => MessageArgument.Of(name, MessageId.PhraseName),
+            StringStartToken => MessageArgument.Of(name, MessageId.PhraseText),
+            StringEndToken => MessageArgument.Of(name, MessageId.PhraseEndOfText),
+            IntLiteralToken or FloatLiteralToken => MessageArgument.Of(name, MessageId.PhraseNumber),
+            _ => (name, $"`{SyntaxFacts.GetText(kind)}`"),
         };
 }

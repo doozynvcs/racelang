@@ -2,6 +2,19 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-11-29 (P1, releases and languages)
+
+- Works: Race speaks English and French (decision 0038): every message of the compiler and every text of the command
+  line is a resource with its translation, chosen by the system or `race --lang en|fr`, with the singular, number
+  formats and alignment of each language; `tests/errors` freezes both outputs. Releases are CalVer and start from one
+  button (decision 0037): the version comes from the tags, CI runs, `race` is built with Native AOT for five
+  platforms and published with its changes and checksums. Identity, copyright (Permasoft Co. LLC), license and
+  versions are set once in `Directory.Build.props`. CI passes again under GitHub Actions. `just test` passes (412
+  tests).
+- Blocks: the release workflow has not run yet, so its five native builds are first checked by its first run; rustfmt
+  is still missing locally.
+- Next: record the P1 demo (roadmap rule 1), run a first `alpha` release, then P2, semantic analysis.
+
 ## 2026-11-29 (end of P1)
 
 - Works: P1 is closed. Variables are written `x is y` and `mut x is y` (decision 0034): `def` is gone, the 33

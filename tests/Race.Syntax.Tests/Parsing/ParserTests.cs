@@ -147,7 +147,7 @@ public sealed class ParserTests
     {
         var diagnostic = Assert.Single(Parse($"private fn f\n    {source.Replace("\n", "\n    ")}\n").Diagnostics);
         Assert.Equal(code, diagnostic.Code);
-        Assert.Contains(fix, diagnostic.Message);
+        Assert.Contains(fix, diagnostic.GetMessage());
     }
 
     [Fact]

@@ -2,6 +2,9 @@
 bin/
 obj/
 
+# Binaries published by `just publish`
+artifacts/
+
 # Cargo build output of the golden examples workspace
 examples/target/
 

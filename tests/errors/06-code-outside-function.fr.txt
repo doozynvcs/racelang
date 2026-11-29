@@ -1,0 +1,5 @@
+erreur[code-outside-function] : Les instructions vont dans une fonction : déplacez cette ligne dans `private fn main`, qui s'exécute au démarrage du programme.
+ --> 06-code-outside-function.race:2:1
+  |
+2 | print("Starting")
+  | ^^^^^

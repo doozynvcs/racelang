@@ -1,9 +1,13 @@
-using Race.Cli;
+using System.Globalization;
 using Race.Cli.Output;
+using Race.Tests;
 
 namespace Race.Cli.Tests;
 
-/// <summary>Runs the race command in the test process, in a temporary folder, with plain output as in a pipe.</summary>
+/// <summary>
+/// Runs the race command in the test process, in a temporary folder, with plain output as in a pipe, and in English
+/// unless a test gives the system another language.
+/// </summary>
 public abstract class RaceRunner : IDisposable
 {
     protected readonly string Folder = Directory.CreateTempSubdirectory("race-cli-").FullName;
@@ -14,12 +18,24 @@ public abstract class RaceRunner : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    protected static (int Code, string Output, string Error) Race(params string[] args)
+    protected static (int Code, string Output, string Error) Race(params string[] args) => RaceOn(TestCulture.English, args);
+
+    /// <summary>race on a system whose language is <paramref name="system"/>.</summary>
+    protected static (int Code, string Output, string Error) RaceOn(CultureInfo system, params string[] args)
     {
         var (output, error) = (new StringWriter(), new StringWriter());
-        var code = RaceApp.Run(args, Terminal.ForWriters(output, error));
-        // The console ends its lines the way of the system: compare them as LF.
-        return (code, output.ToString().ReplaceLineEndings("\n"), error.ToString().ReplaceLineEndings("\n"));
+        var (ui, format) = (CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture);
+        (CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture) = (system, system);
+        try
+        {
+            var code = RaceApp.Run(args, Terminal.ForWriters(output, error));
+            // The console ends its lines the way of the system: compare them as LF.
+            return (code, output.ToString().ReplaceLineEndings("\n"), error.ToString().ReplaceLineEndings("\n"));
+        }
+        finally
+        {
+            (CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture) = (ui, format);
+        }
     }
 
     protected string Write(string name, string text)

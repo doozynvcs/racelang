@@ -1,6 +1,7 @@
 # 0032. Every error and every documentation reaches the user in Race terms
 
-Date: 2026-11-29. Status: accepted (P1).
+Date: 2026-11-29. Status: accepted (P1); amended by [0038](0038-languages.md): every message exists in English and
+in French.
 
 **Context.** A Race program runs as Rust and calls Python. Errors can come from Race's analysis, from rustc (often
 about code Race generated: derives, iterators, PyO3 glue) and from Python at run time. Documentation comes from

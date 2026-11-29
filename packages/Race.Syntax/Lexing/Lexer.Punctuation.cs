@@ -62,11 +62,12 @@ internal sealed partial class Lexer
                 length,
                 character switch
                 {
-                    ";" => "Race has no `;`: a statement ends at the end of its line.",
-                    "\\" => "Race has no `\\` to continue a line: wrap the expression in parentheses instead.",
-                    "#" => "Comments start with `//` in Race, not `#`.",
-                    _ => $"The character {shown} cannot start a name, a number, an operator or a text literal.",
-                }
+                    ";" => MessageId.NoSemicolon,
+                    "\\" => MessageId.NoLineContinuation,
+                    "#" => MessageId.HashComment,
+                    _ => MessageId.UnexpectedCharacter,
+                },
+                ("character", shown)
             );
         }
         position += length;

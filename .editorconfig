@@ -12,7 +12,7 @@ insert_final_newline = true
 max_line_length = 128
 trim_trailing_whitespace = true
 
-[{*.{csproj,json,props,slnx},Justfile}]
+[{*.{csproj,json,props,targets,slnx},Justfile}]
 indent_size = 2
 
 # One public namespace for the syntax package and its tests, as in Roslyn: folders group the code, not the API

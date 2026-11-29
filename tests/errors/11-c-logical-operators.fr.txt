@@ -1,0 +1,17 @@
+erreur[use-and] : Race écrit `and`, pas `&&`.
+ --> 11-c-logical-operators.race:5:10
+  |
+5 |     if a && !b
+  |          ^^
+
+erreur[use-not] : Race écrit `not x`, pas `!x`.
+ --> 11-c-logical-operators.race:5:13
+  |
+5 |     if a && !b
+  |             ^
+
+erreur[use-or] : Race écrit `or`, pas `||`.
+ --> 11-c-logical-operators.race:7:10
+  |
+7 |     if a || b
+  |          ^^

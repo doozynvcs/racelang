@@ -1,4 +1,4 @@
-//! The v0.1 demo: a slow Python script (original.py) rewritten almost word for word, keeping
+//! The alpha demo: a slow Python script (original.py) rewritten almost word for word, keeping
 //! pandas. pandas still reads the CSV; the double loop now runs as native code.
 
 use python pandas as pd

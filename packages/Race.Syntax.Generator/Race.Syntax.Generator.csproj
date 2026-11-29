@@ -2,6 +2,9 @@
   <PropertyGroup>
     <!-- Source generators run inside the C# compiler, which loads netstandard2.0 assemblies. -->
     <TargetFramework>netstandard2.0</TargetFramework>
+    <Description>Source generator of the Race syntax tree classes, from Syntax.xml.</Description>
+    <!-- A build tool of Race.Syntax, not a package of its own. -->
+    <IsPackable>false</IsPackable>
     <LangVersion>latest</LangVersion>
     <IsRoslynComponent>true</IsRoslynComponent>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>

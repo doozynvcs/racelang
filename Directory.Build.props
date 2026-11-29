@@ -1,13 +1,67 @@
 <Project>
-  <PropertyGroup>
+  <PropertyGroup Label="Build">
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <!-- Race speaks English: no translated messages from dependencies, whatever the system language. -->
-    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-    <!-- Builds before the first release are previews of 0.1.0; the version option of race shows it with the commit. -->
-    <VersionPrefix>0.1.0</VersionPrefix>
-    <VersionSuffix>dev</VersionSuffix>
+    <!-- Race speaks English and French (decision 0038): the satellite assemblies of both, ours and those of dependencies. -->
+    <SatelliteResourceLanguages>en;fr</SatelliteResourceLanguages>
   </PropertyGroup>
+
+  <PropertyGroup Label="Product identity">
+    <Product>Race</Product>
+    <Company>Permasoft Co. LLC</Company>
+    <Authors>$(Company)</Authors>
+    <Copyright>Copyright © $([System.DateTime]::UtcNow.Year) $(Company)</Copyright>
+    <Trademark>$(Product)™ is a trademark of $(Company)</Trademark>
+    <NeutralLanguage>en-US</NeutralLanguage>
+  </PropertyGroup>
+
+  <!--
+    CalVer (decision 0037): YEAR.MONTH.PATCH, then -STAGE.NUMBER before a stable release: 2026.11.0-alpha.2.
+    The release workflow computes the next version from the tags (eng/next-version.py) and sets the five properties
+    below; a local build is a dev build of the current month, such as 2026.11.0-dev.
+  -->
+  <PropertyGroup Label="Versioning">
+    <VersionYear Condition="'$(VersionYear)' == ''">$([System.DateTime]::UtcNow.Year)</VersionYear>
+    <VersionMonth Condition="'$(VersionMonth)' == ''">$([System.DateTime]::UtcNow.Month)</VersionMonth>
+    <VersionPatch Condition="'$(VersionPatch)' == ''">0</VersionPatch>
+    <VersionPrefix>$(VersionYear).$(VersionMonth).$(VersionPatch)</VersionPrefix>
+
+    <!-- dev, alpha, beta, rc or stable. The number counts the releases of a stage: alpha.1, alpha.2... -->
+    <VersionStage Condition="'$(VersionStage)' == ''">dev</VersionStage>
+    <VersionStageNumber Condition="'$(VersionStageNumber)' == ''">0</VersionStageNumber>
+    <VersionSuffix Condition="'$(VersionSuffix)' == '' And '$(VersionStage)' != 'stable' And '$(VersionStageNumber)' != '0'"
+      >$(VersionStage).$(VersionStageNumber)</VersionSuffix>
+    <VersionSuffix Condition="'$(VersionSuffix)' == '' And '$(VersionStage)' != 'stable'">$(VersionStage)</VersionSuffix>
+    <Version>$(VersionPrefix)</Version>
+    <Version Condition="'$(VersionSuffix)' != ''">$(VersionPrefix)-$(VersionSuffix)</Version>
+
+    <!-- InformationalVersion adds the configuration (Directory.Build.targets), then the SDK adds the commit. -->
+    <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
+
+    <!-- The run number of the release workflow; 0 for a local build. -->
+    <BuildNumber Condition="'$(BuildNumber)' == ''">0</BuildNumber>
+    <AssemblyVersion>$(VersionPrefix).$(BuildNumber)</AssemblyVersion>
+    <FileVersion>$(AssemblyVersion)</FileVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Package metadata">
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/doozynvcs/racelang</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/doozynvcs/racelang.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>race;programming-language;compiler;rust;python</PackageTags>
+  </PropertyGroup>
+
+  <!-- On CI, paths in symbols and source links are normalized, so that two builds of a commit give the same binaries. -->
+  <PropertyGroup Label="Reproducible builds" Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <ItemGroup Label="Package files">
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
 </Project>

@@ -102,12 +102,7 @@ internal sealed partial class Parser
             && !inInterface
             && !modifiers.Any(modifier => modifier.Kind is PublicKeyword or InternalKeyword or PrivateKeyword)
         )
-            Report(
-                "missing-visibility",
-                declarationStart,
-                $"Every declaration starts with its visibility, which has no default: write `private {Head(modifiers)}` "
-                    + "to keep it to itself, or `internal` or `public` to share it."
-            );
+            Report("missing-visibility", declarationStart, MessageId.MissingVisibility, ("head", Head(modifiers)));
 
         switch (CurrentKind)
         {
@@ -143,8 +138,10 @@ internal sealed partial class Parser
                     Report(
                         "inheritance",
                         CurrentSpan,
-                        $"Race has no inheritance: types share behavior through interfaces, as in `{keyword.Text} "
-                            + $"{name.Text} implements {(Peek(1) == IdentifierToken ? TokenAt(index + 1).Text : "Shape")}`."
+                        MessageId.Inheritance,
+                        ("keyword", keyword.Text),
+                        ("name", name.Text),
+                        ("interface", Peek(1) == IdentifierToken ? TokenAt(index + 1).Text : "Shape")
                     );
                     SkipParenthesized();
                 }
@@ -184,15 +181,10 @@ internal sealed partial class Parser
         if (Current is { Kind: IdentifierToken, Text: "import" or "from" })
         {
             var module = TokenAt(index + 1).Text;
-            Report(
-                "python-import",
-                CurrentSpan,
-                Current.Text == "from" && TokenAt(index + 3) is { Kind: IdentifierToken } name
-                    ? $"Race imports with `use`: write `use python {module}:{name.Text}` to take a name from a Python "
-                        + "package. The standard library is under `std`, as in `use std.time:now`."
-                    : $"Race imports with `use`: write `use python {module}` for a Python package. The standard "
-                        + "library is under `std`, as in `use std:math`."
-            );
+            if (Current.Text == "from" && TokenAt(index + 3) is { Kind: IdentifierToken } name)
+                Report("python-import", CurrentSpan, MessageId.PythonFromImport, ("module", module), ("name", name.Text));
+            else
+                Report("python-import", CurrentSpan, MessageId.PythonImport, ("module", module));
         }
         else if (Current is { Kind: IdentifierToken, Text: "def" } && Peek(1) == IdentifierToken && Peek(2) == OpenParenToken)
             ReportPythonDef();
@@ -213,30 +205,15 @@ internal sealed partial class Parser
         )
         {
             if (!strayCodeReported)
-                Report(
-                    "code-outside-function",
-                    CurrentSpan,
-                    "Statements belong inside a function: move this line into `private fn main`, which runs when the "
-                        + "program starts."
-                );
+                Report("code-outside-function", CurrentSpan, MessageId.CodeOutsideFunction);
             strayCodeReported = true;
         }
         else
-            Report(
-                "expected-declaration",
-                CurrentSpan,
-                $"Expected a declaration, found {Describe(Current)}. A file holds `use` lines, then declarations such "
-                    + "as `private fn main`, `private const LIMIT = 10` or `private struct Point`."
-            );
+            Report("expected-declaration", CurrentSpan, MessageId.ExpectedDeclaration, Describe("found", Current));
     }
 
     // A Python habit: `def greet(name):`, at the top of a file or inside a function.
-    void ReportPythonDef() =>
-        Report(
-            "python-def",
-            CurrentSpan,
-            $"Functions are declared with `fn` and their visibility: write `private fn {TokenAt(index + 1).Text}`."
-        );
+    void ReportPythonDef() => Report("python-def", CurrentSpan, MessageId.PythonDef, ("name", TokenAt(index + 1).Text));
 
     // The start of a declaration, to show it with its visibility: `fn main`, `static lazy table`, `debug:`.
     string Head(List<GreenElement> modifiers)

@@ -45,7 +45,9 @@ Three properties hold at every step:
 | Folder | Content |
 |--------|---------|
 | `Text/` | `TextSpan` |
-| `Diagnostics/` | `Diagnostic` (code, message, span) and `DiagnosticFormatter`, the one layout of an error, as styled pieces |
+| `Diagnostics/` | `Diagnostic` (a code, a message key and its arguments, a span), the message catalog (`MessageId`, `Messages`) and `DiagnosticFormatter`, the one layout of an error, as styled pieces |
+| `Localization/` | `Languages`: the languages Race speaks, how a template is filled, when a count takes the singular |
+| `Resources/` | `Messages.resx`, the English text of every message, and `Messages.fr.resx`, its French translation |
 | `Lexing/` | `Lexer` (partial by topic: numbers, text, punctuation) and `Layout` |
 | `Parsing/` | `Parser`, partial by area of the grammar: declarations, types, statements, expressions, patterns, lists |
 | `Tree/` | `SyntaxKind`, `SyntaxFacts`, the red tree (`SyntaxNode`, `SyntaxToken`, lists) and `Green/`, the green tree |
@@ -69,30 +71,60 @@ green factory that the parser calls; debug builds assert that every child has th
 | `Commands/<Name>/` | One folder per command: its command line, the code that runs it, and its report |
 | `Files/` | Finding the `.race` files that paths name, and showing a path |
 | `Output/` | The terminal (Spectre.Console), the theme, and the views shared by commands: diagnostics, help, version |
+| `Localization/` | `UiText`, the keys of the texts of the command line, and `Ui`, which writes them in the current language |
+| `Resources/` | `Strings.resx` in English and `Strings.fr.resx` in French |
 
 Output goes through `Terminal`: colored and wrapped in a terminal, plain and never wrapped in a pipe, a file or a test.
 A diagnostic is printed from `DiagnosticFormatter.Layout`, so the command line shows exactly what `tests/errors`
 freezes.
+
+## Languages
+
+Race speaks English and French (decision 0038). The language is the system's, or the one `race --lang en|fr` asks
+for: `RaceApp.Run` sets it before anything is parsed or written, so System.CommandLine writes its own errors in it
+too, and gives the previous one back at the end.
+
+- Every text is a key of a resource file: `MessageId` in `Race.Syntax` for the messages of the compiler, `UiText` in
+  `Race.Cli` for the command line. The English text is in the `.resx` file, each translation in a `.<language>.resx`
+  file beside it, compiled into a satellite assembly (`fr/Race.Syntax.resources.dll`) that ships beside the binary.
+- A template has named holes, `{head}`, filled by `Languages.Fill`; any other brace is text, so templates quote code
+  such as `{x}` freely. Each language orders its words around the holes; `Theme.WriteTemplate` styles what fills them.
+- A diagnostic stores its message key and arguments, not its text: `GetMessage(culture)` writes it in any language,
+  translating phrases such as "the end of the line" (`MessageArgument.Of`). Codes, options, keywords and code are the
+  same in every language.
+- Counts take the singular by the rule of each language (`Languages.IsSingular`), with one key per form
+  (`SummaryFormattedOne`, `SummaryFormattedOther`); numbers use the formats of the language.
+- A language written from right to left aligns text on the right of a terminal (`Theme.WriteParts`); code is always
+  written from left to right (`Theme.WriteCode`).
+
+To add a language: add it to `Languages.Supported` and to `SatelliteResourceLanguages` in `Directory.Build.props`,
+translate `Messages.resx` and `Strings.resx` into `.<language>.resx` files, then run `just update-errors` and review
+the new `.<language>.txt` files of `tests/errors`. The tests read `Languages.Supported`: they check the new language
+with no change of their own.
 
 ## Conventions
 
 - One type per file, named after it; a large class is split into partial files by topic (`Parser.Expressions.cs`).
 - Models are records (`Diagnostic`, `DocComment`, `FormattedFile`); behavior lives in classes that build or read them.
 - Nothing in the compiler and the command line that Native AOT cannot compile, such as discovering types or
-  generating code at run time: `race` is published with Native AOT (P4), and the AOT analyzers run on every build.
-- Comments say why, not what. Messages, comments and documentation are in English.
+  generating code at run time: `race` is published with Native AOT (decision 0037), and the AOT analyzers run on
+  every build.
+- Comments say why, not what. Code, comments and documentation are in English; what a user reads comes from the
+  resource files, in every language Race speaks.
 - `just format` formats C# with CSharpier; CI fails on a file that is not formatted, and on any compiler warning.
 
 ## Tests
 
 | Test project | What it checks |
 |--------------|----------------|
-| `Race.Syntax.Tests` | The lexer, layout, parser, tree, formatter and RaceDoc reader, one folder each; `Parsing/SyntaxErrorTests` compares every file of [tests/errors](../tests/errors/) with its expected output |
-| `Race.Cli.Tests` | The `race` command, run in the test process with plain output |
+| `Race.Syntax.Tests` | The lexer, layout, parser, tree, formatter, RaceDoc reader and message catalog, one folder each; `Parsing/SyntaxErrorTests` compares every file of [tests/errors](../tests/errors/) with its expected output in English and in French |
+| `Race.Cli.Tests` | The `race` command, run in the test process with plain output, in English and in French |
 | `Race.Examples.Tests` | The 33 golden examples: each parses without errors, gives back its text, is in canonical form, and its expected Rust passes `cargo check` and its doctests |
 
-`just update-errors` rewrites the expected outputs of `tests/errors` from the current compiler, to review with
-`git diff`.
+Every test project runs in English with invariant number formats, whatever the language of the machine
+([tests/TestCulture.cs](../tests/TestCulture.cs)); a test that checks another language asks for it. `just
+update-errors` rewrites the expected outputs of `tests/errors` from the current compiler, to review with `git diff`.
+`eng/next-version.py --test`, run by `just test`, checks how the next version is computed (decision 0037).
 
 ## What later phases add
 
@@ -100,7 +132,7 @@ freezes.
 |-------|------|
 | P2 | A semantic package on top of the red tree: modules and names, symbols, types, ownership inference, the RaceDoc checks |
 | P3 | The Rust emitter and its source maps, cargo driving, and rustc errors mapped back to `.race` lines |
-| P4 | The other commands under `Commands/` (`new`, `build`, `run`, `check`, `test`, `clean`) and the Native AOT binary |
+| P4 | The other commands under `Commands/` (`new`, `build`, `run`, `check`, `test`, `clean`) |
 | P5 | The Python runtime through uv, API extraction and the PyO3 glue |
 | P6 | A language server on the same packages, so the editor and the command line give the same answers |
 

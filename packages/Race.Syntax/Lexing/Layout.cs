@@ -56,12 +56,7 @@ internal static class Layout
                 var indentation = token.LeadingTrivia is [.., { Kind: WhitespaceTrivia } whitespace] ? whitespace.Text : "";
                 var width = indentation.Length;
                 if (indentation.Contains('\t'))
-                    Report(
-                        "tab-indentation",
-                        start - width,
-                        width,
-                        "This line is indented with a tab: Race indents with spaces only, 4 per level."
-                    );
+                    Report("tab-indentation", start - width, width, MessageId.TabIndentation);
 
                 if (brackets.Count > 0 && StartsStatement(tokens, i) && width <= brackets[0].LineIndentation)
                     CloseBrackets();
@@ -73,8 +68,8 @@ internal static class Layout
                             "continuation-indentation",
                             start,
                             token.Text.Length,
-                            $"A line that starts with `{token.Text}` continues the line above, so it must be indented "
-                                + "deeper than it."
+                            MessageId.ContinuationIndentation,
+                            ("token", token.Text)
                         );
                 }
                 else if (brackets.Count == 0)
@@ -98,13 +93,7 @@ internal static class Layout
                         Add(DedentToken);
                     }
                     if (width != indents.Peek())
-                        Report(
-                            "misaligned-dedent",
-                            start,
-                            token.Text.Length,
-                            "This line does not line up with any enclosing block: give it the indentation of the "
-                                + "block it belongs to."
-                        );
+                        Report("misaligned-dedent", start, token.Text.Length, MessageId.MisalignedDedent);
                     lineIndentation = width;
                 }
                 physicalIndentation = width;
@@ -123,8 +112,8 @@ internal static class Layout
 
         void Add(SyntaxKind kind) => output.Add(new GreenToken(kind, "", [], []));
 
-        void Report(string code, int start, int length, string message) =>
-            diagnostics.Add(new Diagnostic(code, message, new TextSpan(start, length)));
+        void Report(string code, int start, int length, MessageId message, params ReadOnlySpan<MessageArgument> arguments) =>
+            diagnostics.Add(new Diagnostic(code, message, [.. arguments], new TextSpan(start, length)));
 
         // The brackets still open when a statement starts, or at the end of the file, were never closed: report them
         // and close them with empty tokens, so that the parser sees whole expressions.
@@ -142,7 +131,9 @@ internal static class Layout
                     "unclosed-bracket",
                     open.Position,
                     1,
-                    $"This `{open.Token.Text}` is never closed: add `{close}` at the end of the expression."
+                    MessageId.UnclosedBracket,
+                    ("open", open.Token.Text),
+                    ("close", close)
                 );
             }
             for (var j = brackets.Count - 1; j >= 0; j--)

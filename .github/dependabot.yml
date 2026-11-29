@@ -1,0 +1,21 @@
+# Weekly pull requests for the actions of the workflows, the .NET packages and the .NET SDK. The crates of the golden
+# examples are not updated: their expected Rust is frozen on purpose (decision 0016).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # The source generator builds against the Roslyn of the .NET SDK, never a newer one (packages/Directory.Packages.props).
+      - dependency-name: Microsoft.CodeAnalysis.CSharp
+
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule:
+      interval: weekly

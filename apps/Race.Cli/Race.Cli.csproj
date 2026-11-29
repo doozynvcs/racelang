@@ -3,9 +3,15 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>race</AssemblyName>
     <RootNamespace>Race.Cli</RootNamespace>
-    <!-- The race command is published with Native AOT (roadmap, P4): the analyzers catch code that would break it. -->
+    <Description>The race command: formats, checks and builds Race programs.</Description>
+    <!-- race is published with Native AOT (decision 0037): one binary that starts at once, with nothing to install. -->
+    <PublishAot>true</PublishAot>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Race.Cli.Tests" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Spectre.Console" />

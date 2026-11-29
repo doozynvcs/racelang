@@ -160,13 +160,7 @@ internal sealed partial class Lexer
         var word = text[start..position];
         if (Ascii.IsValid(word))
             return SyntaxFacts.GetKeywordKind(word);
-        Report(
-            "non-ascii-name",
-            start,
-            word.Length,
-            $"`{word}` has letters outside ASCII: in Race v0, names use only a-z, A-Z, digits and `_`. "
-                + "Any letter is fine inside text and comments."
-        );
+        Report("non-ascii-name", start, word.Length, MessageId.NonAsciiName, ("word", word));
         return IdentifierToken;
     }
 
@@ -176,6 +170,6 @@ internal sealed partial class Lexer
 
     bool IsLineBreak() => Peek() == '\n' || Peek() == '\r' && Peek(1) == '\n';
 
-    void Report(string code, int start, int length, string message) =>
-        diagnostics.Add(new Diagnostic(code, message, new TextSpan(start, length)));
+    void Report(string code, int start, int length, MessageId message, params ReadOnlySpan<MessageArgument> arguments) =>
+        diagnostics.Add(new Diagnostic(code, message, [.. arguments], new TextSpan(start, length)));
 }

@@ -1,0 +1,5 @@
+erreur[misaligned-dedent] : Cette ligne n'est alignée sur aucun bloc englobant : donnez-lui l'indentation du bloc auquel elle appartient.
+ --> 24-misaligned-line.race:5:7
+  |
+5 |       print("done")
+  |       ^^^^^

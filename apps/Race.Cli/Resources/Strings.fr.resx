@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The texts of the race command (decision 0038). Strings.resx is English, the language of every text without a
+  translation; Strings.<language>.resx translates it. A {name} hole receives a value; any other brace is text.
+  The keys are the members of UiText, and a test checks that every language has every key with the same holes.
+-->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppDescription" xml:space="preserve">
+    <value>Le compilateur Race : formate, vérifie et compile les programmes .race.</value>
+    <comment>the description of race</comment>
+  </data>
+  <data name="LangOption" xml:space="preserve">
+    <value>La langue des messages : en (anglais) ou fr (français). Par défaut : la langue du système.</value>
+    <comment>the description of --lang</comment>
+  </data>
+  <data name="HelpOption" xml:space="preserve">
+    <value>Affiche cette aide : l'utilisation, les commandes et les options.</value>
+    <comment>the description of --help</comment>
+  </data>
+  <data name="VersionOption" xml:space="preserve">
+    <value>Affiche la version de race, avec la configuration et le commit de sa compilation.</value>
+    <comment>the description of --version</comment>
+  </data>
+  <data name="UnknownLanguage" xml:space="preserve">
+    <value>« {language} » n'est pas une langue de Race : choisissez {languages}.</value>
+    <comment>race --lang de</comment>
+  </data>
+  <data name="FmtDescription" xml:space="preserve">
+    <value>Formate les fichiers .race dans leur forme canonique (spec 3.5).
+Les fichiers sont réécrits sur place. Un fichier qui a des erreurs est laissé tel quel, et ses erreurs sont affichées.</value>
+    <comment>the description of race fmt: a summary line, then details</comment>
+  </data>
+  <data name="FmtCheckOption" xml:space="preserve">
+    <value>Ne modifie aucun fichier : échoue si l'un d'eux n'est pas dans sa forme canonique, comme en CI.</value>
+    <comment>the description of race fmt --check</comment>
+  </data>
+  <data name="FmtPathsArgument" xml:space="preserve">
+    <value>Fichiers et dossiers à formater. Les dossiers sont parcourus récursivement, sauf ceux dont le nom commence par un point. Par défaut : le dossier courant.</value>
+    <comment>the description of the paths of race fmt</comment>
+  </data>
+  <data name="FmtPathsName" xml:space="preserve">
+    <value>chemins</value>
+    <comment>the name of the paths in the usage line</comment>
+  </data>
+  <data name="HelpTitle" xml:space="preserve">
+    <value>{command}{version} — {description}</value>
+    <comment>the first line of a help: the command, its version, its summary</comment>
+  </data>
+  <data name="HelpUsage" xml:space="preserve">
+    <value>Utilisation</value>
+    <comment>a title of the help</comment>
+  </data>
+  <data name="HelpCommands" xml:space="preserve">
+    <value>Commandes</value>
+    <comment>a title of the help</comment>
+  </data>
+  <data name="HelpArguments" xml:space="preserve">
+    <value>Arguments</value>
+    <comment>a title of the help</comment>
+  </data>
+  <data name="HelpOptions" xml:space="preserve">
+    <value>Options</value>
+    <comment>a title of the help</comment>
+  </data>
+  <data name="HelpExitCodes" xml:space="preserve">
+    <value>Codes de sortie</value>
+    <comment>a title of the help</comment>
+  </data>
+  <data name="HelpCommandName" xml:space="preserve">
+    <value>commande</value>
+    <comment>what stands for a command in a usage line: race &lt;command&gt;</comment>
+  </data>
+  <data name="HelpOptionsName" xml:space="preserve">
+    <value>options</value>
+    <comment>what stands for the options in a usage line: [options]</comment>
+  </data>
+  <data name="HelpMore" xml:space="preserve">
+    <value>Lancez {command} pour voir les options d'une commande.</value>
+    <comment>the last line of the help of race</comment>
+  </data>
+  <data name="ExitSuccess" xml:space="preserve">
+    <value>succès</value>
+    <comment>exit code 0</comment>
+  </data>
+  <data name="ExitFailure" xml:space="preserve">
+    <value>un fichier a des erreurs, ou une vérification a échoué</value>
+    <comment>exit code 1</comment>
+  </data>
+  <data name="ExitUsage" xml:space="preserve">
+    <value>la ligne de commande est incorrecte</value>
+    <comment>exit code 2</comment>
+  </data>
+  <data name="ExitBug" xml:space="preserve">
+    <value>un bug de race : signalez-le sur {url}</value>
+    <comment>exit code 101</comment>
+  </data>
+  <data name="ErrorLabel" xml:space="preserve">
+    <value>erreur</value>
+    <comment>the label of an error</comment>
+  </data>
+  <data name="LabelSeparator" xml:space="preserve">
+    <value> : </value>
+    <comment>what follows a label: French puts a space before the colon</comment>
+  </data>
+  <data name="UnknownCommand" xml:space="preserve">
+    <value>« {word} » n'est pas une commande de race.</value>
+    <comment>race build, before P4</comment>
+  </data>
+  <data name="UsageHint" xml:space="preserve">
+    <value>Lancez {command} pour voir ce qu'elle accepte.</value>
+    <comment>after a usage error</comment>
+  </data>
+  <data name="UnknownOption" xml:space="preserve">
+    <value>Option inconnue : « {option} ».</value>
+    <comment>race fmt --fix</comment>
+  </data>
+  <data name="NoSuchPath" xml:space="preserve">
+    <value>{path} : aucun fichier ni dossier de ce nom.</value>
+    <comment>a path that does not exist</comment>
+  </data>
+  <data name="NotRaceFile" xml:space="preserve">
+    <value>{path} : ce n'est pas un fichier .race.</value>
+    <comment>a file without the .race extension</comment>
+  </data>
+  <data name="InternalError" xml:space="preserve">
+    <value>race s'est arrêté sur une erreur interne.</value>
+    <comment>a bug in race</comment>
+  </data>
+  <data name="InternalErrorReport" xml:space="preserve">
+    <value>C'est un bug de race : signalez-le sur {url}.</value>
+    <comment>after an internal error</comment>
+  </data>
+  <data name="FmtFormatted" xml:space="preserve">
+    <value>formaté</value>
+    <comment>a file race fmt rewrote</comment>
+  </data>
+  <data name="FmtNotFormatted" xml:space="preserve">
+    <value>non formaté</value>
+    <comment>a file race fmt --check would rewrite</comment>
+  </data>
+  <data name="FmtCannotFormat" xml:space="preserve">
+    <value>impossible de formater {path} : {reason}</value>
+    <comment>a file that could not be read or written</comment>
+  </data>
+  <data name="FmtNoFile" xml:space="preserve">
+    <value>Aucun fichier .race à formater.</value>
+    <comment>race fmt on a folder without .race files</comment>
+  </data>
+  <data name="SummaryFailedOne" xml:space="preserve">
+    <value>{count} fichier n'a pas pu être lu ou écrit</value>
+    <comment>a part of the summary, singular</comment>
+  </data>
+  <data name="SummaryFailedOther" xml:space="preserve">
+    <value>{count} fichiers n'ont pas pu être lus ou écrits</value>
+    <comment>a part of the summary, plural</comment>
+  </data>
+  <data name="SummaryErrorsOne" xml:space="preserve">
+    <value>{count} fichier laissé tel quel car il a des erreurs</value>
+    <comment>a part of the summary, singular</comment>
+  </data>
+  <data name="SummaryErrorsOther" xml:space="preserve">
+    <value>{count} fichiers laissés tels quels car ils ont des erreurs</value>
+    <comment>a part of the summary, plural</comment>
+  </data>
+  <data name="SummaryNotFormattedOne" xml:space="preserve">
+    <value>{count} fichier non formaté</value>
+    <comment>a part of the summary, singular</comment>
+  </data>
+  <data name="SummaryNotFormattedOther" xml:space="preserve">
+    <value>{count} fichiers non formatés</value>
+    <comment>a part of the summary, plural</comment>
+  </data>
+  <data name="SummaryFormattedOne" xml:space="preserve">
+    <value>{count} fichier formaté</value>
+    <comment>a part of the summary, singular</comment>
+  </data>
+  <data name="SummaryFormattedOther" xml:space="preserve">
+    <value>{count} fichiers formatés</value>
+    <comment>a part of the summary, plural</comment>
+  </data>
+  <data name="SummaryUnchangedAloneOne" xml:space="preserve">
+    <value>{count} fichier déjà formaté</value>
+    <comment>the summary when every file is formatted, singular</comment>
+  </data>
+  <data name="SummaryUnchangedAloneOther" xml:space="preserve">
+    <value>{count} fichiers déjà formatés</value>
+    <comment>the summary when every file is formatted, plural</comment>
+  </data>
+  <data name="SummaryUnchangedOne" xml:space="preserve">
+    <value>{count} déjà formaté</value>
+    <comment>the last part of a summary, singular</comment>
+  </data>
+  <data name="SummaryUnchangedOther" xml:space="preserve">
+    <value>{count} déjà formatés</value>
+    <comment>the last part of a summary, plural</comment>
+  </data>
+  <data name="SummaryElapsed" xml:space="preserve">
+    <value>({seconds} s)</value>
+    <comment>the time a command took</comment>
+  </data>
+  <data name="HintFormatOne" xml:space="preserve">
+    <value>Lancez {command} pour le formater.</value>
+    <comment>after race fmt --check found a file to format</comment>
+  </data>
+  <data name="HintFormatOther" xml:space="preserve">
+    <value>Lancez {command} pour les formater.</value>
+    <comment>after race fmt --check found files to format</comment>
+  </data>
+  <data name="MarkSuccess" xml:space="preserve">
+    <value>ok :</value>
+    <comment>the mark of a success where no check mark shows</comment>
+  </data>
+  <data name="MarkFailure" xml:space="preserve">
+    <value>erreur :</value>
+    <comment>the mark of a failure where no cross shows</comment>
+  </data>
+</root>

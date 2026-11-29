@@ -1,65 +1,134 @@
 using System.CommandLine;
 using System.CommandLine.Help;
+using System.CommandLine.Parsing;
+using System.Globalization;
 using Race.Cli.Commands.Fmt;
+using Race.Cli.Localization;
 using Race.Cli.Output;
+using Race.Syntax;
 
 namespace Race.Cli;
 
 /// <summary>
-/// The <c>race</c> command: its command tree, the parsing of the command line, and the exit code (decision 0035).
-/// P1 ships <c>race fmt</c>; <c>new</c>, <c>build</c>, <c>run</c>, <c>check</c>, <c>test</c> and <c>clean</c> come with
-/// P4. Each command is a folder of <c>Commands/</c>, with the command line it accepts and the code that runs it.
+/// The <c>race</c> command: its command tree, the parsing of the command line, the language of the output, and the
+/// exit code (decisions 0035 and 0038). P1 ships <c>race fmt</c>; <c>new</c>, <c>build</c>, <c>run</c>, <c>check</c>,
+/// <c>test</c> and <c>clean</c> come with P4. Each command is a folder of <c>Commands/</c>, with the command line it
+/// accepts and the code that runs it.
 /// </summary>
 public static class RaceApp
 {
     public const string IssuesUrl = "https://github.com/doozynvcs/racelang/issues";
 
+    const string LanguageOption = "--lang";
+
+    /// <summary>
+    /// Runs the command line in the language <c>--lang</c> asks for, or else the system's. The language is set before
+    /// the command line is parsed, so that System.CommandLine writes its own errors in it too, and given back after.
+    /// </summary>
     public static int Run(string[] args, Terminal terminal)
     {
-        var root = new RootCommand("The Race compiler: formats, checks and builds .race programs.");
+        var (ui, format) = (CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture);
+        var (language, rest) = RequestedLanguage(args);
+        if (language is not null)
+            (CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture) = (language, language);
+        try
+        {
+            return Run(rest, terminal, alone: rest.Length == 0);
+        }
+        finally
+        {
+            (CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture) = (ui, format);
+        }
+    }
+
+    static int Run(string[] args, Terminal terminal, bool alone)
+    {
+        var names = Languages.Supported.Select(language => language.Name).ToList();
+        var lang = new Option<string>(LanguageOption)
+        {
+            Description = Ui.Text(UiText.LangOption),
+            HelpName = string.Join("|", names),
+            Recursive = true,
+        };
+        lang.Validators.Add(result =>
+        {
+            if (result.GetValueOrDefault<string>() is { } value && Supported(value) is null)
+                result.AddError(Ui.Text(UiText.UnknownLanguage, ("language", value), ("languages", string.Join(", ", names))));
+        });
+
+        var root = new RootCommand(Ui.Text(UiText.AppDescription)) { Options = { lang } };
         root.Subcommands.Add(FmtCommand.Create(terminal));
         foreach (var option in root.Options)
         {
             if (option is HelpOption help)
-                help.Action = new HelpView(terminal);
+                (help.Description, help.Action) = (Ui.Text(UiText.HelpOption), new HelpView(terminal));
             else if (option is VersionOption version)
-                version.Action = new VersionView(terminal);
+                (version.Description, version.Action) = (Ui.Text(UiText.VersionOption), new VersionView(terminal));
         }
 
         var result = root.Parse(args);
         if (result.Errors.Count > 0)
-            return UsageError(result, terminal);
+            return UsageError(result, terminal, alone);
         try
         {
             return result.Invoke(new InvocationConfiguration { EnableDefaultExceptionHandler = false });
         }
         catch (Exception exception)
         {
-            terminal.Error.WriteParts(("error", Theme.Error), (": race stopped on an internal error.", Theme.Strong));
-            terminal.Error.WriteParts(($"This is a bug in race: please report it at {IssuesUrl}.", Theme.Plain));
+            var separator = Ui.Text(UiText.LabelSeparator);
+            terminal.Error.WriteParts(
+                (Ui.Text(UiText.ErrorLabel), Theme.Error),
+                (separator + Ui.Text(UiText.InternalError), Theme.Strong)
+            );
+            terminal.Error.WriteParts((Ui.Text(UiText.InternalErrorReport, ("url", IssuesUrl)), Theme.Plain));
             terminal.Error.WriteParts(($"{exception.GetType().Name}: {exception.Message}", Theme.Muted));
             return ExitCode.InternalError;
         }
     }
 
-    // `race` alone shows the commands; any other mistake is shown with where to find the right form.
-    static int UsageError(ParseResult result, Terminal terminal)
+    // `race` alone, or with only its language, shows the commands; any other mistake is shown with where to find the
+    // right form.
+    static int UsageError(ParseResult result, Terminal terminal, bool alone)
     {
         var command = result.CommandResult.Command;
-        if (result.Tokens.Count == 0)
+        if (alone)
         {
             HelpView.Write(terminal.Error, command);
             return ExitCode.Usage;
         }
-        // `race build`: one clear message, rather than "no command" and "unrecognized argument".
+        // `race build`: one clear message, rather than "no command" and "unrecognized argument". `race --lang de`: the
+        // error of the language, without the missing command that follows from it.
+        var specific = result.Errors.Where(error => error.SymbolResult is not CommandResult { Command: RootCommand }).ToList();
         IEnumerable<string> errors =
             command is RootCommand && result.UnmatchedTokens is [var word, ..]
-                ? [$"'{word}' is not a race command."]
-                : result.Errors.Select(error => error.Message);
+                ? [Ui.Text(UiText.UnknownCommand, ("word", word))]
+                : (specific.Count > 0 ? specific : result.Errors).Select(error => error.Message);
+        var separator = Ui.Text(UiText.LabelSeparator);
         foreach (var error in errors)
-            terminal.Error.WriteParts(("error", Theme.Error), (": " + error, Theme.Strong));
+            terminal.Error.WriteParts((Ui.Text(UiText.ErrorLabel), Theme.Error), (separator + error, Theme.Strong));
         var help = command is RootCommand ? "race --help" : $"race {command.Name} --help";
-        terminal.Error.WriteParts(("Run ", Theme.Muted), (help, Theme.Command), (" to see what it accepts.", Theme.Muted));
+        terminal.Error.WriteTemplate(Ui.Text(UiText.UsageHint), Theme.Muted, ("command", help, Theme.Command));
         return ExitCode.Usage;
     }
+
+    // The language of `--lang fr` or `--lang=fr`, read before the command line is parsed, and the other arguments: the
+    // option has done its work, so `race --lang fr --version` parses as `race --version`. A language Race does not
+    // speak stays in the arguments, for the parser to report.
+    static (CultureInfo? Language, string[] Others) RequestedLanguage(string[] args)
+    {
+        for (var i = 0; i < args.Length; i++)
+        {
+            var (value, count) =
+                args[i] == LanguageOption && i + 1 < args.Length ? (args[i + 1], 2)
+                : args[i].StartsWith(LanguageOption + "=", StringComparison.Ordinal)
+                    ? (args[i][(LanguageOption.Length + 1)..], 1)
+                : (null, 0);
+            if (value is null)
+                continue;
+            return Supported(value) is { } language ? (language, [.. args[..i], .. args[(i + count)..]]) : (null, args);
+        }
+        return (null, args);
+    }
+
+    static CultureInfo? Supported(string name) => Languages.Supported.FirstOrDefault(language => language.Name == name);
 }

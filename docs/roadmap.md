@@ -33,9 +33,9 @@ Design principles:
 - **Readable by humans, regular for AI.** Keyword-first syntax, one way to write each thing, one official formatter,
   structured JSON diagnostics.
 
-The v0.1 "wow" moment: a slow Python script, rewritten almost word for word in Race while keeping pandas, runs 100
-times faster after 5 minutes of work ([example 28](../examples/28-pandas-best-trade/main.race)). The figure is the
-target; P5's benchmark measures it.
+The "wow" moment of the alpha: a slow Python script, rewritten almost word for word in Race while keeping pandas,
+runs 100 times faster after 5 minutes of work ([example 28](../examples/28-pandas-best-trade/main.race)). The figure
+is the target; P5's benchmark measures it.
 
 ## Technical approach
 
@@ -94,18 +94,18 @@ start until it passes.
 | Phase | Weeks | What is built | Done when |
 |-------|-------|---------------|-----------|
 | **P0** Language design | 3 | Spec v0, EBNF grammar, keywords, indentation rules, RaceDoc, 30 golden examples with their expected Rust (including the pandas demo), .NET 10 solution, CI, decision log | The 30 examples are reviewed and frozen as golden tests |
-| **P1** Parser and syntax | 6 | Lexer with `INDENT`/`DEDENT`, recursive-descent parser, full trees, error recovery, teaching syntax errors, doc comments parsed, the `race` command and `race fmt`; generators (`yield`, `Iterator<T>`, `Iterable<T>`) specified with three golden examples; variables written `x is y` | The 33 examples parse and reformat identically; a broken file gives a clear error and analysis continues |
+| **P1** Parser and syntax | 6 | Lexer with `INDENT`/`DEDENT`, recursive-descent parser, full trees, error recovery, teaching syntax errors, doc comments parsed, the `race` command and `race fmt` in English and French, CalVer releases of Native AOT binaries; generators (`yield`, `Iterator<T>`, `Iterable<T>`) specified with three golden examples; variables written `x is y` | The 33 examples parse and reformat identically; a broken file gives a clear error and analysis continues |
 | **P2** Semantic analysis | 8 | Modules and names, visibility, types and local inference, enums and exhaustive `match`, `! E`, layer 1 ownership inference (`&`, `&mut`, move, copy), class single-owner checks, concurrency checks (`shared`, `atomic`, `lock`), RaceDoc checks, cost reporting | Every example is typed; every added copy is listed; 50 wrong programs give the right Race error |
 | **P3** Rust emission and errors | 5 | Idiomatic Rust emitter (including rayon, scoped threads, rustdoc and doctests from RaceDoc), source maps, cargo driving, generators lowered to state machines, rustc errors mapped back to `.race` (also those in code the user did not write: derives, generated iterators, PyO3 glue), error catalog (`RACE0001`... with slugs), `--json` output | The examples compile and run; a borrow-checker error shows on the right `.race` line with an explanation; an error in generated code points to the Race code that produced it |
-| **P4** CLI and project | 3 | `race new`, `build`, `run`, `check`, `test` (`cargo test`, RaceDoc examples included), `clean`, `fmt`; `race.toml`, `race.lock`, `.race/` folder, Native AOT binary | A project is created, built and run without ever touching cargo |
-| **P5** Python interop | 6 | Managed 3.14t runtime through uv, `race add python`, API extraction to JSON, generated PyO3 bindings, typed NumPy arrays, catching Python exceptions, Python errors in Race format (a traceback shows the `.race` lines that led to the call), docstrings extracted with the API, GIL fallback mode and a free-threading report for each package added, a reproducible benchmark (`benchmarks/`: the same program in CPython 3.14t, in Race and in hand-written Rust, with run time, build time and memory, and the machine they ran on) | The pandas demo runs, typed, with a measured speed-up; an exception raised inside pandas shows the `.race` line that called it → **v0.1** |
+| **P4** CLI and project | 3 | `race new`, `build`, `run`, `check`, `test` (`cargo test`, RaceDoc examples included), `clean`, `fmt`; `race.toml`, `race.lock`, `.race/` folder | A project is created, built and run without ever touching cargo |
+| **P5** Python interop | 6 | Managed 3.14t runtime through uv, `race add python`, API extraction to JSON, generated PyO3 bindings, typed NumPy arrays, catching Python exceptions, Python errors in Race format (a traceback shows the `.race` lines that led to the call), docstrings extracted with the API, GIL fallback mode and a free-threading report for each package added, a reproducible benchmark (`benchmarks/`: the same program in CPython 3.14t, in Race and in hand-written Rust, with run time, build time and memory, and the machine they ran on) | The pandas demo runs, typed, with a measured speed-up; an exception raised inside pandas shows the `.race` line that called it → **Alpha** |
 | **P6** LSP and VS Code | 6 | Language server on the shared engine: live errors, completion and hover with documentation (RaceDoc for Race, docstrings for Python), go to definition, rename, greyed cost hints; VS Code extension on the Marketplace and Open VSX | `pd.` offers the pandas API with its documentation; errors appear while typing in under 200 ms |
-| **P7** Ready for AI | 2 | MCP server (check, explain an error, search the docs), compact spec as `llms.txt`, fixes in the JSON output | An AI agent writes the pandas demo and fixes its own errors → **v0.2** |
+| **P7** Ready for AI | 2 | MCP server (check, explain an error, search the docs), compact spec as `llms.txt`, fixes in the JSON output | An AI agent writes the pandas demo and fixes its own errors → **Preview** |
 | **P8** `use rust` | 6 | `race add rust`, API extraction through rustdoc JSON, Rust ↔ Race type mapping, crate completion and hover with rustdoc documentation | A program uses serde and regex with full completion and documentation |
-| **P9** Async, tokio, gRPC | 7 | `async`/`await`, `spawn`, channels, blocking calls, tokio runtime, `use proto` (tonic) | The semantic search service runs → **v0.5** |
+| **P9** Async, tokio, gRPC | 7 | `async`/`await`, `spawn`, channels, blocking calls, tokio runtime, `use proto` (tonic) | The semantic search service runs → **Services** |
 | **P10** Layer 3 | 5 | Explicit lifetimes, `unsafe`, SIMD types, attributes (`@inline`...) | The SIMD vector index compiles and matches hand-written Rust |
-| **P11** Package registry | 7 | ASP.NET Core server, `race publish`, Race version resolution (Rust and Python stay with cargo and uv), signatures and checksums, `race doc` (RaceDoc to HTML) | A published package installs on another machine with its documentation → **v0.8** |
-| **P12** Packaging | 6 | Cross-compilation per platform and architecture, embedded Python (folder or single file), trimming, GIL test, installers | The service runs on Windows, Linux and macOS from a copied folder, with nothing installed → **v1.0** |
+| **P11** Package registry | 7 | ASP.NET Core server, `race publish`, Race version resolution (Rust and Python stay with cargo and uv), signatures and checksums, `race doc` (RaceDoc to HTML) | A published package installs on another machine with its documentation → **Ecosystem** |
+| **P12** Packaging | 6 | Cross-compilation per platform and architecture, embedded Python (folder or single file), trimming, GIL test, installers | The service runs on Windows, Linux and macOS from a copied folder, with nothing installed → **Stable** |
 
 What changed in P0 compared with the original plan: `shared`, `atomic`, `lock` and data parallelism (`parallel`,
 `||>`, `|*>`) moved from P9 and P10 into v0, in a structured form that needs no `Arc`; `own`, `edit` and `view` were
@@ -113,20 +113,26 @@ dropped (the compiler infers them, and classes give explicit single ownership); 
 P1 to P11, and its examples compile to rustdoc doctests, so no Race test runner is needed.
 
 What changed in P1: variables became `x is y` and `mut x is y` (decision 0034); generators were added (decision 0033);
-errors from rustc and Python, and the documentation of Python and Rust packages, became explicit deliverables of P3,
-P5, P6 and P8 (decision 0032); P5 gained a reproducible benchmark and a free-threading report, after two outside
-reviews asked how the speed-up would be measured and what happens when a package needs the GIL
-([background/](background/README.md)).
+every message and every text of the command line exists in English and in French (decision 0038); releases are
+CalVer, built with Native AOT and published from one workflow from P1 on rather than in P4 (decision 0037), and the
+milestones v0.1 to v1.0 became Alpha, Preview, Services, Ecosystem and Stable; errors from rustc and Python, and the
+documentation of Python and Rust packages, became explicit deliverables of P3, P5, P6 and P8 (decision 0032); P5
+gained a reproducible benchmark and a free-threading report, after two outside reviews asked how the speed-up would be
+measured and what happens when a package needs the GIL ([background/](background/README.md)).
 
-## Versions
+## Milestones and versions
 
-| Version | Around week | What it unlocks | For whom |
-|---------|-------------|-----------------|----------|
-| v0.1 alpha | 31 | The demo: Python code 100× faster, teaching errors, command line | 5 to 10 invited Python developers |
-| v0.2 preview | 39 | VS Code extension, completion, MCP server for AI | Public announcement |
-| v0.5 | 52 | Rust crates, async, gRPC: real services | Rust, C# and TypeScript developers |
-| v0.8 | 64 | Layer 3, package registry: the Race ecosystem starts | Library authors |
-| v1.0 | 70 | Cross-platform packaging, syntax stability promised | Production use |
+Versions are CalVer (decision 0037): `YEAR.MONTH.PATCH`, with `-alpha.N`, `-beta.N` and `-rc.N` before a stable release,
+such as `2027.6.0-alpha.1`. A release can be made at any time ([releasing.md](releasing.md)); the milestones below are
+reached by the releases of the stage they name.
+
+| Milestone | Around week | Releases | What it unlocks | For whom |
+|-----------|-------------|----------|-----------------|----------|
+| **Alpha** | 31 | `alpha` | The demo: Python code 100× faster, teaching errors, command line | 5 to 10 invited Python developers |
+| **Preview** | 39 | `beta` | VS Code extension, completion, MCP server for AI | Public announcement |
+| **Services** | 52 | `beta` | Rust crates, async, gRPC: real services | Rust, C# and TypeScript developers |
+| **Ecosystem** | 64 | `rc` | Layer 3, package registry: the Race ecosystem starts | Library authors |
+| **Stable** | 70 | stable | Cross-platform packaging, syntax stability promised | Production use |
 
 ## Rules
 
@@ -142,9 +148,9 @@ project from scattering.
 4. **A decision log.** Each important choice fits in a 10-line record in [decisions/](decisions/): context, decision,
    what was rejected. A decision is not reopened without a new fact.
 5. **A time limit.** A task that takes twice its estimate is cut down, and the rest goes to the parking lot.
-6. **No big rewrite before v0.1**, unless something truly blocks.
+6. **No big rewrite before the alpha**, unless something truly blocks.
 7. **A status every Friday.** Three lines in [STATUS.md](../STATUS.md): what works, what blocks, the next step.
-8. **Show early.** From v0.1, 5 Python developers test the demo; what blocks them comes before any new feature.
+8. **Show early.** From the alpha, 5 Python developers test the demo; what blocks them comes before any new feature.
 
 ## Risks
 
@@ -160,4 +166,4 @@ cautious and improves afterwards.
 | Python libraries without free-threaded support | Importing them re-enables the GIL | Detect it at build time with a clear message; fallback mode with the GIL |
 | Python calls inside hot loops | Each call crosses from native code into the interpreter, which can cost more than the loop saves | Show every crossing as a cost in the editor; the documentation and the examples convert data once at the boundary, then loop in Race |
 | Slow Rust compilation | cargo can take tens of seconds | `race check` and the editor use only Race's analysis; cargo only for `build` and `run`, with its incremental cache |
-| Scattering on a solo project | The scope is huge | The rules above, and v0.1 as the only goal until it ships |
+| Scattering on a solo project | The scope is huge | The rules above, and the alpha as the only goal until it ships |

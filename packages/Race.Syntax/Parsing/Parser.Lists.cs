@@ -18,7 +18,7 @@ internal sealed partial class Parser
                 elements.Add(Eat());
             else if (StartsElement(CurrentKind) && index > start)
             {
-                Report("missing-comma", new TextSpan(PreviousEnd(), 0), "Expected `,` between these two elements.");
+                Report("missing-comma", new TextSpan(PreviousEnd(), 0), MessageId.MissingComma);
                 elements.Add(Missing(CommaToken));
             }
             else
@@ -91,42 +91,24 @@ internal sealed partial class Parser
         if (CurrentKind == ColonToken && Peek(1) == NewLineToken)
         {
             // A Python habit: `for n in range(3):`.
-            Report(
-                "header-colon",
-                CurrentSpan,
-                "A block needs no `:` at the end of its first line: remove it, the indentation starts the block."
-            );
+            Report("header-colon", CurrentSpan, MessageId.HeaderColon);
             Skip();
         }
         else if (CurrentKind == OpenBraceToken)
         {
-            Report(
-                "braces-block",
-                CurrentSpan,
-                "Race blocks are indented, not put in braces: remove `{` and `}`, and indent the lines of the block "
-                    + "by 4 spaces."
-            );
+            Report("braces-block", CurrentSpan, MessageId.BracesBlock);
             while (CurrentKind is not (NewLineToken or EndOfFileToken))
                 Skip();
         }
         else if (CurrentKind == EqualsToken)
-            Report(
-                "equals-in-condition",
-                CurrentSpan,
-                "`=` gives a value to a name, in a statement of its own: to compare two values, write `==`."
-            );
+            Report("equals-in-condition", CurrentSpan, MessageId.EqualsInCondition);
         var newLine = ExpectNewLine();
         // An error on the header line already explains a missing block.
         if (CurrentKind != IndentToken && diagnostics.Count > errors)
             return (newLine, Missing(IndentToken), null, Missing(DedentToken));
         if (CurrentKind != IndentToken)
         {
-            Report(
-                "expected-block",
-                new TextSpan(PreviousEnd(), 0),
-                "Expected an indented block after this line: indent the lines that belong to it by 4 spaces "
-                    + "(write `pass` for an empty block)."
-            );
+            Report("expected-block", new TextSpan(PreviousEnd(), 0), MessageId.ExpectedBlock);
             return (newLine, Missing(IndentToken), null, Missing(DedentToken));
         }
         var indent = Eat();
@@ -152,11 +134,7 @@ internal sealed partial class Parser
     {
         if (CurrentKind == IndentToken)
         {
-            Report(
-                "unexpected-indentation",
-                SpanOf(index + 1),
-                "This line is indented, but the line above does not start a block: remove the indentation."
-            );
+            Report("unexpected-indentation", SpanOf(index + 1), MessageId.UnexpectedIndentation);
             Skip();
             strayIndents++;
             return true;

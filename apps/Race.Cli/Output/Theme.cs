@@ -1,3 +1,4 @@
+using System.Globalization;
 using Spectre.Console;
 
 namespace Race.Cli.Output;
@@ -19,19 +20,65 @@ public static class Theme
     public static readonly Style Command = new(Color.Aqua, decoration: Decoration.Bold);
 
     /// <summary>
-    /// Writes one line made of styled pieces. The pieces wrap together, as one paragraph, when the line is longer
+    /// Writes one line of text made of styled pieces, aligned the way the language reads: on the right for a language
+    /// written from right to left, in a terminal. The pieces wrap together, as one paragraph, when the line is longer
     /// than the window.
     /// </summary>
-    public static void WriteParts(this IAnsiConsole console, params ReadOnlySpan<(string Text, Style Style)> pieces)
+    public static void WriteParts(this IAnsiConsole console, params ReadOnlySpan<(string Text, Style Style)> pieces) =>
+        Write(console, RightToLeft(console) ? Justify.Right : Justify.Left, pieces);
+
+    /// <summary>Writes one line of code, such as a source line under a diagnostic: always from left to right.</summary>
+    public static void WriteCode(this IAnsiConsole console, params ReadOnlySpan<(string Text, Style Style)> pieces) =>
+        Write(console, Justify.Left, pieces);
+
+    /// <summary>
+    /// Writes a text of the language whose holes hold styled pieces: <c>Run {command} to format it.</c>, with the
+    /// command in its own style. The holes come from the template, so each language puts them where it needs them.
+    /// </summary>
+    public static void WriteTemplate(
+        this IAnsiConsole console,
+        string template,
+        Style style,
+        params ReadOnlySpan<(string Name, string Text, Style Style)> holes
+    )
     {
-        var paragraph = new Paragraph();
+        var pieces = new List<(string, Style)>();
+        var start = 0;
+        for (var i = 0; i < template.Length; i++)
+        {
+            if (template[i] != '{')
+                continue;
+            foreach (var hole in holes)
+            {
+                if (string.CompareOrdinal(template, i, "{" + hole.Name + "}", 0, hole.Name.Length + 2) != 0)
+                    continue;
+                pieces.Add((template[start..i], style));
+                pieces.Add((hole.Text, hole.Style));
+                i += hole.Name.Length + 1;
+                start = i + 1;
+                break;
+            }
+        }
+        pieces.Add((template[start..], style));
+        console.WriteParts([.. pieces]);
+    }
+
+    /// <summary>The mark of a run that succeeded, and of one that failed: a check mark and a cross where they show.</summary>
+    public static (string Success, string Failure) Marks(IAnsiConsole console) =>
+        console.Profile.Capabilities.Unicode
+            ? ("✓", "✗")
+            : (Localization.Ui.Text(Localization.UiText.MarkSuccess), Localization.Ui.Text(Localization.UiText.MarkFailure));
+
+    // Only a terminal has a width to align on; a file or a pipe keeps every line at its start.
+    static bool RightToLeft(IAnsiConsole console) =>
+        CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft && console.Profile.Capabilities.Interactive;
+
+    static void Write(IAnsiConsole console, Justify justify, ReadOnlySpan<(string Text, Style Style)> pieces)
+    {
+        var paragraph = new Paragraph { Justification = justify };
         foreach (var (text, style) in pieces)
             paragraph.Append(text, style);
         console.Write(paragraph);
         console.WriteLine();
     }
-
-    /// <summary>The mark of a run that succeeded, and of one that failed: a check mark and a cross where they show.</summary>
-    public static (string Success, string Failure) Marks(IAnsiConsole console) =>
-        console.Profile.Capabilities.Unicode ? ("✓", "✗") : ("ok:", "error:");
 }

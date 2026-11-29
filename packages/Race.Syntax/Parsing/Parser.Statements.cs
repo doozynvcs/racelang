@@ -20,19 +20,13 @@ internal sealed partial class Parser
         {
             // Rust, C# and JavaScript habits: `let x = 1`, `let mut x = 1`, `var x = 1`.
             case IdentifierToken when Current.Text is "let" or "var" && Peek(1) is IdentifierToken or MutKeyword:
-            {
-                var word = Current.Text;
                 return ParseVariable(head =>
                     (
                         "let-and-var",
-                        head.StartsWith("mut ", StringComparison.Ordinal)
-                            ? $"Race declares a name without `{word}`: write `{head} is ...`."
-                            : $"Race declares a name without `{word}`: write `{head} is ...`, or `mut {head} is ...` for "
-                                + "a name whose value changes."
+                        head.StartsWith("mut ", StringComparison.Ordinal) ? MessageId.LetOrVarMut : MessageId.LetOrVar
                     )
                 );
-            }
-            // A Python habit, `def greet(name):`, and the declarations of Race before version 0.1, `def total as 0`.
+            // A Python habit, `def greet(name):`, and the declarations of Race before its first release, `def total as 0`.
             case IdentifierToken when Current.Text == "def" && Peek(1) == IdentifierToken && Peek(2) == OpenParenToken:
             {
                 ReportPythonDef();
@@ -41,14 +35,10 @@ internal sealed partial class Parser
                 return incomplete;
             }
             case IdentifierToken when Current.Text == "def" && Peek(1) is IdentifierToken or MutKeyword or OpenParenToken:
-                return ParseVariable(head => ("no-def", $"Race declares a name without `def`: write `{head} is ...`."));
+                return ParseVariable(_ => ("no-def", MessageId.NoDef));
             case ElseKeyword:
             {
-                Report(
-                    "else-without-if",
-                    CurrentSpan,
-                    "This `else` has no `if` just above it: line it up with the `if` it belongs to, or remove it."
-                );
+                Report("else-without-if", CurrentSpan, MessageId.ElseWithoutIf);
                 var incomplete = GreenFactory.IncompleteStatement(SkipRestOfLine());
                 SkipBlock();
                 return incomplete;
@@ -106,7 +96,7 @@ internal sealed partial class Parser
 
     // Spec 6.1: a statement that starts with `mut`, `shared` or `atomic`, or with a name or a tuple of names followed by
     // `is` or `:`, declares a variable. An `is` test cannot start a statement, so `name is` is never one. `as` there
-    // is the declaration of Race before version 0.1, reported by ParseVariable.
+    // is the declaration of Race before its first release, reported by ParseVariable.
     bool AtVariable()
     {
         if (CurrentKind is MutKeyword or SharedKeyword or AtomicKeyword)
@@ -122,30 +112,28 @@ internal sealed partial class Parser
 
     // `name is value`, `mut total: float is 0.0`, `(low, high) is bounds`. After a habit of another language (`let`,
     // `var`, `def`), the habit's word is skipped, then reported with the declaration it stands for: `mut count`.
-    GreenNode ParseVariable(Func<string, (string Code, string Message)>? habit = null)
+    GreenNode ParseVariable(Func<string, (string Code, MessageId Message)>? habit = null)
     {
-        var habitSpan = CurrentSpan;
+        var (habitSpan, habitWord) = (CurrentSpan, Current.Text);
         if (habit is not null)
             Skip();
         var modifier = CurrentKind is MutKeyword or SharedKeyword or AtomicKeyword ? Eat() : null;
         var binding = ParseSinglePattern();
         var type = ParseTypeAnnotationIfAny();
         var head = (modifier is null ? "" : modifier.Text + " ") + Text(binding) + (type is null ? "" : Text(type));
-        if (habit?.Invoke(head) is (string code, string message))
-            Report(code, habitSpan, message);
+        if (habit?.Invoke(head) is (string code, MessageId message))
+            Report(code, habitSpan, message, ("word", habitWord), ("head", head));
 
         GreenToken isKeyword;
         if (CurrentKind is EqualsToken or AsKeyword)
         {
-            // Python and JavaScript habits, `total = 0`, and Race before version 0.1, `total as 0`.
+            // Python and JavaScript habits, `total = 0`, and Race before its first release, `total as 0`.
             if (habit is null)
                 Report(
                     "declare-with-is",
                     CurrentSpan,
-                    CurrentKind == EqualsToken
-                        ? $"Race declares a name with `is`, not `=`: write `{head} is ...`. `=` gives a new value to a "
-                            + "name declared with `mut`."
-                        : $"Race declares a name with `is`, not `as`: write `{head} is ...`."
+                    CurrentKind == EqualsToken ? MessageId.DeclareWithEquals : MessageId.DeclareWithAs,
+                    ("head", head)
                 );
             Skip();
             isKeyword = Missing(IsKeyword);
@@ -166,7 +154,7 @@ internal sealed partial class Parser
         {
             if (CurrentKind == IdentifierToken)
             {
-                Report("elif", CurrentSpan, "Race writes `else if`, not `elif`.");
+                Report("elif", CurrentSpan, MessageId.Elif);
                 Skip();
                 clauses.Add(GreenFactory.ElseClause(Missing(ElseKeyword), Missing(IfKeyword), ParseExpression(), ParseBlock()));
                 continue;
@@ -231,11 +219,7 @@ internal sealed partial class Parser
         var guard = CurrentKind == IfKeyword ? GreenFactory.MatchGuard(Eat(), ParseOr()) : null;
         if (CurrentKind == NewLineToken || CurrentKind == ColonToken && Peek(1) == NewLineToken)
             return GreenFactory.MatchArm(pattern, guard, null, null, ParseBlock());
-        var arrow = Expect(
-            FatArrowToken,
-            "expected-arrow",
-            "Expected `=>` between the pattern and its value, as in `0 => \"zero\"`."
-        );
+        var arrow = Expect(FatArrowToken, "expected-arrow", MessageId.ExpectedArrow);
         // After `=>`: return, break, continue, pass, an assignment or an expression (an `if` there is a conditional).
         var body = CurrentKind is ReturnKeyword or BreakKeyword or ContinueKeyword or PassKeyword
             ? ParseStatement()

@@ -33,7 +33,7 @@ Thirty-three Race programs, each with the Rust crate the compiler must generate 
 | 25 | [rate-limiter](25-rate-limiter/main.race) | APIs | token buckets, private fields, static constructor, named arguments |
 | 26 | [image-blur](26-image-blur/main.race) | image processing | `u8[]` buffers, binary files, nested conditionals |
 | 27 | [oee-report](27-oee-report/main.race) | manufacturing | record properties, functions as values, `\|*>` fan-out, Markdown template |
-| 28 | [pandas-best-trade](28-pandas-best-trade/main.race) | **v0.1 demo** | `use python pandas`, `try`, compare with `original.py` |
+| 28 | [pandas-best-trade](28-pandas-best-trade/main.race) | **alpha demo** | `use python pandas`, `try`, compare with `original.py` |
 | 29 | [numpy-fft](29-numpy-fft/main.race) | signal processing | `use python numpy`, submodules |
 | 30 | [matplotlib-chart](30-matplotlib-chart/main.race) | reporting | `use python matplotlib.pyplot`, keyword arguments |
 | 31 | [fibonacci-generator](31-fibonacci-generator/main.race) | basics | a generator: `yield`, `Iterator<int>`, an endless sequence read with `take` and `for` |

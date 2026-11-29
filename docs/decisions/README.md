@@ -39,8 +39,10 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0029](0029-racedoc-examples-are-doctests.md) | RaceDoc examples compile to rustdoc doctests | accepted |
 | [0030](0030-roslyn-syntax-trees.md) | Lossless syntax trees in the Roslyn style | amended by 0031 |
 | [0031](0031-syntax-tree-generated-at-build.md) | The syntax tree is generated at build time from Syntax.xml | accepted |
-| [0032](0032-errors-and-docs-in-race-terms.md) | Every error and every documentation reaches the user in Race terms | accepted |
+| [0032](0032-errors-and-docs-in-race-terms.md) | Every error and every documentation reaches the user in Race terms | amended by 0038 |
 | [0033](0033-generators.md) | Generators: `yield`, `Iterator<T>` and `Iterable<T>` | accepted |
 | [0034](0034-variables-with-is.md) | Variables: `name is value`, `mut name is value` | accepted |
 | [0035](0035-command-line-libraries.md) | The `race` command: System.CommandLine and Spectre.Console | accepted |
 | [0036](0036-dual-license.md) | Licensed under MIT or Apache-2.0 | accepted |
+| [0037](0037-calver-and-releases.md) | CalVer versions, released from one workflow | accepted |
+| [0038](0038-languages.md) | Race speaks English and French | accepted |

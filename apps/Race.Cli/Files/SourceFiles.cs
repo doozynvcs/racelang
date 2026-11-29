@@ -1,4 +1,5 @@
 using System.CommandLine.Parsing;
+using Race.Cli.Localization;
 
 namespace Race.Cli.Files;
 
@@ -42,11 +43,11 @@ public static class SourceFiles
         foreach (var token in result.Tokens.Select(token => token.Value))
         {
             if (token.StartsWith('-'))
-                result.AddError($"Unknown option '{token}'.");
+                result.AddError(Ui.Text(UiText.UnknownOption, ("option", token)));
             else if (File.Exists(token) && !token.EndsWith(Extension, StringComparison.OrdinalIgnoreCase))
-                result.AddError($"{token}: not a {Extension} file.");
+                result.AddError(Ui.Text(UiText.NotRaceFile, ("path", token)));
             else if (!File.Exists(token) && !Directory.Exists(token))
-                result.AddError($"{token}: no such file or folder.");
+                result.AddError(Ui.Text(UiText.NoSuchPath, ("path", token)));
         }
     }
 

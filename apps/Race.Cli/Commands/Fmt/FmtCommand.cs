@@ -1,6 +1,7 @@
 using System.CommandLine;
 using System.Diagnostics;
 using Race.Cli.Files;
+using Race.Cli.Localization;
 using Race.Cli.Output;
 using Race.Syntax;
 
@@ -15,24 +16,16 @@ public static class FmtCommand
 {
     public static Command Create(Terminal terminal)
     {
-        var check = new Option<bool>("--check")
-        {
-            Description = "Change no file: fail if one is not in canonical form, as in CI.",
-        };
+        var check = new Option<bool>("--check") { Description = Ui.Text(UiText.FmtCheckOption) };
         var paths = new Argument<string[]>("paths")
         {
-            Description =
-                "Files and folders to format. Folders are searched recursively, skipping those whose name "
-                + "starts with a dot. Default: the current folder.",
+            Description = Ui.Text(UiText.FmtPathsArgument),
+            HelpName = Ui.Text(UiText.FmtPathsName),
             Arity = ArgumentArity.ZeroOrMore,
         };
         paths.Validators.Add(SourceFiles.Validate);
 
-        var command = new Command(
-            "fmt",
-            "Formats .race files in their canonical layout (spec 3.5).\n"
-                + "Files are rewritten in place. A file with errors is left unchanged and its errors are shown."
-        );
+        var command = new Command("fmt", Ui.Text(UiText.FmtDescription));
         command.Options.Add(check);
         command.Arguments.Add(paths);
         command.SetAction(result =>

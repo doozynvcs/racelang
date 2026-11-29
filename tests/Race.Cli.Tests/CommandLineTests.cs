@@ -10,7 +10,7 @@ public sealed class CommandLineTests : RaceRunner
     {
         var (code, output, _) = Race("--help");
         Assert.Equal(ExitCode.Success, code);
-        Assert.StartsWith($"race {VersionView.Version}: The Race compiler", output);
+        Assert.StartsWith($"race {VersionView.Version} — The Race compiler", output);
         Assert.Contains("Commands:", output);
         Assert.Matches(@"\n  fmt +Formats \.race files", output);
         Assert.Contains("-h, --help", output);
@@ -32,7 +32,8 @@ public sealed class CommandLineTests : RaceRunner
     {
         var (code, output, _) = Race("--version");
         Assert.Equal(ExitCode.Success, code);
-        Assert.StartsWith("race 0.1.0-dev", output);
+        // CalVer (decision 0037): a test build is a dev build of its month, with its configuration and maybe its commit.
+        Assert.Matches(@"^race \d{4}\.\d{1,2}\.\d+-dev \(debug(, [0-9a-f]{7})?\)\n$", output);
     }
 
     [Fact]

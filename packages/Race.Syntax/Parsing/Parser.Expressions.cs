@@ -11,11 +11,7 @@ internal sealed partial class Parser
         // A Python habit: `lambda w: w.length`.
         if (Current is { Kind: IdentifierToken, Text: "lambda" } && Peek(1) == IdentifierToken && Peek(2) == ColonToken)
         {
-            Report(
-                "python-lambda",
-                CurrentSpan,
-                $"Race writes a function value with `=>`, without `lambda`: `{TokenAt(index + 1).Text} => ...`."
-            );
+            Report("python-lambda", CurrentSpan, MessageId.PythonLambda, ("parameter", TokenAt(index + 1).Text));
             Skip();
             var parameter = Eat();
             Skip();
@@ -40,12 +36,7 @@ internal sealed partial class Parser
         var condition = ParseExpression();
         if (CurrentKind != ThenKeyword)
         {
-            Report(
-                "conditional-without-then",
-                new TextSpan(PreviousEnd(), 0),
-                "A conditional value reads `if condition then a else b`: add `then` after the condition. "
-                    + "An `if` that starts a block is a statement of its own."
-            );
+            Report("conditional-without-then", new TextSpan(PreviousEnd(), 0), MessageId.ConditionalWithoutThen);
             if (CurrentKind == NewLineToken)
                 return GreenFactory.ConditionalExpression(
                     ifKeyword,
@@ -61,11 +52,7 @@ internal sealed partial class Parser
         elseEndsExpression = true;
         var whenTrue = ParseExpression();
         elseEndsExpression = outer;
-        var elseKeyword = Expect(
-            ElseKeyword,
-            "conditional-without-else",
-            "A conditional value needs both branches: add `else` and the value to use when the condition is false."
-        );
+        var elseKeyword = Expect(ElseKeyword, "conditional-without-else", MessageId.ConditionalWithoutElse);
         // Without its `else`, the conditional has no second value either: nothing more to report.
         var whenFalse = elseKeyword.Text.Length > 0 ? ParseExpression() : GreenFactory.NameExpression(Missing(IdentifierToken));
         return GreenFactory.ConditionalExpression(ifKeyword, condition, then, whenTrue, elseKeyword, whenFalse);
@@ -90,7 +77,9 @@ internal sealed partial class Parser
                 Report(
                     word == AndKeyword ? "use-and" : "use-or",
                     new TextSpan(CurrentSpan.Start, 2),
-                    $"Race writes `{wordText}`, not `{symbolText}{symbolText}`."
+                    MessageId.UseWordOperator,
+                    ("word", wordText!),
+                    ("symbol", symbolText + symbolText)
                 );
                 Skip();
                 Skip();
@@ -106,7 +95,7 @@ internal sealed partial class Parser
     {
         if (CurrentKind == BangToken)
         {
-            Report("use-not", CurrentSpan, "Race writes `not x`, not `!x`.");
+            Report("use-not", CurrentSpan, MessageId.UseNot);
             Skip();
             return GreenFactory.UnaryExpression(Missing(NotKeyword), ParseNot());
         }
@@ -135,8 +124,12 @@ internal sealed partial class Parser
         Report(
             "chained-comparison",
             span,
-            $"Race does not chain comparisons: write `{Text(left)} {op.Text} {Text(right)} and {Text(right)} "
-                + $"{second.Text} {Text(last)}`."
+            MessageId.ChainedComparison,
+            ("left", Text(left)),
+            ("op", op.Text),
+            ("middle", Text(right)),
+            ("next", second.Text),
+            ("right", Text(last))
         );
         return GreenFactory.BinaryExpression(comparison, null, second, last);
     }
@@ -281,7 +274,7 @@ internal sealed partial class Parser
         if (CurrentKind == ColonToken)
             return GreenFactory.Argument(name, Eat(), ParseExpression());
         // A Python habit: `height=3.0`.
-        Report("named-argument-equals", CurrentSpan, $"Race names an argument with `:`, not `=`: write `{name.Text}: ...`.");
+        Report("named-argument-equals", CurrentSpan, MessageId.NamedArgumentEquals, ("name", name.Text));
         Skip();
         return GreenFactory.Argument(name, Missing(ColonToken), ParseExpression());
     }
@@ -291,7 +284,7 @@ internal sealed partial class Parser
         // A Python habit: f-strings.
         if (Current is { Kind: IdentifierToken, Text: "f" } && Peek(1) == StringStartToken && AtAdjacent())
         {
-            Report("f-string", CurrentSpan, "Every text is interpolated in Race: remove the `f` before the quote.");
+            Report("f-string", CurrentSpan, MessageId.FString);
             Skip();
             return ParseText();
         }
@@ -316,11 +309,7 @@ internal sealed partial class Parser
             case AsyncKeyword or AwaitKeyword or PartialKeyword or SpawnKeyword or UnsafeKeyword:
                 return GreenFactory.NameExpression(ExpectName());
             default:
-                Report(
-                    "expected-expression",
-                    CurrentSpan,
-                    $"Expected an expression, found {Describe(Current)}: a value, a name, a call..."
-                );
+                Report("expected-expression", CurrentSpan, MessageId.ExpectedExpression, Describe("found", Current));
                 return GreenFactory.NameExpression(Missing(IdentifierToken));
         }
     }
@@ -369,7 +358,7 @@ internal sealed partial class Parser
         var expression = InBrackets(ParseExpression);
         if (CurrentKind is not (ColonToken or CloseBraceToken))
         {
-            Report("unexpected-token", CurrentSpan, $"Unexpected {Describe(Current)}: the hole should end here.");
+            Report("unexpected-token", CurrentSpan, MessageId.HoleShouldEnd, Describe("found", Current));
             while (CurrentKind is not (ColonToken or CloseBraceToken or StringEndToken or EndOfFileToken))
                 Skip();
         }

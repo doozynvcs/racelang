@@ -1,10 +1,12 @@
 using System.Collections.Immutable;
+using System.Globalization;
 
 namespace Race.Syntax;
 
 /// <summary>
 /// Lays out a diagnostic as the command line shows it: the message, then its source line marked below. The layout is
-/// made of styled pieces, so that the command line colors it and tests read it as plain text, from the same code.
+/// made of styled pieces, so that the command line colors it and tests read it as plain text, from the same code. The
+/// label and the message are in the language asked for; the code, the path and the source are the same in all.
 /// </summary>
 public static class DiagnosticFormatter
 {
@@ -17,8 +19,14 @@ public static class DiagnosticFormatter
     ///   |               ^
     /// </code>
     /// </summary>
-    public static ImmutableArray<DiagnosticLine> Layout(Diagnostic diagnostic, string text, string path)
+    public static ImmutableArray<DiagnosticLine> Layout(
+        Diagnostic diagnostic,
+        string text,
+        string path,
+        CultureInfo? culture = null
+    )
     {
+        culture ??= CultureInfo.CurrentUICulture;
         var start = Math.Min(diagnostic.Span.Start, text.Length);
         var lineStart = start == 0 ? 0 : text.LastIndexOf('\n', start - 1) + 1;
         var lineEnd = text.IndexOf('\n', start) is >= 0 and var end ? end : text.Length;
@@ -26,13 +34,15 @@ public static class DiagnosticFormatter
         var line = text[lineStart..lineEnd].TrimEnd('\r').Replace('\t', ' ');
         var column = start - lineStart;
         var marks = Math.Clamp(Math.Min(diagnostic.Span.Length, line.Length - column), 1, int.MaxValue);
-        var number = (text.AsSpan(0, lineStart).Count('\n') + 1).ToString();
+        var number = (text.AsSpan(0, lineStart).Count('\n') + 1).ToString(CultureInfo.InvariantCulture);
         var gutter = new string(' ', number.Length);
+        var label = Messages.Template(MessageId.ErrorLabel, culture);
+        var separator = Messages.Template(MessageId.LabelSeparator, culture);
         return
         [
             new([
-                new($"error[{diagnostic.Code}]", DiagnosticStyle.Error),
-                new($": {diagnostic.Message}", DiagnosticStyle.Message),
+                new($"{label}[{diagnostic.Code}]", DiagnosticStyle.Error),
+                new(separator + diagnostic.GetMessage(culture), DiagnosticStyle.Message),
             ]),
             new([new($"{gutter}--> ", DiagnosticStyle.Gutter), new($"{path}:{number}:{column + 1}", DiagnosticStyle.Plain)]),
             new([new($"{gutter} |", DiagnosticStyle.Gutter)]),
@@ -45,6 +55,6 @@ public static class DiagnosticFormatter
     }
 
     /// <summary>The layout of <see cref="Layout"/> as plain text, one line break after each line.</summary>
-    public static string Format(Diagnostic diagnostic, string text, string path) =>
-        string.Concat(Layout(diagnostic, text, path).Select(line => line + "\n"));
+    public static string Format(Diagnostic diagnostic, string text, string path, CultureInfo? culture = null) =>
+        string.Concat(Layout(diagnostic, text, path, culture).Select(line => line + "\n"));
 }

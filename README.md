@@ -57,7 +57,7 @@ By default, Race manages memory for you. When you need more, you say so with wor
 When Race simplifies something for you, such as a copy, a shared pointer or a conversion from a Python value, your editor shows it. You always know what your code costs.
 
 **Errors that teach.**
-Every error explains what went wrong and how to fix it, in Race terms and on your line of code, including the habits you bring from other languages:
+Every error explains what went wrong and how to fix it, in Race terms, on your line of code and in your language (English or French), including the habits you bring from other languages:
 
 ```
 error[declare-with-is]: Race declares a name with `is`, not `=`: write `total: float is ...`. `=` gives a new value to a name declared with `mut`.
@@ -87,9 +87,19 @@ Race is in early development, and no Race program runs yet: the compiler reads a
 - **Syntax (P1), done.** The compiler reads every example into a lossless syntax tree, explains syntax errors in Race terms, and `race fmt` gives every file its one canonical layout.
 - **Semantic analysis (P2), next.** Names, types, ownership and the checks that come before Rust.
 
-The first preview, v0.1, will focus on one promise: take a slow Python program, rewrite it in Race in minutes and make it run dramatically faster, while keeping its Python libraries. The [roadmap](docs/roadmap.md) has every phase and its finish line; [STATUS.md](STATUS.md) says where the work is.
+The first release for testers, the alpha, will focus on one promise: take a slow Python program, rewrite it in Race in minutes and make it run dramatically faster, while keeping its Python libraries. The [roadmap](docs/roadmap.md) has every phase and its finish line; [STATUS.md](STATUS.md) says where the work is.
 
 Race is not ready for production yet. Watch the repository to follow its progress.
+
+## Install
+
+Releases are published on the [Releases page](https://github.com/doozynvcs/racelang/releases), with one archive per platform: Windows, Linux and macOS, on x64 and Arm. Each holds `race`, a native binary that needs nothing else installed, and its `fr/` folder of French texts, to keep beside it. Versions are CalVer, such as `2026.11.0-alpha.1`; [docs/releasing.md](docs/releasing.md) explains them and how to check a download.
+
+```sh
+race fmt --check src          # check that every .race file is in its canonical layout
+race fmt src                  # format them
+race --lang fr --help         # English or French; the default is the language of the system
+```
 
 ## FAQ
 
@@ -102,13 +112,13 @@ The questions people ask about Race, many of them from two outside [reviews](doc
 
 Each solves part of the problem. Cython and Numba speed up parts of a Python program, which stays the host: you keep a second language, or a decorated subset of Python. PyO3 lets you write those parts in Rust, with Rust's learning curve. Codon compiles a statically typed subset of Python. Mojo is built on MLIR for AI and accelerated hardware, and reaches Python libraries through CPython.
 
-Race is a general-purpose language that compiles a whole program to readable Rust. It uses Python and Rust libraries as dependencies, gets its memory safety checked by rustc, and has a compiler built from the start for editors and AI assistants. That bet has to be proven with working programs, which is what v0.1 is for.
+Race is a general-purpose language that compiles a whole program to readable Rust. It uses Python and Rust libraries as dependencies, gets its memory safety checked by rustc, and has a compiler built from the start for editors and AI assistants. That bet has to be proven with working programs, which is what the alpha is for.
 </details>
 
 <details>
 <summary><b>Who is the first user, and what waits until later?</b></summary>
 
-Python developers whose programs are too slow, typically data processing with loops that pandas or NumPy cannot vectorize. v0.1 is built for them alone: a Python program rewritten almost word for word, keeping its libraries, running natively. Rust crates, async, the editor extension and the package registry come after it. C# and TypeScript only lend their keywords (`class`, `interface`, `public`); no interop with them is planned.
+Python developers whose programs are too slow, typically data processing with loops that pandas or NumPy cannot vectorize. The alpha is built for them alone: a Python program rewritten almost word for word, keeping its libraries, running natively. Rust crates, async, the editor extension and the package registry come after it. C# and TypeScript only lend their keywords (`class`, `interface`, `public`); no interop with them is planned.
 </details>
 
 <details>
@@ -136,7 +146,7 @@ In CPython 3.14t, importing a native extension that does not declare free-thread
 <details>
 <summary><b>How far does the Python interop go?</b></summary>
 
-Race types Python APIs from their stubs (`.pyi`), or by inspecting the module, and every Python call is fallible, written with `try` ([decision 0028](docs/decisions/0028-python-calls-use-try.md)). What a stub does not describe, such as attributes created at run time, is reached as a `PyObject` and checked when the program runs. Which packages are fully typed, partly typed or out of reach will be listed with v0.1, from what its testers use.
+Race types Python APIs from their stubs (`.pyi`), or by inspecting the module, and every Python call is fallible, written with `try` ([decision 0028](docs/decisions/0028-python-calls-use-try.md)). What a stub does not describe, such as attributes created at run time, is reached as a `PyObject` and checked when the program runs. Which packages are fully typed, partly typed or out of reach will be listed with the alpha, from what its testers use.
 </details>
 
 ### Safety and errors
@@ -162,7 +172,7 @@ It reaches you in the same format, on the `.race` line that caused it ([decision
 <details>
 <summary><b>How will I debug a Race program?</b></summary>
 
-At v0.1, through errors and panics that point to `.race` lines. Breakpoints and variables in `.race` files need a debug adapter that maps them onto the generated Rust through the source maps; it is planned with the VS Code extension (P6) and not designed yet.
+In the alpha, through errors and panics that point to `.race` lines. Breakpoints and variables in `.race` files need a debug adapter that maps them onto the generated Rust through the source maps; it is planned with the VS Code extension (P6) and not designed yet.
 </details>
 
 <details>
@@ -184,13 +194,13 @@ Assistants write Python easily, but it runs slowly; they write fast Rust at the 
 <details>
 <summary><b>Is the roadmap realistic for one person?</b></summary>
 
-The roadmap is an estimate, about 70 weeks full time, and it is built to survive being wrong. Each phase ends with a demo, a task that takes twice its estimate is cut down, ideas outside the phase wait in [IDEAS.md](IDEAS.md), and v0.1 is the only goal until it ships. The phases after v0.1 will be planned again with what its testers report.
+The roadmap is an estimate, about 70 weeks full time, and it is built to survive being wrong. Each phase ends with a demo, a task that takes twice its estimate is cut down, ideas outside the phase wait in [IDEAS.md](IDEAS.md), and the alpha is the only goal until it ships. The phases after it will be planned again with what its testers report.
 </details>
 
 <details>
 <summary><b>Is the language stable? How can I help?</b></summary>
 
-Not before v1.0: the syntax still changes when a better form appears, as `def x as y` became `x is y` in P1, each time with a [decision record](docs/decisions/). Today the best help is an issue: a question, a program you would like to write in Race, or a point of the design you disagree with. The code is open source, under MIT or Apache-2.0.
+Not before the stable release: the syntax still changes when a better form appears, as `def x as y` became `x is y` in P1, each time with a [decision record](docs/decisions/). Today the best help is an issue: a question, a program you would like to write in Race, or a point of the design you disagree with. The code is open source, under MIT or Apache-2.0.
 </details>
 
 <details>
@@ -207,6 +217,7 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download), [just](https:
 just restore                        # .NET tools and packages
 just test                           # every test, the golden examples included
 just race fmt --check examples      # the race command, run from the sources
+just publish win-x64                # a native race binary in artifacts/, as a release builds it
 just --list                         # every command; `just ci` runs what CI runs
 ```
 
@@ -220,6 +231,7 @@ just --list                         # every command; `just ci` runs what CI runs
 | [docs/spec/racedoc.md](docs/spec/racedoc.md) | RaceDoc, the documentation comment format |
 | [docs/spec/grammar.ebnf](docs/spec/grammar.ebnf) | Formal grammar |
 | [docs/architecture.md](docs/architecture.md) | How the compiler is built, and where each phase adds to it |
+| [docs/releasing.md](docs/releasing.md) | Versions, releases, and what a release contains |
 | [docs/decisions/](docs/decisions/) | Decision log |
 | [docs/roadmap.md](docs/roadmap.md) | Phases, versions and rules |
 | [apps/Race.Cli/](apps/Race.Cli/) | The `race` command: `race fmt` today, the other commands in P4 |
@@ -228,9 +240,11 @@ just --list                         # every command; `just ci` runs what CI runs
 | [packages/Race.Syntax.Generator/](packages/Race.Syntax.Generator/) | Source generator of the syntax tree classes |
 | [tests/](tests/) | .NET test suite (`just test`) |
 | [tests/errors/](tests/errors/) | Broken files and the exact errors Race gives for them |
+| [eng/](eng/) | Build scripts: the version of the next release |
 | [Justfile](Justfile) | Project commands: `just --list`; `just ci` runs what CI runs |
 | [STATUS.md](STATUS.md), [IDEAS.md](IDEAS.md) | Weekly status, ideas parked for later phases |
+| [SECURITY.md](SECURITY.md) | How to report a vulnerability |
 
 ## License
 
-Race is available under either the [MIT license](LICENSE-MIT) or the [Apache License 2.0](LICENSE-APACHE), at your option ([decision 0036](docs/decisions/0036-dual-license.md)).
+Race is developed by Permasoft Co. LLC and available under either the [MIT license](LICENSE-MIT) or the [Apache License 2.0](LICENSE-APACHE), at your option ([decision 0036](docs/decisions/0036-dual-license.md)). Race™ is a trademark of Permasoft Co. LLC.

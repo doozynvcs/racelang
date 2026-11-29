@@ -6,6 +6,9 @@ set shell := ["powershell.exe", "-NoLogo", "-Command"]
 alias ff := format-full
 alias r := restore
 
+# Python is `python` on Windows and `python3` elsewhere.
+python := if os_family() == "windows" { "python" } else { "python3" }
+
 [group("checks")]
 [doc("Run what CI runs: restore, check formatting, then test (runs in order).")]
 ci: restore format-check test
@@ -19,6 +22,7 @@ format-check:
 [group("checks")]
 [doc("Run the tests, including the golden examples (needs cargo and Python 3.14).")]
 test:
+    {{python}} eng/next-version.py --test
     dotnet test
 
 [group("checks")]
@@ -30,6 +34,21 @@ update-errors $RACE_UPDATE_ERRORS="1":
 [doc("Run the race command from the sources, for example: just race fmt --check examples")]
 race *args:
     dotnet run --project apps/Race.Cli -- {{args}}
+
+[group("release")]
+[doc("Print the version the next release of a stage would get (alpha, beta, rc or stable): just next-version alpha")]
+next-version stage:
+    {{python}} eng/next-version.py {{stage}}
+
+[group("release")]
+[doc("Publish race with Native AOT for a platform into artifacts/, as a release does: just publish linux-x64")]
+publish rid:
+    dotnet publish apps/Race.Cli --configuration Release --runtime {{rid}} --output artifacts/{{rid}}
+
+[group("release")]
+[doc("Start the release workflow on GitHub for a stage (needs the gh command): just release alpha")]
+release stage="alpha":
+    gh workflow run release.yml --field stage={{stage}}
 
 [group("dependencies")]
 [doc("Restore .NET tools and project dependencies.")]

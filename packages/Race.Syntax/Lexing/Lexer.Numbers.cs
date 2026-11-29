@@ -16,18 +16,19 @@ internal sealed partial class Lexer
             SkipWord();
             if (!PrefixedNumber().IsMatch(text.AsSpan(start, position - start)))
             {
-                var digits = text[start + 1] switch
+                var message = text[start + 1] switch
                 {
-                    'x' => "hexadecimal",
-                    'b' => "binary",
-                    _ => "octal",
+                    'x' => MessageId.InvalidHexadecimalNumber,
+                    'b' => MessageId.InvalidBinaryNumber,
+                    _ => MessageId.InvalidOctalNumber,
                 };
                 Report(
                     "invalid-number",
                     start,
                     position - start,
-                    $"`{text[start..position]}` is not a valid number: after `{text[start..(start + 2)]}` come "
-                        + $"{digits} digits, with `_` only between two digits."
+                    message,
+                    ("number", text[start..position]),
+                    ("prefix", text[start..(start + 2)])
                 );
             }
             return IntLiteralToken;
@@ -48,7 +49,8 @@ internal sealed partial class Lexer
                 "float-without-fraction",
                 start,
                 position - start,
-                $"`{text[start..position]}` needs a digit after the point: write `{text[start..position]}0`."
+                MessageId.FloatWithoutFraction,
+                ("number", text[start..position])
             );
             return FloatLiteralToken;
         }
@@ -63,20 +65,9 @@ internal sealed partial class Lexer
         SkipWord();
         var number = text[start..position];
         if (position > end)
-            Report(
-                "number-suffix",
-                start,
-                number.Length,
-                $"`{number}`: numbers have no suffix in Race. The type comes from the context, or from a conversion "
-                    + "such as `u8(10)`."
-            );
+            Report("number-suffix", start, number.Length, MessageId.NumberSuffix, ("number", number));
         else if (!DecimalNumber().IsMatch(number))
-            Report(
-                "invalid-number",
-                start,
-                number.Length,
-                $"`{number}` is not a valid number: `_` can only stand between two digits, as in `1_000_000`."
-            );
+            Report("invalid-number", start, number.Length, MessageId.InvalidDecimalNumber, ("number", number));
         return kind;
     }
 

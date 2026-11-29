@@ -281,7 +281,7 @@ public sealed class LexerTests
 
     [Fact]
     public void A_Python_format_gets_its_Race_spelling() =>
-        Assert.Contains("write `.2`", Lex("\"{x:.2f}\"").Diagnostics.Single().Message);
+        Assert.Contains("write `.2`", Lex("\"{x:.2f}\"").Diagnostics.Single().GetMessage());
 
     [Fact]
     public void Unterminated_text_ends_with_its_line()

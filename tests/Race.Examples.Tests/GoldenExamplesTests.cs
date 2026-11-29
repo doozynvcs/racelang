@@ -51,7 +51,7 @@ public sealed class GoldenExamplesTests
         var tree = SyntaxTree.Parse(text);
         Assert.Empty(
             tree.Diagnostics.Select(diagnostic =>
-                $"line {text[..diagnostic.Span.Start].Count(c => c == '\n') + 1}: {diagnostic.Code}: {diagnostic.Message}"
+                $"line {text[..diagnostic.Span.Start].Count(c => c == '\n') + 1}: {diagnostic.Code}: {diagnostic.GetMessage()}"
             )
         );
         Assert.Equal(text, tree.Root.ToFullString());
