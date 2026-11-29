@@ -6,8 +6,6 @@
     "dotnet-test@dotnet-agent-skills": true,
     "systems-programming@claude-code-workflows": true,
     "python-development@claude-code-workflows": true,
-    "observability-monitoring@claude-code-workflows": true,
-    "backend-api-security@claude-code-workflows": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": true,
     "security-guidance@claude-plugins-official": true,
