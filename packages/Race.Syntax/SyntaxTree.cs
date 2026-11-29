@@ -25,10 +25,13 @@ public sealed class SyntaxTree
         var (lexed, lexerDiagnostics) = Lexer.Lex(text);
         var (tokens, layoutDiagnostics) = Layout.Apply(lexed);
         var (root, parserDiagnostics) = Parser.Parse(tokens);
+        // One error per place, as in the parser: the first phase to see a mistake explains it, and what a later phase
+        // finds at the same place follows from it, such as an expression missing where a bad character stands.
         var diagnostics = lexerDiagnostics
             .Concat(layoutDiagnostics)
             .Concat(parserDiagnostics)
             .OrderBy(diagnostic => diagnostic.Span.Start)
+            .DistinctBy(diagnostic => diagnostic.Span.Start)
             .ToImmutableArray();
         return new(text, (CompilationUnitSyntax)SyntaxNode.CreateRed(root, null, 0), diagnostics);
     }
