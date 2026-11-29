@@ -1,7 +1,7 @@
 namespace Race.Cli.Commands.Fmt;
 
 /// <summary>What <c>race fmt</c> did with a file.</summary>
-public enum FileOutcome
+internal enum FileOutcome
 {
     /// <summary>Already in canonical form.</summary>
     Unchanged,

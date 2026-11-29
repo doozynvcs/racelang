@@ -7,7 +7,7 @@ namespace Race.Cli.Output;
 /// The styles of the command line, in one place: red for errors, yellow for what needs attention, green for success,
 /// blue for the frame of diagnostics, as in rustc and cargo. On a console without colors, every style is plain text.
 /// </summary>
-public static class Theme
+internal static class Theme
 {
     public static readonly Style Plain = Style.Plain;
     public static readonly Style Strong = new(decoration: Decoration.Bold);

@@ -9,7 +9,7 @@ namespace Race.Cli.Localization;
 /// and a satellite assembly for each translation. <see cref="RaceApp"/> sets the language from <c>--lang</c> or the
 /// system before anything is written.
 /// </summary>
-public static class Ui
+internal static class Ui
 {
     internal static readonly ResourceManager Resources = new("Race.Cli.Resources.Strings", typeof(Ui).Assembly);
 

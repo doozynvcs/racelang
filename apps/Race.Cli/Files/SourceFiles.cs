@@ -4,7 +4,7 @@ using Race.Cli.Localization;
 namespace Race.Cli.Files;
 
 /// <summary>The <c>.race</c> files that the paths of a command name, and how the output shows a path.</summary>
-public static class SourceFiles
+internal static class SourceFiles
 {
     public const string Extension = ".race";
 

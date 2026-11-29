@@ -7,7 +7,7 @@ namespace Race.Cli.Commands.Fmt;
 /// A file that <c>race fmt</c> read: its path as shown, its text, what was done, its errors, and, when it could not be
 /// read or written, why.
 /// </summary>
-public sealed record FormattedFile(
+internal sealed record FormattedFile(
     string Path,
     string Text,
     FileOutcome Outcome,

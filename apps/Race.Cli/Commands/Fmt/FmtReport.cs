@@ -9,7 +9,7 @@ namespace Race.Cli.Commands.Fmt;
 /// The output of <c>race fmt</c>, in the current UI language: a line for each file it changed or would change, the
 /// errors of each file that has some, then one summary line with the time it took.
 /// </summary>
-public static class FmtReport
+internal static class FmtReport
 {
     public static void WriteFile(Terminal terminal, FormattedFile file)
     {

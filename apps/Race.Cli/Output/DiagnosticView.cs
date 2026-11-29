@@ -8,7 +8,7 @@ namespace Race.Cli.Output;
 /// Shows a diagnostic in color, in the current UI language. Its layout comes from <see cref="DiagnosticFormatter"/>,
 /// the one that tests/errors freezes, so the command line prints exactly the frozen text, colors aside.
 /// </summary>
-public static class DiagnosticView
+internal static class DiagnosticView
 {
     public static void Write(IAnsiConsole console, Diagnostic diagnostic, string text, string path)
     {
