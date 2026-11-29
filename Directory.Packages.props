@@ -2,4 +2,19 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
+
+  <ItemGroup Label="The race command">
+    <!-- Decision 0035: System.CommandLine parses, Spectre.Console renders. Both support Native AOT. -->
+    <PackageVersion Include="Spectre.Console" Version="0.57.2" />
+    <PackageVersion Include="System.CommandLine" Version="3.0.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="The source generator">
+    <!-- At most the Roslyn version of the .NET 10 SDK: the compiler only loads generators built against its own API. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Tests">
+    <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.3" />
+  </ItemGroup>
 </Project>

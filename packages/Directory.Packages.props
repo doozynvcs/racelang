@@ -1,9 +1,0 @@
-<Project>
-  <!-- Import the parent Directory.Packages.props -->
-  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Packages.props', '$(MSBuildThisFileDirectory)../'))" />
-
-  <ItemGroup>
-    <!-- At most the Roslyn version of the .NET 10 SDK: the compiler only loads generators built against its own API. -->
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
-  </ItemGroup>
-</Project>
