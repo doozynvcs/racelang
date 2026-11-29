@@ -1,0 +1,3 @@
+#!/bin/sh
+# Formatting, lint and spelling before each commit, as CI checks them (`just setup` installs the hooks of .githooks/).
+exec uv run --project eng --locked --quiet just pre-commit

@@ -1,0 +1,34 @@
+# The command-line tools that build and check the RaceLang repository, at the exact versions of uv.lock (decision
+# 0040). `uv run --project eng <tool>` installs them on first use, and the Justfile runs every tool this way, so a clone
+# needs only uv to get them; Dependabot proposes their updates. This is not a Python package: each script of eng/
+# declares what it needs in its own header (PEP 723).
+[project]
+name = "racelang-eng"
+version = "0"
+requires-python = ">=3.15"
+dependencies = [
+    "git-cliff==2.14.2", # writes CHANGELOG.md from the commit messages
+    "mypy==2.4.1",       # checks the types of the scripts of eng/
+    "ruff==0.17.6",      # lints and formats the scripts of eng/
+    "rumdl==0.3.9",      # lints the Markdown documents
+    "rust-just==1.59.0", # the just command that runs the Justfile
+    "typos==1.52.2",     # finds spelling mistakes in the code and the documents
+]
+
+[tool.uv]
+package = false
+# The oldest uv that reads this project and its lock file.
+required-version = ">=0.13.10"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# Errors, imports, modern syntax, likely bugs, simplifications, annotations and PEP 257 docstrings.
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "ANN", "D", "RUF"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.mypy]
+strict = true

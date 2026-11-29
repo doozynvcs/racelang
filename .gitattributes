@@ -1,2 +1,9 @@
 # Keep LF everywhere: the golden tests reject CRLF, and Windows git converts by default.
 * text=auto eol=lf
+
+# Binary files, never converted or diffed as text.
+*.pdf binary
+
+# Lock files are written by their tools: GitHub folds them in diffs.
+Cargo.lock linguist-generated=true
+uv.lock linguist-generated=true

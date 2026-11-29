@@ -1,0 +1,3 @@
+#!/bin/sh
+# The fast tests before each push: the golden examples, which need cargo, run in CI and in `just test`.
+exec uv run --project eng --locked --quiet just pre-push

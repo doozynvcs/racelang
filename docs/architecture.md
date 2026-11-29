@@ -5,7 +5,7 @@ are in the [decision log](decisions/); the plan is in the [roadmap](roadmap.md).
 
 ## The pipeline
 
-```
+```text
 source text
   │  Lexer           tokens with their trivia (spaces, comments, line breaks); lexical errors
   ▼

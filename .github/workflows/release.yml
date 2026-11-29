@@ -38,10 +38,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      - run: python3 eng/next-version.py --test
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version-file: eng/pyproject.toml
+
+      - run: uv run eng/next-version.py --test
 
       - id: next
-        run: python3 eng/next-version.py "${{ inputs.stage }}" --github-output
+        run: uv run eng/next-version.py "${{ inputs.stage }}" --github-output
 
   checks:
     name: Checks

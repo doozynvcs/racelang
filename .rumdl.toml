@@ -1,0 +1,22 @@
+# Markdown lint of every document (`just lint`), with rumdl and the markdownlint rules (eng/pyproject.toml).
+[global]
+line_length = 120
+# MD038: the spaces inside `# ` and `Wrong: ` are part of the code they quote (racedoc.md).
+disable = ["MD038"]
+# Temporary French files of the P1 hardening, deleted before it is merged.
+exclude = ["AUDIT.md", "AUDIT_PROMPT.md", "PROGRESS.md"]
+
+[MD013]
+# Prose wraps at 120 characters, as code does; code blocks keep the lines of the code they show.
+line-length = 120
+code-blocks = false
+
+[MD033]
+# The README centers its title and folds the answers of its FAQ.
+allowed-elements = ["b", "details", "div", "summary"]
+
+[per-file-ignores]
+# The README's title is inside a centered <div>; CLAUDE.md is one line that imports AGENTS.md.
+# shortcut: the README's paragraphs are not wrapped (MD013) until T11 of the P1 hardening rewrites it; remove MD013 then.
+"README.md" = ["MD013", "MD041"]
+"CLAUDE.md" = ["MD041"]
