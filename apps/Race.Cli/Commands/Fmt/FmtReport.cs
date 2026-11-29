@@ -23,6 +23,14 @@ public static class FmtReport
                 foreach (var diagnostic in file.Diagnostics)
                     DiagnosticView.Write(terminal.Error, diagnostic, file.Text, file.Path);
                 break;
+            case FileOutcome.Failed:
+                terminal.Error.WriteParts(
+                    ("error", Theme.Error),
+                    (": cannot format ", Theme.Strong),
+                    (file.Path, Theme.Path),
+                    ($": {file.Failure}", Theme.Strong)
+                );
+                break;
         }
     }
 
@@ -36,25 +44,25 @@ public static class FmtReport
             return;
         }
         int Count(FileOutcome outcome) => files.Count(file => file.Outcome == outcome);
-        var (formatted, notFormatted, errors, unchanged) = (
-            Count(FileOutcome.Formatted),
-            Count(FileOutcome.NotFormatted),
+        var (failed, errors, notFormatted, formatted, unchanged) = (
+            Count(FileOutcome.Failed),
             Count(FileOutcome.HasErrors),
+            Count(FileOutcome.NotFormatted),
+            Count(FileOutcome.Formatted),
             Count(FileOutcome.Unchanged)
         );
         string?[] parts =
         [
+            failed > 0 ? $"{Files(failed)} could not be read or written" : null,
             errors > 0 ? $"{Files(errors)} with errors left unchanged" : null,
             notFormatted > 0 ? $"{Files(notFormatted)} not formatted" : null,
             formatted > 0 ? $"formatted {Files(formatted)}" : null,
-            unchanged > 0
-                ? $"{(formatted + notFormatted + errors == 0 ? Files(unchanged) : unchanged)} already formatted"
-                : null,
+            unchanged > 0 ? $"{(unchanged == files.Count ? Files(unchanged) : unchanged)} already formatted" : null,
         ];
         var summary = string.Join(", ", parts.OfType<string>());
-        var failed = errors + notFormatted > 0;
+        var problem = failed + errors + notFormatted > 0;
         terminal.Out.WriteParts(
-            (failed ? failure : success, failed ? Theme.Error : Theme.Success),
+            (problem ? failure : success, problem ? Theme.Error : Theme.Success),
             (" " + char.ToUpperInvariant(summary[0]) + summary[1..], Theme.Strong),
             ($" ({elapsed.TotalSeconds.ToString("0.00", CultureInfo.InvariantCulture)}s)", Theme.Muted)
         );

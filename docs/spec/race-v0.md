@@ -141,7 +141,8 @@ report is """
 - The opening `"""` is followed by a line break, which is not part of the text.
 - The closing `"""` stands alone on its line. Its indentation is removed from every content line; each non-blank line
   must start with at least that indentation.
-- The line break before the closing `"""` is not part of the text. The value above is `"# Report for …\n\nTotal: …"`.
+- The line break before the closing `"""` is not part of the text. The value above is
+  `"# Report for …\n\nTotal: …"`.
 - Escapes and interpolation work as in single-line text.
 
 ### 2.6 Operators and punctuation
@@ -323,6 +324,7 @@ public type Embedding = f32[DIM]
 - A constant can also be declared inside a function or a type, where it is visible only there.
 - A type alias is another name for a type, as in C#'s `using`. It does not create a new type: an `Embedding` is an
   `f32[384]`.
+- Constants and type aliases are items, written with `=` as in C# and Rust; variables are written with `is` (6.1).
 
 ### 4.5 The entry point
 
@@ -431,8 +433,9 @@ atomic count is 0                       // updated by many tasks without a lock 
 
 `name is value` declares a variable and gives it its first value: "the rate is 0.035". A statement that starts with
 a name or a tuple of names followed by `is` or `:`, or with `mut`, `shared` or `atomic`, declares a variable. Inside an
-expression, `is` tests a pattern instead (7.5); an `is` test alone on a line would do nothing, so the two never meet.
-`=` changes the value of a `mut` variable (6.3).
+expression, `is` tests a pattern instead (7.5); an `is` test alone on a line would do nothing, so at the start of a
+statement `is` always declares: `done is not ready` gives `done` the value `not ready`. `=` changes the value of a
+`mut` variable (6.3).
 
 - A variable without `mut` cannot be assigned again, and its value cannot be modified: no field assignment, no element
   assignment, no mutating method. A class object is the exception: its own methods and fields can still change it,
@@ -1007,8 +1010,8 @@ A class object has exactly one owner: a variable, a field, or a collection eleme
 - `b is a`, passing `a` to a parameter that stores it, or returning it, moves the object. Using `a` afterwards is an
   error (`use-after-move`) that suggests `a.copy()`.
 - Passing `a` to a parameter that only uses it lends the object for the duration of the call; `a` stays usable.
-- A class object can be changed through any name that owns or borrows it, even a variable without `mut`: the name refers
-  to the object.
+- A class object can be changed through any name that owns or borrows it, even a variable without `mut`: the name
+  refers to the object.
 
 ### 12.3 What the compiler emits
 
@@ -1346,7 +1349,7 @@ Planned in a later phase, with its spec written then:
 - `use rust` (P8); async, `spawn`, channels, `use proto` (P9); layer 3: explicit lifetimes, `unsafe`, SIMD types,
   attributes `@inline` (P10); packages and `race doc` (P11).
 
-Ideas without a phase yet are in [IDEAS.md](../../IDEAS.md).
+Other ideas wait in [IDEAS.md](../../IDEAS.md), each with the phase where it would fit.
 
 ## 19. Golden examples
 
@@ -1359,7 +1362,7 @@ Each example lives in `examples/NN-name/`:
 | other files | input data, read from the example folder at run time |
 
 `examples/Cargo.toml` groups the expected crates in one cargo workspace. The test project
-`tests/Race.Examples.Tests` checks the layout and the canonical form of every example, and that every expected crate
-passes `cargo check` without warnings and its doctests with `cargo test --doc`. CI also runs `cargo fmt --check` on
-them. Later phases extend these tests: P1
-parses and reformats each `main.race` identically, P3 compares the emitted crate with `expected/`.
+`tests/Race.Examples.Tests` checks that every `main.race` parses without errors, gives back its exact text and is in
+canonical form, that its doc comments read, and that every expected crate passes `cargo check` without warnings and
+its doctests with `cargo test --doc`. CI also runs `cargo fmt --check` on the crates. P3 adds the comparison of the
+emitted crate with `expected/`.

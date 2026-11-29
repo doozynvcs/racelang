@@ -78,8 +78,8 @@ freezes.
 
 - One type per file, named after it; a large class is split into partial files by topic (`Parser.Expressions.cs`).
 - Models are records (`Diagnostic`, `DocComment`, `FormattedFile`); behavior lives in classes that build or read them.
-- No reflection in the compiler and the command line: `race` is published with Native AOT (P4), and the AOT
-  analyzers run on every build.
+- Nothing in the compiler and the command line that Native AOT cannot compile, such as discovering types or
+  generating code at run time: `race` is published with Native AOT (P4), and the AOT analyzers run on every build.
 - Comments say why, not what. Messages, comments and documentation are in English.
 - `just format` formats C# with CSharpier; CI fails on a file that is not formatted, and on any compiler warning.
 

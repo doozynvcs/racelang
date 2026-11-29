@@ -15,7 +15,8 @@ trim_trailing_whitespace = true
 [{*.{csproj,json,props,slnx},Justfile}]
 indent_size = 2
 
-# One public namespace for the syntax package, as in Roslyn: folders group the code, not the API (docs/architecture.md).
-[packages/Race.Syntax/**.cs]
+# One public namespace for the syntax package and its tests, as in Roslyn: folders group the code, not the API
+# (docs/architecture.md).
+[{packages/Race.Syntax,tests/Race.Syntax.Tests}/**.cs]
 dotnet_style_namespace_match_folder = false
 resharper_check_namespace_highlighting = none

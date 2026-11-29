@@ -1,6 +1,7 @@
 # RaceDoc: documentation comments, v0
 
-Status: frozen at the end of phase P0, 2026-11-28. Companion of [race-v0.md](race-v0.md).
+Status: frozen at the end of phase P0, 2026-11-28; examples written with `x is y` since P1, 2026-11-29 (decision
+0034). Companion of [race-v0.md](race-v0.md).
 
 RaceDoc takes rustdoc as its base, because it is the most readable format and already has runnable examples and
 resolved links. It adds the strict tag structure of TSDoc and the compiler validation of C# XML documentation. A doc
@@ -38,10 +39,10 @@ A doc comment between attributes or on a local variable is an error (`misplaced-
 /// @example Selling some units                                <- examples, last
 /// ```race
 /// sold is try shop.take("Keyboard", 2)
-/// print("{sold.stock} left")
+/// print("Sold {sold.name}, {sold.stock} left")
 /// ```
 /// ```output
-/// 1 left
+/// Sold Keyboard, 1 left
 /// ```
 public fn take(name: text, quantity: int) -> Product ! StockError
 ```
@@ -122,6 +123,7 @@ Examples of one module usually start from the same state. Write it once in the m
 //! ```race
 //! shop is Inventory()
 //! shop.add(Product("Keyboard", price: 49.90, stock: 3))
+//! shop.add(Product("Mouse", price: 19.90))
 //! ```
 ```
 

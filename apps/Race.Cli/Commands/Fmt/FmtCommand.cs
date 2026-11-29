@@ -52,23 +52,47 @@ public static class FmtCommand
             files.Add(file);
         }
         FmtReport.WriteSummary(terminal, files, clock.Elapsed);
-        return files.Any(file => file.Outcome is FileOutcome.NotFormatted or FileOutcome.HasErrors)
+        return files.Any(file => file.Outcome is not (FileOutcome.Unchanged or FileOutcome.Formatted))
             ? ExitCode.Failure
             : ExitCode.Success;
     }
 
     static FormattedFile Format(string path, bool check)
     {
-        var text = File.ReadAllText(path);
-        var tree = SyntaxTree.Parse(text);
-        var formatted = Formatter.Format(tree);
-        var outcome =
-            formatted is null ? FileOutcome.HasErrors
-            : formatted == text ? FileOutcome.Unchanged
-            : check ? FileOutcome.NotFormatted
-            : FileOutcome.Formatted;
-        if (outcome == FileOutcome.Formatted)
-            File.WriteAllText(path, formatted);
-        return new FormattedFile(SourceFiles.Display(path), text, outcome, tree.Diagnostics);
+        var shown = SourceFiles.Display(path);
+        try
+        {
+            var text = File.ReadAllText(path);
+            var tree = SyntaxTree.Parse(text);
+            var formatted = Formatter.Format(tree);
+            var outcome =
+                formatted is null ? FileOutcome.HasErrors
+                : formatted == text ? FileOutcome.Unchanged
+                : check ? FileOutcome.NotFormatted
+                : FileOutcome.Formatted;
+            if (outcome == FileOutcome.Formatted)
+                Replace(path, formatted!);
+            return new FormattedFile(shown, text, outcome, tree.Diagnostics);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return new FormattedFile(shown, "", FileOutcome.Failed, [], exception.Message);
+        }
+    }
+
+    // The new text goes to a file beside the old one, which then replaces it in one step: a crash or a full disk
+    // never leaves a half-written source.
+    static void Replace(string path, string text)
+    {
+        var temporary = path + ".fmt.tmp";
+        try
+        {
+            File.WriteAllText(temporary, text);
+            File.Move(temporary, path, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
     }
 }

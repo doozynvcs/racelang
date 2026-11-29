@@ -5,9 +5,20 @@ namespace Race.Cli.Files;
 /// <summary>The <c>.race</c> files that the paths of a command name, and how the output shows a path.</summary>
 public static class SourceFiles
 {
+    public const string Extension = ".race";
+
+    // Every file, hidden or not, in every folder the user may read: names that start with a dot are skipped below, the
+    // same way on every system.
+    static readonly EnumerationOptions Search = new()
+    {
+        RecurseSubdirectories = true,
+        IgnoreInaccessible = true,
+        AttributesToSkip = 0,
+    };
+
     /// <summary>
-    /// Each file as given, and the <c>.race</c> files of each folder, searched recursively in a stable order. Folders
-    /// whose name starts with a dot, such as <c>.race</c> and <c>.git</c>, are skipped.
+    /// Each file as given, and the <c>.race</c> files of each folder, searched recursively in a stable order. Files and
+    /// folders whose name starts with a dot, such as <c>.race</c> and <c>.git</c>, are skipped.
     /// </summary>
     public static IEnumerable<string> Find(IEnumerable<string> paths) =>
         paths
@@ -16,19 +27,24 @@ public static class SourceFiles
                     ? [path]
                     : (IEnumerable<string>)
                         Directory
-                            .EnumerateFiles(path, "*.race", SearchOption.AllDirectories)
+                            .EnumerateFiles(path, "*" + Extension, Search)
                             .Where(file => !Path.GetRelativePath(path, file).Split(Path.DirectorySeparatorChar).Any(IsHidden))
                             .Order(StringComparer.Ordinal)
             )
             .Distinct();
 
-    /// <summary>Reports, as command-line errors, an option that is not one and a path that does not exist.</summary>
+    /// <summary>
+    /// Reports, as command-line errors, an option that is not one, a path that does not exist, and a file that is not a
+    /// <c>.race</c> file, which a command would otherwise read, or rewrite, as Race.
+    /// </summary>
     public static void Validate(ArgumentResult result)
     {
         foreach (var token in result.Tokens.Select(token => token.Value))
         {
             if (token.StartsWith('-'))
                 result.AddError($"Unknown option '{token}'.");
+            else if (File.Exists(token) && !token.EndsWith(Extension, StringComparison.OrdinalIgnoreCase))
+                result.AddError($"{token}: not a {Extension} file.");
             else if (!File.Exists(token) && !Directory.Exists(token))
                 result.AddError($"{token}: no such file or folder.");
         }

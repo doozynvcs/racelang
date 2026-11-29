@@ -34,7 +34,8 @@ Design principles:
   structured JSON diagnostics.
 
 The v0.1 "wow" moment: a slow Python script, rewritten almost word for word in Race while keeping pandas, runs 100
-times faster after 5 minutes of work ([example 28](../examples/28-pandas-best-trade/main.race)).
+times faster after 5 minutes of work ([example 28](../examples/28-pandas-best-trade/main.race)). The figure is the
+target; P5's benchmark measures it.
 
 ## Technical approach
 
@@ -52,8 +53,7 @@ A hand-written compiler in C# on the Roslyn model: one engine serves the command
 - External library APIs: a small Python script, run in the managed runtime, exports a package's API (`.pyi` files,
   otherwise inspection) as JSON; on the Rust side, rustdoc's JSON output.
 - Nothing is downloaded without a pinned version and a checksum: `race.lock` records them for Race packages and the
-  Python runtime, and the lockfiles of cargo and uv, which `race` keeps beside it, record them for crates and Python
-  packages.
+  Python runtime, the lockfiles of cargo and uv for crates and Python packages.
 - Golden tests from the start: for each example, the expected Rust and the expected errors are frozen in files and
   compared automatically.
 
@@ -68,7 +68,7 @@ git and deletable at any time with `race clean`.
 ```
 my-app/
 ├── race.toml              project: name, version, dependencies
-├── race.lock              exact resolved versions (race, rust, python), committed
+├── race.lock              exact resolved versions and checksums (race, rust, python), committed
 ├── src/main.race
 ├── tests/
 └── .race/                 generated, git-ignored

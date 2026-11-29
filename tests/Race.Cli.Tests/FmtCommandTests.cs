@@ -12,6 +12,7 @@ public sealed class FmtCommandTests : RaceRunner
         var (code, output, _) = Race("fmt", Folder);
         Assert.Equal(ExitCode.Success, code);
         Assert.Equal("private fn main\n    print(1)\n", File.ReadAllText(file));
+        Assert.Equal([file], Directory.GetFiles(Folder)); // the temporary file of the rewrite is gone
         Assert.Contains("formatted      " + file, output);
         Assert.Contains("Formatted 1 file", output);
 
@@ -65,5 +66,16 @@ public sealed class FmtCommandTests : RaceRunner
         Assert.Equal(ExitCode.Usage, code);
         Assert.StartsWith("error: ", error);
         Assert.Contains("Run race fmt --help to see what it accepts.", error);
+    }
+
+    // A file named on the command line is read, and maybe rewritten, as Race: anything else is refused.
+    [Fact]
+    public void A_file_that_is_not_a_race_file_is_refused()
+    {
+        var notes = Write("notes.txt", "// not Race\n");
+        var (code, _, error) = Race("fmt", notes);
+        Assert.Equal(ExitCode.Usage, code);
+        Assert.StartsWith($"error: {notes}: not a .race file.", error);
+        Assert.Equal("// not Race\n", File.ReadAllText(notes));
     }
 }

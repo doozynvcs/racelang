@@ -83,7 +83,7 @@ A regular grammar, a single official formatter and machine-readable diagnostics 
 
 Race is in early development, and no Race program runs yet: the compiler reads and formats Race, and emitting Rust comes in phase P3.
 
-- **Language design (P0), done.** The [specification](docs/spec/race-v0.md), the [grammar](docs/spec/grammar.ebnf) and thirty-three [example programs](examples/) with the exact Rust the compiler must generate for them, which compiles and runs.
+- **Language design (P0), done.** The [specification](docs/spec/race-v0.md), the [grammar](docs/spec/grammar.ebnf) and thirty-three [example programs](examples/) with the exact Rust the compiler must generate for them, checked by `cargo check` without warnings.
 - **Syntax (P1), done.** The compiler reads every example into a lossless syntax tree, explains syntax errors in Race terms, and `race fmt` gives every file its one canonical layout.
 - **Semantic analysis (P2), next.** Names, types, ownership and the checks that come before Rust.
 

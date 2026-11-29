@@ -27,6 +27,9 @@ public sealed record Terminal(IAnsiConsole Out, IAnsiConsole Error)
                 Ansi = interactive ? AnsiSupport.Detect : AnsiSupport.No,
                 ColorSystem = interactive ? ColorSystemSupport.Detect : ColorSystemSupport.NoColors,
                 Interactive = interactive ? InteractionSupport.Detect : InteractionSupport.No,
+                // Spectre turns colors back on when it sees a CI service (GITHUB_ACTIONS...): output that is not a
+                // terminal stays plain everywhere, so that logs, files and tests read the same text.
+                Enrichment = new ProfileEnrichment { UseDefaultEnrichers = false },
             }
         );
         if (!interactive)

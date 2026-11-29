@@ -5,8 +5,9 @@ using Xunit;
 namespace Race.Examples.Tests;
 
 /// <summary>
-/// Freezes the P0 golden examples: each one has a source in canonical form and an expected Rust crate that compiles.
-/// P1 adds parsing and formatting checks, P3 compares the emitted crate with <c>expected/</c>.
+/// Freezes the golden examples (spec, section 19): each source parses without errors, gives back its exact text and is
+/// in canonical form, and each expected Rust crate compiles without warnings and passes its doctests. P3 adds the
+/// comparison of the emitted crate with <c>expected/</c>.
 /// </summary>
 public sealed class GoldenExamplesTests
 {
