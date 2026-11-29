@@ -59,8 +59,9 @@ order. The public API is one namespace, `Race.Syntax`, as in Roslyn: folders gro
 tree is internal.
 
 Each node of the tree is declared once in `Syntax.xml`: its fields, their types and the token kinds they accept. The
-generator turns each node into a red class with one property per field (`VariableStatementSyntax.Binding`) and a
-green factory that the parser calls; debug builds assert that every child has the kind the schema gives it.
+generator turns each node into a red class with one documented property per field (`VariableStatementSyntax.Binding`)
+and the constant of its slot (`BindingSlot`, which the formatter reads), and a green factory that the parser calls;
+debug builds assert that every child has the kind the schema gives it.
 
 ### Race.Cli
 

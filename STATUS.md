@@ -2,6 +2,16 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-11-29 (P1 hardening: targeted refactor)
+
+- Works: a mistake gives one error across lexing, layout and parsing, and any exception in `race` is reported as a
+  bug with exit code 101. The whole public API of `Race.Syntax` is documented, the build fails on a missing comment,
+  and the examples of the documentation run as tests; the types of the `race` command are internal. The formatter
+  reads children through generated slot constants, and each null-forgiving operator is removed or justified.
+  `just test` passes (569 tests).
+- Blocks: nothing.
+- Next: the registry of RACE codes and the exit codes, then the `is` and `if ... else` syntax.
+
 ## 2026-11-29 (P1 hardening: safety net)
 
 - Works: every behavior has a test before the refactor: the whole output of `race` in English and French with its
