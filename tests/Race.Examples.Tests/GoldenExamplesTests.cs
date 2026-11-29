@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Race.Syntax;
+using Race.Tests;
 using Xunit;
 
 namespace Race.Examples.Tests;
@@ -11,7 +12,7 @@ namespace Race.Examples.Tests;
 /// </summary>
 public sealed class GoldenExamplesTests
 {
-    static readonly string ExamplesDirectory = FindExamplesDirectory();
+    static readonly string ExamplesDirectory = Path.Combine(Expected.RepositoryRoot, "examples");
 
     public static TheoryData<string> Examples() =>
         new(
@@ -135,15 +136,5 @@ public sealed class GoldenExamplesTests
         await cargo.WaitForExitAsync(token);
 
         Assert.True(cargo.ExitCode == 0, await output + await errors);
-    }
-
-    static string FindExamplesDirectory()
-    {
-        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
-        {
-            if (File.Exists(Path.Combine(dir.FullName, "RaceLang.slnx")))
-                return Path.Combine(dir.FullName, "examples");
-        }
-        throw new InvalidOperationException($"RaceLang.slnx not found above {AppContext.BaseDirectory}");
     }
 }

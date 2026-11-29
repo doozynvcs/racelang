@@ -1,26 +1,17 @@
 using System.Globalization;
+using Race.Tests;
 using Xunit;
 
 namespace Race.Syntax.Tests;
 
 /// <summary>
 /// The teaching syntax errors: each file of tests/errors holds one kind of mistake, and the .txt beside it what the
-/// user sees, in English; the .fr.txt holds the same in French (decision 0038). <c>just update-errors</c> rewrites
+/// user sees, in English; the .fr.txt holds the same in French (decision 0038). <c>just update-expected</c> rewrites
 /// both from the current compiler, to review with git diff.
 /// </summary>
 public sealed class SyntaxErrorTests
 {
-    static readonly string ErrorsDirectory = Path.Combine(RepositoryRoot(), "tests", "errors");
-
-    // The repository above the test binaries, so that `just update-errors` rewrites its files. Not the source file's
-    // path: a CI build maps it to /_/ (ContinuousIntegrationBuild).
-    static string RepositoryRoot()
-    {
-        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
-            if (File.Exists(Path.Combine(dir.FullName, "RaceLang.slnx")))
-                return dir.FullName;
-        throw new InvalidOperationException($"RaceLang.slnx not found above {AppContext.BaseDirectory}");
-    }
+    static readonly string ErrorsDirectory = Path.Combine(Expected.RepositoryRoot, "tests", "errors");
 
     public static TheoryData<string, string> Files()
     {
@@ -42,12 +33,16 @@ public sealed class SyntaxErrorTests
 
         var culture = CultureInfo.GetCultureInfo(language);
         var actual = string.Join("\n", tree.Diagnostics.Select(d => DiagnosticFormatter.Format(d, text, file, culture)));
-        var expectedPath = Path.Combine(
-            ErrorsDirectory,
-            Path.ChangeExtension(file, language == "en" ? ".txt" : $".{language}.txt")
-        );
-        if (Environment.GetEnvironmentVariable("RACE_UPDATE_ERRORS") == "1")
-            File.WriteAllText(expectedPath, actual);
-        Assert.Equal(File.Exists(expectedPath) ? File.ReadAllText(expectedPath) : "(no expected file)", actual);
+        var expected = Path.ChangeExtension(file, language == "en" ? ".txt" : $".{language}.txt");
+        Expected.Match(Path.Combine("tests", "errors", expected), actual);
+    }
+
+    // An expected output without its broken file is left over from a file that was renamed or removed.
+    [Fact]
+    public void Every_expected_output_has_its_broken_file()
+    {
+        var sources = Directory.GetFiles(ErrorsDirectory, "*.race").Select(Path.GetFileNameWithoutExtension).ToHashSet();
+        var outputs = Directory.GetFiles(ErrorsDirectory, "*.txt").Select(path => Path.GetFileName(path).Split('.')[0]);
+        Assert.All(outputs, name => Assert.Contains(name, sources));
     }
 }

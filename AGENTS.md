@@ -29,7 +29,7 @@ just setup            # once per clone: .NET tools and packages, the tools of en
 just ci               # what CI runs: restore, format-check, lint, test
 just test             # every test, the golden examples included (they need cargo)
 just format           # format C#, the expected Rust and the scripts of eng/
-just update-errors    # rewrite the expected outputs of tests/errors, then review them with git diff
+just update-expected  # rewrite the expected outputs (tests/errors, snapshots), then review them with git diff
 just race fmt --check examples
 ```
 
