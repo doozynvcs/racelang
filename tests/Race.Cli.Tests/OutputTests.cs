@@ -33,7 +33,20 @@ public sealed partial class OutputTests : RaceRunner
             ["build"],
             ["fmt", "--fix"],
             ["fmt", "missing.race"],
-            ["--lang", "de"]
+            ["--lang", "de"],
+            ["fmt", "--lang"]
+        );
+
+    // An implemented entry with its examples, a planned one, and a code that is not one.
+    [Theory]
+    [MemberData(nameof(Cultures))]
+    public void Explain(string language) =>
+        Snapshot(
+            $"explain.{language}",
+            language,
+            ["explain", "declare-with-is"],
+            ["explain", "race0701001"],
+            ["explain", "RACE0000000"]
         );
 
     // A canonical file, one that is not, and one with an error: checked, then formatted.

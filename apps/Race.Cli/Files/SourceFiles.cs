@@ -1,5 +1,6 @@
 using System.CommandLine.Parsing;
 using Race.Cli.Localization;
+using Race.Syntax;
 
 namespace Race.Cli.Files;
 
@@ -43,11 +44,11 @@ internal static class SourceFiles
         foreach (var token in result.Tokens.Select(token => token.Value))
         {
             if (token.StartsWith('-'))
-                result.AddError(Ui.Text(UiText.UnknownOption, ("option", token)));
+                RaceApp.AddError(result, DiagnosticCatalog.UnknownOption, Ui.Text(UiText.UnknownOption, ("option", token)));
             else if (File.Exists(token) && !token.EndsWith(Extension, StringComparison.OrdinalIgnoreCase))
-                result.AddError(Ui.Text(UiText.NotRaceFile, ("path", token)));
+                RaceApp.AddError(result, DiagnosticCatalog.NotRaceFile, Ui.Text(UiText.NotRaceFile, ("path", token)));
             else if (!File.Exists(token) && !Directory.Exists(token))
-                result.AddError(Ui.Text(UiText.NoSuchPath, ("path", token)));
+                RaceApp.AddError(result, DiagnosticCatalog.NoSuchPath, Ui.Text(UiText.NoSuchPath, ("path", token)));
         }
     }
 

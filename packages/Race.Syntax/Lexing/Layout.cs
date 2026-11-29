@@ -56,7 +56,7 @@ internal static class Layout
                 var indentation = token.LeadingTrivia is [.., { Kind: WhitespaceTrivia } whitespace] ? whitespace.Text : "";
                 var width = indentation.Length;
                 if (indentation.Contains('\t'))
-                    Report("tab-indentation", start - width, width, MessageId.TabIndentation);
+                    Report(DiagnosticCatalog.TabIndentation, start - width, width, MessageId.TabIndentation);
 
                 if (brackets.Count > 0 && StartsStatement(tokens, i) && width <= brackets[0].LineIndentation)
                     CloseBrackets();
@@ -65,7 +65,7 @@ internal static class Layout
                 {
                     if (width <= lineIndentation)
                         Report(
-                            "continuation-indentation",
+                            DiagnosticCatalog.ContinuationIndentation,
                             start,
                             token.Text.Length,
                             MessageId.ContinuationIndentation,
@@ -93,7 +93,7 @@ internal static class Layout
                         Add(DedentToken);
                     }
                     if (width != indents.Peek())
-                        Report("misaligned-dedent", start, token.Text.Length, MessageId.MisalignedDedent);
+                        Report(DiagnosticCatalog.MisalignedDedent, start, token.Text.Length, MessageId.MisalignedDedent);
                     lineIndentation = width;
                 }
                 physicalIndentation = width;
@@ -112,8 +112,13 @@ internal static class Layout
 
         void Add(SyntaxKind kind) => output.Add(new GreenToken(kind, "", [], []));
 
-        void Report(string code, int start, int length, MessageId message, params ReadOnlySpan<MessageArgument> arguments) =>
-            diagnostics.Add(new Diagnostic(code, message, [.. arguments], new TextSpan(start, length)));
+        void Report(
+            DiagnosticDescriptor code,
+            int start,
+            int length,
+            MessageId message,
+            params ReadOnlySpan<MessageArgument> arguments
+        ) => diagnostics.Add(new Diagnostic(code, message, [.. arguments], new TextSpan(start, length)));
 
         // The brackets still open when a statement starts, or at the end of the file, were never closed: report them
         // and close them with empty tokens, so that the parser sees whole expressions.
@@ -128,7 +133,7 @@ internal static class Layout
                     _ => "}",
                 };
                 Report(
-                    "unclosed-bracket",
+                    DiagnosticCatalog.UnclosedBracket,
                     open.Position,
                     1,
                     MessageId.UnclosedBracket,

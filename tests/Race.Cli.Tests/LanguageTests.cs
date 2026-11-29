@@ -40,7 +40,7 @@ public sealed partial class LanguageTests : RaceRunner
         Write("c.race", "private fn main\n    pass\n");
         var (code, output, error) = RaceOn(French, "fmt", Folder);
         Assert.Equal(ExitCode.Failure, code);
-        Assert.StartsWith("erreur[declare-with-is] : Race déclare un nom avec `is`, pas `=`", error);
+        Assert.StartsWith("erreur[RACE0605001] : Race déclare un nom avec `is`, pas `=`", error);
         Assert.Matches(@"^erreur : 1 fichier laissé tel quel car il a des erreurs, 2 déjà formatés \(\d+,\d\d s\)\n$", output);
     }
 
@@ -49,7 +49,7 @@ public sealed partial class LanguageTests : RaceRunner
     {
         var (code, _, error) = Race("--lang", "de", "fmt");
         Assert.Equal(ExitCode.Usage, code);
-        Assert.StartsWith("error: 'de' is not a language of Race: choose en, fr.\n", error);
+        Assert.StartsWith("error[RACE0101003]: 'de' is not a language of Race: choose en, fr.\n", error);
     }
 
     [Fact]

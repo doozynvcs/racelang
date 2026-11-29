@@ -62,7 +62,7 @@ internal sealed partial class Lexer
                     ? $"U+{(int)character[0]:X4}"
                     : $"`{character}`";
             Report(
-                "unexpected-character",
+                DiagnosticCatalog.UnexpectedCharacter,
                 position,
                 length,
                 character switch

@@ -1,4 +1,4 @@
-erreur[declare-with-is] : Race déclare un nom avec `is`, pas `=` : écrivez `total: float is ...`. `=` donne une nouvelle valeur à un nom déclaré avec `mut`.
+erreur[RACE0605001] : Race déclare un nom avec `is`, pas `=` : écrivez `total: float is ...`. `=` donne une nouvelle valeur à un nom déclaré avec `mut`.
  --> 01-declaration-with-equals.race:3:18
   |
 3 |     total: float = 0.0

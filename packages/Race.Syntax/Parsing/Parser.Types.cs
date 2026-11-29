@@ -52,7 +52,7 @@ internal sealed partial class Parser
                     CurrentKind == ArrowToken ? GreenFactory.ReturnClause(Eat(), ParseType()) : null
                 );
             default:
-                Report("expected-type", CurrentSpan, MessageId.ExpectedType, Describe("found", Current));
+                Report(DiagnosticCatalog.ExpectedType, CurrentSpan, MessageId.ExpectedType, Describe("found", Current));
                 return GreenFactory.NamedType(GreenFactory.Path(GreenFactory.List(Missing(IdentifierToken))), null);
         }
     }

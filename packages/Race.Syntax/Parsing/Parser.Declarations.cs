@@ -102,7 +102,12 @@ internal sealed partial class Parser
             && !inInterface
             && !modifiers.Any(modifier => modifier.Kind is PublicKeyword or InternalKeyword or PrivateKeyword)
         )
-            Report("missing-visibility", declarationStart, MessageId.MissingVisibility, ("head", Head(modifiers)));
+            Report(
+                DiagnosticCatalog.MissingVisibility,
+                declarationStart,
+                MessageId.MissingVisibility,
+                ("head", Head(modifiers))
+            );
 
         switch (CurrentKind)
         {
@@ -136,7 +141,7 @@ internal sealed partial class Parser
                 if (CurrentKind == OpenParenToken)
                 {
                     Report(
-                        "inheritance",
+                        DiagnosticCatalog.Inheritance,
                         CurrentSpan,
                         MessageId.Inheritance,
                         ("keyword", keyword.Text),
@@ -182,9 +187,15 @@ internal sealed partial class Parser
         {
             var module = TokenAt(index + 1).Text;
             if (Current.Text == "from" && TokenAt(index + 3) is { Kind: IdentifierToken } name)
-                Report("python-import", CurrentSpan, MessageId.PythonFromImport, ("module", module), ("name", name.Text));
+                Report(
+                    DiagnosticCatalog.PythonImport,
+                    CurrentSpan,
+                    MessageId.PythonFromImport,
+                    ("module", module),
+                    ("name", name.Text)
+                );
             else
-                Report("python-import", CurrentSpan, MessageId.PythonImport, ("module", module));
+                Report(DiagnosticCatalog.PythonImport, CurrentSpan, MessageId.PythonImport, ("module", module));
         }
         else if (Current is { Kind: IdentifierToken, Text: "def" } && Peek(1) == IdentifierToken && Peek(2) == OpenParenToken)
             ReportPythonDef();
@@ -205,15 +216,21 @@ internal sealed partial class Parser
         )
         {
             if (!strayCodeReported)
-                Report("code-outside-function", CurrentSpan, MessageId.CodeOutsideFunction);
+                Report(DiagnosticCatalog.CodeOutsideFunction, CurrentSpan, MessageId.CodeOutsideFunction);
             strayCodeReported = true;
         }
         else
-            Report("expected-declaration", CurrentSpan, MessageId.ExpectedDeclaration, Describe("found", Current));
+            Report(
+                DiagnosticCatalog.ExpectedDeclaration,
+                CurrentSpan,
+                MessageId.ExpectedDeclaration,
+                Describe("found", Current)
+            );
     }
 
     // A Python habit: `def greet(name):`, at the top of a file or inside a function.
-    void ReportPythonDef() => Report("python-def", CurrentSpan, MessageId.PythonDef, ("name", TokenAt(index + 1).Text));
+    void ReportPythonDef() =>
+        Report(DiagnosticCatalog.PythonDef, CurrentSpan, MessageId.PythonDef, ("name", TokenAt(index + 1).Text));
 
     // The start of a declaration, to show it with its visibility: `fn main`, `static lazy table`, `debug:`.
     string Head(List<GreenElement> modifiers)

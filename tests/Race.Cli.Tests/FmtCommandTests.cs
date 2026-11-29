@@ -41,7 +41,7 @@ public sealed class FmtCommandTests : RaceRunner
         var (code, output, error) = Race("fmt", file);
         Assert.Equal(ExitCode.Failure, code);
         var diagnostic = Assert.Single(SyntaxTree.Parse(source).Diagnostics);
-        Assert.Equal("declare-with-is", diagnostic.Code);
+        Assert.Equal("declare-with-is", diagnostic.Slug);
         Assert.Equal(DiagnosticFormatter.Format(diagnostic, source, file) + "\n", error);
         Assert.Contains("1 file with errors left unchanged", output);
         Assert.Equal(source, File.ReadAllText(file));
@@ -64,7 +64,7 @@ public sealed class FmtCommandTests : RaceRunner
     {
         var (code, _, error) = Race(args);
         Assert.Equal(ExitCode.Usage, code);
-        Assert.StartsWith("error: ", error);
+        Assert.StartsWith("error[RACE01", error);
         Assert.Contains("Run race fmt --help to see what it accepts.", error);
     }
 
@@ -75,7 +75,7 @@ public sealed class FmtCommandTests : RaceRunner
         var notes = Write("notes.txt", "// not Race\n");
         var (code, _, error) = Race("fmt", notes);
         Assert.Equal(ExitCode.Usage, code);
-        Assert.StartsWith($"error: {notes}: not a .race file.", error);
+        Assert.StartsWith($"error[RACE0102002]: {notes}: not a .race file.", error);
         Assert.Equal("// not Race\n", File.ReadAllText(notes));
     }
 
@@ -88,7 +88,10 @@ public sealed class FmtCommandTests : RaceRunner
         File.WriteAllBytes(file, bytes);
         var (code, output, error) = Race("fmt", file);
         Assert.Equal(ExitCode.Failure, code);
-        Assert.Equal($"error: cannot format {file}: it is not UTF-8 text, the encoding of every Race source\n", error);
+        Assert.Equal(
+            $"error[RACE0301002]: cannot format {file}: it is not UTF-8 text, the encoding of every Race source\n",
+            error
+        );
         Assert.Contains("1 file could not be read or written", output);
         Assert.Equal(bytes, File.ReadAllBytes(file));
     }

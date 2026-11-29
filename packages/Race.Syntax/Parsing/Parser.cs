@@ -65,10 +65,21 @@ internal sealed partial class Parser
     GreenToken? Accept(SyntaxKind kind) => CurrentKind == kind ? Eat() : null;
 
     GreenToken Expect(SyntaxKind kind) =>
-        Expect(kind, "expected-token", MessageId.ExpectedToken, Describe("expected", kind), Describe("found", Current));
+        Expect(
+            kind,
+            DiagnosticCatalog.ExpectedToken,
+            MessageId.ExpectedToken,
+            Describe("expected", kind),
+            Describe("found", Current)
+        );
 
     // A token the grammar requires here: when it is missing, it is created empty and reported where it belongs.
-    GreenToken Expect(SyntaxKind kind, string code, MessageId message, params ReadOnlySpan<MessageArgument> arguments)
+    GreenToken Expect(
+        SyntaxKind kind,
+        DiagnosticDescriptor code,
+        MessageId message,
+        params ReadOnlySpan<MessageArgument> arguments
+    )
     {
         if (CurrentKind == kind)
             return Eat();
@@ -133,7 +144,7 @@ internal sealed partial class Parser
     {
         if (CurrentKind is not (AsyncKeyword or AwaitKeyword or PartialKeyword or SpawnKeyword or UnsafeKeyword))
             return Expect(IdentifierToken);
-        Report("reserved-word", CurrentSpan, MessageId.ReservedWord, ("word", Current.Text));
+        Report(DiagnosticCatalog.ReservedWord, CurrentSpan, MessageId.ReservedWord, ("word", Current.Text));
         var token = Eat();
         return new GreenToken(IdentifierToken, token.Text, token.LeadingTrivia, token.TrailingTrivia);
     }
@@ -143,7 +154,7 @@ internal sealed partial class Parser
     {
         if (CurrentKind is not (NewLineToken or EndOfFileToken))
         {
-            Report("unexpected-token", CurrentSpan, MessageId.LineShouldEnd, Describe("found", Current));
+            Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.LineShouldEnd, Describe("found", Current));
             while (CurrentKind is not (NewLineToken or EndOfFileToken))
                 Skip();
         }
@@ -194,7 +205,7 @@ internal sealed partial class Parser
     }
 
     // One error per place: the first one explains the others.
-    void Report(string code, TextSpan span, MessageId message, params ReadOnlySpan<MessageArgument> arguments)
+    void Report(DiagnosticDescriptor code, TextSpan span, MessageId message, params ReadOnlySpan<MessageArgument> arguments)
     {
         if (diagnostics is [.., var last] && last.Span.Start == span.Start)
             return;

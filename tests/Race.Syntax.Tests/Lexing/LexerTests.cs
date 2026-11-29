@@ -18,7 +18,7 @@ public sealed class LexerTests
 
     static SyntaxKind[] Kinds(string source) => [.. Lex(source).Tokens.SkipLast(1).Select(token => token.Kind)];
 
-    static string[] Codes(string source) => [.. Lex(source).Diagnostics.Select(diagnostic => diagnostic.Code)];
+    static string[] Codes(string source) => [.. Lex(source).Diagnostics.Select(diagnostic => diagnostic.Slug)];
 
     // Spec 2.3: the 46 keywords, the 19 built-in type names and the 5 words reserved for later phases.
     const string ReservedWords = """
@@ -354,7 +354,7 @@ public sealed class LexerTests
     public void Text_direction_characters_are_refused_in_comments_and_text(string source, int at)
     {
         var diagnostic = Assert.Single(Lex(source).Diagnostics);
-        Assert.Equal("text-direction", diagnostic.Code);
+        Assert.Equal("text-direction", diagnostic.Slug);
         Assert.Equal(new TextSpan(at, 1), diagnostic.Span);
     }
 

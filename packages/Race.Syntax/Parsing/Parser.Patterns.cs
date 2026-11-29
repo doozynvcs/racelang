@@ -61,7 +61,7 @@ internal sealed partial class Parser
             or NoneKeyword:
                 return ParseLiteralPattern();
             default:
-                Report("expected-pattern", CurrentSpan, MessageId.ExpectedPattern, Describe("found", Current));
+                Report(DiagnosticCatalog.ExpectedPattern, CurrentSpan, MessageId.ExpectedPattern, Describe("found", Current));
                 return GreenFactory.NamePattern(Missing(IdentifierToken));
         }
     }

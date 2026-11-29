@@ -71,11 +71,17 @@ internal static class FmtCommand
         }
         catch (DecoderFallbackException)
         {
-            return new FormattedFile(shown, "", FileOutcome.Failed, [], Ui.Text(UiText.FmtNotUtf8));
+            return new FormattedFile(
+                shown,
+                "",
+                FileOutcome.Failed,
+                [],
+                (DiagnosticCatalog.FileNotUtf8, Ui.Text(UiText.FmtNotUtf8))
+            );
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return new FormattedFile(shown, "", FileOutcome.Failed, [], exception.Message);
+            return new FormattedFile(shown, "", FileOutcome.Failed, [], (DiagnosticCatalog.FileAccess, exception.Message));
         }
     }
 

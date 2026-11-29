@@ -8,7 +8,8 @@ Utilisation :
   race <commande> [options]
 
 Commandes :
-  fmt   Formate les fichiers .race dans leur forme canonique (spec 3.5).
+  fmt       Formate les fichiers .race dans leur forme canonique (spec 3.5).
+  explain   Explique un diagnostic : ce qui s'est passé, pourquoi, et comment le corriger.
 
 Options :
   -h, --help       Affiche cette aide : l'utilisation, les commandes et les options.
@@ -27,27 +28,34 @@ $ race build
 exit 2
 --- stdout
 --- stderr
-erreur : « build » n'est pas une commande de race.
+erreur[RACE0101001] : « build » n'est pas une commande de race.
 Lancez race --help pour voir ce qu'elle accepte.
 
 $ race fmt --fix
 exit 2
 --- stdout
 --- stderr
-erreur : Option inconnue : « --fix ».
+erreur[RACE0101002] : Option inconnue : « --fix ».
 Lancez race fmt --help pour voir ce qu'elle accepte.
 
 $ race fmt missing.race
 exit 2
 --- stdout
 --- stderr
-erreur : missing.race : aucun fichier ni dossier de ce nom.
+erreur[RACE0102001] : missing.race : aucun fichier ni dossier de ce nom.
 Lancez race fmt --help pour voir ce qu'elle accepte.
 
 $ race --lang de
 exit 2
 --- stdout
 --- stderr
-erreur : « de » n'est pas une langue de Race : choisissez en, fr.
+erreur[RACE0101003] : « de » n'est pas une langue de Race : choisissez en, fr.
 Lancez race --help pour voir ce qu'elle accepte.
+
+$ race fmt --lang
+exit 2
+--- stdout
+--- stderr
+erreur[RACE0101004] : Argument obligatoire manquant pour l'option : '--lang'.
+Lancez race fmt --help pour voir ce qu'elle accepte.
 
