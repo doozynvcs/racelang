@@ -1,5 +1,5 @@
 //! Anagrams: a Python function (original.py) rewritten line for line, with letters counted in a fixed array of 26,
-//! the bytes of two texts walked together with `zip`, and `all`.
+//! the bytes of two texts walked together with `zip`, conversions with `as`, and `all`.
 
 /// Whether `t` is an anagram of `s`: the same letters, as many times each. Both hold lowercase ASCII letters, `a` to
 /// `z`: any other byte falls outside the counts and stops the program.
@@ -8,9 +8,9 @@ private fn is_anagram(s: text, t: text) -> bool
         return false
 
     mut count: int[26] is [0] * 26
-    for (a, b) in s.to_bytes() |> zip(t.to_bytes())
-        count[a as int - 97] += 1                 // 97 is `a` in ASCII
-        count[b as int - 97] -= 1
+    for (a, b) in (s as u8[]) |> zip(t as u8[])
+        count[a as int - 'a' as int] += 1
+        count[b as int - 'a' as int] -= 1
 
     return count |> all(x => x == 0)
 

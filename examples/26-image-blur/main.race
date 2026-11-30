@@ -42,7 +42,7 @@ private fn edges(source: u8[]) -> u8[]
     return target
 
 private fn save_pgm(path: text, pixels: u8[]) ! IoError
-    mut bytes is "P5\n{SIZE} {SIZE}\n255\n".to_bytes()
+    mut bytes is "P5\n{SIZE} {SIZE}\n255\n" as u8[]
     bytes.extend(pixels)
     try fs.write_bytes(path, bytes)
 

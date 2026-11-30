@@ -1380,9 +1380,10 @@ Un exemple `bad` n'est pas suivi d'un exemple `good`.
 
 Code : `7101`. Gravité : erreur. Statut : prévu (P2).
 
-`as` convertit entre nombres, vers `text`, vers un type qui déclare `from` pour le type de la valeur, et d'une interface
-vers un type qui l'implémente, en optionnel. Aucune autre paire n'a de conversion : `"42" as int` lirait un nombre dans
-un texte, ce qui peut échouer ; écrivez `int.parse("42")`.
+`as` convertit entre nombres, d'un caractère vers un entier et d'un `u8` vers un caractère, d'un texte vers ses octets
+(`u8[]`) ou ses caractères (`char[]`), de toute valeur vers `text`, vers un type qui déclare `from` pour le type de la
+valeur, et d'une interface vers un type qui l'implémente, en optionnel. Aucune autre paire n'a de conversion, car `as`
+n'échoue jamais : `"42" as int` lirait un nombre dans un texte, ce qui peut échouer ; écrivez `int.parse("42")`.
 
 ## 9 Possession et copies
 
