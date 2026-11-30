@@ -1373,9 +1373,10 @@ A `bad` example is not followed by a `good` one.
 
 Code: `7101`. Severity: error. Status: planned (P2).
 
-`as` converts between numbers, to `text`, to a type that declares `from` for the type of the value, and from an
-interface to a type that implements it, as an optional. Any other pair has no conversion: `"42" as int` would read a
-number from text, which can fail; write `int.parse("42")`.
+`as` converts between numbers, from a character to an integer and from a `u8` to a character, from text to its bytes
+(`u8[]`) or its characters (`char[]`), from any value to `text`, to a type that declares `from` for the type of the
+value, and from an interface to a type that implements it, as an optional. Any other pair has no conversion, since `as`
+never fails: `"42" as int` would read a number from text, which can fail; write `int.parse("42")`.
 
 ## 9 Ownership and copies
 

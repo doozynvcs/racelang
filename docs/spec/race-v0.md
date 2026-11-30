@@ -400,26 +400,37 @@ The "Rust" column shows what the emitter chooses from; sections 12 and 17 say ho
 
 ### 5.4 Conversions
 
+`as` says what something becomes (decision 0049). In a `use` line, it is the name an import takes:
+`use python numpy as np` (4.1). In an expression, it is the type a value becomes: `value as Type`. A conversion with
+`as` never fails; what can fail, such as reading a number from text, is a function that returns an optional.
+
 There is no implicit conversion between numeric types, with one exception: an integer combined with a `decimal`
 (`price * stock`) becomes a `decimal`, which is exact. `int + float` is an error that suggests `n as float + x`.
-A conversion is written `value as Type` (decision 0049): `n as float`, `x as int`, `byte as u16`, `count as text`.
 
 ```race
 ratio is done as float / total as float
 low is (crc & 0xFF) as u8
+offset is letter as int - 'a' as int
+mut bytes is header as u8[]
 print("{ratio as float:.2}")
 ```
 
-- Between numbers, `as` never fails. Integer to integer keeps the low bits (`300 as u8` is `44`); float to integer
-  rounds toward zero and saturates at the type's limits, and `NaN` gives `0`; integer to float takes the nearest value.
-- `x as text` writes any value as in 7.12.
-- A type converts from another when it declares `public static fn from(value: Other) -> Type`: `celsius as Fahrenheit`
-  calls it.
-- A value of an interface type converts to a type that implements it, as an optional: `sensor as Thermocouple` is a
-  `Thermocouple?`, `none` when the value has another type, so `if sensor as Thermocouple is some probe` reads it.
-- Any other pair is an error (`invalid-cast`, P2).
-- `as` binds tighter than arithmetic and looser than a sign, `**` and postfix: `a * b as float` is `a * (b as float)`,
-  `-x as u8` is `(-x) as u8`. After a named type, `<` starts its type arguments: write `(x as Item) < y`.
+| A value of type | `as` | Gives |
+|-----------------|------|-------|
+| a number | another numeric type | integer to integer keeps the low bits (`300 as u8` is `44`); float to integer rounds toward zero and saturates at the type's limits, `NaN` giving `0`; integer to float takes the nearest value |
+| `char` | an integer type | its code point: `'a' as int` is `97` |
+| `u8` | `char` | the character of that code point, 0 to 255 |
+| `text` | `u8[]` | its bytes, in UTF-8 |
+| `text` | `char[]` | its characters |
+| any type | `text` | the value as `print` writes it (7.12) |
+| any type | a type that declares `public static fn from(value: Other) -> Type` | what that function gives: `celsius as Fahrenheit` |
+| an interface | a type that implements it | an optional: the value, or `none` when it has another type, so `if sensor as Thermocouple is some probe` |
+
+- Any other pair is an error (`invalid-cast`, P2). A conversion that can fail has its own function instead: an
+  `int` may be no character, and text may hold no number.
+- `as` binds tighter than arithmetic and looser than a sign, `**` and postfix (calls, members, indexes, pipes):
+  `a * b as float` is `a * (b as float)`, `-x as u8` is `(-x) as u8`, and a pipe takes the cast in parentheses,
+  `(s as u8[]) |> zip(t as u8[])`. After a named type, `<` starts its type arguments: write `(x as Item) < y`.
 - The Python habit `float(n)` is an error that suggests `n as float`.
 - Parsing may fail, so it has its own function: `int.parse(s)`, `float.parse(s)`, `decimal.parse(s)` return `int?`,
   `float?`, `decimal?`.
@@ -1227,7 +1238,6 @@ Only what is listed here exists in v0. Names follow Rust's standard library, wit
 |--------|--------|-------|
 | `length` | `int` | property; number of bytes (UTF-8), not characters |
 | `is_empty` | `bool` | property |
-| `chars()` | `char[]` | |
 | `lines()` | `text[]` | |
 | `split(separator)` | `text[]` | separator is a `text` or a `char` |
 | `split_whitespace()` | `text[]` | |
@@ -1236,8 +1246,9 @@ Only what is listed here exists in v0. Names follow Rust's standard library, wit
 | `trim_matches(predicate)` | `text` | `predicate: fn(char) -> bool` |
 | `starts_with(t)`, `ends_with(t)`, `contains(t)` | `bool` | |
 | `replace(from, to)`, `to_lowercase()`, `to_uppercase()`, `repeat(n)` | `text` | |
-| `to_bytes()` | `u8[]` | |
 | `c.is_alphabetic()`, `c.is_numeric()`, `c.is_whitespace()` | `bool` | on a `char` |
+
+The characters and the bytes of a text are conversions: `s as char[]`, `s as u8[]` (5.4).
 
 ### 15.4 Lists and arrays
 
@@ -1367,10 +1378,11 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
 20. `for x in optional_list else []` is `for x in optional_list.into_iter().flatten()`.
 21. `a if c else b` is `if c { a } else { b }`; a conditional in the `else` value becomes `else if`. `a xor b` is
     `a ^ b` on `bool`.
-22. `a ** b` is `pow`, `powi` or `powf`. `max(a, b)` is `a.max(b)`. `x as T` between numbers is Rust's `as`, `x as text`
-    is `x.to_string()`, a conversion that a type declares with `from` is `T::from(x)` (`impl From`), and an interface
-    value converted to a type that implements it is a downcast that gives an `Option` (P3 settles how). `t[0]` on a
-    tuple is `t.0`. `a + b` on lists is `[&a[..], &b[..]].concat()`.
+22. `a ** b` is `pow`, `powi` or `powf`. `max(a, b)` is `a.max(b)`. `x as T` between numbers, from a `char` to an integer
+    and from a `u8` to a `char` is Rust's `as`; `x as text` is `x.to_string()`, `s as u8[]` is `s.as_bytes()` (or
+    `s.bytes()` where it is walked), `s as char[]` is `s.chars()`; a conversion that a type declares with `from` is
+    `T::from(x)` (`impl From`), and an interface value converted to a type that implements it is a downcast that gives
+    an `Option` (P3 settles how). `t[0]` on a tuple is `t.0`. `a + b` on lists is `[&a[..], &b[..]].concat()`.
 23. A list literal is `vec![...]`, or an array when it is written directly after `for ... in` or passed directly to a
     slice parameter. `[v] * n` is `vec![v; n]`, or `[v; N]` for a `T[N]`. A map literal is `HashMap::from([...])`, an
     empty one `HashMap::new()`.

@@ -67,6 +67,8 @@ public sealed class ParserTests
     [InlineData("(a + b) as u8", "(Cast (Parenthesized ( (Binary (Name a) + (Name b)) )) as (PredefinedType u8))")]
     [InlineData("n as float / 2.0", "(Binary (Cast (Name n) as (PredefinedType float)) / (Literal 2.0))")]
     [InlineData("shape as Circle", "(Cast (Name shape) as (NamedType (Path Circle)))")]
+    [InlineData("'a' as int", "(Cast (Literal 'a') as (PredefinedType int))")]
+    [InlineData("s as u8[]", "(Cast (Name s) as (ArrayType (PredefinedType u8) [ ]))")]
     [InlineData("a or b xor c and d", "(Binary (Name a) or (Binary (Name b) xor (Binary (Name c) and (Name d))))")]
     [InlineData("a if c else b", "(Conditional (Name a) if (Name c) else (Name b))")]
     [InlineData(
