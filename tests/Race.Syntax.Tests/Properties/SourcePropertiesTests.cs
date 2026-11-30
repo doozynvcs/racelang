@@ -8,11 +8,14 @@ namespace Race.Syntax.Tests;
 /// Properties that hold for any source, checked on the golden examples, the broken files of tests/errors, and
 /// variations of them made from a fixed seed, so that every run checks the same texts. Reading never throws and
 /// always gives back the source; every error can be shown in every language; formatting gives a source without errors
-/// that formatting leaves alone; and the spaces of a source do not change its canonical form.
+/// that formatting leaves alone, with the same tokens; and the spaces of a source do not change its canonical form.
 /// </summary>
 public sealed class SourcePropertiesTests
 {
     const int VariantsPerSource = 25;
+
+    // The folders of tests/ whose .race files are cases: broken files, syntax trees, sources to format.
+    static readonly string[] CaseFolders = ["errors", "syntax", "format"];
 
     // Characters and words that open, close or split the constructs of Race.
     static readonly string[] Insertions =
@@ -61,9 +64,9 @@ public sealed class SourcePropertiesTests
     {
         var root = Expected.RepositoryRoot;
         var examples = Directory.GetFiles(Path.Combine(root, "examples"), "main.race", SearchOption.AllDirectories);
-        var errors = Directory.GetFiles(Path.Combine(root, "tests", "errors"), "*.race");
+        var cases = CaseFolders.SelectMany(folder => Directory.GetFiles(Path.Combine(root, "tests", folder), "*.race"));
         return examples
-            .Concat(errors)
+            .Concat(cases)
             .Order(StringComparer.Ordinal)
             .Select(path => (Path.GetRelativePath(root, path), File.ReadAllText(path)));
     }
@@ -105,7 +108,59 @@ public sealed class SourcePropertiesTests
         var again = SyntaxTree.Parse(formatted);
         Assert.Empty(again.Diagnostics.Select(diagnostic => $"{diagnostic.Code} at {diagnostic.Span.Start}"));
         Assert.Equal(formatted, Formatter.Format(again));
+        Assert.Equal(Significant(tree), Significant(again));
     }
+
+    // The tokens the formatter keeps: all but line breaks, indentation, and the comma before a closing bracket, which
+    // it adds or removes with the line breaks of a list; spec 3.5 orders the modifiers of a declaration.
+    static List<(SyntaxKind Kind, string Text)> Significant(SyntaxTree tree)
+    {
+        var tokens = tree
+            .Root.DescendantTokens()
+            .Where(token => token.Text.Length > 0 && token.Kind is not (SyntaxKind.NewLineToken or SyntaxKind.IndentToken))
+            .ToList();
+        var kept = tokens
+            .Where(
+                (token, i) =>
+                    !(
+                        token.Kind == SyntaxKind.CommaToken
+                        && i + 1 < tokens.Count
+                        && tokens[i + 1].Kind
+                            is SyntaxKind.CloseParenToken
+                                or SyntaxKind.CloseBracketToken
+                                or SyntaxKind.CloseBraceToken
+                    )
+            )
+            .Select(token => (token.Kind, token.Text))
+            .ToList();
+        // A run of modifiers, sorted: `static private` and `private static` are the same declaration.
+        for (var start = 0; start < kept.Count; start++)
+        {
+            var end = start;
+            while (end < kept.Count && Modifiers.Contains(kept[end].Kind))
+                end++;
+            if (end - start > 1)
+                kept.Sort(
+                    start,
+                    end - start,
+                    Comparer<(SyntaxKind Kind, string Text)>.Create((a, b) => a.Kind.CompareTo(b.Kind))
+                );
+            start = end;
+        }
+        return kept;
+    }
+
+    static readonly HashSet<SyntaxKind> Modifiers =
+    [
+        SyntaxKind.PublicKeyword,
+        SyntaxKind.PrivateKeyword,
+        SyntaxKind.InternalKeyword,
+        SyntaxKind.StaticKeyword,
+        SyntaxKind.ReadonlyKeyword,
+        SyntaxKind.LazyKeyword,
+        SyntaxKind.SharedKeyword,
+        SyntaxKind.AtomicKeyword,
+    ];
 
     // One to three edits: a cut, an insertion, or a copy of a piece of the text elsewhere.
     static string Mutate(string text, Random random)

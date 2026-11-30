@@ -310,7 +310,7 @@ Every item and every member states its visibility first. There is no default.
 
 ### 4.3 Functions
 
-```race
+```text
 private fn schedule(principal: float, annual_rate: float, years: int is 20) -> Payment[]
 public fn take(name: text, quantity: int) -> Product ! StockError
 private fn save(tasks: Task[]) ! IoError
@@ -681,6 +681,7 @@ and is the result. `b` can be `fail error` or `panic(message)`.
 port is int.parse(content) else 8080
 host is pairs.get("host") else fail MissingKey(key: "host")
 for road in graph.get(node) else []
+    visit(road)
 ```
 
 ### 7.7 `try` and `fail`
@@ -892,7 +893,7 @@ private struct LineItem
     public description: text
     public category: Category
     public unit_price_cents: int
-    public quantity: int = 1
+    public quantity: int is 1
 
     public total_cents: int => unit_price_cents * quantity
 ```
@@ -920,7 +921,7 @@ A class object has one owner at a time (12.2). Its methods change it in place.
 ```race
 private class Pid
     public kp: float
-    private integral: float = 0.0
+    private integral: float is 0.0
 
     public fn update(setpoint: float, measured: float, dt: float) -> float
         error is setpoint - measured
@@ -994,7 +995,7 @@ private enum ConfigError
 private fn load(content: text) -> ServerConfig ! ConfigError
     pairs is try parse_pairs(content)                                   // pass the failure on
     host is pairs.get("host") else fail MissingKey(key: "host")         // turn a none into an error
-    ...
+    return ServerConfig(host: host)
 
 private fn main
     match load(SAMPLE)
@@ -1099,7 +1100,7 @@ A `shared` variable or field can be read by many tasks at the same time and writ
 
 ```race
 private class AlarmLog
-    private shared tags: text[] = []
+    private shared tags: text[] is []
 
     public fn scan(sensors: Sensor[], limits: Map<text, (float, float)>)
         parallel for sensor in sensors

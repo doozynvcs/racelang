@@ -1,0 +1,103 @@
+CompilationUnit
+  ModuleDeclaration
+    ModuleKeyword module
+    Path
+      IdentifierToken Shop
+      DotToken .
+      IdentifierToken Inventory
+    NewLineToken
+  UseDeclaration
+    UseKeyword use
+    Path
+      IdentifierToken std
+    UseSelection
+      ColonToken :
+      UseName
+        IdentifierToken fs
+    NewLineToken
+  TypeDeclaration
+    PublicKeyword public
+    RecordKeyword record
+    IdentifierToken Product
+    MemberBlock
+      NewLineToken
+      IndentToken
+      FieldDeclaration
+        PublicKeyword public
+        IdentifierToken name
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            TextKeyword text
+        NewLineToken
+      FieldDeclaration
+        PublicKeyword public
+        IdentifierToken price
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            DecimalKeyword decimal
+        DefaultValueClause
+          IsKeyword is
+          LiteralExpression
+            IntLiteralToken 0
+        NewLineToken
+      DedentToken
+  ConstDeclaration
+    PublicKeyword public
+    ConstKeyword const
+    IdentifierToken LIMIT
+    IsKeyword is
+    LiteralExpression
+      IntLiteralToken 10
+    NewLineToken
+  TypeAliasDeclaration
+    PublicKeyword public
+    TypeKeyword type
+    IdentifierToken Id
+    IsKeyword is
+    PredefinedType
+      IntKeyword int
+    NewLineToken
+  FunctionDeclaration
+    PrivateKeyword private
+    FnKeyword fn
+    IdentifierToken take
+    ParameterList
+      OpenParenToken (
+      Parameter
+        IdentifierToken name
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            TextKeyword text
+      CommaToken ,
+      Parameter
+        IdentifierToken quantity
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            IntKeyword int
+        DefaultValueClause
+          IsKeyword is
+          LiteralExpression
+            IntLiteralToken 1
+      CloseParenToken )
+    ReturnClause
+      ArrowToken ->
+      NamedType
+        Path
+          IdentifierToken Product
+    ErrorClause
+      BangToken !
+      NamedType
+        Path
+          IdentifierToken StockError
+    Block
+      NewLineToken
+      IndentToken
+      SimpleStatement
+        PassKeyword pass
+        NewLineToken
+      DedentToken
+  EndOfFileToken

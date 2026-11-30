@@ -27,9 +27,12 @@ tool at its pinned version; outside it, install the .NET SDK of `global.json`, r
 ```sh
 just setup            # once per clone: .NET tools and packages, the tools of eng/, the git hooks
 just ci               # what CI runs: restore, format-check, lint, test
-just test             # every test, the golden examples included (they need cargo)
+just test             # every test, the golden examples included (they need cargo); test-syntax, test-cli,
+                      # test-examples, test-scripts run one family (tests/README.md)
 just format           # format C#, the expected Rust and the scripts of eng/
 just update-expected  # rewrite the expected outputs (tests/errors, snapshots), then review them with git diff
+just coverage         # the .NET tests with coverage, in TestResults/
+just smoke artifacts/win-x64/race.exe   # check a published binary, after just publish win-x64
 just race fmt --check examples
 ```
 

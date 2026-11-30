@@ -55,3 +55,4 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0045](0045-message-format-and-languages.md) | Texts are ICU MessageFormat templates, with the rules of CLDR | amended by 0047 |
 | [0046](0046-ascii-names.md) | Names are ASCII, for good | accepted |
 | [0047](0047-translations-through-crowdin.md) | Translations through Crowdin | accepted |
+| [0048](0048-tests.md) | Tests: one role and one command per family | accepted |

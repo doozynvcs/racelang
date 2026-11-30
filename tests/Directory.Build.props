@@ -17,4 +17,9 @@
     <!-- The arguments of the ICU MessageFormat templates of the resource files (decision 0045). -->
     <Compile Include="$(MSBuildThisFileDirectory)Templates.cs" Link="Templates.cs" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- Code coverage of the tests, on demand: `just coverage`. -->
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+  </ItemGroup>
 </Project>

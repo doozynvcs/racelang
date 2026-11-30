@@ -26,7 +26,7 @@ A doc comment between attributes or on a local variable is an error (`misplaced-
 
 ## 2. Structure
 
-```race
+```text
 /// Removes `quantity` units of a product from stock.          <- summary: the first paragraph
 ///
 /// Products are indexed by [Product.name].                    <- description: Markdown
