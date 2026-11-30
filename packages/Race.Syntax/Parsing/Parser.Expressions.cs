@@ -287,7 +287,13 @@ internal sealed partial class Parser
             return GreenFactory.NameExpression(Eat());
         switch (CurrentKind)
         {
-            case IntLiteralToken or FloatLiteralToken or CharLiteralToken or TrueKeyword or FalseKeyword or NoneKeyword:
+            case IntLiteralToken
+            or FloatLiteralToken
+            or CharLiteralToken
+            or RegexLiteralToken
+            or TrueKeyword
+            or FalseKeyword
+            or NoneKeyword:
                 return GreenFactory.LiteralExpression(Eat());
             case StringStartToken:
                 return ParseText();

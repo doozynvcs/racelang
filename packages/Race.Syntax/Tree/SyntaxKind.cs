@@ -55,6 +55,9 @@ public enum SyntaxKind : ushort
     /// <summary>A character literal: <c>'a'</c>, <c>'\n'</c>.</summary>
     CharLiteralToken,
 
+    /// <summary>A regular expression literal: <c>/\d+/i</c> (spec 2.4), its pattern as written.</summary>
+    RegexLiteralToken,
+
     // A text literal is split around its holes: "a {b:>3}" is StringStart, StringText, OpenBrace, b, Colon,
     // FormatSpec, CloseBrace, StringEnd. StringStart and StringEnd are " or """.
     /// <summary>The opening <c>"</c> or <c>"""</c> of a text literal.</summary>

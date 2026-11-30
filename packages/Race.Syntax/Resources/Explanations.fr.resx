@@ -243,6 +243,18 @@
     <value>Un format après le `:` d'un emplacement suit Rust : `[[remplissage]alignement][signe][#][0][largeur][.précision][type]`. Le type vient de la valeur : les `f`, `d` et `s` de Python sont inutiles.</value>
     <comment>the explanation of invalid-format-spec: what happened, why, how to fix it</comment>
   </data>
+  <data name="unterminated-regex" xml:space="preserve">
+    <value>Une expression régulière littérale commence et finit par `/` sur une même ligne : `/\d+/`. À l'intérieur, `\/` est un `/`, et un `/` dans une classe `[/]` n'a pas besoin d'échappement.</value>
+    <comment>the explanation of unterminated-regex: what happened, why, how to fix it</comment>
+  </data>
+  <data name="invalid-regex-flag" xml:space="preserve">
+    <value>Les lettres après le `/` fermant changent la façon dont une expression régulière reconnaît le texte : `i` ignore la casse, `m` fait correspondre `^` et `$` à chaque ligne, `s` permet à `.` de reconnaître un saut de ligne et `x` autorise espaces et commentaires. Le `g` de JavaScript n'a pas de sens en Race : `find` donne la première correspondance et `find_all` toutes.</value>
+    <comment>the explanation of invalid-regex-flag: what happened, why, how to fix it</comment>
+  </data>
+  <data name="invalid-regex" xml:space="preserve">
+    <value>Le motif d'une expression régulière littérale est vérifié à la compilation du programme, avec la syntaxe de la crate Rust `regex`. Il n'a ni look-around ni back-reference : la recherche prend toujours un temps linéaire en la longueur du texte, et un motif ne peut pas bloquer un programme (pas de ReDoS).</value>
+    <comment>the explanation of invalid-regex: what happened, why, how to fix it</comment>
+  </data>
   <data name="unexpected-character" xml:space="preserve">
     <value>Ce caractère ne commence ni un nom, ni un nombre, ni un opérateur, ni un texte. Race n'a pas de `;`, pas de `\` pour continuer une ligne, et ses commentaires commencent par `//`.</value>
     <comment>the explanation of unexpected-character: what happened, why, how to fix it</comment>

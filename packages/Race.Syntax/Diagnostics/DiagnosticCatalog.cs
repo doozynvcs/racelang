@@ -205,6 +205,17 @@ public static class DiagnosticCatalog
     public static DiagnosticDescriptor InvalidFormatSpec { get; } =
         Reported(TextLiterals, 0x0A, "invalid-format-spec", "print(\"{price:.2f}\")", "print(\"{price:.2}\")");
 
+    /// <summary><c>unterminated-regex</c> (decision 0044)</summary>
+    public static DiagnosticDescriptor UnterminatedRegex { get; } =
+        Reported(TextLiterals, 0x0B, "unterminated-regex", "digits is /\\d+", "digits is /\\d+/");
+
+    /// <summary><c>invalid-regex-flag</c></summary>
+    public static DiagnosticDescriptor InvalidRegexFlag { get; } =
+        Reported(TextLiterals, 0x0C, "invalid-regex-flag", "digits is /\\d+/g", "digits is /\\d+/");
+
+    /// <summary><c>invalid-regex</c>: the pattern, checked with the syntax of the <c>regex</c> crate.</summary>
+    public static DiagnosticDescriptor InvalidRegex { get; } = Planned(TextLiterals, 0x0D, "invalid-regex", Error);
+
     // Characters that start nothing
 
     /// <summary><c>unexpected-character</c></summary>
@@ -504,6 +515,9 @@ public static class DiagnosticCatalog
             LoneBrace,
             UnclosedHole,
             InvalidFormatSpec,
+            UnterminatedRegex,
+            InvalidRegexFlag,
+            InvalidRegex,
             UnexpectedCharacter,
             TextDirection,
             TabIndentation,

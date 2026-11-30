@@ -12,7 +12,7 @@ digit for its phase.
 |---|---|---|---|
 | `1` | The command line | P1 | 7 |
 | `2` | Files and projects | P1 | 2 |
-| `3` | Lexical structure and layout | P1 | 22 |
+| `3` | Lexical structure and layout | P1 | 25 |
 | `4` | Syntax | P1 | 29 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Names, scopes, modules and visibility | P2 | 0 |
@@ -454,6 +454,53 @@ Right:
 ```race
 print("{price:.2}")
 ```
+
+#### `unterminated-regex`
+
+Code: `330B`. Severity: error. Status: implemented (P1).
+
+A regular expression literal starts and ends with `/` on one line: `/\d+/`. Inside it, `\/` is a `/` and a `/` inside a
+class `[/]` needs no escape.
+
+Wrong:
+
+```race
+digits is /\d+
+```
+
+Right:
+
+```race
+digits is /\d+/
+```
+
+#### `invalid-regex-flag`
+
+Code: `330C`. Severity: error. Status: implemented (P1).
+
+The letters after the closing `/` change how a regular expression matches: `i` ignores case, `m` makes `^` and `$` match
+at each line, `s` lets `.` match a line break and `x` allows spaces and comments. JavaScript's `g` has no meaning in
+Race: `find` gives the first match and `find_all` every one.
+
+Wrong:
+
+```race
+digits is /\d+/g
+```
+
+Right:
+
+```race
+digits is /\d+/
+```
+
+#### `invalid-regex`
+
+Code: `330D`. Severity: error. Status: planned (P2).
+
+The pattern of a regular expression literal is checked when the program is compiled, with the syntax of Rust's `regex`
+crate. It has no look-around and no back-reference, so matching always runs in time linear in the text, and a pattern
+cannot hang a program (no ReDoS).
 
 ### 34 Characters that start nothing
 

@@ -5,7 +5,7 @@
 (*   a | b        choice        [ a ]   optional           { a }   zero or more                      *)
 (*                                                                                                   *)
 (* Tokens produced by the lexer (race-v0.md, sections 2 and 3):                                      *)
-(*   IDENT  INT  FLOAT  CHAR  STRING  NEWLINE  INDENT  DEDENT  EOF                                   *)
+(*   IDENT  INT  FLOAT  CHAR  STRING  REGEX  NEWLINE  INDENT  DEDENT  EOF                            *)
 (* A STRING token carries its literal parts and the expressions of its interpolation holes; each     *)
 (* hole is parsed with the rule `hole` below.                                                        *)
 (* The lexer emits no NEWLINE, INDENT or DEDENT inside ( ), [ ] or { }, nor before a line that       *)
@@ -158,7 +158,7 @@ member_suffix   = "." IDENT ;
 pipe_suffix     = ( "|>" | "||>" ) path call_suffix             (* xs |> map(f), xs ||> map(f) *)
                 | "|*>" "[" expr { "," expr } [ "," ] "]" ;    (* x |*> [f, g] *)
 
-primary         = INT | FLOAT | CHAR | STRING | "true" | "false" | "none"
+primary         = INT | FLOAT | CHAR | STRING | REGEX | "true" | "false" | "none"
                 | IDENT | "self" | builtin_type                 (* int(x), float.INFINITY, int.parse(s) *)
                 | "(" expr ")"
                 | "(" expr "," expr { "," expr } [ "," ] ")"    (* tuple *)
@@ -203,3 +203,5 @@ literal_pattern = [ "-" ] ( INT | FLOAT ) | CHAR | STRING | "true" | "false" ;
 (*    or ":", is a var_stmt. Elsewhere, "is" is the pattern test of `comparison`: a test alone on a  *)
 (*    line would be an expr_stmt that does nothing, so `name is value` at the start of a statement   *)
 (*    always declares.                                                                               *)
+(* 9. The lexer reads "/" as the start of a REGEX where a value is expected, and as division after   *)
+(*    a value: an IDENT, a literal, ")", "]", "}", "true", "false", "none" or "self".                *)

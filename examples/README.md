@@ -1,13 +1,13 @@
 # Golden examples
 
-Thirty-three Race programs, each with the Rust crate the compiler must generate for it (`expected/`). Together with the
+Thirty-four Race programs, each with the Rust crate the compiler must generate for it (`expected/`). Together with the
 [specification](../docs/spec/race-v0.md) they define Race v0. Layout and checks are described in
 [section 19 of the spec](../docs/spec/race-v0.md#19-golden-examples).
 
 | # | Example | Field | Shows |
 |---|---------|-------|-------|
 | 01 | [hello](01-hello/main.race) | basics | variables (`is`), `const`, functions, interpolation |
-| 02 | [fizzbuzz](02-fizzbuzz/main.race) | basics | `range`, tuple and literal patterns, `if ... then ... else` |
+| 02 | [fizzbuzz](02-fizzbuzz/main.race) | basics | `range`, tuple and literal patterns, `a if c else b` |
 | 03 | [primes-sieve](03-primes-sieve/main.race) | performance | tight loops over `bool[]`, `std.time`, `.last else 0` |
 | 04 | [word-frequency](04-word-frequency/main.race) | text processing | files, `Map` counting, `sorted_by` on several keys, `try` |
 | 05 | [invoice](05-invoice/main.race) | business apps | a class, structs with properties and default fields, `match` property |
@@ -39,6 +39,7 @@ Thirty-three Race programs, each with the Rust crate the compiler must generate 
 | 31 | [fibonacci-generator](31-fibonacci-generator/main.race) | basics | a generator: `yield`, `Iterator<int>`, an endless sequence read with `take` and `for` |
 | 32 | [order-batches](32-order-batches/main.race) | logistics | a generator with parameters, yielding slices |
 | 33 | [command-history](33-command-history/main.race) | command-line tools | a class that implements `Iterable`, read by `for` and pipelines |
+| 34 | [signup-checks](34-signup-checks/main.race) | web forms | regular expression literals, a flag, captures, `replace` |
 
 Run an example's expected Rust from its folder, where its data files are:
 

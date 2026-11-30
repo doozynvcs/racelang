@@ -120,7 +120,7 @@ with no change of their own.
 |--------------|----------------|
 | `Race.Syntax.Tests` | The lexer, layout, parser, tree, formatter, RaceDoc reader and message catalog, one folder each; `Parsing/SyntaxErrorTests` compares every file of [tests/errors](../tests/errors/) with its expected output in English and in French |
 | `Race.Cli.Tests` | The `race` command, run in the test process with plain output, in English and in French |
-| `Race.Examples.Tests` | The 33 golden examples: each parses without errors, gives back its text, is in canonical form, and its expected Rust passes `cargo check` and its doctests |
+| `Race.Examples.Tests` | The 34 golden examples: each parses without errors, gives back its text, is in canonical form, and its expected Rust passes `cargo check` and its doctests |
 
 Every test project runs in English with invariant number formats, whatever the language of the machine
 ([tests/TestCulture.cs](../tests/TestCulture.cs)); a test that checks another language asks for it. An

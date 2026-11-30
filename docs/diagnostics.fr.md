@@ -12,7 +12,7 @@ signale pas encore. Une catégorie sans entrée garde son chiffre pour sa phase.
 |---|---|---|---|
 | `1` | La ligne de commande | P1 | 7 |
 | `2` | Fichiers et projets | P1 | 2 |
-| `3` | Structure lexicale et mise en page | P1 | 22 |
+| `3` | Structure lexicale et mise en page | P1 | 25 |
 | `4` | Syntaxe | P1 | 29 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Noms, portées, modules et visibilité | P2 | 0 |
@@ -456,6 +456,54 @@ Juste :
 ```race
 print("{price:.2}")
 ```
+
+#### `unterminated-regex`
+
+Code : `330B`. Gravité : erreur. Statut : implémenté (P1).
+
+Une expression régulière littérale commence et finit par `/` sur une même ligne : `/\d+/`. À l'intérieur, `\/` est un
+`/`, et un `/` dans une classe `[/]` n'a pas besoin d'échappement.
+
+Faux :
+
+```race
+digits is /\d+
+```
+
+Juste :
+
+```race
+digits is /\d+/
+```
+
+#### `invalid-regex-flag`
+
+Code : `330C`. Gravité : erreur. Statut : implémenté (P1).
+
+Les lettres après le `/` fermant changent la façon dont une expression régulière reconnaît le texte : `i` ignore la
+casse, `m` fait correspondre `^` et `$` à chaque ligne, `s` permet à `.` de reconnaître un saut de ligne et `x` autorise
+espaces et commentaires. Le `g` de JavaScript n'a pas de sens en Race : `find` donne la première correspondance et
+`find_all` toutes.
+
+Faux :
+
+```race
+digits is /\d+/g
+```
+
+Juste :
+
+```race
+digits is /\d+/
+```
+
+#### `invalid-regex`
+
+Code : `330D`. Gravité : erreur. Statut : prévu (P2).
+
+Le motif d'une expression régulière littérale est vérifié à la compilation du programme, avec la syntaxe de la crate
+Rust `regex`. Il n'a ni look-around ni back-reference : la recherche prend toujours un temps linéaire en la longueur du
+texte, et un motif ne peut pas bloquer un programme (pas de ReDoS).
 
 ### 34 Caractères qui ne commencent rien
 

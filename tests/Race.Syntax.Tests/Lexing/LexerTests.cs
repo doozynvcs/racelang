@@ -52,6 +52,7 @@ public sealed class LexerTests
     public void Contextual_keywords_and_other_names_are_identifiers(string word) =>
         Assert.Equal([IdentifierToken], Kinds(word));
 
+    // `/` and `/=` divide only after a value: Regular_expressions checks them.
     [Fact]
     public void Operators_and_punctuation() =>
         Assert.Equal(
@@ -59,7 +60,6 @@ public sealed class LexerTests
                 PlusToken,
                 MinusToken,
                 StarToken,
-                SlashToken,
                 PercentToken,
                 StarStarToken,
                 EqualsEqualsToken,
@@ -77,7 +77,6 @@ public sealed class LexerTests
                 PlusEqualsToken,
                 MinusEqualsToken,
                 StarEqualsToken,
-                SlashEqualsToken,
                 PercentEqualsToken,
                 AmpersandEqualsToken,
                 BarEqualsToken,
@@ -101,9 +100,7 @@ public sealed class LexerTests
                 CloseBraceToken,
                 AtToken,
             ],
-            Kinds(
-                "+ - * / % ** == != < <= > >= & | ^ ~ << = += -= *= /= %= &= |= ^= <<= |> ||> |*> -> => ! ? . , : ( ) [ ] { } @"
-            )
+            Kinds("+ - * % ** == != < <= > >= & | ^ ~ << = += -= *= %= &= |= ^= <<= |> ||> |*> -> => ! ? . , : ( ) [ ] { } @")
         );
 
     [Fact]
@@ -281,6 +278,32 @@ public sealed class LexerTests
     [InlineData("\"\"\"\n  abc\n    \"\"\"", "multiline-text-indentation")]
     [InlineData("\"\"\"\nabc", "unterminated-text")]
     public void Invalid_text(string source, string codes) => Assert.Equal(codes.Split(' '), Codes(source));
+
+    // Decision 0044: a `/` where a value is expected starts a regular expression; after a value, it divides.
+    [Theory]
+    [InlineData("x is /\\d+/i", "IdentifierToken IsKeyword RegexLiteralToken")]
+    [InlineData("x / 2 / y", "IdentifierToken SlashToken IntLiteralToken SlashToken IdentifierToken")]
+    [InlineData(
+        "(a) / b[0] / 2",
+        "OpenParenToken IdentifierToken CloseParenToken SlashToken IdentifierToken OpenBracketToken IntLiteralToken CloseBracketToken SlashToken IntLiteralToken"
+    )]
+    [InlineData("split(/[/,]\\s*/)", "IdentifierToken OpenParenToken RegexLiteralToken CloseParenToken")]
+    [InlineData(
+        "/a\\/b/.matches(s)",
+        "RegexLiteralToken DotToken IdentifierToken OpenParenToken IdentifierToken CloseParenToken"
+    )]
+    [InlineData("x /= 2", "IdentifierToken SlashEqualsToken IntLiteralToken")]
+    [InlineData("\"{/a/}\"", "StringStartToken OpenBraceToken RegexLiteralToken CloseBraceToken StringEndToken")]
+    public void Regular_expressions(string source, string kinds) =>
+        Assert.Equal(kinds.Split(' ').Select(Enum.Parse<SyntaxKind>), Kinds(source));
+
+    [Theory]
+    [InlineData("x is /\\d+", "unterminated-regex")]
+    [InlineData("x is /a/g", "invalid-regex-flag")]
+    [InlineData("x is /a/imsxy", "invalid-regex-flag")]
+    [InlineData("x is /a/ii", "invalid-regex-flag")]
+    [InlineData("x is /a‮/", "text-direction")]
+    public void Invalid_regular_expressions(string source, string code) => Assert.Equal([code], Codes(source));
 
     [Fact]
     public void A_Python_format_gets_its_Race_spelling() =>
