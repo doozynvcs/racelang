@@ -188,7 +188,7 @@
     <comment>the explanation of file-not-utf8: what happened, why, how to fix it</comment>
   </data>
   <data name="non-ascii-name" xml:space="preserve">
-    <value>Dans Race v0, un nom n'utilise que des lettres ASCII, des chiffres et `_`, parce que le Rust que Race génère doit l'utiliser aussi. Toutes les lettres sont permises dans le texte et les commentaires.</value>
+    <value>Un nom en Race n'utilise que des lettres ASCII, des chiffres et `_` (décision 0046) : chacun peut le taper, deux noms différents ne se ressemblent jamais, et le Rust et le Python qu'il atteint l'acceptent tel quel. Toutes les lettres sont permises dans le texte et les commentaires.</value>
     <comment>the explanation of non-ascii-name: what happened, why, how to fix it</comment>
   </data>
   <data name="invalid-number" xml:space="preserve">

@@ -19,7 +19,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="NonAsciiName" xml:space="preserve">
-    <value>`{word}` contient des lettres hors ASCII : dans Race v0, les noms n'utilisent que a-z, A-Z, les chiffres et `_`. Toutes les lettres sont permises dans le texte et les commentaires.</value>
+    <value>`{word}` contient des lettres hors ASCII : en Race, les noms n'utilisent que a-z, A-Z, les chiffres et `_`. Toutes les lettres sont permises dans le texte et les commentaires.</value>
     <comment>non-ascii-name: word</comment>
   </data>
   <data name="InvalidHexadecimalNumber" xml:space="preserve">

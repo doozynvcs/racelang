@@ -189,8 +189,8 @@ them. Save the file as UTF-8 in your editor.
 
 Code: `3101`. Severity: error. Status: implemented (P1).
 
-In Race v0, a name uses only ASCII letters, digits and `_`, because the Rust that Race generates must use it too. Any
-letter is fine inside text and comments.
+A name in Race uses only ASCII letters, digits and `_` (decision 0046): everyone can type it, two different names never
+look alike, and the Rust and Python it reaches accept it as it is. Any letter is fine inside text and comments.
 
 Wrong:
 
