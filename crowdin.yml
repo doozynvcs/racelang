@@ -1,0 +1,18 @@
+# Translations through Crowdin (decision 0047). The English .resx files are the sources; each translation is the file
+# beside its source, named after its language, where .NET looks for it. .github/workflows/crowdin.yml syncs both ways.
+project_id_env: CROWDIN_PROJECT_ID
+api_token_env: CROWDIN_PERSONAL_TOKEN
+preserve_hierarchy: true
+
+# The languages Race ships (Languages.Supported). A language translators are still working on stays in Crowdin: add it
+# here once it is complete, with the steps of docs/translating.md.
+export_languages:
+  - fr
+
+files:
+  - source: /packages/Race.Syntax/Resources/Messages.resx
+    translation: /packages/Race.Syntax/Resources/Messages.%two_letters_code%.resx
+  - source: /packages/Race.Syntax/Resources/Explanations.resx
+    translation: /packages/Race.Syntax/Resources/Explanations.%two_letters_code%.resx
+  - source: /apps/Race.Cli/Resources/Strings.resx
+    translation: /apps/Race.Cli/Resources/Strings.%two_letters_code%.resx

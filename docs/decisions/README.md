@@ -52,5 +52,6 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0042](0042-diagnostic-codes.md) | Diagnostics have a name and a code: `error[declare-with-is]`, `4501` | accepted |
 | [0043](0043-is-gives-a-value.md) | `is` gives every name its value; `a if c else b`; `xor` | accepted |
 | [0044](0044-regular-expression-literals.md) | Regular expression literals: `/pattern/flags` | accepted |
-| [0045](0045-message-format-and-languages.md) | Texts are ICU MessageFormat templates, with the rules of CLDR | accepted |
+| [0045](0045-message-format-and-languages.md) | Texts are ICU MessageFormat templates, with the rules of CLDR | amended by 0047 |
 | [0046](0046-ascii-names.md) | Names are ASCII, for good | accepted |
+| [0047](0047-translations-through-crowdin.md) | Translations through Crowdin | accepted |

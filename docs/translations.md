@@ -2,8 +2,9 @@
 
 <!-- Written by tests/Race.Syntax.Tests/Localization/TranslationStatusTests.cs from the resource files: run `just update-expected`. -->
 
-How many texts of each resource file each language translates; English is the source, and the language of
-every text a language lacks. [translating.md](translating.md) explains how to translate Race.
+How many texts of each resource file each language Race ships translates; English is the source. A language in
+progress stays in Crowdin, which shows how far it is (decision 0047). [translating.md](translating.md)
+explains how to translate Race.
 
 | File | en | fr |
 |---|---:|---:|

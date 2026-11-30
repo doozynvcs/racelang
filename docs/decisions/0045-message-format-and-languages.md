@@ -1,7 +1,7 @@
 # 0045. Texts are ICU MessageFormat templates, with the rules of CLDR
 
 Date: 2026-11-30. Status: accepted (P1). Amends [0038](0038-languages.md) (a hand-written rule for the singular,
-`{name}` holes filled by Race).
+`{name}` holes filled by Race). Amended by [0047](0047-translations-through-crowdin.md): translators work in Crowdin.
 
 **Context.** Race spoke English and French with a rule written in the code for the singular (1 in English, 0 and 1 in
 French), which is wrong for French millions and for most other languages (Arabic has six forms, Chinese one), and with
