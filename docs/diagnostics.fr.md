@@ -189,8 +189,9 @@ plutôt que de les remplacer. Enregistrez le fichier en UTF-8 dans votre éditeu
 
 Code : `3101`. Gravité : erreur. Statut : implémenté (P1).
 
-Dans Race v0, un nom n'utilise que des lettres ASCII, des chiffres et `_`, parce que le Rust que Race génère doit
-l'utiliser aussi. Toutes les lettres sont permises dans le texte et les commentaires.
+Un nom en Race n'utilise que des lettres ASCII, des chiffres et `_` (décision 0046) : chacun peut le taper, deux noms
+différents ne se ressemblent jamais, et le Rust et le Python qu'il atteint l'acceptent tel quel. Toutes les lettres sont
+permises dans le texte et les commentaires.
 
 Faux :
 

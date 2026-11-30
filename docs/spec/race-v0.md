@@ -63,7 +63,7 @@ private fn encode(request: ReadRequest) -> u8[]
 
 ### 2.2 Identifiers
 
-`[A-Za-z_][A-Za-z0-9_]*` (ASCII only in v0).
+`[A-Za-z_][A-Za-z0-9_]*`: ASCII only, for good (decision 0046). Any character is fine in text and comments.
 
 | Kind | Convention | Example |
 |------|------------|---------|
