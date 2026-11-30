@@ -83,13 +83,17 @@ jobs:
           -p:VersionStageNumber=${{ needs.version.outputs.number }}
           -p:BuildNumber=${{ github.run_number }}
 
-      # The binary runs, formats, and finds its French texts in the satellite folder beside it (fr/).
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version-file: eng/pyproject.toml
+
+      # The binary itself, as it ships: it starts, speaks English and French, formats, explains, and gives its exit
+      # codes (eng/smoke.py, the texts it expects read from the resource files).
       - name: Check the binary
         shell: bash
         run: |
-          ./publish/race --version
+          uv run --quiet eng/smoke.py publish/race
           ./publish/race fmt --check examples
-          ./publish/race --lang fr fmt --check examples | grep "déjà formatés"
 
       - name: Archive
         shell: bash

@@ -1,0 +1,14 @@
+module Shop.Inventory
+
+use std:fs
+
+/// A product of the shop.
+public record Product
+    public name: text
+    public price: decimal is 0
+
+public const LIMIT is 10
+public type Id is int
+
+private fn take(name: text, quantity: int is 1) -> Product ! StockError
+    pass

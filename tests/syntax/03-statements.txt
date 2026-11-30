@@ -1,0 +1,180 @@
+CompilationUnit
+  FunctionDeclaration
+    PrivateKeyword private
+    FnKeyword fn
+    IdentifierToken main
+    Block
+      NewLineToken
+      IndentToken
+      VariableStatement
+        MutKeyword mut
+        NamePattern
+          IdentifierToken total
+        IsKeyword is
+        LiteralExpression
+          IntLiteralToken 0
+        NewLineToken
+      ForStatement
+        ForKeyword for
+        TuplePattern
+          OpenParenToken (
+          NamePattern
+            IdentifierToken i
+          CommaToken ,
+          NamePattern
+            IdentifierToken x
+          CloseParenToken )
+        InKeyword in
+        PipeExpression
+          NameExpression
+            IdentifierToken xs
+          PipeToken |>
+          CallExpression
+            NameExpression
+              IdentifierToken enumerate
+            ArgumentList
+              OpenParenToken (
+              CloseParenToken )
+        Block
+          NewLineToken
+          IndentToken
+          AssignmentStatement
+            NameExpression
+              IdentifierToken total
+            PlusEqualsToken +=
+            BinaryExpression
+              NameExpression
+                IdentifierToken i
+              StarToken *
+              NameExpression
+                IdentifierToken x
+            NewLineToken
+          DedentToken
+      WhileStatement
+        WhileKeyword while
+        BinaryExpression
+          NameExpression
+            IdentifierToken total
+          GreaterThanToken >
+          LiteralExpression
+            IntLiteralToken 10
+        Block
+          NewLineToken
+          IndentToken
+          AssignmentStatement
+            NameExpression
+              IdentifierToken total
+            MinusEqualsToken -=
+            LiteralExpression
+              IntLiteralToken 1
+            NewLineToken
+          DedentToken
+      ExpressionStatement
+        MatchExpression
+          MatchKeyword match
+          NameExpression
+            IdentifierToken total
+          NewLineToken
+          IndentToken
+          MatchArm
+            LiteralPattern
+              LiteralExpression
+                IntLiteralToken 0
+            FatArrowToken =>
+            ExpressionStatement
+              CallExpression
+                NameExpression
+                  IdentifierToken print
+                ArgumentList
+                  OpenParenToken (
+                  Argument
+                    TextExpression
+                      StringStartToken "
+                      TextPart
+                        StringTextToken zero
+                      StringEndToken "
+                  CloseParenToken )
+              NewLineToken
+          MatchArm
+            NamePattern
+              IdentifierToken n
+            MatchGuard
+              IfKeyword if
+              BinaryExpression
+                NameExpression
+                  IdentifierToken n
+                LessThanToken <
+                LiteralExpression
+                  IntLiteralToken 0
+            FatArrowToken =>
+            ExpressionStatement
+              CallExpression
+                NameExpression
+                  IdentifierToken print
+                ArgumentList
+                  OpenParenToken (
+                  Argument
+                    TextExpression
+                      StringStartToken "
+                      TextPart
+                        StringTextToken negative
+                      StringEndToken "
+                  CloseParenToken )
+              NewLineToken
+          MatchArm
+            NamePattern
+              IdentifierToken _
+            FatArrowToken =>
+            SimpleStatement
+              PassKeyword pass
+              NewLineToken
+          DedentToken
+      IfStatement
+        IfKeyword if
+        NameExpression
+          IdentifierToken ready
+        Block
+          NewLineToken
+          IndentToken
+          ExpressionStatement
+            CallExpression
+              NameExpression
+                IdentifierToken go
+              ArgumentList
+                OpenParenToken (
+                CloseParenToken )
+            NewLineToken
+          DedentToken
+        ElseClause
+          ElseKeyword else
+          IfKeyword if
+          NameExpression
+            IdentifierToken waiting
+          Block
+            NewLineToken
+            IndentToken
+            ExpressionStatement
+              CallExpression
+                NameExpression
+                  IdentifierToken wait
+                ArgumentList
+                  OpenParenToken (
+                  CloseParenToken )
+              NewLineToken
+            DedentToken
+        ElseClause
+          ElseKeyword else
+          Block
+            NewLineToken
+            IndentToken
+            ExpressionStatement
+              CallExpression
+                NameExpression
+                  IdentifierToken stop
+                ArgumentList
+                  OpenParenToken (
+                  CloseParenToken )
+              NewLineToken
+            DedentToken
+      DedentToken
+  EndOfFileToken

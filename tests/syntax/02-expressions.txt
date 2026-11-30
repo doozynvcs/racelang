@@ -1,0 +1,152 @@
+CompilationUnit
+  FunctionDeclaration
+    PrivateKeyword private
+    FnKeyword fn
+    IdentifierToken main
+    Block
+      NewLineToken
+      IndentToken
+      VariableStatement
+        NamePattern
+          IdentifierToken a
+        IsKeyword is
+        BinaryExpression
+          LiteralExpression
+            IntLiteralToken 1
+          PlusToken +
+          BinaryExpression
+            LiteralExpression
+              IntLiteralToken 2
+            StarToken *
+            BinaryExpression
+              LiteralExpression
+                IntLiteralToken 3
+              StarStarToken **
+              LiteralExpression
+                IntLiteralToken 2
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken b
+        IsKeyword is
+        BinaryExpression
+          NameExpression
+            IdentifierToken x
+          OrKeyword or
+          BinaryExpression
+            NameExpression
+              IdentifierToken y
+            XorKeyword xor
+            BinaryExpression
+              NameExpression
+                IdentifierToken z
+              AndKeyword and
+              UnaryExpression
+                NotKeyword not
+                NameExpression
+                  IdentifierToken w
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken c
+        IsKeyword is
+        ConditionalExpression
+          TextExpression
+            StringStartToken "
+            TextPart
+              StringTextToken big
+            StringEndToken "
+          IfKeyword if
+          BinaryExpression
+            NameExpression
+              IdentifierToken n
+            GreaterThanToken >
+            LiteralExpression
+              IntLiteralToken 2
+          ElseKeyword else
+          TextExpression
+            StringStartToken "
+            TextPart
+              StringTextToken small
+            StringEndToken "
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken d
+        IsKeyword is
+        BinaryExpression
+          NameExpression
+            IdentifierToken value
+          ElseKeyword else
+          LiteralExpression
+            IntLiteralToken 0
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken e
+        IsKeyword is
+        CallExpression
+          MemberAccessExpression
+            LiteralExpression
+              RegexLiteralToken /^\d+$/i
+            DotToken .
+            IdentifierToken matches
+          ArgumentList
+            OpenParenToken (
+            Argument
+              NameExpression
+                IdentifierToken line
+            CloseParenToken )
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken f
+        IsKeyword is
+        PipeExpression
+          PipeExpression
+            NameExpression
+              IdentifierToken xs
+            PipeToken |>
+            CallExpression
+              NameExpression
+                IdentifierToken filter
+              ArgumentList
+                OpenParenToken (
+                Argument
+                  LambdaExpression
+                    IdentifierToken x
+                    FatArrowToken =>
+                    BinaryExpression
+                      BinaryExpression
+                        NameExpression
+                          IdentifierToken x
+                        PercentToken %
+                        LiteralExpression
+                          IntLiteralToken 2
+                      EqualsEqualsToken ==
+                      LiteralExpression
+                        IntLiteralToken 0
+                CloseParenToken )
+          PipeToken |>
+          CallExpression
+            NameExpression
+              IdentifierToken sum
+            ArgumentList
+              OpenParenToken (
+              CloseParenToken )
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken g
+        IsKeyword is
+        IsExpression
+          NameExpression
+            IdentifierToken item
+          IsKeyword is
+          WrappedPattern
+            IdentifierToken some
+            NamePattern
+              IdentifierToken name
+        NewLineToken
+      DedentToken
+  EndOfFileToken

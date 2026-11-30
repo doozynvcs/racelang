@@ -116,15 +116,14 @@ so they check a new language with no change of their own, and run the pseudo-lan
 
 | Test project | What it checks |
 |--------------|----------------|
-| `Race.Syntax.Tests` | The lexer, layout, parser, tree, formatter, RaceDoc reader and message catalog, one folder each; `Parsing/SyntaxErrorTests` compares every file of [tests/errors](../tests/errors/) with its expected output in English and in French |
-| `Race.Cli.Tests` | The `race` command, run in the test process with plain output, in English and in French |
+| `Race.Syntax.Tests` | The lexer, layout, parser, tree, formatter, RaceDoc reader, diagnostics and languages, one folder each; the file cases of [tests/errors](../tests/errors/), `tests/syntax` and `tests/format`; properties of every source; the `race` blocks of the documentation |
+| `Race.Cli.Tests` | The `race` command, run in the test process with plain output, in English, French and two pseudo-languages |
 | `Race.Examples.Tests` | The 35 golden examples: each parses without errors, gives back its text, is in canonical form, and its expected Rust passes `cargo check` and its doctests |
 
-Every test project runs in English with invariant number formats, whatever the language of the machine
-([tests/TestCulture.cs](../tests/TestCulture.cs)); a test that checks another language asks for it. An
-expected output lives in a file of the repository ([tests/Expected.cs](../tests/Expected.cs)): `just update-expected`
-rewrites each one from the current code, `tests/errors` included, to review with `git diff`.
-`eng/next-version.py --test`, run by `just test`, checks how the next version is computed (decision 0037).
+[tests/README.md](../tests/README.md) gives the role and the command of each family, how to accept a changed expected
+output, and the tools some tests need. Every test project runs in English with invariant number formats, whatever the
+language of the machine ([tests/TestCulture.cs](../tests/TestCulture.cs)). `eng/smoke.py` checks the published binary,
+and each script of `eng/` has a self-test, run by `just test`.
 
 ## What later phases add
 

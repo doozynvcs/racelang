@@ -1,0 +1,5 @@
+private fn main
+    total is 1 + 2 * 3
+    print(total, "x")
+    xs is [1, 2, 3]
+    label is "big" if total > 2 else "small"

@@ -2,6 +2,17 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-11-30 (P1 hardening: tests)
+
+- Works: each family of tests has a role and a `just` command (decision 0048, `tests/README.md`). `tests/syntax` and
+  `tests/format` keep tokens, trees and canonical forms as files, like `tests/errors`; the properties check that
+  formatting changes only spaces, lines, trailing commas and the order of modifiers; a test reads every `race` block
+  of the documentation, which found three examples of the spec still written with `=`. `eng/smoke.py` checks the
+  published binary in releases; CI shows the coverage (Race.Syntax: 86 % of lines); the golden examples are skipped
+  with a reason without cargo. `just test` passes (711 tests).
+- Blocks: the Crowdin project, its variable and its secrets are to create (`docs/translating.md`).
+- Next: GitHub, CI and releases (T10).
+
 ## 2026-11-30 (P1 hardening: Crowdin, ASCII names, example 35)
 
 - Works: translators work in Crowdin (decision 0047): a workflow uploads the texts on a push to `main` and brings the

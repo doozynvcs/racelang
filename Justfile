@@ -38,16 +38,47 @@ format-check:
 [doc("Lint the scripts of eng/ (ruff, mypy), the spelling of every file (typos) and the Markdown documents (rumdl).")]
 lint:
     {{ tool }} ruff check eng
-    {{ tool }} mypy --config-file eng/pyproject.toml eng/next-version.py eng/commit-message.py
+    {{ tool }} mypy --config-file eng/pyproject.toml eng/next-version.py eng/commit-message.py eng/smoke.py
     {{ tool }} typos
     {{ tool }} rumdl check .
 
 [group("checks")]
-[doc("Run every test: the self-tests of eng/, then .NET, the golden examples included (they need cargo).")]
-test:
+[doc("Run every test: the self-tests of eng/, then .NET, the golden examples included (they need cargo). tests/README.md")]
+test: test-scripts
+    dotnet test
+
+[group("checks")]
+[doc("The tests of Race.Syntax: lexer, parser, formatter, diagnostics, languages, the cases of tests/, properties.")]
+test-syntax:
+    dotnet test --project tests/Race.Syntax.Tests
+
+[group("checks")]
+[doc("The tests of the race command, run inside the test process, in every language.")]
+test-cli:
+    dotnet test --project tests/Race.Cli.Tests
+
+[group("checks")]
+[doc("The golden examples: each source reads and is canonical, each expected crate passes cargo check and its doctests.")]
+test-examples:
+    dotnet test --project tests/Race.Examples.Tests
+
+[group("checks")]
+[doc("The self-tests of the scripts of eng/.")]
+test-scripts:
     uv run --quiet eng/next-version.py --test
     uv run --quiet eng/commit-message.py --test
-    dotnet test
+    uv run --quiet eng/smoke.py --test
+
+[group("checks")]
+[doc("The .NET tests with code coverage, as Cobertura files in TestResults/: the paths no test reaches.")]
+coverage:
+    dotnet test --project tests/Race.Syntax.Tests --coverage --coverage-output-format cobertura --coverage-output syntax.cobertura.xml
+    dotnet test --project tests/Race.Cli.Tests --coverage --coverage-output-format cobertura --coverage-output cli.cobertura.xml
+
+[group("checks")]
+[doc("Check a published race binary as a release does: just smoke artifacts/linux-x64/race")]
+smoke binary:
+    uv run --quiet eng/smoke.py {{ binary }}
 
 [group("checks")]
 [doc("Rewrite every expected output (tests/errors and the snapshots of the tests) from the current code; review with git diff.")]
@@ -62,9 +93,7 @@ pre-commit: lint
 
 [group("hooks")]
 [doc("The tests of the pre-push hook: the .NET tests, without the golden examples that need cargo.")]
-pre-push:
-    dotnet test --project tests/Race.Syntax.Tests
-    dotnet test --project tests/Race.Cli.Tests
+pre-push: test-syntax test-cli
 
 [group("formatting")]
 [doc("Format C#, the expected Rust of the golden examples and the scripts of eng/.")]

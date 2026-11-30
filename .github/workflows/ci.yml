@@ -44,3 +44,39 @@ jobs:
 
       # The same recipe runs locally: just ci
       - run: uv run --project eng --locked just ci
+
+  # The paths of the compiler and of the command line that no test reaches, as Cobertura files: just coverage.
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version-file: eng/pyproject.toml
+          enable-cache: true
+          cache-dependency-glob: eng/uv.lock
+
+      - run: uv run --project eng --locked just coverage
+
+      - name: Summary
+        shell: bash
+        run: |
+          echo "| Tests | Lines | Branches |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---:|---:|" >> "$GITHUB_STEP_SUMMARY"
+          for file in TestResults/*.cobertura.xml; do
+            lines=$(grep -o -m1 'line-rate="[0-9.]*"' "$file" | grep -o '[0-9.]*')
+            branches=$(grep -o -m1 'branch-rate="[0-9.]*"' "$file" | grep -o '[0-9.]*')
+            awk -v name="$(basename "$file" .cobertura.xml)" -v lines="$lines" -v branches="$branches" \
+              'BEGIN { printf "| %s | %.1f %% | %.1f %% |\n", name, lines * 100, branches * 100 }' >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: TestResults/*.cobertura.xml
+          if-no-files-found: error

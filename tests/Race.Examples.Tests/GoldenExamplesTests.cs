@@ -111,10 +111,12 @@ public sealed class GoldenExamplesTests
     }
 
     [Fact]
+    [Trait("Requires", "cargo")]
     public Task Expected_crates_compile_without_warnings() => RunCargo("check", "--workspace", "--quiet");
 
     // RaceDoc examples are emitted as rustdoc doctests (racedoc.md, section 7).
     [Fact]
+    [Trait("Requires", "cargo")]
     public Task Expected_doc_examples_pass() => RunCargo("test", "--workspace", "--doc", "--quiet");
 
     static async Task RunCargo(params string[] arguments)
@@ -130,7 +132,18 @@ public sealed class GoldenExamplesTests
             start.ArgumentList.Add(argument);
         start.Environment["RUSTFLAGS"] = "-D warnings";
 
-        using var cargo = Process.Start(start) ?? throw new InvalidOperationException("cannot start cargo");
+        Process? started = null;
+        try
+        {
+            started = Process.Start(start);
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // No cargo on the PATH: the crates cannot be checked here; CI and the dev container have it.
+        }
+        if (started is null)
+            Assert.Skip("cargo is not installed: install Rust with rustup (rust-toolchain.toml) to check the expected crates.");
+        using var cargo = started;
         var output = cargo.StandardOutput.ReadToEndAsync(token);
         var errors = cargo.StandardError.ReadToEndAsync(token);
         await cargo.WaitForExitAsync(token);

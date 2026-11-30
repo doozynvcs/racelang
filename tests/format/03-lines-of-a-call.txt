@@ -1,0 +1,7 @@
+private const X is f(
+    1,
+    [2, 3],
+    g(
+        4,
+    ),
+)
