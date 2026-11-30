@@ -98,6 +98,18 @@
     <value>`{spec}` is not a format. A format is [[fill]align][sign][#][0][width][.precision][type], such as `&gt;8`, `.2`, `08.3` or `02X`.</value>
     <comment>invalid-format-spec: spec</comment>
   </data>
+  <data name="UnterminatedRegex" xml:space="preserve">
+    <value>This regular expression has no closing `/` on its line: end it there, as in `/\d+/`. Write `\/` for a `/` inside it.</value>
+    <comment>unterminated-regex</comment>
+  </data>
+  <data name="InvalidRegexFlag" xml:space="preserve">
+    <value>`{flag}` is not a flag of a regular expression: Race knows `i` (ignore case), `m` (`^` and `$` at each line), `s` (`.` matches a line break) and `x` (spaces and comments), each once.</value>
+    <comment>invalid-regex-flag: flag</comment>
+  </data>
+  <data name="RegexGlobalFlag" xml:space="preserve">
+    <value>Race has no `{flag}` flag: the method says how many matches you want, `find` for the first and `find_all` for every one.</value>
+    <comment>invalid-regex-flag: flag</comment>
+  </data>
   <data name="UnclosedHole" xml:space="preserve">
     <value>This `{` starts a hole that is never closed: add `}` after the expression. To write a brace in text, double it: `{{`.</value>
     <comment>unclosed-hole</comment>

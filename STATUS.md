@@ -2,6 +2,15 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-11-30 (P1 hardening: regular expression literals)
+
+- Works: `/pattern/flags` is a literal (decision 0044): a `/` where a value is expected starts a pattern, after a
+  value it divides; the flags are `i`, `m`, `s`, `x`, and JavaScript's `g` is a teaching error. Patterns follow
+  Rust's `regex` crate, linear in time; example 34 checks sign-ups with them and its expected Rust runs. `try` stays
+  as specified. `just test` passes (651 tests).
+- Blocks: nothing.
+- Next: internationalization (T8).
+
 ## 2026-11-30 (P1 hardening: `is` and `a if c else b`)
 
 - Works: `is` gives every name its value and `=` only changes one (decision 0043): constants, type aliases, field
@@ -9,7 +18,7 @@ Three lines every time: what works, what blocks, next step (roadmap rule 7).
   `else`, and `xor` joins `and`, `or` and `not`. The 33 examples, `tests/errors`, the spec and the grammar follow;
   the expected Rust does not change. `just test` passes (627 tests).
 - Blocks: nothing.
-- Next: the proposals for `try`, number literals and regular expressions, then i18n (T8).
+- Next: regular expression literals, then i18n (T8).
 
 ## 2026-11-29 (P1 hardening: diagnostic codes and exit codes)
 

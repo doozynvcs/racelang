@@ -98,6 +98,18 @@
     <value>`{spec}` n'est pas un format. Un format s'écrit [[remplissage]alignement][signe][#][0][largeur][.précision][type], comme `&gt;8`, `.2`, `08.3` ou `02X`.</value>
     <comment>invalid-format-spec: spec</comment>
   </data>
+  <data name="UnterminatedRegex" xml:space="preserve">
+    <value>Cette expression régulière n'a pas de `/` fermant sur sa ligne : terminez-la là, comme dans `/\d+/`. Écrivez `\/` pour un `/` à l'intérieur.</value>
+    <comment>unterminated-regex</comment>
+  </data>
+  <data name="InvalidRegexFlag" xml:space="preserve">
+    <value>`{flag}` n'est pas un drapeau d'expression régulière : Race connaît `i` (sans casse), `m` (`^` et `$` à chaque ligne), `s` (`.` reconnaît un saut de ligne) et `x` (espaces et commentaires), chacun une fois.</value>
+    <comment>invalid-regex-flag: flag</comment>
+  </data>
+  <data name="RegexGlobalFlag" xml:space="preserve">
+    <value>Race n'a pas de drapeau `{flag}` : la méthode dit combien de correspondances vous voulez, `find` pour la première et `find_all` pour toutes.</value>
+    <comment>invalid-regex-flag: flag</comment>
+  </data>
   <data name="UnclosedHole" xml:space="preserve">
     <value>Ce `{` ouvre un emplacement qui n'est jamais fermé : ajoutez `}` après l'expression. Pour écrire une accolade dans un texte, doublez-la : `{{`.</value>
     <comment>unclosed-hole</comment>

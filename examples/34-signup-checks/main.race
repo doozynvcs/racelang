@@ -1,0 +1,40 @@
+//! Sign-up checks: regular expression literals, a flag, captures and replacement.
+
+private const EMAIL is /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/
+private const PHONE is /^\+?[0-9 ]{7,15}$/
+private const DATE is /^(\d{4})-(\d{2})-(\d{2})$/
+
+private record SignUp
+    public name: text
+    public email: text
+    public phone: text
+    public born: text
+
+/// The fields of `entry` that are not valid.
+private fn problems(entry: SignUp) -> text[]
+    mut found: text[] is []
+    if not EMAIL.matches(entry.email)
+        found.push("email")
+    if not PHONE.matches(entry.phone)
+        found.push("phone")
+    if DATE.captures(entry.born) is some parts
+        month is int.parse(parts[2]) else 0
+        if month < 1 or month > 12
+            found.push("born")
+    else
+        found.push("born")
+    return found
+
+private fn main
+    entries is [
+        SignUp(name: "Ada   Lovelace", email: "ada@example.org", phone: "+44 20 7946 0958", born: "1815-12-10"),
+        SignUp(name: "Bob", email: "bob@", phone: "12", born: "1990-13-01"),
+    ]
+    for entry in entries
+        name is /\s+/.replace(entry.name, " ")
+        found is problems(entry)
+        status is "ok" if found.is_empty else "check {found |> join(", ")}"
+        print("{name:<14} {status}")
+
+    greetings is /hello/i.find_all("Hello, HELLO, hello!")
+    print("{greetings.length} greetings")

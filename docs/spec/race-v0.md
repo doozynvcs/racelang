@@ -9,7 +9,7 @@ packages and layer 3 are out of scope (see [section 18](#18-out-of-scope-for-v0)
 - The formal grammar is in [grammar.ebnf](grammar.ebnf).
 - Documentation comments are specified in [racedoc.md](racedoc.md).
 - Design choices and what was rejected are in [docs/decisions/](../decisions/).
-- The 33 golden examples in [examples/](../../examples/) are normative. When this document and an example disagree,
+- The 34 golden examples in [examples/](../../examples/) are normative. When this document and an example disagree,
   one of them is a bug: fix it, do not keep both.
 
 Contents:
@@ -113,10 +113,20 @@ Prelude names are always in scope and cannot be redefined: the library types of 
 | Char | `'a'`, `'\n'`, `'\''`, `'\u{20AC}'` | One Unicode scalar value. |
 | Text | `"Hello, {name}!"` | Single line. Always interpolated. |
 | Multi-line text | `"""` ... `"""` | See 2.5. |
+| Regular expression | `/\d+/`, `/^error:/i`, `/[/,]\s*/` | Single line, read as written: no escapes to double, no holes. Flags `i`, `m`, `s`, `x`. See below and 15.7. |
 
 Escapes: `\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'`, `\u{XXXX}`. Literal braces are written `{{` and `}}`. A character
 that changes the direction of the text (U+202A to U+202E, U+2066 to U+2069) is written as an escape, `\u{202E}`, never
 as itself (decision 0041).
+
+A regular expression literal (decision 0044) starts with a `/` where a value is expected: after `is`, `=`, `(`,
+`[`, `,`, an operator or a keyword such as `return`. After a value (a name, a literal, `)`, `]`), `/` divides, as in
+JavaScript: `x / 2 / y` divides twice, `split(/\s+/)` passes a pattern. `//` always starts a comment, so a pattern is
+never empty. Inside, `\/` is a `/`, and a `/` inside a class, `[/]`, needs no escape. The letters right after the
+closing `/` are flags, each at most once: `i` ignores case, `m` makes `^` and `$` match at each line, `s` lets `.`
+match a line break, `x` allows spaces and `#` comments. There is no `g`: the method says how many matches
+(`find`, `find_all`). The pattern follows the syntax of Rust's `regex` crate and is checked at compile time; it has
+no look-around and no back-reference, so a match always runs in time linear in the text (no ReDoS).
 
 Lists `[1, 2]`, maps `{"a": 1}` and tuples `(1, "a")` are expressions (section 7).
 
@@ -1251,6 +1261,19 @@ Membership uses `in` (7.3); indexing and updates use `map[key]` (7.11).
 
 There is no JSON, regex, random numbers or HTTP in v0: they come from crates with `use rust` (P8), or from Python.
 
+### 15.7 Regular expressions
+
+A regular expression literal (2.4) is a `Regex`, compiled once for the whole program.
+
+| Member | Result |
+|--------|--------|
+| `matches(text)` | `bool`: whether the pattern matches somewhere in `text` (anchor it with `^` and `$` for the whole text) |
+| `find(text)` | `text?`: the first match |
+| `find_all(text)` | `text[]`: every match, without overlap |
+| `captures(text)` | `Captures?`: the groups of the first match; `parts[0]` is the whole match, `parts[1]` the first group, `parts["year"]` the group `(?<year>...)`; a group that took no part gives `""` |
+| `replace(text, with)` | `text`: every match replaced; `$1` and `${year}` in `with` insert a group |
+| `split(text)` | `text[]`: the parts between the matches |
+
 ## 16. Documentation comments
 
 `///` and `//!` comments are RaceDoc: Markdown with tags (`@param`, `@returns`, `@fails`, `@example`...) and links
@@ -1358,6 +1381,12 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
     locals stay `let` in their state. The state after the end of the body has no arm: `_ => return None`.
 30. A type that implements `Iterable<T>` gets `impl IntoIterator for &Type`, which calls `iter()`: `for x in value`
     is `for x in &value`, and a pipeline on the value starts with `value.iter()`.
+31. A regular expression literal is a `static` `LazyLock<Regex>` of the `regex` crate, compiled on first use: named
+    after its constant (`const DATE is /.../` gives `static DATE`), or `REGEX_1`, `REGEX_2`... in source order. Its
+    pattern is a raw string, its flags an inline group: `/hello/i` is `Regex::new(r"(?i)hello").unwrap()`, which
+    cannot fail since the compiler checked the pattern. `matches` is `is_match`, `find_all` is `find_iter`,
+    `replace` is `replace_all`; `parts[i]` is `parts.get(i).map_or("", |group| group.as_str())`. The crate then
+    depends on `regex`.
 
 ## 18. Out of scope for v0
 

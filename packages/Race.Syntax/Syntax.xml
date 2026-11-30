@@ -465,11 +465,11 @@
     </Abstract>
 
     <Node Name="LiteralExpression" Base="Expression">
-        <Comment>`42`, `3.14`, `'a'`, `true`, `false`, `none`</Comment>
+        <Comment>`42`, `3.14`, `'a'`, `/\d+/i`, `true`, `false`, `none`</Comment>
         <Field
             Name="Literal"
             Type="Token"
-            Kinds="IntLiteralToken FloatLiteralToken CharLiteralToken TrueKeyword FalseKeyword NoneKeyword"
+            Kinds="IntLiteralToken FloatLiteralToken CharLiteralToken RegexLiteralToken TrueKeyword FalseKeyword NoneKeyword"
         />
     </Node>
 

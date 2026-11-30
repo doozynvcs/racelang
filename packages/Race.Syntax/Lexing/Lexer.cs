@@ -145,6 +145,8 @@ internal sealed partial class Lexer
                 return c == ')' ? CloseParenToken
                     : c == ']' ? CloseBracketToken
                     : CloseBraceToken;
+            case '/' when AtValueStart():
+                return LexRegex();
             case ':' when hole is { Depth: 0 }:
                 position++;
                 hole.Mode = Mode.FormatSpec;

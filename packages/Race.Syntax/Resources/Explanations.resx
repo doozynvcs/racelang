@@ -246,6 +246,18 @@
     <value>A format after the `:` of a hole follows Rust: `[[fill]align][sign][#][0][width][.precision][type]`. The type comes from the value, so Python's `f`, `d` and `s` are not needed.</value>
     <comment>the explanation of invalid-format-spec: what happened, why, how to fix it</comment>
   </data>
+  <data name="unterminated-regex" xml:space="preserve">
+    <value>A regular expression literal starts and ends with `/` on one line: `/\d+/`. Inside it, `\/` is a `/` and a `/` inside a class `[/]` needs no escape.</value>
+    <comment>the explanation of unterminated-regex: what happened, why, how to fix it</comment>
+  </data>
+  <data name="invalid-regex-flag" xml:space="preserve">
+    <value>The letters after the closing `/` change how a regular expression matches: `i` ignores case, `m` makes `^` and `$` match at each line, `s` lets `.` match a line break and `x` allows spaces and comments. JavaScript's `g` has no meaning in Race: `find` gives the first match and `find_all` every one.</value>
+    <comment>the explanation of invalid-regex-flag: what happened, why, how to fix it</comment>
+  </data>
+  <data name="invalid-regex" xml:space="preserve">
+    <value>The pattern of a regular expression literal is checked when the program is compiled, with the syntax of Rust's `regex` crate. It has no look-around and no back-reference, so matching always runs in time linear in the text, and a pattern cannot hang a program (no ReDoS).</value>
+    <comment>the explanation of invalid-regex: what happened, why, how to fix it</comment>
+  </data>
   <data name="unexpected-character" xml:space="preserve">
     <value>This character starts no name, number, operator or text. Race has no `;`, no `\` to continue a line, and its comments start with `//`.</value>
     <comment>the explanation of unexpected-character: what happened, why, how to fix it</comment>

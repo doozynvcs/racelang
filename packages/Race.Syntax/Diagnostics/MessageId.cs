@@ -67,6 +67,15 @@ public enum MessageId
     /// <summary><c>invalid-format-spec</c></summary>
     InvalidFormatSpec,
 
+    /// <summary><c>unterminated-regex</c></summary>
+    UnterminatedRegex,
+
+    /// <summary><c>invalid-regex-flag</c>: flag</summary>
+    InvalidRegexFlag,
+
+    /// <summary><c>invalid-regex-flag</c>, the JavaScript habit <c>/x/g</c>: flag</summary>
+    RegexGlobalFlag,
+
     /// <summary><c>unclosed-hole</c></summary>
     UnclosedHole,
 
