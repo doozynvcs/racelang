@@ -58,7 +58,7 @@ their examples become Rust doctests: see [racedoc.md](racedoc.md).
 ```race
 /// Builds a "read holding registers" (function 0x03) request frame.
 private fn encode(request: ReadRequest) -> u8[]
-    frame.push(u8(crc & 0xFF))              // Modbus sends the low byte first
+    frame.push((crc & 0xFF) as u8)              // Modbus sends the low byte first
 ```
 
 ### 2.2 Identifiers
@@ -401,12 +401,26 @@ The "Rust" column shows what the emitter chooses from; sections 12 and 17 say ho
 ### 5.4 Conversions
 
 There is no implicit conversion between numeric types, with one exception: an integer combined with a `decimal`
-(`price * stock`) becomes a `decimal`, which is exact. `int + float` is an error that suggests `float(n) + x`.
-Conversions are written as calls to the type: `float(n)`, `int(x)`, `u8(n)`, `decimal(n)`, `text(n)`.
+(`price * stock`) becomes a `decimal`, which is exact. `int + float` is an error that suggests `n as float + x`.
+A conversion is written `value as Type` (decision 0049): `n as float`, `x as int`, `byte as u16`, `count as text`.
 
-- Integer to integer keeps the low bits (`u8(300)` is `44`).
-- Float to integer rounds toward zero and saturates at the type's limits; `NaN` gives `0`.
-- `text(x)` formats any value as in 7.12.
+```race
+ratio is done as float / total as float
+low is (crc & 0xFF) as u8
+print("{ratio as float:.2}")
+```
+
+- Between numbers, `as` never fails. Integer to integer keeps the low bits (`300 as u8` is `44`); float to integer
+  rounds toward zero and saturates at the type's limits, and `NaN` gives `0`; integer to float takes the nearest value.
+- `x as text` writes any value as in 7.12.
+- A type converts from another when it declares `public static fn from(value: Other) -> Type`: `celsius as Fahrenheit`
+  calls it.
+- A value of an interface type converts to a type that implements it, as an optional: `sensor as Thermocouple` is a
+  `Thermocouple?`, `none` when the value has another type, so `if sensor as Thermocouple is some probe` reads it.
+- Any other pair is an error (`invalid-cast`, P2).
+- `as` binds tighter than arithmetic and looser than a sign, `**` and postfix: `a * b as float` is `a * (b as float)`,
+  `-x as u8` is `(-x) as u8`. After a named type, `<` starts its type arguments: write `(x as Item) < y`.
+- The Python habit `float(n)` is an error that suggests `n as float`.
 - Parsing may fail, so it has its own function: `int.parse(s)`, `float.parse(s)`, `decimal.parse(s)` return `int?`,
   `float?`, `decimal?`.
 
@@ -607,9 +621,10 @@ From lowest to highest:
 | 12 | `<<` `>>` | left |
 | 13 | `+` `-` | left |
 | 14 | `*` `/` `%` | left |
-| 15 | `-` `~` | prefix |
-| 16 | `**` | right; `-x ** 2` is `-(x ** 2)` |
-| 17 | call `f()`, index `x[i]`, slice `x[a:b]`, member `x.name`, pipes `\|>` `\|\|>` `\|*>` | postfix |
+| 15 | `as` (5.4) | left |
+| 16 | `-` `~` | prefix |
+| 17 | `**` | right; `-x ** 2` is `-(x ** 2)` |
+| 18 | call `f()`, index `x[i]`, slice `x[a:b]`, member `x.name`, pipes `\|>` `\|\|>` `\|*>` | postfix |
 
 Consequences worth knowing:
 
@@ -865,7 +880,7 @@ private class Crc16
 
     public fn update(data: u8[])
         for byte in data
-            value = (value >> 8) ^ table[int((value ^ u16(byte)) & 0xFF)]
+            value = (value >> 8) ^ table[((value ^ byte as u16) & 0xFF) as int]
 ```
 
 Members come in any order.
@@ -1146,7 +1161,7 @@ private fn main ! PyError
 - Attributes, methods, indexing and calls use Race syntax. Named arguments become keyword arguments:
   `plt.savefig("chart.png", dpi: 150)`.
 - Race to Python: numbers, `bool`, `text`, lists, maps, tuples and `none` convert automatically when passed to Python.
-- Python to Race: by annotation (`xs: float[] is ...`) or a conversion (`float(obj)`). A value of the wrong type
+- Python to Race: by annotation (`xs: float[] is ...`) or a conversion (`obj as float`). A value of the wrong type
   fails with a Python `TypeError`.
 - Every Python call can raise, so it is fallible: its error type is `PyError`. Use `try` (or `else`, `match`) on it, in
   a function declared `! PyError` or `! Error`. One `try` covers a whole expression.
@@ -1192,7 +1207,6 @@ Only what is listed here exists in v0. Names follow Rust's standard library, wit
 | `max(a, b)`, `min(a, b)` | larger or smaller of two values of the same type |
 | `range(...)` | integers, as in 6.5 |
 | `panic(message)` | stops the program with `message` |
-| `int(x)`, `float(x)`, `u8(x)`... `text(x)` | conversions (5.4) |
 | `int.parse(s)`, `float.parse(s)`, `decimal.parse(s)` | `int?`, `float?`, `decimal?` |
 | `int.MIN`, `int.MAX`, `float.INFINITY` | constants, also on every sized type (`u16.MAX`) |
 | `Set()` | empty set, typed by context |
@@ -1323,7 +1337,7 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
     `return Err(e)`, with `.into()` for `fail "message"`. `return Ok(e?)` is emitted `return e` when the error types
     are the same.
 12. `int` indexes are cast `as usize`. A local variable used only as an index or a bound compared with `length` (like
-    `for i in range(xs.length)`, or `cutoff is int(...)` used only to index) is emitted as `usize`, without casts.
+    `for i in range(xs.length)`, or `cutoff is (...) as int` used only to index) is emitted as `usize`, without casts.
     `.length` becomes `len()`, cast `as i64` only where an `int` is required. A cast before `<` or `<<` is
     parenthesized.
 13. A pipeline becomes a single iterator chain with one `collect()`, or none when the result is consumed directly
@@ -1353,9 +1367,10 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
 20. `for x in optional_list else []` is `for x in optional_list.into_iter().flatten()`.
 21. `a if c else b` is `if c { a } else { b }`; a conditional in the `else` value becomes `else if`. `a xor b` is
     `a ^ b` on `bool`.
-22. `a ** b` is `pow`, `powi` or `powf`. `max(a, b)` is `a.max(b)`. `float(x)` and the other numeric conversions are
-    `as` casts. `text(x)` is `x.to_string()`. `t[0]` on a tuple is `t.0`. `a + b` on lists is
-    `[&a[..], &b[..]].concat()`.
+22. `a ** b` is `pow`, `powi` or `powf`. `max(a, b)` is `a.max(b)`. `x as T` between numbers is Rust's `as`, `x as text`
+    is `x.to_string()`, a conversion that a type declares with `from` is `T::from(x)` (`impl From`), and an interface
+    value converted to a type that implements it is a downcast that gives an `Option` (P3 settles how). `t[0]` on a
+    tuple is `t.0`. `a + b` on lists is `[&a[..], &b[..]].concat()`.
 23. A list literal is `vec![...]`, or an array when it is written directly after `for ... in` or passed directly to a
     slice parameter. `[v] * n` is `vec![v; n]`, or `[v; N]` for a `T[N]`. A map literal is `HashMap::from([...])`, an
     empty one `HashMap::new()`.

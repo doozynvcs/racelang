@@ -33,7 +33,7 @@ private class PressureGauge implements Sensor
         return name
 
     public fn value -> float
-        return float(raw) / 4095.0 * full_scale_bar
+        return raw as float / 4095.0 * full_scale_bar
 
     public fn unit -> text
         return "bar"
@@ -48,7 +48,7 @@ private class FlowMeter implements Sensor
         return name
 
     public fn value -> float
-        return float(pulses) / pulses_per_liter / seconds * 60.0
+        return pulses as float / pulses_per_liter / seconds * 60.0
 
     public fn unit -> text
         return "L/min"

@@ -649,6 +649,9 @@ public enum SyntaxKind : ushort
     /// <summary>The node <see cref="UnaryExpressionSyntax"/>.</summary>
     UnaryExpression,
 
+    /// <summary>The node <see cref="CastExpressionSyntax"/>.</summary>
+    CastExpression,
+
     /// <summary>The node <see cref="BinaryExpressionSyntax"/>.</summary>
     BinaryExpression,
 

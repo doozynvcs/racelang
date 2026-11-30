@@ -157,6 +157,9 @@ public enum MessageId
     /// <summary><c>conditional-without-else</c></summary>
     ConditionalWithoutElse,
 
+    /// <summary><c>convert-with-as</c>: value, type</summary>
+    ConvertWithAs,
+
     /// <summary><c>use-and, use-or</c></summary>
     UseWordOperator,
 

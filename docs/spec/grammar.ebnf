@@ -145,7 +145,8 @@ bit_xor         = bit_and { "^" bit_and } ;
 bit_and         = shift { "&" shift } ;
 shift           = additive { ( "<<" | ">>" ) additive } ;
 additive        = multiplicative { ( "+" | "-" ) multiplicative } ;
-multiplicative  = unary { ( "*" | "/" | "%" ) unary } ;
+multiplicative  = cast { ( "*" | "/" | "%" ) cast } ;
+cast            = unary { "as" type } ;                         (* n as float, byte as u16: race-v0.md 5.4 *)
 unary           = ( "-" | "~" ) unary | power ;
 power           = postfix [ "**" unary ] ;                      (* right-associative; -x ** 2 is -(x ** 2) *)
 
@@ -159,7 +160,7 @@ pipe_suffix     = ( "|>" | "||>" ) path call_suffix             (* xs |> map(f),
                 | "|*>" "[" expr { "," expr } [ "," ] "]" ;    (* x |*> [f, g] *)
 
 primary         = INT | FLOAT | CHAR | STRING | REGEX | "true" | "false" | "none"
-                | IDENT | "self" | builtin_type                 (* int(x), float.INFINITY, int.parse(s) *)
+                | IDENT | "self" | builtin_type                 (* float.INFINITY, int.parse(s) *)
                 | "(" expr ")"
                 | "(" expr "," expr { "," expr } [ "," ] ")"    (* tuple *)
                 | "[" [ expr { "," expr } [ "," ] ] "]"        (* list *)
@@ -193,7 +194,7 @@ literal_pattern = [ "-" ] ( INT | FLOAT ) | CHAR | STRING | "true" | "false" ;
 (*    after a value is a conditional.                                                                *)
 (* 3. In a match arm, the "if" after the pattern is a guard.                                         *)
 (* 4. `type_args` only appear in types, never in expressions, so "<" in an expression is always a   *)
-(*    comparison.                                                                                    *)
+(*    comparison, but right after `as`, where a named type may take them: write `(x as T) < y`.       *)
 (* 5. `fn_signature` reads "-> T ! E" as return type T and error type E. Elsewhere, `type` reads     *)
 (*    "T ! E" as one result type.                                                                    *)
 (* 6. "some", "ok", "err" and "range" are keywords only at the start of a pattern; "python" only     *)

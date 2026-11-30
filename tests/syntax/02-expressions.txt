@@ -148,5 +148,24 @@ CompilationUnit
             NamePattern
               IdentifierToken name
         NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken h
+        IsKeyword is
+        BinaryExpression
+          CastExpression
+            NameExpression
+              IdentifierToken count
+            AsKeyword as
+            PredefinedType
+              FloatKeyword float
+          SlashToken /
+          CastExpression
+            NameExpression
+              IdentifierToken total
+            AsKeyword as
+            PredefinedType
+              FloatKeyword float
+        NewLineToken
       DedentToken
   EndOfFileToken

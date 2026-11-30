@@ -1,0 +1,5 @@
+// A Python habit: a conversion written as a call to the type.
+private fn main
+    done is 3
+    ratio is float(done) / 4.0
+    print(ratio)

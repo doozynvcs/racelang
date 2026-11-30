@@ -22,11 +22,11 @@ private class RingBuffer<T>
     public ordered: T[] => items[next:] + items[:next]
 
 private fn mean(values: float[]) -> float
-    return values |> sum() / float(values.length)
+    return values |> sum() / values.length as float
 
 private fn std_dev(values: float[]) -> float
     m is mean(values)
-    variance is values |> sum(v => (v - m) ** 2) / float(values.length)
+    variance is values |> sum(v => (v - m) ** 2) / values.length as float
     return variance.sqrt()
 
 private fn main

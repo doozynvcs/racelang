@@ -43,7 +43,7 @@
     <comment>float-without-fraction: number</comment>
   </data>
   <data name="NumberSuffix" xml:space="preserve">
-    <value>`{number}`: numbers have no suffix in Race. The type comes from the context, or from a conversion such as `u8(10)`.</value>
+    <value>`{number}`: numbers have no suffix in Race. The type comes from the context, or from a conversion such as `10 as u8`.</value>
     <comment>number-suffix: number</comment>
   </data>
   <data name="UnterminatedChar" xml:space="preserve">
@@ -217,6 +217,10 @@
   <data name="ConditionalWithoutElse" xml:space="preserve">
     <value>A conditional value needs a value for when the condition is false: write `a if condition else b`.</value>
     <comment>conditional-without-else</comment>
+  </data>
+  <data name="ConvertWithAs" xml:space="preserve">
+    <value>Race converts a value with `as`: write `{value} as {type}`.</value>
+    <comment>convert-with-as: value is the converted value as written, type a built-in type such as float</comment>
   </data>
   <data name="UseWordOperator" xml:space="preserve">
     <value>Race writes `{word}`, not `{symbol}`.</value>

@@ -19,7 +19,7 @@ private class Rng
         state ^= state << 25
         state ^= state >> 27
         bits is state.wrapping_mul(0x2545F4914F6CDD1D) >> 11
-        return float(bits) / 9_007_199_254_740_992.0        // 2 ** 53
+        return bits as float / 9_007_199_254_740_992.0        // 2 ** 53
 
     /// Standard normal sample (Box-Muller transform).
     public fn normal -> float
@@ -35,7 +35,7 @@ private record Position
 /// Losses of one chunk of scenarios. Each chunk has its own seed, so the result does not depend on
 /// how the chunks are spread over the cores.
 private fn simulate(portfolio: Position[], chunk: int) -> float[]
-    rng is Rng.seeded(0x9E3779B97F4A7C15 ^ u64(chunk + 1))
+    rng is Rng.seeded(0x9E3779B97F4A7C15 ^ (chunk + 1) as u64)
     mut losses: float[] is []
     for _ in range(SCENARIOS_PER_CHUNK)
         mut pnl is 0.0
@@ -57,9 +57,9 @@ private fn main
     start is time.now()
     mut losses is range(CHUNKS) ||> flat_map(chunk => simulate(portfolio, chunk))
     losses.sort()
-    cutoff is int(float(losses.length) * 0.99)
+    cutoff is (losses.length as float * 0.99) as int
     tail is losses[cutoff:]
-    expected_shortfall is tail |> sum() / float(tail.length)
+    expected_shortfall is tail |> sum() / tail.length as float
     print("1-day VaR 99%:      {losses[cutoff]:>12.0} EUR")
     print("Expected shortfall: {expected_shortfall:>12.0} EUR")
     print("{losses.length} scenarios in {start.elapsed().millis} ms")

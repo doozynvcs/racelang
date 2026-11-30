@@ -6,3 +6,4 @@ private fn main
     e is /^\d+$/i.matches(line)
     f is xs |> filter(x => x % 2 == 0) |> sum()
     g is item is some name
+    h is count as float / total as float

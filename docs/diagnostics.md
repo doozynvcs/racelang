@@ -13,10 +13,10 @@ digit for its phase.
 | `1` | The command line | P1 | 7 |
 | `2` | Files and projects | P1 | 2 |
 | `3` | Lexical structure and layout | P1 | 25 |
-| `4` | Syntax | P1 | 29 |
+| `4` | Syntax | P1 | 30 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Names, scopes, modules and visibility | P2 | 0 |
-| `7` | Types and inference | P2 | 0 |
+| `7` | Types and inference | P2 | 1 |
 | `8` | Semantics and control flow | P2 | 0 |
 | `9` | Ownership and copies | P2 | 1 |
 | `A` | Concurrency | P2 | 0 |
@@ -247,7 +247,7 @@ rate is 1.0
 
 Code: `3203`. Severity: error. Status: implemented (P1).
 
-A number has no type suffix: its type comes from the context, or from a conversion such as `u8(10)`.
+A number has no type suffix: its type comes from the context, or from a conversion such as `10 as u8`.
 
 Wrong:
 
@@ -258,7 +258,7 @@ size is 10u8
 Right:
 
 ```race
-size is u8(10)
+size is 10 as u8
 ```
 
 ### 33 Characters and text
@@ -1233,6 +1233,26 @@ private class Circle implements Shape
     pass
 ```
 
+#### `convert-with-as`
+
+Code: `4510`. Severity: error. Status: implemented (P1).
+
+Race writes a conversion `value as Type`: `n as float`, `byte as u16`, `price as text` (decision 0049). Between numbers
+it never fails: an integer keeps its low bits and a float is cut toward zero. Reading a number from text can fail, so it
+has its own function: `int.parse(text)`.
+
+Wrong:
+
+```race
+ratio is float(done) / 2.0
+```
+
+Right:
+
+```race
+ratio is done as float / 2.0
+```
+
 ## 5 RaceDoc
 
 ### 51 Where doc comments go
@@ -1344,6 +1364,18 @@ An option of `@example` is not one of racedoc.md, section 4.2, or names a diagno
 Code: `5405`. Severity: warning. Status: planned (P2).
 
 A `bad` example is not followed by a `good` one.
+
+## 7 Types and inference
+
+### 71 Conversions
+
+#### `invalid-cast`
+
+Code: `7101`. Severity: error. Status: planned (P2).
+
+`as` converts between numbers, to `text`, to a type that declares `from` for the type of the value, and from an
+interface to a type that implements it, as an optional. Any other pair has no conversion: `"42" as int` would read a
+number from text, which can fail; write `int.parse("42")`.
 
 ## 9 Ownership and copies
 

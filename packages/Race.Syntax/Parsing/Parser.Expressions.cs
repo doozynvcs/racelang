@@ -171,8 +171,17 @@ internal sealed partial class Parser
 
     GreenNode ParseAdditive() => ParseLeftAssociative(ParseMultiplicative, kind => kind is PlusToken or MinusToken);
 
-    GreenNode ParseMultiplicative() =>
-        ParseLeftAssociative(ParseUnary, kind => kind is StarToken or SlashToken or PercentToken);
+    GreenNode ParseMultiplicative() => ParseLeftAssociative(ParseCast, kind => kind is StarToken or SlashToken or PercentToken);
+
+    // `n as float` (decision 0049), left-associative: tighter than arithmetic, looser than a sign, `**` and postfix, so
+    // `a * b as float` is `a * (b as float)` and `-x as u8` is `(-x) as u8`, as in Rust.
+    GreenNode ParseCast()
+    {
+        var value = ParseUnary();
+        while (CurrentKind == AsKeyword)
+            value = GreenFactory.CastExpression(value, Eat(), ParseType());
+        return value;
+    }
 
     GreenNode ParseUnary() =>
         CurrentKind is MinusToken or TildeToken ? GreenFactory.UnaryExpression(Eat(), ParseUnary()) : ParsePower();
@@ -194,13 +203,16 @@ internal sealed partial class Parser
 
     GreenNode ParsePostfix()
     {
+        var start = CurrentSpan.Start;
         var expression = ParsePrimary();
         while (true)
         {
             switch (CurrentKind)
             {
                 case OpenParenToken:
-                    expression = GreenFactory.CallExpression(expression, ParseArgumentList());
+                    var arguments = ParseArgumentList();
+                    ReportConversionCall(expression, arguments, start);
+                    expression = GreenFactory.CallExpression(expression, arguments);
                     break;
                 case OpenBracketToken:
                     expression = GreenFactory.IndexExpression(
@@ -252,6 +264,37 @@ internal sealed partial class Parser
         var colon = Eat();
         var end = CurrentKind == CloseBracketToken ? null : ParseExpression();
         return GreenFactory.SliceExpression(start, colon, end);
+    }
+
+    // A Python habit: `float(n)`. Race converts with `as`: `n as float` (decision 0049).
+    void ReportConversionCall(GreenNode callee, GreenNode arguments, int start)
+    {
+        if (
+            callee.Kind != NameExpression
+            || callee.GetSlot(NameExpressionSyntax.NameSlot) is not GreenToken type
+            || !SyntaxFacts.IsPredefinedType(type.Kind)
+            || arguments.GetSlot(ArgumentListSyntax.ArgumentsSlot) is not GreenNode { SlotCount: 1 } list
+            || list.GetSlot(0) is not GreenNode argument
+            || argument.GetSlot(ArgumentSyntax.NameSlot) is not null
+            || argument.GetSlot(ArgumentSyntax.ValueSlot) is not GreenNode value
+        )
+            return;
+        var shown = value.Kind
+            is NameExpression
+                or LiteralExpression
+                or CallExpression
+                or MemberAccessExpression
+                or IndexExpression
+                or ParenthesizedExpression
+            ? Text(value)
+            : $"({Text(value)})";
+        Report(
+            DiagnosticCatalog.ConvertWithAs,
+            new TextSpan(start, PreviousEnd() - start),
+            MessageId.ConvertWithAs,
+            ("value", shown),
+            ("type", type.Text)
+        );
     }
 
     GreenNode ParseArgumentList() =>

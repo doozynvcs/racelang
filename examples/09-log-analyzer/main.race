@@ -25,7 +25,7 @@ private fn status_kind(status: int) -> text
         _ => "server error"
 
 private fn percentile(sorted: int[], p: float) -> int
-    return sorted[int(float(sorted.length - 1) * p)]
+    return sorted[((sorted.length - 1) as float * p) as int]
 
 private fn main ! Error
     content is try fs.read_text("access.log")
@@ -40,7 +40,7 @@ private fn main ! Error
             slow_paths.push(request.path)
 
     errors is requests |> count(r => r.status >= 500)
-    error_rate is float(errors) / float(requests.length) * 100.0
+    error_rate is errors as float / requests.length as float * 100.0
     print("{requests.length} requests, {errors} server errors ({error_rate:.1}%)")
 
     kinds is by_kind.items |> sorted_by(entry => entry[0])

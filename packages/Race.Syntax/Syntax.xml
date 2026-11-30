@@ -504,7 +504,7 @@
     </Node>
 
     <Node Name="NameExpression" Base="Expression">
-        <Comment>A name: a variable, a function, a type, `self`, or a built-in type as in `int(x)` and `float.INFINITY`.</Comment>
+        <Comment>A name: a variable, a function, a type, `self`, or a built-in type as in `float.INFINITY`.</Comment>
         <Field
             Name="Name"
             Type="Token"
@@ -596,6 +596,13 @@
         <Field Name="Stage" Type="Expression" />
     </Node>
 
+    <Node Name="CastExpression" Base="Expression">
+        <Comment>`n as float`, `byte as u16`, `shape as Circle`: a value converted to a type (decision 0049).</Comment>
+        <Field Name="Value" Type="Expression" />
+        <Field Name="AsKeyword" Type="Token" Kinds="AsKeyword" />
+        <Field Name="Type" Type="Type" />
+    </Node>
+
     <Node Name="UnaryExpression" Base="Expression">
         <Comment>`-x`, `~bits`, `not done`</Comment>
         <Field Name="Operator" Type="Token" Kinds="MinusToken TildeToken NotKeyword" />
@@ -625,7 +632,7 @@
     </Node>
 
     <Node Name="ConditionalExpression" Base="Expression">
-        <Comment>`"Fizz" if n % 3 == 0 else text(n)`</Comment>
+        <Comment>`"Fizz" if n % 3 == 0 else n as text`</Comment>
         <Field Name="WhenTrue" Type="Expression" />
         <Field Name="IfKeyword" Type="Token" Kinds="IfKeyword" />
         <Field Name="Condition" Type="Expression" />

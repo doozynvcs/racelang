@@ -2,6 +2,16 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-11-30 (P1 hardening: conversions with `as`)
+
+- Works: a conversion is `value as Type` (decision 0049): `n as float`, `(crc & 0xFF) as u8`, `"{ratio as float:.2}"`,
+  binding as Rust's `as`. The spec defines conversions to `text`, from a type that declares `from`, and from an
+  interface to a type that implements it, as an optional. `float(n)` is a teaching error that writes the fix; the 35
+  examples are rewritten and their expected Rust does not change. `just ci` passes in the Linux dev container.
+  `just test` passes (727 tests).
+- Blocks: the Crowdin project, its variable and its secrets are to create (`docs/translating.md`).
+- Next: GitHub, CI and releases (T10).
+
 ## 2026-11-30 (P1 hardening: tests)
 
 - Works: each family of tests has a role and a `just` command (decision 0048, `tests/README.md`). `tests/syntax` and

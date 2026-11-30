@@ -10,8 +10,8 @@ private const SAMPLES is 1_024           // one second, so each FFT bin is exact
 private fn signal -> float[]
     mut values: float[] is []
     for n in range(SAMPLES)
-        t is float(n) / SAMPLE_RATE
-        window is 0.5 - 0.5 * (2.0 * math.PI * float(n) / float(SAMPLES - 1)).cos()
+        t is n as float / SAMPLE_RATE
+        window is 0.5 - 0.5 * (2.0 * math.PI * n as float / (SAMPLES - 1) as float).cos()
         motor is (2.0 * math.PI * 50.0 * t).sin()
         defect is 0.3 * (2.0 * math.PI * 157.0 * t).sin()
         values.push(window * (motor + defect))
