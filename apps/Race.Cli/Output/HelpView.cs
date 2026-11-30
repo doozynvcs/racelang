@@ -1,6 +1,7 @@
 using System.CommandLine;
 using System.CommandLine.Invocation;
 using Race.Cli.Localization;
+using Race.Syntax;
 using Spectre.Console;
 
 namespace Race.Cli.Output;
@@ -26,7 +27,7 @@ internal sealed class HelpView(Terminal terminal) : SynchronousCommandLineAction
         var name = command == root ? "race" : $"race {command.Name}";
         var (summary, details) = Split(command.Description);
         console.WriteTemplate(
-            Ui.Text(UiText.HelpTitle),
+            UiText.HelpTitle,
             Theme.Plain,
             ("command", name, Theme.Command),
             ("version", command == root ? $" {VersionView.Version}" : "", Theme.Muted),
@@ -36,11 +37,10 @@ internal sealed class HelpView(Terminal terminal) : SynchronousCommandLineAction
             console.WriteParts((details, Theme.Plain));
         console.WriteLine();
 
-        var (commandName, optionsName) = (Ui.Text(UiText.HelpCommandName), Ui.Text(UiText.HelpOptionsName));
         var usage =
             command.Subcommands.Count > 0
-                ? $"{name} <{commandName}> [{optionsName}]"
-                : $"{name}{Arguments(command)} [{optionsName}]";
+                ? Ui.Text(UiText.HelpUsageCommand, ("command", name))
+                : Ui.Text(UiText.HelpUsageArguments, ("command", name), ("arguments", Arguments(command)));
         Section(console, UiText.HelpUsage, [(usage, "")]);
         Section(
             console,
@@ -66,9 +66,9 @@ internal sealed class HelpView(Terminal terminal) : SynchronousCommandLineAction
         );
         if (command == root)
             console.WriteTemplate(
-                Ui.Text(UiText.HelpMore),
+                UiText.HelpMore,
                 Theme.Muted,
-                ("command", $"race <{commandName}> --help", Theme.Command)
+                ("command", $"race <{Ui.Text(UiText.HelpCommandName)}> --help", Theme.Command)
             );
     }
 
@@ -78,11 +78,14 @@ internal sealed class HelpView(Terminal terminal) : SynchronousCommandLineAction
     {
         if (rows.Count == 0)
             return;
-        console.WriteParts((Ui.Text(title) + Ui.Text(UiText.LabelSeparator).TrimEnd(), Theme.Strong));
-        var width = rows.Max(row => row.Name.Length) + 3;
+        console.WriteParts((Ui.Text(title), Theme.Strong));
+        var width = rows.Max(row => DisplayWidth.Of(row.Name)) + 3;
         foreach (var (name, description) in rows)
             console.WriteParts(
-                ("  " + (description.Length == 0 ? name : name.PadRight(width)), Theme.Command),
+                (
+                    "  " + (description.Length == 0 ? name : name + new string(' ', width - DisplayWidth.Of(name))),
+                    Theme.Command
+                ),
                 (description, Theme.Plain)
             );
         console.WriteLine();

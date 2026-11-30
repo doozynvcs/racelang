@@ -10,4 +10,4 @@ try
 }
 catch (IOException) { }
 
-return RaceApp.Run(args, Terminal.ForConsole());
+return RaceApp.Run(args, Terminal.ForConsole(), Environment.GetEnvironmentVariable("RACE_LANG"));

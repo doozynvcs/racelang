@@ -232,9 +232,9 @@ public enum MessageId
     /// <summary>A phrase inserted in other messages: “a number”.</summary>
     PhraseNumber,
 
-    /// <summary>The label of an error, before its code: <c>error[code]</c>.</summary>
+    /// <summary>The label of an error, with its slug: <c>error[declare-with-is]</c>.</summary>
     ErrorLabel,
 
-    /// <summary>What separates a label from its text: <c>error[code]: message</c>; French puts a space before the colon.</summary>
-    LabelSeparator,
+    /// <summary>The first line of a diagnostic, its label then its message: <c>error[declare-with-is]: message</c>.</summary>
+    DiagnosticHeader,
 }

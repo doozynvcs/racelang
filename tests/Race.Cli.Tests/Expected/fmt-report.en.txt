@@ -16,7 +16,7 @@ $ race fmt <folder>
 exit 1
 --- stdout
   formatted      <folder>/messy.race
-error: 1 file with errors left unchanged, formatted 1 file, 1 already formatted (<time>)
+error: 1 file with errors left unchanged, 1 file formatted, 1 already formatted (<time>)
 --- stderr
 error[declare-with-is]: Race declares a name with `is`, not `=`: write `total: int is ...`. `=` gives a new value to a name declared with `mut`.
  --> <folder>/broken.race:2:16  4501

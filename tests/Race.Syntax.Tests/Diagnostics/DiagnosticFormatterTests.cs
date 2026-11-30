@@ -19,7 +19,8 @@ public sealed class DiagnosticFormatterTests
         ("a declaration cut short", "private fn"),
         ("a span longer than its line", "private fn main\n    x is \"\"\"\n    text\n"),
         ("characters two columns wide before the error", "private fn main\n    print(\"日本語\" 1)\n"),
-        ("a character that changes the direction of the text", "private fn main\n    x is 1 // ‮evil‬\n"),
+        ("a combining accent before the error", "private fn main\n    print(\"café\" 1)\n"),
+        ("a character that changes the direction of the text", "private fn main\n    x is 1 // \u202Eevil\u202C\n"),
     ];
 
     [Fact]

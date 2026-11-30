@@ -23,13 +23,18 @@ internal static class RaceApp
     const string LanguageOption = "--lang";
 
     /// <summary>
-    /// Runs the command line in the language <c>--lang</c> asks for, or else the system's. The language is set before
-    /// the command line is parsed, so that System.CommandLine writes its own errors in it too, and given back after.
+    /// Runs the command line in the language <c>--lang</c> asks for, or else <c>RACE_LANG</c>, or else the system's
+    /// (decision 0045). The language is set before the command line is parsed, so that System.CommandLine writes its own
+    /// errors in it too, and given back after.
     /// </summary>
-    public static int Run(string[] args, Terminal terminal)
+    /// <param name="args">The arguments of the command line.</param>
+    /// <param name="terminal">Where the output goes.</param>
+    /// <param name="environmentLanguage">The value of <c>RACE_LANG</c>; one Race does not speak is ignored.</param>
+    public static int Run(string[] args, Terminal terminal, string? environmentLanguage = null)
     {
         var (ui, format) = (CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture);
-        var (language, rest) = RequestedLanguage(args);
+        var (requested, rest) = RequestedLanguage(args);
+        var language = requested ?? Spoken(environmentLanguage);
         if (language is not null)
             (CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture) = (language, language);
         try
@@ -61,7 +66,7 @@ internal static class RaceApp
         };
         lang.Validators.Add(result =>
         {
-            if (result.GetValueOrDefault<string>() is { } value && Supported(value) is null)
+            if (result.GetValueOrDefault<string>() is { } value && Spoken(value) is null)
                 AddError(
                     result,
                     DiagnosticCatalog.UnknownLanguage,
@@ -106,7 +111,7 @@ internal static class RaceApp
         foreach (var (code, message) in errors)
             terminal.Error.WriteError(code, message);
         var help = command is RootCommand ? "race --help" : $"race {command.Name} --help";
-        terminal.Error.WriteTemplate(Ui.Text(UiText.UsageHint), Theme.Muted, ("command", help, Theme.Command));
+        terminal.Error.WriteTemplate(UiText.UsageHint, Theme.Muted, ("command", help, Theme.Command));
         return ExitCode.Usage;
     }
 
@@ -138,10 +143,25 @@ internal static class RaceApp
                 : (null, 0);
             if (value is null)
                 continue;
-            return Supported(value) is { } language ? (language, [.. args[..i], .. args[(i + count)..]]) : (null, args);
+            return Spoken(value) is { } language ? (language, [.. args[..i], .. args[(i + count)..]]) : (null, args);
         }
         return (null, args);
     }
 
-    static CultureInfo? Supported(string name) => Languages.Supported.FirstOrDefault(language => language.Name == name);
+    // A BCP 47 tag whose language Race speaks, itself or through its parents: `fr`, `fr-CA`, `FR`. The culture keeps
+    // its region, for the formats of numbers; its texts are those of the language it falls back to.
+    static CultureInfo? Spoken(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return null;
+        try
+        {
+            var culture = CultureInfo.GetCultureInfo(name);
+            return Languages.SupportedFor(culture) is null ? null : culture;
+        }
+        catch (CultureNotFoundException)
+        {
+            return null;
+        }
+    }
 }

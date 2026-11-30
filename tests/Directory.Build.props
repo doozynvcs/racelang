@@ -14,5 +14,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)TestCulture.cs" Link="TestCulture.cs" />
     <!-- Expected outputs kept in files of the repository, rewritten by `just update-expected`. -->
     <Compile Include="$(MSBuildThisFileDirectory)Expected.cs" Link="Expected.cs" />
+    <!-- The arguments of the ICU MessageFormat templates of the resource files (decision 0045). -->
+    <Compile Include="$(MSBuildThisFileDirectory)Templates.cs" Link="Templates.cs" />
   </ItemGroup>
 </Project>

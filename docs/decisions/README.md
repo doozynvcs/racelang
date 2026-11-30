@@ -45,10 +45,11 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0035](0035-command-line-libraries.md) | The `race` command: System.CommandLine and Spectre.Console | accepted |
 | [0036](0036-dual-license.md) | Licensed under MIT or Apache-2.0 | accepted |
 | [0037](0037-calver-and-releases.md) | CalVer versions, released from one workflow | accepted |
-| [0038](0038-languages.md) | Race speaks English and French | accepted |
+| [0038](0038-languages.md) | Race speaks English and French | amended by 0045 |
 | [0039](0039-product-name-racelang.md) | The product is RaceLang, the language is Race | accepted |
 | [0040](0040-pinned-toolchains.md) | One pinned version for each tool | accepted |
 | [0041](0041-text-direction-characters.md) | No character that changes the text direction in comments and text | accepted |
 | [0042](0042-diagnostic-codes.md) | Diagnostics have a name and a code: `error[declare-with-is]`, `4501` | accepted |
 | [0043](0043-is-gives-a-value.md) | `is` gives every name its value; `a if c else b`; `xor` | accepted |
 | [0044](0044-regular-expression-literals.md) | Regular expression literals: `/pattern/flags` | accepted |
+| [0045](0045-message-format-and-languages.md) | Texts are ICU MessageFormat templates, with the rules of CLDR | accepted |

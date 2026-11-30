@@ -12,6 +12,8 @@ extend-exclude = [
     "PROGRESS.md",
 ]
 
-# French words that tests compare with the French output of race.
+# French words that tests and the translators' glossary hold, and the "nd" of English ordinals ("2nd").
 [default.extend-words]
 Commandes = "Commandes"
+formater = "formater"
+nd = "nd"

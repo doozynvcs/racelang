@@ -21,14 +21,22 @@ public abstract class RaceRunner : IDisposable
     protected static (int Code, string Output, string Error) Race(params string[] args) => RaceOn(TestCulture.English, args);
 
     /// <summary>race on a system whose language is <paramref name="system"/>.</summary>
-    protected static (int Code, string Output, string Error) RaceOn(CultureInfo system, params string[] args)
+    protected static (int Code, string Output, string Error) RaceOn(CultureInfo system, params string[] args) =>
+        RaceWith(system, null, args);
+
+    /// <summary>race on a system whose language is <paramref name="system"/>, with <c>RACE_LANG</c> set.</summary>
+    protected static (int Code, string Output, string Error) RaceWith(
+        CultureInfo system,
+        string? environmentLanguage,
+        params string[] args
+    )
     {
         var (output, error) = (new StringWriter(), new StringWriter());
         var (ui, format) = (CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture);
         (CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture) = (system, system);
         try
         {
-            var code = RaceApp.Run(args, Terminal.ForWriters(output, error));
+            var code = RaceApp.Run(args, Terminal.ForWriters(output, error), environmentLanguage);
             // The console ends its lines the way of the system: compare them as LF.
             return (code, output.ToString().ReplaceLineEndings("\n"), error.ToString().ReplaceLineEndings("\n"));
         }

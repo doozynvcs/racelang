@@ -1,0 +1,31 @@
+$ race explain declare-with-is
+exit 0
+--- stdout
+declare-with-is  4501
+éŕŕöŕ, ŕépöŕtéd bý ŕàçé·······
+
+Ràçé déçlàŕéš à ñàmé wîth `is` àñd çhàñgéš thé vàlüé öf à `mut` ñàmé wîth `=`, šö à déçlàŕàtîöñ àñd à çhàñgé ñévéŕ löök àlîké.··········································
+
+Wŕöñg:··
+    total: float = 0.0
+
+Rîght:··
+    total: float is 0.0
+--- stderr
+
+$ race explain 0x5101
+exit 0
+--- stdout
+missing-doc  5101
+wàŕñîñg, plàññéd föŕ P2: ŕàçé döéš ñöt ŕépöŕt ît ýét·················
+
+À `public` îtém öŕ mémbéŕ hàš ñö döç çömméñt (ŕàçédöç.md, šéçtîöñ 6).·······················
+--- stderr
+
+$ race explain 0000
+exit 2
+--- stdout
+--- stderr
+éŕŕöŕ[unknown-diagnostic]··: '0000' îš ñöt à dîàgñöštîç öf Ràçé: döçš/dîàgñöštîçš.md lîštš thém.······················  1105
+Rüñ race explain --help tö šéé whàt ît àççéptš.·········
+

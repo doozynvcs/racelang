@@ -1,0 +1,39 @@
+$ race fmt --check <folder>
+exit 1
+--- stdout
+  ñöt föŕmàttéd····  <folder>/messy.race
+éŕŕöŕ:·· 1 fîlé wîth éŕŕöŕš léft üñçhàñgéd···········, 1 fîlé ñöt föŕmàttéd······, 1 àlŕéàdý föŕmàttéd······ (<time>)··
+Rüñ race fmt tö föŕmàt ît.······
+--- stderr
+éŕŕöŕ[declare-with-is]··: Ràçé déçlàŕéš à ñàmé wîth `is`, ñöt `=`: wŕîté `total: int is ...`. `=` gîvéš à ñéw vàlüé tö à ñàmé déçlàŕéd wîth `mut`.······································
+ --> <folder>/broken.race:2:16  4501
+  |
+2 |     total: int = 0
+  |                ^
+
+
+$ race fmt <folder>
+exit 1
+--- stdout
+  föŕmàttéd···       <folder>/messy.race
+éŕŕöŕ:·· 1 fîlé wîth éŕŕöŕš léft üñçhàñgéd···········, 1 fîlé föŕmàttéd·····, 1 àlŕéàdý föŕmàttéd······ (<time>)··
+--- stderr
+éŕŕöŕ[declare-with-is]··: Ràçé déçlàŕéš à ñàmé wîth `is`, ñöt `=`: wŕîté `total: int is ...`. `=` gîvéš à ñéw vàlüé tö à ñàmé déçlàŕéd wîth `mut`.······································
+ --> <folder>/broken.race:2:16  4501
+  |
+2 |     total: int = 0
+  |                ^
+
+
+$ race fmt <folder>
+exit 1
+--- stdout
+éŕŕöŕ:·· 1 fîlé wîth éŕŕöŕš léft üñçhàñgéd···········, 2 àlŕéàdý föŕmàttéd······ (<time>)··
+--- stderr
+éŕŕöŕ[declare-with-is]··: Ràçé déçlàŕéš à ñàmé wîth `is`, ñöt `=`: wŕîté `total: int is ...`. `=` gîvéš à ñéw vàlüé tö à ñàmé déçlàŕéd wîth `mut`.······································
+ --> <folder>/broken.race:2:16  4501
+  |
+2 |     total: int = 0
+  |                ^
+
+

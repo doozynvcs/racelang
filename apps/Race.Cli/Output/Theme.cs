@@ -1,4 +1,5 @@
 using System.Globalization;
+using Race.Cli.Localization;
 using Race.Syntax;
 using Spectre.Console;
 
@@ -33,47 +34,67 @@ internal static class Theme
         Write(console, Justify.Left, pieces);
 
     /// <summary>
-    /// Writes a text of the language whose holes hold styled pieces: <c>Run {command} to format it.</c>, with the
-    /// command in its own style. The holes come from the template, so each language puts them where it needs them.
+    /// The pieces of a text of the language whose holes hold styled values: <c>Run {command} to format it.</c>, with the
+    /// command in its own style. The template says where the holes go, so each language puts them where it needs them
+    /// (decision 0045). A hole whose value is a list of pieces keeps their styles.
     /// </summary>
-    public static void WriteTemplate(
-        this IAnsiConsole console,
-        string template,
+    public static List<(string Text, Style Style)> Template(
+        UiText text,
         Style style,
-        params ReadOnlySpan<(string Name, string Text, Style Style)> holes
+        params ReadOnlySpan<(string Name, object Value, Style Style)> holes
     )
     {
-        var pieces = new List<(string, Style)>();
-        var start = 0;
-        for (var i = 0; i < template.Length; i++)
+        var arguments = new (string Name, object Value)[holes.Length];
+        var styles = new Dictionary<string, (Style Style, IReadOnlyList<(string Text, Style Style)>? Pieces)>();
+        for (var i = 0; i < holes.Length; i++)
         {
-            if (template[i] != '{')
-                continue;
-            foreach (var hole in holes)
-            {
-                if (string.CompareOrdinal(template, i, "{" + hole.Name + "}", 0, hole.Name.Length + 2) != 0)
-                    continue;
-                pieces.Add((template[start..i], style));
-                pieces.Add((hole.Text, hole.Style));
-                i += hole.Name.Length + 1;
-                start = i + 1;
-                break;
-            }
+            var pieces = holes[i].Value as IReadOnlyList<(string Text, Style Style)>;
+            arguments[i] = (holes[i].Name, pieces is null ? holes[i].Value : string.Concat(pieces.Select(piece => piece.Text)));
+            styles[holes[i].Name] = (holes[i].Style, pieces);
         }
-        pieces.Add((template[start..], style));
-        console.WriteParts([.. pieces]);
+        var result = new List<(string Text, Style Style)>();
+        foreach (var (part, hole) in Languages.FormatParts(Ui.Template(text), CultureInfo.CurrentUICulture, arguments))
+        {
+            if (hole is null)
+                result.Add((part, style));
+            else if (styles[hole].Pieces is { } pieces)
+                result.AddRange(pieces);
+            else
+                result.Add((part, styles[hole].Style));
+        }
+        return result;
     }
+
+    /// <summary>Writes the pieces of <see cref="Template"/> as one line.</summary>
+    public static void WriteTemplate(
+        this IAnsiConsole console,
+        UiText text,
+        Style style,
+        params ReadOnlySpan<(string Name, object Value, Style Style)> holes
+    ) => console.WriteParts([.. Template(text, style, holes)]);
 
     /// <summary>
     /// Writes an error of the command line as the compiler writes its diagnostics (decision 0042):
     /// <c>error[unknown-command]: message  1101</c>, the code muted at the end, as no place line follows.
     /// </summary>
     public static void WriteError(this IAnsiConsole console, DiagnosticDescriptor code, string message) =>
-        console.WriteParts(
-            ($"{Localization.Ui.Text(Localization.UiText.ErrorLabel)}[{code.Slug}]", Error),
-            (Localization.Ui.Text(Localization.UiText.LabelSeparator) + message, Strong),
-            (CodeSeparator + code.Code, Muted)
-        );
+        console.WriteError(code, [(message, Strong)]);
+
+    /// <summary>Writes an error whose message holds styled pieces, such as a path.</summary>
+    public static void WriteError(
+        this IAnsiConsole console,
+        DiagnosticDescriptor code,
+        IReadOnlyList<(string Text, Style Style)> message
+    ) =>
+        console.WriteParts([
+            .. Template(
+                UiText.ErrorHeader,
+                Strong,
+                ("label", Localization.Ui.Text(UiText.ErrorLabel, ("slug", code.Slug)), Error),
+                ("message", message, Strong)
+            ),
+            (CodeSeparator + code.Code, Muted),
+        ]);
 
     /// <summary>What separates a code from the text before it: <see cref="DiagnosticFormatter.CodeSeparator"/>.</summary>
     public const string CodeSeparator = DiagnosticFormatter.CodeSeparator;

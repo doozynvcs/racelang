@@ -80,5 +80,5 @@ public static class SyntaxFacts
     /// The embedding, override and isolate controls of Unicode (UAX #9): they reorder how the text around them shows,
     /// so code can read in another order than the one the compiler reads (Trojan Source, CVE-2021-42574).
     /// </summary>
-    internal static bool IsTextDirectionCharacter(char c) => c is >= '‪' and <= '‮' or >= '⁦' and <= '⁩';
+    internal static bool IsTextDirectionCharacter(char c) => c is >= '\u202A' and <= '\u202E' or >= '\u2066' and <= '\u2069';
 }

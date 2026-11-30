@@ -1,0 +1,31 @@
+$ race explain declare-with-is
+exit 0
+--- stdout
+declare-with-is  4501
+error, reported by race
+
+Race declares a name with `is` and changes the value of a `mut` name with `=`, so a declaration and a change never look alike.
+
+Wrong:
+    total: float = 0.0
+
+Right:
+    total: float is 0.0
+--- stderr
+
+$ race explain 0x5101
+exit 0
+--- stdout
+missing-doc  5101
+warning, planned for <FSI>P2<PDI>: race does not report it yet
+
+A `public` item or member has no doc comment (racedoc.md, section 6).
+--- stderr
+
+$ race explain 0000
+exit 2
+--- stdout
+--- stderr
+<FSI>error[<FSI>unknown-diagnostic<PDI>]<PDI>: '<FSI>0000<PDI>' is not a diagnostic of Race: docs/diagnostics.md lists them.  1105
+Run <FSI>race explain --help<PDI> to see what it accepts.
+

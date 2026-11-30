@@ -44,9 +44,9 @@ Three properties hold at every step:
 
 | Folder | Content |
 |--------|---------|
-| `Text/` | `TextSpan` |
+| `Text/` | `TextSpan`, and `DisplayWidth`, the columns a text takes on screen |
 | `Diagnostics/` | `DiagnosticCatalog`, every diagnostic with its slug, its code from the digits of its category and subcategory, its severity, phase and status (decision 0042), each one explained in `Resources/Explanations.resx`; `Diagnostic` (an entry of the catalog, a message key and its arguments, a span); the messages (`MessageId`, `Messages`); and `DiagnosticFormatter`, the one layout of an error, as styled pieces |
-| `Localization/` | `Languages`: the languages Race speaks, how a template is filled, when a count takes the singular |
+| `Localization/` | `Languages`: the languages Race speaks and how a template is written in each (ICU MessageFormat, CLDR) |
 | `Resources/` | `Messages.resx`, the English text of every message, and `Messages.fr.resx`, its French translation |
 | `Lexing/` | `Lexer` (partial by topic: numbers, text, punctuation) and `Layout` |
 | `Parsing/` | `Parser`, partial by area of the grammar: declarations, types, statements, expressions, patterns, lists |
@@ -81,27 +81,25 @@ freezes.
 
 ## Languages
 
-Race speaks English and French (decision 0038). The language is the system's, or the one `race --lang en|fr` asks
-for: `RaceApp.Run` sets it before anything is parsed or written, so System.CommandLine writes its own errors in it
+Race speaks English and French (decisions 0038, 0045). The language is `race --lang`, else `RACE_LANG`, else the
+system's: `RaceApp.Run` sets it before anything is parsed or written, so System.CommandLine writes its own errors in it
 too, and gives the previous one back at the end.
 
 - Every text is a key of a resource file: `MessageId` in `Race.Syntax` for the messages of the compiler, `UiText` in
   `Race.Cli` for the command line. The English text is in the `.resx` file, each translation in a `.<language>.resx`
-  file beside it, compiled into a satellite assembly (`fr/Race.Syntax.resources.dll`) that ships beside the binary.
-- A template has named holes, `{head}`, filled by `Languages.Fill`; any other brace is text, so templates quote code
-  such as `{x}` freely. Each language orders its words around the holes; `Theme.WriteTemplate` styles what fills them.
+  file beside it, compiled into a satellite assembly.
+- Each text is an ICU MessageFormat template, written by `Languages.Format` with the MessageFormat package: named
+  holes, and plurals, ordinals and choices by the CLDR rules of the language. A line is one template, never pieces
+  joined in code; `Languages.FormatParts` gives the pieces of the result so that `Theme.Template` styles each value.
 - A diagnostic stores its message key and arguments, not its text: `GetMessage(culture)` writes it in any language,
-  translating phrases such as "the end of the line" (`MessageArgument.Of`). Codes, options, keywords and code are the
-  same in every language.
-- Counts take the singular by the rule of each language (`Languages.IsSingular`), with one key per form
-  (`SummaryFormattedOne`, `SummaryFormattedOther`); numbers use the formats of the language.
-- A language written from right to left aligns text on the right of a terminal (`Theme.WriteParts`); code is always
-  written from left to right (`Theme.WriteCode`).
+  translating phrases such as "the end of the line" (`MessageArgument.Of`) with their gender (`{name}_gender`). Codes,
+  slugs, options, keywords and code are the same in every language.
+- A language written from right to left isolates each value with FSI and PDI, aligns text on the right of a terminal
+  (`Theme.WriteParts`) and writes code from left to right (`Theme.WriteCode`).
+- Widths on screen come from `DisplayWidth`: the marks under a diagnostic and the columns of the command line.
 
-To add a language: add it to `Languages.Supported` and to `SatelliteResourceLanguages` in `Directory.Build.props`,
-translate `Messages.resx` and `Strings.resx` into `.<language>.resx` files, then run `just update-expected` and review
-the new `.<language>.txt` files of `tests/errors`. The tests read `Languages.Supported`: they check the new language
-with no change of their own.
+[translating.md](translating.md) explains the format and how to add a language; the tests read `Languages.Supported`,
+so they check a new language with no change of their own, and run the pseudo-languages `en-XA` and `ar-XB`.
 
 ## Conventions
 

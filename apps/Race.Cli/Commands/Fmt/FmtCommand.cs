@@ -81,9 +81,26 @@ internal static class FmtCommand
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return new FormattedFile(shown, "", FileOutcome.Failed, [], (DiagnosticCatalog.FileAccess, exception.Message));
+            return new FormattedFile(
+                shown,
+                "",
+                FileOutcome.Failed,
+                [],
+                (DiagnosticCatalog.FileAccess, Ui.Text(Reason(exception)))
+            );
         }
     }
+
+    // Why a file could not be read or written, in the language of the user rather than in the English of .NET.
+    static UiText Reason(Exception exception) =>
+        exception switch
+        {
+            UnauthorizedAccessException => UiText.FmtAccessDenied,
+            FileNotFoundException or DirectoryNotFoundException => UiText.FmtNotFound,
+            // ERROR_SHARING_VIOLATION and ERROR_LOCK_VIOLATION, which .NET also gives for a file locked on Unix.
+            IOException { HResult: var result } when (result & 0xFFFF) is 32 or 33 => UiText.FmtInUse,
+            _ => UiText.FmtIoError,
+        };
 
     // Every Race source is UTF-8 (spec 1). A byte that is not UTF-8 refuses the file rather than become U+FFFD, which
     // a rewrite would save in place of the original bytes. A UTF-8 byte order mark is read, then not written back.
