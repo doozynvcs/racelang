@@ -7,8 +7,8 @@ using Xunit;
 namespace Race.Syntax.Tests;
 
 /// <summary>
-/// Writes docs/translations.md, how much of each resource file each language translates (decision 0045), from the
-/// files themselves; <c>just update-expected</c> rewrites it.
+/// Writes docs/translations.md, how much of each resource file each language Race ships translates (decisions 0045,
+/// 0047), from the files themselves; <c>just update-expected</c> rewrites it.
 /// </summary>
 public sealed class TranslationStatusTests
 {
@@ -36,8 +36,9 @@ public sealed class TranslationStatusTests
                 + "run `just update-expected`. -->\n\n"
         );
         text.Append(
-            "How many texts of each resource file each language translates; English is the source, and the language of\n"
-                + "every text a language lacks. [translating.md](translating.md) explains how to translate Race.\n\n"
+            "How many texts of each resource file each language Race ships translates; English is the source. A language in\n"
+                + "progress stays in Crowdin, which shows how far it is (decision 0047). [translating.md](translating.md)\n"
+                + "explains how to translate Race.\n\n"
         );
         text.Append(CultureInfo.InvariantCulture, $"| File | {string.Join(" | ", languages)} |\n");
         text.Append(CultureInfo.InvariantCulture, $"|---|{string.Concat(languages.Select(_ => "---:|"))}\n");

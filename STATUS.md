@@ -2,6 +2,14 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-11-30 (P1 hardening: Crowdin, ASCII names, example 35)
+
+- Works: translators work in Crowdin (decision 0047): a workflow uploads the texts on a push to `main` and brings the
+  translations back every day as a pull request that CI checks. Names are ASCII for good (decision 0046). Example 35
+  rewrites a Python anagram check line for line; its expected Rust gives the same answers as the Python.
+- Blocks: the Crowdin project, its variable and its secrets are to create (`docs/translating.md`).
+- Next: the tests of T9.
+
 ## 2026-11-30 (P1 hardening: languages)
 
 - Works: every text is an ICU MessageFormat template with the plural and ordinal rules of CLDR for every language

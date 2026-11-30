@@ -1,8 +1,9 @@
 # Translating Race
 
 Race speaks English and French; adding a language is translating its resource files, with no change to the code
-(decisions [0038](decisions/0038-languages.md) and [0045](decisions/0045-message-format-and-languages.md)).
-[translations.md](translations.md) shows how much each language translates.
+(decisions [0038](decisions/0038-languages.md), [0045](decisions/0045-message-format-and-languages.md) and
+[0047](decisions/0047-translations-through-crowdin.md)). Translators work in Crowdin, which shows how much each
+language translates; [translations.md](translations.md) shows the languages Race ships.
 
 ## The files
 
@@ -13,9 +14,8 @@ Race speaks English and French; adding a language is translating its resource fi
 | `apps/Race.Cli/Resources/Strings.resx` | The texts of the `race` command: help, errors, reports |
 
 English is the `.resx` file; a translation is a file beside it named after its language, `Messages.fr.resx`, with the
-same keys. Each key has a comment for translators: where the text appears and what each hole holds. A resource
-editor, such as the one of Visual Studio or Rider, shows the languages side by side; Weblate reads `.resx` files and
-checks ICU MessageFormat (its flag `icu-message-format`), if Race ever uses a translation platform.
+same keys. Each key has a comment for translators: where the text appears and what each hole holds; Crowdin shows it
+as the context of the text, and highlights the holes and plurals of the format below.
 
 ## The format
 
@@ -63,13 +63,40 @@ Add the key to the English file with its comment, to `MessageId` (compiler) or `
 translation; then run `just update-expected` and review the new outputs with `git diff`. Tests check that every
 language has every key, with the same holes, and that each template is valid.
 
+## Crowdin
+
+`crowdin.yml` maps each English file to its translations, and the workflow `.github/workflows/crowdin.yml` syncs both
+ways:
+
+- a push to `main` that changes a resource file uploads its texts to Crowdin, English and the French written with the
+  change;
+- every day, or on demand from the Actions tab, the translations come back as one pull request on `chore/crowdin`. A
+  text not translated yet is missing from it, and the tests of the pull request name it: translate it in Crowdin, and
+  the next run updates the pull request.
+
+Write a French text in one place at a time: in the repository with the change that adds its English text, or in
+Crowdin afterwards.
+
+Setting it up, once, by a maintainer:
+
+1. Create the Crowdin project, with English as its source language and French as a target language.
+2. In the settings of the repository, add the variable `CROWDIN_PROJECT_ID` (the number of the project), the secret
+   `CROWDIN_PERSONAL_TOKEN` (a personal access token of Crowdin), and the secret `CROWDIN_GITHUB_TOKEN`: a
+   fine-grained token of GitHub with write access to the contents and the pull requests of this repository, so that
+   CI checks the pull requests of the workflow. GitHub runs no workflow for a pull request opened with its own
+   `GITHUB_TOKEN`.
+3. Run the workflow once from the Actions tab: it uploads every text and its French translation.
+
 ## Adding a language
 
-1. Add the language to `Languages.Supported` (`packages/Race.Syntax/Localization/Languages.cs`) and to
-   `SatelliteResourceLanguages` in `Directory.Build.props`.
-2. Translate the three files into `.<language>.resx` files beside them.
-3. Run `just update-expected`, then review the new `.<language>.txt` files of `tests/errors` and the snapshots of the
-   command line.
+1. Add the language to the Crowdin project. Translators translate it there; Crowdin shows its progress, and the
+   language stays there, unshipped, until it is complete.
+2. Then add it to `Languages.Supported` (`packages/Race.Syntax/Localization/Languages.cs`), to
+   `SatelliteResourceLanguages` in `Directory.Build.props` and to `export_languages` in `crowdin.yml`. A language whose
+   code has a region or a script, such as `pt-BR` or `zh-Hans`, also needs a `languages_mapping` in `crowdin.yml`,
+   since the files are named by `%two_letters_code%`.
+3. Run the workflow: its pull request brings the `.<language>.resx` files. Run `just update-expected` on it, then
+   review the new `.<language>.txt` files of `tests/errors` and the snapshots of the command line.
 
 The tests read `Languages.Supported`: they check the new language with no change of their own. For a language written
 from right to left, check the output in a real terminal as well: Windows Terminal, the terminals of GNOME and macOS,
