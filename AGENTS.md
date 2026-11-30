@@ -55,7 +55,8 @@ just race fmt --check examples
 - C#: CSharpier formats; `.editorconfig` and the analyzers of `Directory.Build.props` run in every build, and a
   warning fails it. One type per file, partial classes by topic, models as records, comments that say why.
 - Nothing that Native AOT cannot compile: no reflection over types, no code generated at run time.
-- Code, comments and docs are in English. Every text a user reads is a key of a `.resx` file, in English and French.
+- Code, comments and docs are in English. Every text a user reads is a key of a `.resx` file, in English and French,
+  written as one ICU MessageFormat template: never joined from translated pieces ([translating.md](docs/translating.md)).
 - An invalid input gives a diagnostic, never an exception; exceptions are bugs or environment failures.
 - Python scripts in `eng/`: a PEP 723 header, type annotations, PEP 257 docstrings, a `--test` self-test; ruff and
   mypy check them.

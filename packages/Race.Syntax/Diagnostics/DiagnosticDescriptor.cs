@@ -56,6 +56,9 @@ public sealed record DiagnosticDescriptor(
     // The text of a key of Explanations.resx: a slug, or the name of a category (`category-syntax`,
     // `category-syntax-habits`).
     internal static string NameOf(string key, CultureInfo? culture) =>
-        Explanations.GetString(key, culture ?? CultureInfo.CurrentUICulture)
-        ?? throw new InvalidOperationException($"{key} has no text in Explanations.resx.");
+        Languages.Pseudo(
+            Explanations.GetString(key, culture ?? CultureInfo.CurrentUICulture)
+                ?? throw new InvalidOperationException($"{key} has no text in Explanations.resx."),
+            culture ?? CultureInfo.CurrentUICulture
+        );
 }

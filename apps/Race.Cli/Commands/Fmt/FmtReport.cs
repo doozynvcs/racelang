@@ -25,14 +25,15 @@ internal static class FmtReport
                 foreach (var diagnostic in file.Diagnostics)
                     DiagnosticView.Write(terminal.Error, diagnostic, file.Text, file.Path);
                 break;
-            case FileOutcome.Failed:
-                terminal.Error.WriteTemplate(
-                    "{label}" + Ui.Text(UiText.LabelSeparator) + Ui.Text(UiText.FmtCannotFormat) + "{code}",
-                    Theme.Strong,
-                    ("label", $"{Ui.Text(UiText.ErrorLabel)}[{file.Failure?.Code.Slug}]", Theme.Error),
-                    ("code", Theme.CodeSeparator + file.Failure?.Code.Code, Theme.Muted),
-                    ("path", file.Path, Theme.Path),
-                    ("reason", file.Failure?.Reason ?? "", Theme.Strong)
+            case FileOutcome.Failed when file.Failure is (var code, var reason):
+                terminal.Error.WriteError(
+                    code,
+                    Theme.Template(
+                        UiText.FmtCannotFormat,
+                        Theme.Strong,
+                        ("path", file.Path, Theme.Path),
+                        ("reason", reason, Theme.Strong)
+                    )
                 );
                 break;
         }
@@ -57,38 +58,38 @@ internal static class FmtReport
         );
         string?[] parts =
         [
-            failed > 0 ? Ui.Count(failed, UiText.SummaryFailedOne, UiText.SummaryFailedOther) : null,
-            errors > 0 ? Ui.Count(errors, UiText.SummaryErrorsOne, UiText.SummaryErrorsOther) : null,
-            notFormatted > 0 ? Ui.Count(notFormatted, UiText.SummaryNotFormattedOne, UiText.SummaryNotFormattedOther) : null,
-            formatted > 0 ? Ui.Count(formatted, UiText.SummaryFormattedOne, UiText.SummaryFormattedOther) : null,
-            unchanged == files.Count ? Ui.Count(unchanged, UiText.SummaryUnchangedAloneOne, UiText.SummaryUnchangedAloneOther)
-            : unchanged > 0 ? Ui.Count(unchanged, UiText.SummaryUnchangedOne, UiText.SummaryUnchangedOther)
+            failed > 0 ? Ui.Text(UiText.SummaryFailed, ("count", failed)) : null,
+            errors > 0 ? Ui.Text(UiText.SummaryErrors, ("count", errors)) : null,
+            notFormatted > 0 ? Ui.Text(UiText.SummaryNotFormatted, ("count", notFormatted)) : null,
+            formatted > 0 ? Ui.Text(UiText.SummaryFormatted, ("count", formatted)) : null,
+            unchanged == files.Count ? Ui.Text(UiText.SummaryUnchangedAlone, ("count", unchanged))
+            : unchanged > 0 ? Ui.Text(UiText.SummaryUnchanged, ("count", unchanged))
             : null,
         ];
-        var summary = string.Join(", ", parts.OfType<string>());
         var seconds = elapsed.TotalSeconds.ToString("0.00", CultureInfo.CurrentCulture);
         var problem = failed + errors + notFormatted > 0;
-        terminal.Out.WriteParts(
-            (problem ? failure : success, problem ? Theme.Error : Theme.Success),
-            (" " + char.ToUpper(summary[0], CultureInfo.CurrentUICulture) + summary[1..], Theme.Strong),
-            (" " + Ui.Text(UiText.SummaryElapsed, ("seconds", seconds)), Theme.Muted)
+        terminal.Out.WriteTemplate(
+            UiText.SummaryLine,
+            Theme.Plain,
+            ("mark", problem ? failure : success, problem ? Theme.Error : Theme.Success),
+            ("summary", string.Join(Ui.Text(UiText.ListSeparator), parts.OfType<string>()), Theme.Strong),
+            ("elapsed", Ui.Text(UiText.SummaryElapsed, ("seconds", seconds)), Theme.Muted)
         );
         if (notFormatted > 0)
             terminal.Out.WriteTemplate(
-                Ui.Text(
-                    Languages.IsSingular(notFormatted, CultureInfo.CurrentUICulture)
-                        ? UiText.HintFormatOne
-                        : UiText.HintFormatOther
-                ),
+                UiText.HintFormat,
                 Theme.Muted,
-                ("command", "race fmt", Theme.Command)
+                ("command", "race fmt", Theme.Command),
+                ("count", notFormatted, Theme.Muted)
             );
     }
 
-    // `  formatted      path`: the labels of the language padded to the longest, so that the paths line up.
+    // `  formatted      path`: the labels of the language padded to the widest on screen, so that the paths line up.
     static string Label(UiText label)
     {
-        var width = Math.Max(Ui.Text(UiText.FmtFormatted).Length, Ui.Text(UiText.FmtNotFormatted).Length) + 2;
-        return "  " + Ui.Text(label).PadRight(width);
+        var (formatted, notFormatted) = (Ui.Text(UiText.FmtFormatted), Ui.Text(UiText.FmtNotFormatted));
+        var width = Math.Max(DisplayWidth.Of(formatted), DisplayWidth.Of(notFormatted)) + 2;
+        var text = Ui.Text(label);
+        return "  " + text + new string(' ', width - DisplayWidth.Of(text));
     }
 }

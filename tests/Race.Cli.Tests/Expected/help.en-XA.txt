@@ -1,0 +1,26 @@
+$ race --help
+exit 0
+--- stdout
+race <version> — Thé Ràçé çömpîléŕ: föŕmàtš, çhéçkš àñd büîldš .ŕàçé pŕögŕàmš.······················
+
+Üšàgé:··
+  race <çömmàñd> [öptîöñš]·······
+
+Cömmàñdš:···
+  fmt       Föŕmàtš .ŕàçé fîléš îñ théîŕ çàñöñîçàl làýöüt (špéç 3.5).
+  explain   Éxplàîñš à dîàgñöštîç: whàt hàppéñéd, whý, àñd höw tö fîx ît.
+
+Öptîöñš:··
+  -h, --help       Shöw thîš hélp: thé üšàgé, thé çömmàñdš àñd thé öptîöñš.··················
+  --version        Shöw thé véŕšîöñ öf ŕàçé, thé çöñfîgüŕàtîöñ àñd thé çömmît ît wàš büîlt fŕöm.·························
+  --lang <en|fr>   Thé làñgüàgé öf méššàgéš: éñ (Éñglîšh) öŕ fŕ (Fŕéñçh). Défàült: thé làñgüàgé öf thé šýštém.······························
+
+Éxît çödéš:···
+  0     šüççéšš··
+  1     à fîlé hàš éŕŕöŕš, öŕ à çhéçk fàîléd············
+  2     thé çömmàñd lîñé îš wŕöñg········
+  101   à büg îñ ŕàçé: pléàšé ŕépöŕt ît àt https://github.com/doozynvcs/racelang/issues············
+
+Rüñ race <çömmàñd··> --help föŕ thé öptîöñš öf à çömmàñd.···········
+--- stderr
+

@@ -302,7 +302,7 @@ public sealed class LexerTests
     [InlineData("x is /a/g", "invalid-regex-flag")]
     [InlineData("x is /a/imsxy", "invalid-regex-flag")]
     [InlineData("x is /a/ii", "invalid-regex-flag")]
-    [InlineData("x is /a‮/", "text-direction")]
+    [InlineData("x is /a\u202E/", "text-direction")]
     public void Invalid_regular_expressions(string source, string code) => Assert.Equal([code], Codes(source));
 
     [Fact]
@@ -369,11 +369,11 @@ public sealed class LexerTests
 
     // Decision 0041 (Trojan Source): once per comment or literal, at its first such character; text takes an escape.
     [Theory]
-    [InlineData("x is 1 // ‮admin‬\n", 10)]
-    [InlineData("/// ⁦doc⁩\n", 4)]
-    [InlineData("x is \"user‮ ⁦admin\"\n", 10)]
-    [InlineData("x is \"\"\"\n    ‫line\n    \"\"\"\n", 13)]
-    [InlineData("x is '‭'\n", 6)]
+    [InlineData("x is 1 // \u202Eadmin\u202C\n", 10)]
+    [InlineData("/// \u2066doc\u2069\n", 4)]
+    [InlineData("x is \"user\u202E \u2066admin\"\n", 10)]
+    [InlineData("x is \"\"\"\n    \u202Bline\n    \"\"\"\n", 13)]
+    [InlineData("x is '\u202D'\n", 6)]
     public void Text_direction_characters_are_refused_in_comments_and_text(string source, int at)
     {
         var diagnostic = Assert.Single(Lex(source).Diagnostics);
@@ -384,11 +384,11 @@ public sealed class LexerTests
     [Fact]
     public void A_text_direction_character_is_named_and_its_escape_is_fine()
     {
-        Assert.Contains("write the escape `\\u{202E}`", Lex("\"a‮b\"").Diagnostics.Single().GetMessage());
+        Assert.Contains("write the escape `\\u{202E}`", Lex("\"a\u202Eb\"").Diagnostics.Single().GetMessage());
         Assert.Empty(Lex("\"a\\u{202E}b\"").Diagnostics);
         Assert.Equal(
             "The character U+202E cannot start a name, a number, an operator or a text literal.",
-            Lex("‮").Diagnostics.Single().GetMessage()
+            Lex("\u202E").Diagnostics.Single().GetMessage()
         );
     }
 

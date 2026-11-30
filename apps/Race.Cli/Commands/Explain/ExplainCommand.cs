@@ -39,7 +39,8 @@ internal static class ExplainCommand
     static int Run(Terminal terminal, DiagnosticDescriptor entry)
     {
         var console = terminal.Out;
-        var severity = Ui.Text(entry.Severity == DiagnosticSeverity.Error ? UiText.SeverityError : UiText.SeverityWarning);
+        // A key, not a word: each language agrees its status with the severity (decision 0045).
+        var severity = new MessageKey(entry.Severity == DiagnosticSeverity.Error ? "error" : "warning");
         var status = entry.Status switch
         {
             DiagnosticStatus.Implemented => Ui.Text(UiText.ExplainImplemented, ("severity", severity)),

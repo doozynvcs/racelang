@@ -9,6 +9,11 @@
     <PackageVersion Include="System.CommandLine" Version="3.0.0" />
   </ItemGroup>
 
+  <ItemGroup Label="Messages">
+    <!-- Decision 0045: ICU MessageFormat with the plural and ordinal rules of CLDR, for every language. -->
+    <PackageVersion Include="MessageFormat" Version="8.0.0" />
+  </ItemGroup>
+
   <ItemGroup Label="The source generator">
     <!-- At most the Roslyn version of the .NET 10 SDK: the compiler only loads generators built against its own API. -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />

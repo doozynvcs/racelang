@@ -1,6 +1,7 @@
 # 0038. Race speaks English and French
 
-Date: 2026-11-29. Status: accepted (P1). Amends [0032](0032-errors-and-docs-in-race-terms.md).
+Date: 2026-11-29. Status: accepted (P1). Amends [0032](0032-errors-and-docs-in-race-terms.md). Amended by
+[0045](0045-message-format-and-languages.md): texts are ICU MessageFormat templates with the plural rules of CLDR.
 
 **Context.** Errors are part of the product (decision 0032), and an error a user reads in a second language teaches
 less. Race's first users include French speakers. .NET and its libraries already ship translations as satellite

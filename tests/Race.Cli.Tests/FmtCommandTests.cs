@@ -14,7 +14,7 @@ public sealed class FmtCommandTests : RaceRunner
         Assert.Equal("private fn main\n    print(1)\n", File.ReadAllText(file));
         Assert.Equal([file], Directory.GetFiles(Folder)); // the temporary file of the rewrite is gone
         Assert.Contains("formatted      " + file, output);
-        Assert.Contains("Formatted 1 file", output);
+        Assert.Contains("1 file formatted", output);
 
         (code, output, _) = Race("fmt", "--check", Folder);
         Assert.Equal(ExitCode.Success, code);

@@ -49,7 +49,7 @@ One archive per platform, `race-VERSION-PLATFORM.zip` on Windows and `.tar.gz` e
 - `LICENSE-MIT`, `LICENSE-APACHE` and `README.md`.
 
 On Linux, `race` uses the system's ICU library for languages and number formats (`libicu`, installed on most
-distributions). Check a download before using it:
+distributions; decision 0045 explains why it is not shipped with the binary). Check a download before using it:
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS

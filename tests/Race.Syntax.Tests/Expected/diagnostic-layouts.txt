@@ -38,7 +38,14 @@ error[missing-comma]: Expected `,` between these two elements.
  --> main.race:2:16  4103
   |
 2 |     print("日本語" 1)
-  |                ^
+  |                   ^
+
+=== a combining accent before the error
+error[missing-comma]: Expected `,` between these two elements.
+ --> main.race:2:18  4103
+  |
+2 |     print("café" 1)
+  |                 ^
 
 === a character that changes the direction of the text
 error[text-direction]: This comment holds U+202E, which changes the direction of the text around it: an editor can then show the code in another order than the one Race reads (Trojan Source). Remove it.

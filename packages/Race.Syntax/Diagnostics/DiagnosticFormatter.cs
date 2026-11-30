@@ -45,17 +45,29 @@ public static class DiagnosticFormatter
                     : c
                 )
         );
+        // The column of `path:line:column` counts UTF-16 code units, as TextSpan and the Language Server Protocol do;
+        // the marks are placed by the columns the characters take on screen (decision 0045).
         var column = start - lineStart;
-        var marks = Math.Clamp(Math.Min(diagnostic.Span.Length, line.Length - column), 1, int.MaxValue);
+        var shown = line.AsSpan(0, Math.Min(column, line.Length));
+        var marked = column < line.Length ? line.AsSpan(column, Math.Min(diagnostic.Span.Length, line.Length - column)) : [];
+        var indent = DisplayWidth.Of(shown) + Math.Max(0, column - line.Length);
+        var marks = Math.Max(1, DisplayWidth.Of(marked));
         var number = (text.AsSpan(0, lineStart).Count('\n') + 1).ToString(CultureInfo.InvariantCulture);
         var gutter = new string(' ', number.Length);
-        var label = Messages.Template(MessageId.ErrorLabel, culture);
-        var separator = Messages.Template(MessageId.LabelSeparator, culture);
+        var label = Languages.Format(Messages.Template(MessageId.ErrorLabel, culture), culture, ("slug", diagnostic.Slug));
+        var header = Languages.FormatParts(
+            Messages.Template(MessageId.DiagnosticHeader, culture),
+            culture,
+            ("label", label),
+            ("message", diagnostic.GetMessage(culture))
+        );
         return
         [
             new([
-                new($"{label}[{diagnostic.Slug}]", DiagnosticStyle.Error),
-                new(separator + diagnostic.GetMessage(culture), DiagnosticStyle.Message),
+                .. header.Select(part => new DiagnosticPiece(
+                    part.Text,
+                    part.Hole == "label" ? DiagnosticStyle.Error : DiagnosticStyle.Message
+                )),
             ]),
             new([
                 new($"{gutter}--> ", DiagnosticStyle.Gutter),
@@ -66,7 +78,7 @@ public static class DiagnosticFormatter
             new([new($"{number} | ", DiagnosticStyle.Gutter), new(line, DiagnosticStyle.Plain)]),
             new([
                 new($"{gutter} | ", DiagnosticStyle.Gutter),
-                new(new string(' ', column) + new string('^', marks), DiagnosticStyle.Marks),
+                new(new string(' ', indent) + new string('^', marks), DiagnosticStyle.Marks),
             ]),
         ];
     }

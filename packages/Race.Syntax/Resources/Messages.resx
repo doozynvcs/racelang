@@ -59,11 +59,11 @@
     <comment>invalid-char: char, count</comment>
   </data>
   <data name="InvalidUnicodeEscape" xml:space="preserve">
-    <value>`\u{...}` holds the 1 to 6 hexadecimal digits of a Unicode character, such as `\u{20AC}` for €.</value>
+    <value>`\u'{...}'` holds the 1 to 6 hexadecimal digits of a Unicode character, such as `\u'{20AC}'` for €.</value>
     <comment>invalid-escape</comment>
   </data>
   <data name="InvalidEscape" xml:space="preserve">
-    <value>`{escape}` is not an escape. Escapes are `\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'` and `\u{20AC}`; literal braces are written `{{` and `}}`.</value>
+    <value>`{escape}` is not an escape. Escapes are `\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'` and `\u'{20AC}'`; literal braces are written `'{{'` and `'}}'`.</value>
     <comment>invalid-escape: escape</comment>
   </data>
   <data name="MultilineTextOpening" xml:space="preserve">
@@ -79,7 +79,7 @@
     <comment>unterminated-text</comment>
   </data>
   <data name="LoneBrace" xml:space="preserve">
-    <value>A `}` in text must be doubled: write `}}`. A single `}` only closes a `{...}` hole.</value>
+    <value>A `'}'` in text must be doubled: write `'}}'`. A single `'}'` only closes a `'{...}'` hole.</value>
     <comment>lone-brace</comment>
   </data>
   <data name="MultilineTextClosing" xml:space="preserve">
@@ -111,7 +111,7 @@
     <comment>invalid-regex-flag: flag</comment>
   </data>
   <data name="UnclosedHole" xml:space="preserve">
-    <value>This `{` starts a hole that is never closed: add `}` after the expression. To write a brace in text, double it: `{{`.</value>
+    <value>This `'{'` starts a hole that is never closed: add `'}'` after the expression. To write a brace in text, double it: `'{{'`.</value>
     <comment>unclosed-hole</comment>
   </data>
   <data name="NoSemicolon" xml:space="preserve">
@@ -259,7 +259,7 @@
     <comment>header-colon</comment>
   </data>
   <data name="BracesBlock" xml:space="preserve">
-    <value>Race blocks are indented, not put in braces: remove `{` and `}`, and indent the lines of the block by 4 spaces.</value>
+    <value>Race blocks are indented, not put in braces: remove `'{'` and `'}'`, and indent the lines of the block by 4 spaces.</value>
     <comment>braces-block</comment>
   </data>
   <data name="EqualsInCondition" xml:space="preserve">
@@ -319,11 +319,11 @@
     <comment>phrase</comment>
   </data>
   <data name="ErrorLabel" xml:space="preserve">
-    <value>error</value>
-    <comment>label</comment>
+    <value>error[{slug}]</value>
+    <comment>the label of an error: slug is its name, such as declare-with-is, the same in every language</comment>
   </data>
-  <data name="LabelSeparator" xml:space="preserve">
-    <value>: </value>
-    <comment>separator</comment>
+  <data name="DiagnosticHeader" xml:space="preserve">
+    <value>{label}: {message}</value>
+    <comment>the first line of a diagnostic: label is ErrorLabel, message the message of the diagnostic</comment>
   </data>
 </root>

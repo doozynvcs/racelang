@@ -1,0 +1,61 @@
+$ race
+exit 2
+--- stdout
+--- stderr
+race <version> — Thé Ràçé çömpîléŕ: föŕmàtš, çhéçkš àñd büîldš .ŕàçé pŕögŕàmš.······················
+
+Üšàgé:··
+  race <çömmàñd> [öptîöñš]·······
+
+Cömmàñdš:···
+  fmt       Föŕmàtš .ŕàçé fîléš îñ théîŕ çàñöñîçàl làýöüt (špéç 3.5).
+  explain   Éxplàîñš à dîàgñöštîç: whàt hàppéñéd, whý, àñd höw tö fîx ît.
+
+Öptîöñš:··
+  -h, --help       Shöw thîš hélp: thé üšàgé, thé çömmàñdš àñd thé öptîöñš.··················
+  --version        Shöw thé véŕšîöñ öf ŕàçé, thé çöñfîgüŕàtîöñ àñd thé çömmît ît wàš büîlt fŕöm.·························
+  --lang <en|fr>   Thé làñgüàgé öf méššàgéš: éñ (Éñglîšh) öŕ fŕ (Fŕéñçh). Défàült: thé làñgüàgé öf thé šýštém.······························
+
+Éxît çödéš:···
+  0     šüççéšš··
+  1     à fîlé hàš éŕŕöŕš, öŕ à çhéçk fàîléd············
+  2     thé çömmàñd lîñé îš wŕöñg········
+  101   à büg îñ ŕàçé: pléàšé ŕépöŕt ît àt https://github.com/doozynvcs/racelang/issues············
+
+Rüñ race <çömmàñd··> --help föŕ thé öptîöñš öf à çömmàñd.···········
+
+$ race build
+exit 2
+--- stdout
+--- stderr
+éŕŕöŕ[unknown-command]··: 'build' îš ñöt à ŕàçé çömmàñd.·········  1101
+Rüñ race --help tö šéé whàt ît àççéptš.·········
+
+$ race fmt --fix
+exit 2
+--- stdout
+--- stderr
+éŕŕöŕ[unknown-option]··: Üñkñöwñ öptîöñ '--fix'.·······  1102
+Rüñ race fmt --help tö šéé whàt ît àççéptš.·········
+
+$ race fmt missing.race
+exit 2
+--- stdout
+--- stderr
+éŕŕöŕ[no-such-path]··: missing.race: ñö šüçh fîlé öŕ földéŕ.·········  1201
+Rüñ race fmt --help tö šéé whàt ît àççéptš.·········
+
+$ race --lang de
+exit 2
+--- stdout
+--- stderr
+éŕŕöŕ[unknown-language]··: 'de' îš ñöt à làñgüàgé öf Ràçé: çhööšé en, fr.··············  1103
+Rüñ race --help tö šéé whàt ît àççéptš.·········
+
+$ race fmt --lang
+exit 2
+--- stdout
+--- stderr
+éŕŕöŕ[invalid-command-line]··: Required argument missing for option: '--lang'.·  1104
+Rüñ race fmt --help tö šéé whàt ît àççéptš.·········
+

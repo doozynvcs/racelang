@@ -19,7 +19,7 @@ their exit codes are planned.
 |--------|---------|
 | `-h`, `--help` | Shows the usage, the commands, the options and the exit codes. |
 | `--version` | Shows the version of `race`, the configuration and the commit it was built from: `race 2026.11.0-dev (release, 1a2b3c4)`. |
-| `--lang <en\|fr>` | The language of the messages; it works with every command. Without it, `race` speaks the language of the system, or English when it does not speak that one. |
+| `--lang <en\|fr>` | The language of the messages; it works with every command. It takes a BCP 47 tag, which falls back to its language: `fr-CA` gives French. |
 
 ## Messages
 
@@ -28,6 +28,19 @@ place, its code, muted, and its line: ` --> main.race:3:18  4501`; an error of t
 Both are the same in every language; [diagnostics.md](diagnostics.md) explains each one. In a terminal, the
 output has colors; in a file, a pipe or CI it is plain text, never wrapped. `NO_COLOR` turns colors off in a terminal
 too.
+
+## Language
+
+The language of the messages is, in order (decision 0045):
+
+1. `--lang`, which refuses a language Race does not speak;
+2. the environment variable `RACE_LANG`, such as `RACE_LANG=fr`, ignored when Race does not speak it;
+3. the language of the system: on Linux and macOS, `LC_ALL`, then `LC_MESSAGES`, then `LANG`; on Windows, the display
+   language;
+4. English.
+
+Numbers follow the formats of the language asked for, with its region: `fr-CA` writes French with Canadian formats.
+[translating.md](translating.md) explains how to add a language.
 
 ## Exit codes
 

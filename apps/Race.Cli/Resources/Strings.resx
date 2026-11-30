@@ -34,7 +34,7 @@
     <comment>the description of --version</comment>
   </data>
   <data name="UnknownLanguage" xml:space="preserve">
-    <value>'{language}' is not a language of Race: choose {languages}.</value>
+    <value>''{language}'' is not a language of Race: choose {languages}.</value>
     <comment>race --lang de</comment>
   </data>
   <data name="FmtDescription" xml:space="preserve">
@@ -59,32 +59,36 @@ Files are rewritten in place. A file with errors is left unchanged and its error
     <comment>the first line of a help: the command, its version, its summary</comment>
   </data>
   <data name="HelpUsage" xml:space="preserve">
-    <value>Usage</value>
+    <value>Usage:</value>
     <comment>a title of the help</comment>
   </data>
   <data name="HelpCommands" xml:space="preserve">
-    <value>Commands</value>
+    <value>Commands:</value>
     <comment>a title of the help</comment>
   </data>
   <data name="HelpArguments" xml:space="preserve">
-    <value>Arguments</value>
+    <value>Arguments:</value>
     <comment>a title of the help</comment>
   </data>
   <data name="HelpOptions" xml:space="preserve">
-    <value>Options</value>
+    <value>Options:</value>
     <comment>a title of the help</comment>
   </data>
   <data name="HelpExitCodes" xml:space="preserve">
-    <value>Exit codes</value>
+    <value>Exit codes:</value>
     <comment>a title of the help</comment>
   </data>
   <data name="HelpCommandName" xml:space="preserve">
     <value>command</value>
     <comment>what stands for a command in a usage line: race &lt;command&gt;</comment>
   </data>
-  <data name="HelpOptionsName" xml:space="preserve">
-    <value>options</value>
-    <comment>what stands for the options in a usage line: [options]</comment>
+  <data name="HelpUsageCommand" xml:space="preserve">
+    <value>{command} &lt;command&gt; [options]</value>
+    <comment>the usage line of a command that has commands: command is race, or race and a command; translate the words between the brackets</comment>
+  </data>
+  <data name="HelpUsageArguments" xml:space="preserve">
+    <value>{command}{arguments} [options]</value>
+    <comment>the usage line of a command: command is race and the command, arguments its arguments such as &lt;paths&gt;...; translate options</comment>
   </data>
   <data name="HelpMore" xml:space="preserve">
     <value>Run {command} for the options of a command.</value>
@@ -107,15 +111,15 @@ Files are rewritten in place. A file with errors is left unchanged and its error
     <comment>exit code 101</comment>
   </data>
   <data name="ErrorLabel" xml:space="preserve">
-    <value>error</value>
-    <comment>the label of an error</comment>
+    <value>error[{slug}]</value>
+    <comment>the label of an error: slug is its name, such as unknown-command, the same in every language</comment>
   </data>
-  <data name="LabelSeparator" xml:space="preserve">
-    <value>: </value>
-    <comment>what follows a label: French puts a space before the colon</comment>
+  <data name="ErrorHeader" xml:space="preserve">
+    <value>{label}: {message}</value>
+    <comment>an error: label is ErrorLabel, message the text of the error</comment>
   </data>
   <data name="UnknownCommand" xml:space="preserve">
-    <value>'{word}' is not a race command.</value>
+    <value>''{word}'' is not a race command.</value>
     <comment>race build, before P4</comment>
   </data>
   <data name="UsageHint" xml:space="preserve">
@@ -123,7 +127,7 @@ Files are rewritten in place. A file with errors is left unchanged and its error
     <comment>after a usage error</comment>
   </data>
   <data name="UnknownOption" xml:space="preserve">
-    <value>Unknown option '{option}'.</value>
+    <value>Unknown option ''{option}''.</value>
     <comment>race fmt --fix</comment>
   </data>
   <data name="NoSuchPath" xml:space="preserve">
@@ -158,69 +162,65 @@ Files are rewritten in place. A file with errors is left unchanged and its error
     <value>it is not UTF-8 text, the encoding of every Race source</value>
     <comment>the {reason} of FmtCannotFormat for a file whose bytes are not UTF-8; it is never rewritten</comment>
   </data>
+  <data name="FmtAccessDenied" xml:space="preserve">
+    <value>access is denied</value>
+    <comment>why race fmt could not read or write a file: the system refused it</comment>
+  </data>
+  <data name="FmtNotFound" xml:space="preserve">
+    <value>it no longer exists</value>
+    <comment>why race fmt could not read or write a file: it was deleted or moved meanwhile</comment>
+  </data>
+  <data name="FmtInUse" xml:space="preserve">
+    <value>another program is using it</value>
+    <comment>why race fmt could not read or write a file: another program holds it</comment>
+  </data>
+  <data name="FmtIoError" xml:space="preserve">
+    <value>the system could not read or write it</value>
+    <comment>why race fmt could not read or write a file, for any other reason</comment>
+  </data>
   <data name="FmtNoFile" xml:space="preserve">
     <value>No .race file to format.</value>
     <comment>race fmt on a folder without .race files</comment>
   </data>
-  <data name="SummaryFailedOne" xml:space="preserve">
-    <value>{count} file could not be read or written</value>
-    <comment>a part of the summary, singular</comment>
+  <data name="SummaryFailed" xml:space="preserve">
+    <value>{count, plural, one {# file could not be read or written} other {# files could not be read or written}}</value>
+    <comment>a part of the summary of race fmt: count is a number of files</comment>
   </data>
-  <data name="SummaryFailedOther" xml:space="preserve">
-    <value>{count} files could not be read or written</value>
-    <comment>a part of the summary, plural</comment>
+  <data name="SummaryErrors" xml:space="preserve">
+    <value>{count, plural, one {# file with errors left unchanged} other {# files with errors left unchanged}}</value>
+    <comment>a part of the summary of race fmt: count is a number of files</comment>
   </data>
-  <data name="SummaryErrorsOne" xml:space="preserve">
-    <value>{count} file with errors left unchanged</value>
-    <comment>a part of the summary, singular</comment>
+  <data name="SummaryNotFormatted" xml:space="preserve">
+    <value>{count, plural, one {# file not formatted} other {# files not formatted}}</value>
+    <comment>a part of the summary of race fmt: count is a number of files</comment>
   </data>
-  <data name="SummaryErrorsOther" xml:space="preserve">
-    <value>{count} files with errors left unchanged</value>
-    <comment>a part of the summary, plural</comment>
+  <data name="SummaryFormatted" xml:space="preserve">
+    <value>{count, plural, one {# file formatted} other {# files formatted}}</value>
+    <comment>a part of the summary of race fmt: count is a number of files</comment>
   </data>
-  <data name="SummaryNotFormattedOne" xml:space="preserve">
-    <value>{count} file not formatted</value>
-    <comment>a part of the summary, singular</comment>
+  <data name="SummaryUnchangedAlone" xml:space="preserve">
+    <value>{count, plural, one {# file already formatted} other {# files already formatted}}</value>
+    <comment>the summary of race fmt when every file is formatted already: count is a number of files</comment>
   </data>
-  <data name="SummaryNotFormattedOther" xml:space="preserve">
-    <value>{count} files not formatted</value>
-    <comment>a part of the summary, plural</comment>
+  <data name="SummaryUnchanged" xml:space="preserve">
+    <value>{count, plural, one {# already formatted} other {# already formatted}}</value>
+    <comment>the last part of the summary of race fmt, after files of other parts: count is a number of files</comment>
   </data>
-  <data name="SummaryFormattedOne" xml:space="preserve">
-    <value>formatted {count} file</value>
-    <comment>a part of the summary, singular</comment>
+  <data name="ListSeparator" xml:space="preserve">
+    <value>, </value>
+    <comment>what separates the parts of a summary, with its spaces</comment>
   </data>
-  <data name="SummaryFormattedOther" xml:space="preserve">
-    <value>formatted {count} files</value>
-    <comment>a part of the summary, plural</comment>
-  </data>
-  <data name="SummaryUnchangedAloneOne" xml:space="preserve">
-    <value>{count} file already formatted</value>
-    <comment>the summary when every file is formatted, singular</comment>
-  </data>
-  <data name="SummaryUnchangedAloneOther" xml:space="preserve">
-    <value>{count} files already formatted</value>
-    <comment>the summary when every file is formatted, plural</comment>
-  </data>
-  <data name="SummaryUnchangedOne" xml:space="preserve">
-    <value>{count} already formatted</value>
-    <comment>the last part of a summary, singular</comment>
-  </data>
-  <data name="SummaryUnchangedOther" xml:space="preserve">
-    <value>{count} already formatted</value>
-    <comment>the last part of a summary, plural</comment>
+  <data name="SummaryLine" xml:space="preserve">
+    <value>{mark} {summary} {elapsed}</value>
+    <comment>the summary of a command: mark is a check mark or MarkSuccess, summary its parts, elapsed SummaryElapsed</comment>
   </data>
   <data name="SummaryElapsed" xml:space="preserve">
     <value>({seconds}s)</value>
     <comment>the time a command took</comment>
   </data>
-  <data name="HintFormatOne" xml:space="preserve">
-    <value>Run {command} to format it.</value>
-    <comment>after race fmt --check found a file to format</comment>
-  </data>
-  <data name="HintFormatOther" xml:space="preserve">
-    <value>Run {command} to format them.</value>
-    <comment>after race fmt --check found files to format</comment>
+  <data name="HintFormat" xml:space="preserve">
+    <value>Run {command} to format {count, plural, one {it} other {them}}.</value>
+    <comment>after race fmt --check: command is race fmt, count the number of files to format</comment>
   </data>
   <data name="MarkSuccess" xml:space="preserve">
     <value>ok:</value>
@@ -244,28 +244,20 @@ Takes the name of a diagnostic, such as declare-with-is, or its code, such as 45
     <comment>The name of the code in the usage line.</comment>
   </data>
   <data name="UnknownDiagnostic" xml:space="preserve">
-    <value>'{code}' is not a diagnostic of Race: docs/diagnostics.md lists them.</value>
+    <value>''{code}'' is not a diagnostic of Race: docs/diagnostics.md lists them.</value>
     <comment>race explain with a code that is not one: code.</comment>
   </data>
-  <data name="SeverityError" xml:space="preserve">
-    <value>error</value>
-    <comment>The severity of a diagnostic, in race explain.</comment>
-  </data>
-  <data name="SeverityWarning" xml:space="preserve">
-    <value>warning</value>
-    <comment>The severity of a diagnostic, in race explain.</comment>
-  </data>
   <data name="ExplainImplemented" xml:space="preserve">
-    <value>{severity}, reported by race</value>
-    <comment>The status of a diagnostic that race reports: severity.</comment>
+    <value>{severity, select, error {error} other {warning}}, reported by race</value>
+    <comment>the status of a diagnostic in race explain: severity is error or warning, so that the words agree</comment>
   </data>
   <data name="ExplainPlanned" xml:space="preserve">
-    <value>{severity}, planned for {phase}: race does not report it yet</value>
-    <comment>The status of a diagnostic of a later phase: severity, phase.</comment>
+    <value>{severity, select, error {error} other {warning}}, planned for {phase}: race does not report it yet</value>
+    <comment>the status of a planned diagnostic: severity is error or warning, phase a phase of the roadmap such as P2</comment>
   </data>
   <data name="ExplainRemoved" xml:space="preserve">
-    <value>{severity}, no longer reported since {version}</value>
-    <comment>The status of a diagnostic race no longer reports: severity, version.</comment>
+    <value>{severity, select, error {error} other {warning}}, no longer reported since {version}</value>
+    <comment>the status of a removed diagnostic: severity is error or warning, version the release that removed it</comment>
   </data>
   <data name="ExplainWrong" xml:space="preserve">
     <value>Wrong:</value>

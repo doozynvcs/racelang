@@ -2,6 +2,17 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-11-30 (P1 hardening: languages)
+
+- Works: every text is an ICU MessageFormat template with the plural and ordinal rules of CLDR for every language
+  (decision 0045): no rule of a language in the code, no line joined from translated pieces, and French agrees where
+  it must (`erreur, signalée`). The language comes from `--lang`, `RACE_LANG` or the system, by BCP 47 tag with its
+  fallbacks; values are isolated in a language written from right to left; the marks under a diagnostic follow the
+  width of characters on screen. Two pseudo-languages run in the tests, `docs/translating.md` guides translators and
+  `docs/translations.md` is generated. `just test` passes (683 tests).
+- Blocks: nothing.
+- Next: the tests of T9.
+
 ## 2026-11-30 (P1 hardening: regular expression literals)
 
 - Works: `/pattern/flags` is a literal (decision 0044): a `/` where a value is expected starts a pattern, after a

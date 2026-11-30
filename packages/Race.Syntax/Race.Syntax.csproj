@@ -10,6 +10,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Messages are ICU MessageFormat templates (decision 0045). -->
+    <PackageReference Include="MessageFormat" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The typed syntax tree is generated from Syntax.xml at build time (decision 0031). -->
     <AdditionalFiles Include="Syntax.xml" />
     <ProjectReference

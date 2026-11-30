@@ -19,5 +19,6 @@ public readonly record struct MessageArgument(string Name, string Text, MessageI
     public static MessageArgument Of(string name, MessageId phrase) => new(name, "", phrase);
 
     /// <summary>The value in a language.</summary>
-    public string ToString(CultureInfo culture) => Phrase is { } phrase ? Messages.Template(phrase, culture) : Text;
+    public string ToString(CultureInfo culture) =>
+        Phrase is { } phrase ? Languages.Format(Messages.Template(phrase, culture), culture) : Text;
 }

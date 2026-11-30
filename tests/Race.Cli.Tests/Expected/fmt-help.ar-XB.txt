@@ -1,0 +1,25 @@
+$ race fmt --help
+exit 0
+--- stdout
+<FSI>race fmt<PDI><FSI><PDI> — <FSI>Formats .race files in their canonical layout (spec 3.5).<PDI>
+Files are rewritten in place. A file with errors is left unchanged and its errors are shown.
+
+Usage:
+  <FSI>race fmt<PDI><FSI> [<paths>...]<PDI> [options]
+
+Arguments:
+  <paths>   Files and folders to format. Folders are searched recursively, skipping those whose name starts with a dot. Default: the current folder.
+
+Options:
+  --check          Change no file: fail if one is not in canonical form, as in CI.
+  -h, --help       Show this help: the usage, the commands and the options.
+  --lang <en|fr>   The language of messages: en (English) or fr (French). Default: the language of the system.
+
+Exit codes:
+  0     success
+  1     a file has errors, or a check failed
+  2     the command line is wrong
+  101   a bug in race: please report it at <FSI>https://github.com/doozynvcs/racelang/issues<PDI>
+
+--- stderr
+

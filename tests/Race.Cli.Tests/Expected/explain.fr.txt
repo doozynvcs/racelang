@@ -2,7 +2,7 @@ $ race explain declare-with-is
 exit 0
 --- stdout
 declare-with-is  4501
-erreur ; race le signale
+erreur, signalée par race
 
 Race déclare un nom avec `is` et change la valeur d'un nom `mut` avec `=` : une déclaration et une modification ne se ressemblent jamais.
 
@@ -17,7 +17,7 @@ $ race explain 0x5101
 exit 0
 --- stdout
 missing-doc  5101
-avertissement ; diagnostic prévu en P2, que race ne signale pas encore
+avertissement prévu en P2 : race ne le signale pas encore
 
 Un élément ou un membre `public` n'a pas de commentaire de documentation (racedoc.md, section 6).
 --- stderr

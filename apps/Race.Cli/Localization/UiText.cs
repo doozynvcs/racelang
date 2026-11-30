@@ -51,8 +51,11 @@ internal enum UiText
     /// <summary>What stands for a command in a usage line: race &lt;command&gt;.</summary>
     HelpCommandName,
 
-    /// <summary>What stands for the options in a usage line: [options].</summary>
-    HelpOptionsName,
+    /// <summary>The usage line of a command that has commands: command is race, or race and a command; translate the words between the brackets.</summary>
+    HelpUsageCommand,
+
+    /// <summary>The usage line of a command: command is race and the command, arguments its arguments such as &lt;paths&gt;...; translate options.</summary>
+    HelpUsageArguments,
 
     /// <summary>The last line of the help of race.</summary>
     HelpMore,
@@ -69,11 +72,11 @@ internal enum UiText
     /// <summary>Exit code 101.</summary>
     ExitBug,
 
-    /// <summary>The label of an error.</summary>
+    /// <summary>The label of an error: slug is its name, such as unknown-command, the same in every language.</summary>
     ErrorLabel,
 
-    /// <summary>What follows a label: French puts a space before the colon.</summary>
-    LabelSeparator,
+    /// <summary>An error: label is ErrorLabel, message the text of the error.</summary>
+    ErrorHeader,
 
     /// <summary>Race build, before P4.</summary>
     UnknownCommand,
@@ -105,56 +108,53 @@ internal enum UiText
     /// <summary>A file that could not be read or written.</summary>
     FmtCannotFormat,
 
-    /// <summary>Why race fmt leaves a file alone when it is not UTF-8.</summary>
+    /// <summary>The {reason} of FmtCannotFormat for a file whose bytes are not UTF-8; it is never rewritten.</summary>
     FmtNotUtf8,
+
+    /// <summary>Why race fmt could not read or write a file: the system refused it.</summary>
+    FmtAccessDenied,
+
+    /// <summary>Why race fmt could not read or write a file: it was deleted or moved meanwhile.</summary>
+    FmtNotFound,
+
+    /// <summary>Why race fmt could not read or write a file: another program holds it.</summary>
+    FmtInUse,
+
+    /// <summary>Why race fmt could not read or write a file, for any other reason.</summary>
+    FmtIoError,
 
     /// <summary>Race fmt on a folder without .race files.</summary>
     FmtNoFile,
 
-    /// <summary>A part of the summary, singular.</summary>
-    SummaryFailedOne,
+    /// <summary>A part of the summary of race fmt: count is a number of files.</summary>
+    SummaryFailed,
 
-    /// <summary>A part of the summary, plural.</summary>
-    SummaryFailedOther,
+    /// <summary>A part of the summary of race fmt: count is a number of files.</summary>
+    SummaryErrors,
 
-    /// <summary>A part of the summary, singular.</summary>
-    SummaryErrorsOne,
+    /// <summary>A part of the summary of race fmt: count is a number of files.</summary>
+    SummaryNotFormatted,
 
-    /// <summary>A part of the summary, plural.</summary>
-    SummaryErrorsOther,
+    /// <summary>A part of the summary of race fmt: count is a number of files.</summary>
+    SummaryFormatted,
 
-    /// <summary>A part of the summary, singular.</summary>
-    SummaryNotFormattedOne,
+    /// <summary>The summary of race fmt when every file is formatted already: count is a number of files.</summary>
+    SummaryUnchangedAlone,
 
-    /// <summary>A part of the summary, plural.</summary>
-    SummaryNotFormattedOther,
+    /// <summary>The last part of the summary of race fmt, after files of other parts: count is a number of files.</summary>
+    SummaryUnchanged,
 
-    /// <summary>A part of the summary, singular.</summary>
-    SummaryFormattedOne,
+    /// <summary>What separates the parts of a summary, with its spaces.</summary>
+    ListSeparator,
 
-    /// <summary>A part of the summary, plural.</summary>
-    SummaryFormattedOther,
-
-    /// <summary>The summary when every file is formatted, singular.</summary>
-    SummaryUnchangedAloneOne,
-
-    /// <summary>The summary when every file is formatted, plural.</summary>
-    SummaryUnchangedAloneOther,
-
-    /// <summary>The last part of a summary, singular.</summary>
-    SummaryUnchangedOne,
-
-    /// <summary>The last part of a summary, plural.</summary>
-    SummaryUnchangedOther,
+    /// <summary>The summary of a command: mark is a check mark or MarkSuccess, summary its parts, elapsed SummaryElapsed.</summary>
+    SummaryLine,
 
     /// <summary>The time a command took.</summary>
     SummaryElapsed,
 
-    /// <summary>After race fmt --check found a file to format.</summary>
-    HintFormatOne,
-
-    /// <summary>After race fmt --check found files to format.</summary>
-    HintFormatOther,
+    /// <summary>After race fmt --check: command is race fmt, count the number of files to format.</summary>
+    HintFormat,
 
     /// <summary>The mark of a success where no check mark shows.</summary>
     MarkSuccess,
@@ -171,22 +171,16 @@ internal enum UiText
     /// <summary>The name of the code in the usage line.</summary>
     ExplainCodeName,
 
-    /// <summary>race explain with a code that is not one: code.</summary>
+    /// <summary>Race explain with a code that is not one: code.</summary>
     UnknownDiagnostic,
 
-    /// <summary>The severity of a diagnostic, in race explain.</summary>
-    SeverityError,
-
-    /// <summary>The severity of a diagnostic, in race explain.</summary>
-    SeverityWarning,
-
-    /// <summary>The status of a diagnostic that race reports: severity.</summary>
+    /// <summary>The status of a diagnostic in race explain: severity is error or warning, so that the words agree.</summary>
     ExplainImplemented,
 
-    /// <summary>The status of a diagnostic of a later phase: severity, phase.</summary>
+    /// <summary>The status of a planned diagnostic: severity is error or warning, phase a phase of the roadmap such as P2.</summary>
     ExplainPlanned,
 
-    /// <summary>The status of a diagnostic race no longer reports: severity, version.</summary>
+    /// <summary>The status of a removed diagnostic: severity is error or warning, version the release that removed it.</summary>
     ExplainRemoved,
 
     /// <summary>The title of the code that gives the diagnostic.</summary>

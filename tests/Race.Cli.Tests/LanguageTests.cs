@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Globalization;
-using System.Text.RegularExpressions;
 using Race.Cli.Localization;
 using Race.Cli.Output;
 using Race.Syntax;
@@ -11,7 +10,7 @@ using Xunit;
 namespace Race.Cli.Tests;
 
 /// <summary>The languages of the race command (decision 0038): English and French, chosen by the system or --lang.</summary>
-public sealed partial class LanguageTests : RaceRunner
+public sealed class LanguageTests : RaceRunner
 {
     static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
 
@@ -43,6 +42,24 @@ public sealed partial class LanguageTests : RaceRunner
         Assert.StartsWith("erreur[declare-with-is] : Race déclare un nom avec `is`, pas `=`", error);
         Assert.Matches(@"^erreur : 1 fichier laissé tel quel car il a des erreurs, 2 déjà formatés \(\d+,\d\d s\)\n$", output);
     }
+
+    // The order of decision 0045: --lang, then RACE_LANG, then the system; a tag falls back to its language.
+    [Theory]
+    [InlineData("en", null, new[] { "--lang", "fr", "--help" }, "Commandes :")]
+    [InlineData("en", null, new[] { "--lang", "fr-CA", "--help" }, "Commandes :")]
+    [InlineData("en", null, new[] { "--lang", "FR", "--help" }, "Commandes :")]
+    [InlineData("en", "fr", new[] { "--help" }, "Commandes :")]
+    [InlineData("fr", "en", new[] { "--help" }, "Commands:")]
+    [InlineData("en", "fr", new[] { "--lang", "en", "--help" }, "Commands:")]
+    [InlineData("fr-CA", null, new[] { "--help" }, "Commandes :")]
+    [InlineData("fr", "de", new[] { "--help" }, "Commandes :")]
+    [InlineData("fr", "not a tag", new[] { "--help" }, "Commandes :")]
+    public void The_language_comes_from_lang_then_RACE_LANG_then_the_system(
+        string system,
+        string? environment,
+        string[] args,
+        string expected
+    ) => Assert.Contains(expected, RaceWith(CultureInfo.GetCultureInfo(system), environment, args).Output);
 
     [Fact]
     public void A_language_Race_does_not_speak_is_a_usage_error()
@@ -90,7 +107,9 @@ public sealed partial class LanguageTests : RaceRunner
         var translation = Texts(CultureInfo.GetCultureInfo(language));
         Assert.Equal(Enum.GetNames<UiText>().Order(), english.Keys.Order());
         Assert.Equal(english.Keys.Order(), translation.Keys.Order());
-        Assert.All(english, entry => Assert.Equal(Holes(entry.Value), Holes(translation[entry.Key])));
+        Assert.All(english, entry =>
+            Assert.Equal(Templates.Arguments(entry.Value), Templates.Arguments(translation[entry.Key]))
+        );
     }
 
     // A language written from right to left aligns its text on the right of a terminal; code stays on the left.
@@ -132,9 +151,4 @@ public sealed partial class LanguageTests : RaceRunner
             .Resources.GetResourceSet(culture, createIfNotExists: true, tryParents: false)!
             .Cast<DictionaryEntry>()
             .ToDictionary(entry => (string)entry.Key, entry => (string)entry.Value!);
-
-    static string[] Holes(string template) => [.. Hole().Matches(template).Select(match => match.Value).Distinct().Order()];
-
-    [GeneratedRegex(@"\{[A-Za-z][A-Za-z0-9]*\}")]
-    private static partial Regex Hole();
 }

@@ -13,7 +13,10 @@ namespace Race.Cli.Tests;
 /// </summary>
 public sealed partial class OutputTests : RaceRunner
 {
-    public static TheoryData<string> Cultures() => new(Languages.Supported.Select(language => language.Name));
+    // Every language, and the two pseudo-languages (decision 0045): accented, a text that is not a resource shows plain;
+    // right to left, every value is isolated.
+    public static TheoryData<string> Cultures() =>
+        new(Languages.Supported.Append(Languages.Accented).Append(Languages.RightToLeft).Select(language => language.Name));
 
     [Theory]
     [MemberData(nameof(Cultures))]
@@ -80,14 +83,15 @@ public sealed partial class OutputTests : RaceRunner
     {
         text = text.Replace(Folder, "<folder>").Replace('\\', '/');
         text = Version().Replace(text, "<version>");
-        return Time().Replace(text, "(<time>)");
+        // FSI and PDI are invisible: shown by name, so that the files of the repository hold no direction character.
+        return Time().Replace(text, "(<time>)").Replace("\u2068", "<FSI>").Replace("\u2069", "<PDI>");
     }
 
     // `2026.11.0-dev (debug, 1a2b3c4)`, the version of the build.
     [GeneratedRegex(@"\d{4}\.\d+\.\d+(-[0-9A-Za-z.]+)? \([^)]*\)")]
     private static partial Regex Version();
 
-    // `(0.18s)` in English, `(0,18 s)` in French.
-    [GeneratedRegex(@"\(\d+[.,]\d+ ?s\)")]
+    // `(0.18s)` in English, `(0,18 s)` in French, `(0.18š)` accented, with FSI and PDI around the number right to left.
+    [GeneratedRegex(@"\(\u2068?\d+[.,\u066B]\d+\u2069? ?[sš]\)")]
     private static partial Regex Time();
 }
