@@ -13,9 +13,9 @@ private record Machine
 
     public availability: float => uptime_hours / planned_hours
 
-    public performance: float => float(units) / (uptime_hours * ideal_units_per_hour)
+    public performance: float => units as float / (uptime_hours * ideal_units_per_hour)
 
-    public quality: float => float(units - defects) / float(units)
+    public quality: float => (units - defects) as float / units as float
 
     /// Overall Equipment Effectiveness.
     public oee: float => availability * performance * quality
@@ -31,7 +31,7 @@ private fn render(site: text, week: int, machines: Machine[]) -> text
     for m in machines
         cells is [m.availability, m.performance, m.quality, m.oee] |> map(percent)
         rows += "| {m.name:<8} | {cells |> join(" | ")} | {rating(m.oee)} |\n"
-    average is machines |> sum(m => m.oee) / float(machines.length)
+    average is machines |> sum(m => m.oee) / machines.length as float
     return """
         # OEE report: {site}, week {week}
 

@@ -60,6 +60,13 @@ public sealed class ParserTests
         "line is some value and ok",
         "(Binary (Is (Name line) is (WrappedPattern some (NamePattern value))) and (Name ok))"
     )]
+    [InlineData("a * b as float", "(Binary (Name a) * (Cast (Name b) as (PredefinedType float)))")]
+    [InlineData("-x as u8", "(Cast (Unary - (Name x)) as (PredefinedType u8))")]
+    [InlineData("x ** 2 as int", "(Cast (Binary (Name x) ** (Literal 2)) as (PredefinedType int))")]
+    [InlineData("x as int as text", "(Cast (Cast (Name x) as (PredefinedType int)) as (PredefinedType text))")]
+    [InlineData("(a + b) as u8", "(Cast (Parenthesized ( (Binary (Name a) + (Name b)) )) as (PredefinedType u8))")]
+    [InlineData("n as float / 2.0", "(Binary (Cast (Name n) as (PredefinedType float)) / (Literal 2.0))")]
+    [InlineData("shape as Circle", "(Cast (Name shape) as (NamedType (Path Circle)))")]
     [InlineData("a or b xor c and d", "(Binary (Name a) or (Binary (Name b) xor (Binary (Name c) and (Name d))))")]
     [InlineData("a if c else b", "(Conditional (Name a) if (Name c) else (Name b))")]
     [InlineData(
@@ -149,6 +156,8 @@ public sealed class ParserTests
     [InlineData("let mut count = 0", "let-and-var", "write `mut count is ...`.")]
     [InlineData("var step = 2", "let-and-var", "write `step is ...`, or `mut step is ...`")]
     [InlineData("def greet(name):\n    pass", "python-def", "write `private fn greet`")]
+    [InlineData("ratio is float(done) / 2.0", "convert-with-as", "write `done as float`")]
+    [InlineData("low is u8(crc & 0xFF)", "convert-with-as", "write `(crc & 0xFF) as u8`")]
     public void Declaration_habits_of_other_languages(string source, string code, string fix)
     {
         var diagnostic = Assert.Single(Parse($"private fn f\n    {source.Replace("\n", "\n    ")}\n").Diagnostics);

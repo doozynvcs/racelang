@@ -8,7 +8,7 @@ private record Model
         return slope * x + intercept
 
 private fn fit(xs: float[], ys: float[]) -> Model
-    n is float(xs.length)
+    n is xs.length as float
     mean_x is xs |> sum() / n
     mean_y is ys |> sum() / n
     covariance is xs |> zip(ys) |> sum((x, y) => (x - mean_x) * (y - mean_y))
@@ -17,7 +17,7 @@ private fn fit(xs: float[], ys: float[]) -> Model
     return Model(slope: slope, intercept: mean_y - slope * mean_x)
 
 private fn r_squared(model: Model, xs: float[], ys: float[]) -> float
-    mean_y is ys |> sum() / float(ys.length)
+    mean_y is ys |> sum() / ys.length as float
     residual is xs |> zip(ys) |> sum((x, y) => (y - model.predict(x)) ** 2)
     total is ys |> sum(y => (y - mean_y) ** 2)
     return 1.0 - residual / total

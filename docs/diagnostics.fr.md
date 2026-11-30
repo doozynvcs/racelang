@@ -13,10 +13,10 @@ signale pas encore. Une catégorie sans entrée garde son chiffre pour sa phase.
 | `1` | La ligne de commande | P1 | 7 |
 | `2` | Fichiers et projets | P1 | 2 |
 | `3` | Structure lexicale et mise en page | P1 | 25 |
-| `4` | Syntaxe | P1 | 29 |
+| `4` | Syntaxe | P1 | 30 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Noms, portées, modules et visibilité | P2 | 0 |
-| `7` | Types et inférence | P2 | 0 |
+| `7` | Types et inférence | P2 | 1 |
 | `8` | Sémantique et flot de contrôle | P2 | 0 |
 | `9` | Possession et copies | P2 | 1 |
 | `A` | Concurrence | P2 | 0 |
@@ -249,7 +249,7 @@ rate is 1.0
 
 Code : `3203`. Gravité : erreur. Statut : implémenté (P1).
 
-Un nombre n'a pas de suffixe de type : son type vient du contexte, ou d'une conversion comme `u8(10)`.
+Un nombre n'a pas de suffixe de type : son type vient du contexte, ou d'une conversion comme `10 as u8`.
 
 Faux :
 
@@ -260,7 +260,7 @@ size is 10u8
 Juste :
 
 ```race
-size is u8(10)
+size is 10 as u8
 ```
 
 ### 33 Caractères et texte
@@ -1240,6 +1240,26 @@ private class Circle implements Shape
     pass
 ```
 
+#### `convert-with-as`
+
+Code : `4510`. Gravité : erreur. Statut : implémenté (P1).
+
+Race écrit une conversion `valeur as Type` : `n as float`, `byte as u16`, `price as text` (décision 0049). Entre
+nombres, elle n'échoue jamais : un entier garde ses bits bas et un flottant est tronqué vers zéro. Lire un nombre dans
+un texte peut échouer, et a donc sa propre fonction : `int.parse(text)`.
+
+Faux :
+
+```race
+ratio is float(done) / 2.0
+```
+
+Juste :
+
+```race
+ratio is done as float / 2.0
+```
+
 ## 5 RaceDoc
 
 ### 51 Place des commentaires de documentation
@@ -1351,6 +1371,18 @@ Une option de `@example` n'est pas celle de racedoc.md, section 4.2, ou nomme un
 Code : `5405`. Gravité : avertissement. Statut : prévu (P2).
 
 Un exemple `bad` n'est pas suivi d'un exemple `good`.
+
+## 7 Types et inférence
+
+### 71 Conversions
+
+#### `invalid-cast`
+
+Code : `7101`. Gravité : erreur. Statut : prévu (P2).
+
+`as` convertit entre nombres, vers `text`, vers un type qui déclare `from` pour le type de la valeur, et d'une interface
+vers un type qui l'implémente, en optionnel. Aucune autre paire n'a de conversion : `"42" as int` lirait un nombre dans
+un texte, ce qui peut échouer ; écrivez `int.parse("42")`.
 
 ## 9 Possession et copies
 

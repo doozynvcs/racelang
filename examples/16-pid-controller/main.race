@@ -40,4 +40,4 @@ private fn main
         valve is pid.update(setpoint, tank.level, dt)
         tank.step(valve, dt)
         if tick % 120 == 0
-            print("t={float(tick) * dt:>5.0}s  level {tank.level:.3} m  valve {valve:>5.1}%")
+            print("t={tick as float * dt:>5.0}s  level {tank.level:.3} m  valve {valve:>5.1}%")

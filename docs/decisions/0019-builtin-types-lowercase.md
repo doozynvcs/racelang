@@ -1,6 +1,7 @@
 # 0019. Built-in types are lowercase keywords; `T[]` lists, `T[N]` arrays
 
 Date: 2026-11-28. Status: accepted (P0). Supersedes the type part of [0003](0003-declarations-and-types.md); amends [0010](0010-numbers.md).
+Amended by [0049](0049-conversions-with-as.md): conversions are `value as Type`.
 
 **Context.** `Int`, `UInt16`, `Float32` and `List<T>` hid Rust's precise numeric types behind new names. C# and
 Rust both use short lowercase names.

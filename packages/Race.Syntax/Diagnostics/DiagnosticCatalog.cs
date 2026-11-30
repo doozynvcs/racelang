@@ -50,6 +50,7 @@ public static class DiagnosticCatalog
 
     static readonly DiagnosticCategory Scopes = new(0x6, "scopes", "P2");
     static readonly DiagnosticCategory Types = new(0x7, "types", "P2");
+    static readonly DiagnosticSubcategory Conversions = new(Types, 0x1, "conversions");
     static readonly DiagnosticCategory Semantics = new(0x8, "semantics", "P2");
 
     static readonly DiagnosticCategory Ownership = new(0x9, "ownership", "P2");
@@ -143,7 +144,7 @@ public static class DiagnosticCatalog
 
     /// <summary><c>number-suffix</c></summary>
     public static DiagnosticDescriptor NumberSuffix { get; } =
-        Reported(Numbers, 0x03, "number-suffix", "size is 10u8", "size is u8(10)");
+        Reported(Numbers, 0x03, "number-suffix", "size is 10u8", "size is 10 as u8");
 
     // Characters and text
 
@@ -415,6 +416,10 @@ public static class DiagnosticCatalog
             "private class Circle implements Shape\n    pass"
         );
 
+    /// <summary><c>convert-with-as</c> (decision 0049)</summary>
+    public static DiagnosticDescriptor ConvertWithAs { get; } =
+        Reported(Habits, 0x10, "convert-with-as", "ratio is float(done) / 2.0", "ratio is done as float / 2.0");
+
     // RaceDoc: where doc comments go (racedoc.md, section 6)
 
     /// <summary><c>missing-doc</c></summary>
@@ -476,6 +481,11 @@ public static class DiagnosticCatalog
 
     /// <summary><c>bad-without-good</c></summary>
     public static DiagnosticDescriptor BadWithoutGood { get; } = Planned(DocExamples, 0x05, "bad-without-good", Warning);
+
+    // Types: conversions
+
+    /// <summary><c>invalid-cast</c>: a pair of types that <c>as</c> does not convert (decision 0049).</summary>
+    public static DiagnosticDescriptor InvalidCast { get; } = Planned(Conversions, 0x01, "invalid-cast", Error);
 
     // Ownership (spec 12.2): moves
 
@@ -555,6 +565,8 @@ public static class DiagnosticCatalog
             BracesBlock,
             EqualsInCondition,
             Inheritance,
+            ConvertWithAs,
+            InvalidCast,
             MissingDoc,
             MisplacedDoc,
             EmptySummary,

@@ -115,6 +115,10 @@
     <value>Types et inférence</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
+  <data name="category-types-conversions" xml:space="preserve">
+    <value>Conversions</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
   <data name="category-semantics" xml:space="preserve">
     <value>Sémantique et flot de contrôle</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
@@ -200,7 +204,7 @@
     <comment>the explanation of float-without-fraction: what happened, why, how to fix it</comment>
   </data>
   <data name="number-suffix" xml:space="preserve">
-    <value>Un nombre n'a pas de suffixe de type : son type vient du contexte, ou d'une conversion comme `u8(10)`.</value>
+    <value>Un nombre n'a pas de suffixe de type : son type vient du contexte, ou d'une conversion comme `10 as u8`.</value>
     <comment>the explanation of number-suffix: what happened, why, how to fix it</comment>
   </data>
   <data name="unterminated-char" xml:space="preserve">
@@ -402,6 +406,14 @@
   <data name="inheritance" xml:space="preserve">
     <value>Race n'a pas d'héritage : les types partagent un comportement par des interfaces, `implements`, et partagent des données en contenant des valeurs d'autres types.</value>
     <comment>the explanation of inheritance: what happened, why, how to fix it</comment>
+  </data>
+  <data name="convert-with-as" xml:space="preserve">
+    <value>Race écrit une conversion `valeur as Type` : `n as float`, `byte as u16`, `price as text` (décision 0049). Entre nombres, elle n'échoue jamais : un entier garde ses bits bas et un flottant est tronqué vers zéro. Lire un nombre dans un texte peut échouer, et a donc sa propre fonction : `int.parse(text)`.</value>
+    <comment>the explanation of convert-with-as: what happened, why, how to fix it</comment>
+  </data>
+  <data name="invalid-cast" xml:space="preserve">
+    <value>`as` convertit entre nombres, vers `text`, vers un type qui déclare `from` pour le type de la valeur, et d'une interface vers un type qui l'implémente, en optionnel. Aucune autre paire n'a de conversion : `"42" as int` lirait un nombre dans un texte, ce qui peut échouer ; écrivez `int.parse("42")`.</value>
+    <comment>the explanation of invalid-cast: what happened, why, how to fix it</comment>
   </data>
   <data name="missing-doc" xml:space="preserve">
     <value>Un élément ou un membre `public` n'a pas de commentaire de documentation (racedoc.md, section 6).</value>

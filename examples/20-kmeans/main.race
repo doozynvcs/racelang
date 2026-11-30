@@ -37,7 +37,7 @@ private fn kmeans(points: Point[], k: int, max_iterations: int) -> (Point[], int
         for c in range(k)
             (sx, sy, n) is sums[c]
             if n > 0
-                centers[c] = Point(sx / float(n), sy / float(n))
+                centers[c] = Point(sx / n as float, sy / n as float)
     return (centers, labels)
 
 private fn main

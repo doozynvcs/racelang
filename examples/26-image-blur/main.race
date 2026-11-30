@@ -17,7 +17,7 @@ private fn generate -> u8[]
     return pixels
 
 private fn at(pixels: u8[], x: int, y: int) -> int
-    return int(pixels[y * SIZE + x])
+    return pixels[y * SIZE + x] as int
 
 private fn box_blur(source: u8[], radius: int) -> u8[]
     mut target: u8[] is [0] * source.length
@@ -29,7 +29,7 @@ private fn box_blur(source: u8[], radius: int) -> u8[]
                 for nx in range(max(x - radius, 0), min(x + radius + 1, SIZE))
                     sum += at(source, nx, ny)
                     count += 1
-            target[y * SIZE + x] = u8(sum / count)
+            target[y * SIZE + x] = (sum / count) as u8
     return target
 
 private fn edges(source: u8[]) -> u8[]
@@ -38,7 +38,7 @@ private fn edges(source: u8[]) -> u8[]
         for x in range(1, SIZE - 1)
             gx is at(source, x + 1, y) - at(source, x - 1, y)
             gy is at(source, x, y + 1) - at(source, x, y - 1)
-            target[y * SIZE + x] = u8(min(gx.abs() + gy.abs(), 255))
+            target[y * SIZE + x] = min(gx.abs() + gy.abs(), 255) as u8
     return target
 
 private fn save_pgm(path: text, pixels: u8[]) ! IoError

@@ -14,7 +14,7 @@ private fn batches(orders: Order[], size: int) -> Iterator<Order[]>
         start += size
 
 private fn main
-    orders is range(1, 11) |> map(id => Order(id, weight_kg: 1.5 * float(id)))
+    orders is range(1, 11) |> map(id => Order(id, weight_kg: 1.5 * id as float))
     for (number, batch) in batches(orders, 4) |> enumerate()
         weight is batch |> sum(order => order.weight_kg)
         print("Batch {number + 1}: orders {batch |> map(order => order.id)}, {weight:.1} kg")

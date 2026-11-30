@@ -20,12 +20,12 @@ private class Crc16
 
     public fn update(data: u8[])
         for byte in data
-            value = (value >> 8) ^ table[int((value ^ u16(byte)) & 0xFF)]
+            value = (value >> 8) ^ table[((value ^ byte as u16) & 0xFF) as int]
 
 private fn build_table -> u16[256]
     mut table: u16[256] is [0] * 256
     for n in range(256)
-        mut crc is u16(n)
+        mut crc is n as u16
         for _ in range(8)
             if crc & 1 != 0
                 crc = (crc >> 1) ^ 0xA001
@@ -44,21 +44,21 @@ private fn encode(request: ReadRequest) -> u8[]
     mut frame: u8[] is [
         request.slave,
         0x03,
-        u8(request.start >> 8),
-        u8(request.start & 0xFF),
-        u8(request.count >> 8),
-        u8(request.count & 0xFF),
+        (request.start >> 8) as u8,
+        (request.start & 0xFF) as u8,
+        (request.count >> 8) as u8,
+        (request.count & 0xFF) as u8,
     ]
     crc is crc16(frame)
-    frame.push(u8(crc & 0xFF))              // Modbus sends the low byte first
-    frame.push(u8(crc >> 8))
+    frame.push((crc & 0xFF) as u8)              // Modbus sends the low byte first
+    frame.push((crc >> 8) as u8)
     return frame
 
 private fn decode(frame: u8[]) -> ReadRequest ! FrameError
     if frame.length < 8
         fail TooShort(length: frame.length)
     body is frame[:frame.length - 2]
-    expected is u16(frame[frame.length - 2]) | (u16(frame[frame.length - 1]) << 8)
+    expected is frame[frame.length - 2] as u16 | ((frame[frame.length - 1] as u16) << 8)
     actual is crc16(body)
     if expected != actual
         fail BadCrc(expected: expected, actual: actual)
@@ -66,8 +66,8 @@ private fn decode(frame: u8[]) -> ReadRequest ! FrameError
         fail UnsupportedFunction(code: frame[1])
     return ReadRequest(
         slave: frame[0],
-        start: (u16(frame[2]) << 8) | u16(frame[3]),
-        count: (u16(frame[4]) << 8) | u16(frame[5]),
+        start: ((frame[2] as u16) << 8) | frame[3] as u16,
+        count: ((frame[4] as u16) << 8) | frame[5] as u16,
     )
 
 private fn hex(bytes: u8[]) -> text

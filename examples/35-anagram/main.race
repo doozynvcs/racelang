@@ -9,8 +9,8 @@ private fn is_anagram(s: text, t: text) -> bool
 
     mut count: int[26] is [0] * 26
     for (a, b) in s.to_bytes() |> zip(t.to_bytes())
-        count[int(a) - 97] += 1                 // 97 is `a` in ASCII
-        count[int(b) - 97] -= 1
+        count[a as int - 97] += 1                 // 97 is `a` in ASCII
+        count[b as int - 97] -= 1
 
     return count |> all(x => x == 0)
 

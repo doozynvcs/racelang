@@ -5,25 +5,27 @@ namespace Race.Syntax;
 // Regular expression literals (spec 2.4, decision 0044): `/pattern/flags`, read as written, on one line.
 internal sealed partial class Lexer
 {
-    // A `/` where a value is expected starts a regular expression; after a value, it divides, as in JavaScript.
+    // A `/` where a value is expected starts a regular expression; after a value, it divides, as in JavaScript. A
+    // built-in type ends a value too: `n as float / 2`.
     bool AtValueStart() =>
         tokens.Count == 0
-        || tokens[^1].Kind
-            is not (
-                IdentifierToken
-                or IntLiteralToken
-                or FloatLiteralToken
-                or CharLiteralToken
-                or RegexLiteralToken
-                or StringEndToken
-                or CloseParenToken
-                or CloseBracketToken
-                or CloseBraceToken
-                or TrueKeyword
-                or FalseKeyword
-                or NoneKeyword
-                or SelfKeyword
-            );
+        || !SyntaxFacts.IsPredefinedType(tokens[^1].Kind)
+            && tokens[^1].Kind
+                is not (
+                    IdentifierToken
+                    or IntLiteralToken
+                    or FloatLiteralToken
+                    or CharLiteralToken
+                    or RegexLiteralToken
+                    or StringEndToken
+                    or CloseParenToken
+                    or CloseBracketToken
+                    or CloseBraceToken
+                    or TrueKeyword
+                    or FalseKeyword
+                    or NoneKeyword
+                    or SelfKeyword
+                );
 
     SyntaxKind LexRegex()
     {

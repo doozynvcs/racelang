@@ -26,7 +26,7 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0016](0016-golden-examples.md) | Golden examples are full crates checked by cargo | accepted |
 | [0017](0017-comments-slash.md) | `//` comments, `///` and `//!` doc comments | accepted |
 | [0018](0018-def-and-const.md) | `def name as value`, `def mut`, `const`, `type` aliases | superseded by 0034, 0043 |
-| [0019](0019-builtin-types-lowercase.md) | Built-in types are lowercase keywords; `T[]` lists, `T[N]` arrays | accepted |
+| [0019](0019-builtin-types-lowercase.md) | Built-in types are lowercase keywords; `T[]` lists, `T[N]` arrays | amended by 0049 |
 | [0020](0020-mandatory-visibility.md) | Mandatory visibility: `public`, `internal`, `private` | accepted |
 | [0021](0021-struct-record-class-interface.md) | `struct`, `record`, `class`, `interface`; no inheritance | accepted |
 | [0022](0022-errors-fail-try-else.md) | Errors: `fail`, prefix `try`, `else` fallback, `if ... then ... else` | superseded in part by 0043 |
@@ -56,3 +56,4 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0046](0046-ascii-names.md) | Names are ASCII, for good | accepted |
 | [0047](0047-translations-through-crowdin.md) | Translations through Crowdin | accepted |
 | [0048](0048-tests.md) | Tests: one role and one command per family | accepted |
+| [0049](0049-conversions-with-as.md) | Conversions are written `value as Type` | accepted |

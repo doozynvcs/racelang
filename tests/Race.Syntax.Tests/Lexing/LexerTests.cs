@@ -293,6 +293,7 @@ public sealed class LexerTests
         "RegexLiteralToken DotToken IdentifierToken OpenParenToken IdentifierToken CloseParenToken"
     )]
     [InlineData("x /= 2", "IdentifierToken SlashEqualsToken IntLiteralToken")]
+    [InlineData("n as float / 2", "IdentifierToken AsKeyword FloatKeyword SlashToken IntLiteralToken")]
     [InlineData("\"{/a/}\"", "StringStartToken OpenBraceToken RegexLiteralToken CloseBraceToken StringEndToken")]
     public void Regular_expressions(string source, string kinds) =>
         Assert.Equal(kinds.Split(' ').Select(Enum.Parse<SyntaxKind>), Kinds(source));

@@ -118,6 +118,10 @@
     <value>Types and inference</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
+  <data name="category-types-conversions" xml:space="preserve">
+    <value>Conversions</value>
+    <comment>the name of a category of the catalog of diagnostics</comment>
+  </data>
   <data name="category-semantics" xml:space="preserve">
     <value>Semantics and control flow</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
@@ -203,7 +207,7 @@
     <comment>the explanation of float-without-fraction: what happened, why, how to fix it</comment>
   </data>
   <data name="number-suffix" xml:space="preserve">
-    <value>A number has no type suffix: its type comes from the context, or from a conversion such as `u8(10)`.</value>
+    <value>A number has no type suffix: its type comes from the context, or from a conversion such as `10 as u8`.</value>
     <comment>the explanation of number-suffix: what happened, why, how to fix it</comment>
   </data>
   <data name="unterminated-char" xml:space="preserve">
@@ -405,6 +409,14 @@
   <data name="inheritance" xml:space="preserve">
     <value>Race has no inheritance: types share behavior through interfaces, `implements`, and share data by holding values of other types.</value>
     <comment>the explanation of inheritance: what happened, why, how to fix it</comment>
+  </data>
+  <data name="convert-with-as" xml:space="preserve">
+    <value>Race writes a conversion `value as Type`: `n as float`, `byte as u16`, `price as text` (decision 0049). Between numbers it never fails: an integer keeps its low bits and a float is cut toward zero. Reading a number from text can fail, so it has its own function: `int.parse(text)`.</value>
+    <comment>the explanation of convert-with-as: what happened, why, how to fix it</comment>
+  </data>
+  <data name="invalid-cast" xml:space="preserve">
+    <value>`as` converts between numbers, to `text`, to a type that declares `from` for the type of the value, and from an interface to a type that implements it, as an optional. Any other pair has no conversion: `"42" as int` would read a number from text, which can fail; write `int.parse("42")`.</value>
+    <comment>the explanation of invalid-cast: what happened, why, how to fix it</comment>
   </data>
   <data name="missing-doc" xml:space="preserve">
     <value>A `public` item or member has no doc comment (racedoc.md, section 6).</value>
