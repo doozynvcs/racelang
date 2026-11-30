@@ -9,7 +9,7 @@ packages and layer 3 are out of scope (see [section 18](#18-out-of-scope-for-v0)
 - The formal grammar is in [grammar.ebnf](grammar.ebnf).
 - Documentation comments are specified in [racedoc.md](racedoc.md).
 - Design choices and what was rejected are in [docs/decisions/](../decisions/).
-- The 34 golden examples in [examples/](../../examples/) are normative. When this document and an example disagree,
+- The 35 golden examples in [examples/](../../examples/) are normative. When this document and an example disagree,
   one of them is a bug: fix it, do not keep both.
 
 Contents:
