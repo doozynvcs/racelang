@@ -8,18 +8,18 @@ private enum ConfigError
 
 private struct ServerConfig
     public host: text
-    public port: int = 8080
-    public workers: int = 4
-    public debug: bool = false
+    public port: int is 8080
+    public workers: int is 4
+    public debug: bool is false
 
-private const SAMPLE = """
+private const SAMPLE is """
     # server.conf
     host = 10.0.0.7
     port = 9000
     debug = true
     """
 
-private const BROKEN = """
+private const BROKEN is """
     host = 10.0.0.7
     workers = many
     """

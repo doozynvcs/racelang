@@ -12,7 +12,7 @@ private fn monthly_payment(principal: float, annual_rate: float, years: int) -> 
     n is years * 12
     return principal * r / (1.0 - (1.0 + r) ** -n)
 
-private fn schedule(principal: float, annual_rate: float, years: int = 20) -> Payment[]
+private fn schedule(principal: float, annual_rate: float, years: int is 20) -> Payment[]
     payment is monthly_payment(principal, annual_rate, years)
     mut balance is principal
     mut rows: Payment[] is []

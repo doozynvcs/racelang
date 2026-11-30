@@ -85,8 +85,8 @@ and        as         assert     atomic     break      class      const      con
 else       enum       fail       false      fn         for        if         implements
 in         interface  internal   is         lazy       lock       match      module
 mut        none       not        or         parallel   pass       private    public
-readonly   record     return     self       shared     static     struct     then
-true       try        type       use        while      yield
+readonly   record     return     self       shared     static     struct     true
+try        type       use        while      xor        yield
 ```
 
 The names of the built-in types (5.1) are reserved too (19): `int`, `float`, `decimal`, `bool`, `char`, `text`,
@@ -301,7 +301,7 @@ Every item and every member states its visibility first. There is no default.
 ### 4.3 Functions
 
 ```race
-private fn schedule(principal: float, annual_rate: float, years: int = 20) -> Payment[]
+private fn schedule(principal: float, annual_rate: float, years: int is 20) -> Payment[]
 public fn take(name: text, quantity: int) -> Product ! StockError
 private fn save(tasks: Task[]) ! IoError
 private fn main
@@ -309,7 +309,7 @@ private fn main
 
 - Parentheses are omitted when a function has no parameters: `fn main`, `fn reset`. Calls always use them:
   `reset()`.
-- Every parameter has a type. A parameter with a default value (`cost: float = 1.0`) can be left out by callers.
+- Every parameter has a type. A parameter with a default value (`cost: float is 1.0`) can be left out by callers.
 - `-> T` declares the result, `! E` the error type (section 11). Both are optional.
 - `T[]` as a parameter type accepts any list of `T`: `sensors: Sensor[]` takes a list of objects of every class that
   implements `Sensor`.
@@ -317,10 +317,10 @@ private fn main
 ### 4.4 Constants and type aliases
 
 ```race
-public const DIM = 384
-private const ALPHA = 0.24              // diffusion number: must stay below 0.25 for stability
-private const G = 4.0 * math.PI * math.PI
-public type Embedding = f32[DIM]
+public const DIM is 384
+private const ALPHA is 0.24             // diffusion number: must stay below 0.25 for stability
+private const G is 4.0 * math.PI * math.PI
+public type Embedding is f32[DIM]
 ```
 
 - A constant's value is computed at compile time: literals, operators, other constants and the constants of the
@@ -328,7 +328,8 @@ public type Embedding = f32[DIM]
 - A constant can also be declared inside a function or a type, where it is visible only there.
 - A type alias is another name for a type, as in C#'s `using`. It does not create a new type: an `Embedding` is an
   `f32[384]`.
-- Constants and type aliases are items, written with `=` as in C# and Rust; variables are written with `is` (6.1).
+- Constants and type aliases are written with `is`, as variables (6.1), fields and default values are: `is` gives a
+  name its value, `=` changes it (6.3), `:` names an argument (7.10) (decision 0043).
 
 ### 4.5 The entry point
 
@@ -455,7 +456,7 @@ statement `is` always declares: `done is not ready` gives `done` the value `not 
 
 ### 6.2 `const` inside a function
 
-`const NAME = value` inside a function is a compile-time constant visible in that function only. It takes no
+`const NAME is value` inside a function is a compile-time constant visible in that function only. It takes no
 visibility keyword.
 
 ### 6.3 Assignment
@@ -583,21 +584,22 @@ From lowest to highest:
 | Level | Operators | Associativity |
 |-------|-----------|---------------|
 | 1 | `x => e` (lambda), `fail e`, `try e` | right |
-| 2 | `if c then a else b` | right |
+| 2 | `a if c else b` | right |
 | 3 | `or` | left |
-| 4 | `and` | left |
-| 5 | `not` | prefix |
-| 6 | `==` `!=` `<` `<=` `>` `>=` `in` `not in` `is` `is not` | none: `a < b < c` is an error |
-| 7 | `else` (fallback) | right |
-| 8 | `\|` | left |
-| 9 | `^` | left |
-| 10 | `&` | left |
-| 11 | `<<` `>>` | left |
-| 12 | `+` `-` | left |
-| 13 | `*` `/` `%` | left |
-| 14 | `-` `~` | prefix |
-| 15 | `**` | right; `-x ** 2` is `-(x ** 2)` |
-| 16 | call `f()`, index `x[i]`, slice `x[a:b]`, member `x.name`, pipes `\|>` `\|\|>` `\|*>` | postfix |
+| 4 | `xor` | left |
+| 5 | `and` | left |
+| 6 | `not` | prefix |
+| 7 | `==` `!=` `<` `<=` `>` `>=` `in` `not in` `is` `is not` | none: `a < b < c` is an error |
+| 8 | `else` (fallback) | right |
+| 9 | `\|` | left |
+| 10 | `^` | left |
+| 11 | `&` | left |
+| 12 | `<<` `>>` | left |
+| 13 | `+` `-` | left |
+| 14 | `*` `/` `%` | left |
+| 15 | `-` `~` | prefix |
+| 16 | `**` | right; `-x ** 2` is `-(x ** 2)` |
+| 17 | call `f()`, index `x[i]`, slice `x[a:b]`, member `x.name`, pipes `\|>` `\|\|>` `\|*>` | postfix |
 
 Consequences worth knowing:
 
@@ -619,18 +621,30 @@ Consequences worth knowing:
 ### 7.3 Comparison and logic
 
 - Operands of a comparison have the same type. Text compares by code points.
-- `and`, `or`, `not` take `bool` and short-circuit.
+- `and`, `or`, `not` take `bool` and short-circuit. `a xor b` takes two `bool` and is `true` when exactly one is; it
+  evaluates both. `xor` binds between `or` and `and`, as `^` between `|` and `&`; on integers, write `^`.
+- Logic is written in words, comparison and arithmetic in symbols. `&&`, `||` and `!` are errors that suggest the
+  word; `not (a and b)` says what `nand` would.
 - `x in c` is `true` when the list, array or `Set` contains `x`, the `Map` has the key `x`, or the `text` contains the
   substring or `char` `x`. `x not in c` is its negation.
 
 ### 7.4 Conditional expression
 
-`if condition then a else b` evaluates `condition`, then only the chosen branch. Both branches have the same type.
+`a if condition else b` evaluates `condition`, then only the value it chooses. Both values have the same type.
 
 ```race
-mark is if task.done then "x" else " "
-pixels[i] = if inside then 230 else if stripe then 90 else 40
+mark is "x" if task.done else " "
+pixels[i] = 230 if inside else 90 if stripe else 40
+logger is Logger.verbose() if (is_dev() and level > 2) or tracing else Logger.quiet()
 ```
+
+- `else` is required: what is declared always has a value, so `size is 2 if big` is an error.
+- It binds lowest of all operators but lambdas, `fail` and `try`, and to the right: `a if c else b if d else e`
+  chooses among three values.
+- The first `else` after the condition is the conditional's: a fallback in the condition takes parentheses,
+  `a if (x else false) else b`. In the first value, the fallback binds tighter: `a else 0 if c else 1` is
+  `(a else 0) if c else 1`.
+- An `if` that starts a statement is the `if` statement (6.4); an `if` after a value is a conditional.
 
 ### 7.5 `is`
 
@@ -836,7 +850,7 @@ There is no inheritance: share behavior with interfaces and default methods, sha
 private class Crc16
     private static lazy table: u16[256] => build_table()
 
-    public value: u16 = 0xFFFF
+    public value: u16 is 0xFFFF
 
     public fn update(data: u8[])
         for byte in data
@@ -847,14 +861,14 @@ Members come in any order.
 
 | Member | Form | Meaning |
 |--------|------|---------|
-| field | `public name: T [= default]` | stored in each value |
+| field | `public name: T [is default]` | stored in each value |
 | `readonly` field | `private readonly capacity: int` | set when the value is built, never changed after |
 | property | `public total: int => expression` | computed on each read, read without parentheses |
 | `lazy` property | `public lazy index: Map<text, int> => build()` | computed on the first read, then stored |
 | method | `public fn push(item: T)` | called on a value: `buffer.push(x)` |
 | static function | `public static fn new(capacity: int) -> RingBuffer<T>` | called on the type: `RingBuffer.new(5)` |
 | static `lazy` property | `private static lazy table: u16[256] => build_table()` | computed once for the whole program, on first use |
-| constant | `public const MAX = 10` | `RingBuffer.MAX` |
+| constant | `public const MAX is 10` | `RingBuffer.MAX` |
 | `shared`, `atomic` fields | see section 13 | written by many tasks at the same time |
 
 A property's body is an expression or a `match` expression. A property cannot have parameters: use a method.
@@ -1137,10 +1151,10 @@ module Search.Embedder
 use python sentence_transformers:SentenceTransformer
 use python numpy:ndarray
 
-public const DIM = 384
+public const DIM is 384
 
-public type Embedding = f32[DIM]
-public type Matrix = ndarray<f32, 2>        // 2 dimensions: one row per sentence
+public type Embedding is f32[DIM]
+public type Matrix is ndarray<f32, 2>       // 2 dimensions: one row per sentence
 
 public class Embedder
     private model: PyObject
@@ -1313,7 +1327,8 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
     `Option` is really needed; patterns `some v` on it become `Ok(v)`. `x is some v` becomes `if let` or `while let`;
     `and`-joined conditions become let chains. `try e` is `e?` on each fallible call of `e`.
 20. `for x in optional_list else []` is `for x in optional_list.into_iter().flatten()`.
-21. `if c then a else b` is `if c { a } else { b }`; a conditional in the `else` branch becomes `else if`.
+21. `a if c else b` is `if c { a } else { b }`; a conditional in the `else` value becomes `else if`. `a xor b` is
+    `a ^ b` on `bool`.
 22. `a ** b` is `pow`, `powi` or `powf`. `max(a, b)` is `a.max(b)`. `float(x)` and the other numeric conversions are
     `as` casts. `text(x)` is `x.to_string()`. `t[0]` on a tuple is `t.0`. `a + b` on lists is
     `[&a[..], &b[..]].concat()`.

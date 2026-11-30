@@ -26,7 +26,7 @@ internal sealed partial class Parser
                         head.StartsWith("mut ", StringComparison.Ordinal) ? MessageId.LetOrVarMut : MessageId.LetOrVar
                     )
                 );
-            // A Python habit, `def greet(name):`, and the declarations of Race before its first release, `def total as 0`.
+            // A Python habit, `def greet(name):`.
             case IdentifierToken when Current.Text == "def" && Peek(1) == IdentifierToken && Peek(2) == OpenParenToken:
             {
                 ReportPythonDef();
@@ -34,8 +34,6 @@ internal sealed partial class Parser
                 SkipBlock();
                 return incomplete;
             }
-            case IdentifierToken when Current.Text == "def" && Peek(1) is IdentifierToken or MutKeyword or OpenParenToken:
-                return ParseVariable(_ => (DiagnosticCatalog.NoDef, MessageId.NoDef));
             case ElseKeyword:
             {
                 Report(DiagnosticCatalog.ElseWithoutIf, CurrentSpan, MessageId.ElseWithoutIf);
@@ -107,11 +105,11 @@ internal sealed partial class Parser
             OpenParenToken when ClosingBracket(index) is { } close => TokenAt(close + 1).Kind,
             _ => None,
         };
-        return after is IsKeyword or ColonToken or AsKeyword;
+        return after is IsKeyword or ColonToken;
     }
 
     // `name is value`, `mut total: float is 0.0`, `(low, high) is bounds`. After a habit of another language (`let`,
-    // `var`, `def`), the habit's word is skipped, then reported with the declaration it stands for: `mut count`.
+    // `var`), the habit's word is skipped, then reported with the declaration it stands for: `mut count`.
     GreenNode ParseVariable(Func<string, (DiagnosticDescriptor Code, MessageId Message)>? habit = null)
     {
         var (habitSpan, habitWord) = (CurrentSpan, Current.Text);
@@ -125,16 +123,11 @@ internal sealed partial class Parser
             Report(code, habitSpan, message, ("word", habitWord), ("head", head));
 
         GreenToken isKeyword;
-        if (CurrentKind is EqualsToken or AsKeyword)
+        if (CurrentKind == EqualsToken)
         {
-            // Python and JavaScript habits, `total = 0`, and Race before its first release, `total as 0`.
+            // A Python and JavaScript habit: `total: int = 0`.
             if (habit is null)
-                Report(
-                    DiagnosticCatalog.DeclareWithIs,
-                    CurrentSpan,
-                    CurrentKind == EqualsToken ? MessageId.DeclareWithEquals : MessageId.DeclareWithAs,
-                    ("head", head)
-                );
+                Report(DiagnosticCatalog.DeclareWithIs, CurrentSpan, MessageId.DeclareWithEquals, ("head", head));
             Skip();
             isKeyword = Missing(IsKeyword);
         }

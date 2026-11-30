@@ -25,40 +25,33 @@ internal sealed partial class Parser
         {
             FailKeyword => GreenFactory.FailExpression(Eat(), ParseExpression()),
             TryKeyword => GreenFactory.TryExpression(Eat(), ParseExpression()),
-            IfKeyword => ParseConditional(),
-            _ => ParseOr(),
+            _ => ParseConditional(),
         };
     }
 
+    // `a if c else b` (spec 7.4): right-associative, so `a if c else b if d else e` chooses among three. An `if` after
+    // an expression is always a conditional, since a statement `if` starts its line.
     GreenNode ParseConditional()
     {
+        var whenTrue = ParseOr();
+        if (CurrentKind != IfKeyword)
+            return whenTrue;
         var ifKeyword = Eat();
-        var condition = ParseExpression();
-        if (CurrentKind != ThenKeyword)
-        {
-            Report(DiagnosticCatalog.ConditionalWithoutThen, new TextSpan(PreviousEnd(), 0), MessageId.ConditionalWithoutThen);
-            if (CurrentKind == NewLineToken)
-                return GreenFactory.ConditionalExpression(
-                    ifKeyword,
-                    condition,
-                    Missing(ThenKeyword),
-                    GreenFactory.NameExpression(Missing(IdentifierToken)),
-                    Missing(ElseKeyword),
-                    GreenFactory.NameExpression(Missing(IdentifierToken))
-                );
-        }
-        var then = Accept(ThenKeyword) ?? Missing(ThenKeyword);
+        // The first `else` after the condition is the conditional's: a fallback in the condition takes parentheses.
         var outer = elseEndsExpression;
         elseEndsExpression = true;
-        var whenTrue = ParseExpression();
+        var condition = ParseOr();
         elseEndsExpression = outer;
         var elseKeyword = Expect(ElseKeyword, DiagnosticCatalog.ConditionalWithoutElse, MessageId.ConditionalWithoutElse);
         // Without its `else`, the conditional has no second value either: nothing more to report.
         var whenFalse = elseKeyword.Text.Length > 0 ? ParseExpression() : GreenFactory.NameExpression(Missing(IdentifierToken));
-        return GreenFactory.ConditionalExpression(ifKeyword, condition, then, whenTrue, elseKeyword, whenFalse);
+        return GreenFactory.ConditionalExpression(whenTrue, ifKeyword, condition, elseKeyword, whenFalse);
     }
 
-    GreenNode ParseOr() => ParseLogical(ParseAnd, OrKeyword, BarToken);
+    GreenNode ParseOr() => ParseLogical(ParseXor, OrKeyword, BarToken);
+
+    // `xor` binds between `or` and `and`, as `^` between `|` and `&`.
+    GreenNode ParseXor() => ParseLeftAssociative(ParseAnd, kind => kind == XorKeyword);
 
     GreenNode ParseAnd() => ParseLogical(ParseNot, AndKeyword, AmpersandToken);
 

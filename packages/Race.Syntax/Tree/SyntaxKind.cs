@@ -327,9 +327,6 @@ public enum SyntaxKind : ushort
     /// <summary>The keyword <c>struct</c>.</summary>
     StructKeyword,
 
-    /// <summary>The keyword <c>then</c>.</summary>
-    ThenKeyword,
-
     /// <summary>The keyword <c>true</c>.</summary>
     TrueKeyword,
 
@@ -344,6 +341,9 @@ public enum SyntaxKind : ushort
 
     /// <summary>The keyword <c>while</c>.</summary>
     WhileKeyword,
+
+    /// <summary>The keyword <c>xor</c>: true when exactly one of two booleans is.</summary>
+    XorKeyword,
 
     /// <summary>The keyword <c>yield</c>.</summary>
     YieldKeyword,
@@ -490,8 +490,8 @@ public enum SyntaxKind : ushort
     /// <summary>The node <see cref="TypeAnnotationSyntax"/>.</summary>
     TypeAnnotation,
 
-    /// <summary>The node <see cref="EqualsValueClauseSyntax"/>.</summary>
-    EqualsValueClause,
+    /// <summary>The node <see cref="DefaultValueClauseSyntax"/>.</summary>
+    DefaultValueClause,
 
     /// <summary>The node <see cref="FieldDeclarationSyntax"/>.</summary>
     FieldDeclaration,

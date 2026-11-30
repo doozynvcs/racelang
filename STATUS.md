@@ -2,6 +2,15 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-11-30 (P1 hardening: `is` and `a if c else b`)
+
+- Works: `is` gives every name its value and `=` only changes one (decision 0043): constants, type aliases, field
+  and parameter defaults are written with `is`. The conditional value is `a if condition else b`, with a required
+  `else`, and `xor` joins `and`, `or` and `not`. The 33 examples, `tests/errors`, the spec and the grammar follow;
+  the expected Rust does not change. `just test` passes (627 tests).
+- Blocks: nothing.
+- Next: the proposals for `try`, number literals and regular expressions, then i18n (T8).
+
 ## 2026-11-29 (P1 hardening: diagnostic codes and exit codes)
 
 - Works: every diagnostic of the compiler and of `race` has a name that never changes, `error[declare-with-is]`, and

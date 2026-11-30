@@ -268,23 +268,19 @@ public static class DiagnosticCatalog
     public static DiagnosticDescriptor ExpectedExpression { get; } =
         Reported(Expressions, 0x01, "expected-expression", "total is 1 +", "total is 1 + 2");
 
-    /// <summary><c>conditional-without-then</c></summary>
-    public static DiagnosticDescriptor ConditionalWithoutThen { get; } =
-        Reported(Expressions, 0x02, "conditional-without-then", "size is if big 2 else 1", "size is if big then 2 else 1");
-
     /// <summary><c>conditional-without-else</c></summary>
     public static DiagnosticDescriptor ConditionalWithoutElse { get; } =
-        Reported(Expressions, 0x03, "conditional-without-else", "size is if big then 2", "size is if big then 2 else 1");
+        Reported(Expressions, 0x02, "conditional-without-else", "size is 2 if big", "size is 2 if big else 1");
 
     /// <summary><c>chained-comparison</c></summary>
     public static DiagnosticDescriptor ChainedComparison { get; } =
-        Reported(Expressions, 0x04, "chained-comparison", "if 0 <= x < 10\n    pass", "if 0 <= x and x < 10\n    pass");
+        Reported(Expressions, 0x03, "chained-comparison", "if 0 <= x < 10\n    pass", "if 0 <= x and x < 10\n    pass");
 
     // Declarations and types
 
     /// <summary><c>expected-declaration</c></summary>
     public static DiagnosticDescriptor ExpectedDeclaration { get; } =
-        Reported(Declarations, 0x01, "expected-declaration", "1 + 2", "private const THREE = 1 + 2");
+        Reported(Declarations, 0x01, "expected-declaration", "1 + 2", "private const THREE is 1 + 2");
 
     /// <summary><c>missing-visibility</c></summary>
     public static DiagnosticDescriptor MissingVisibility { get; } =
@@ -344,30 +340,27 @@ public static class DiagnosticCatalog
     public static DiagnosticDescriptor LetAndVar { get; } =
         Reported(Habits, 0x02, "let-and-var", "let total = 0", "total is 0");
 
-    /// <summary><c>no-def</c></summary>
-    public static DiagnosticDescriptor NoDef { get; } = Reported(Habits, 0x03, "no-def", "def total as 0", "total is 0");
-
     /// <summary><c>python-def</c></summary>
     public static DiagnosticDescriptor PythonDef { get; } =
-        Reported(Habits, 0x04, "python-def", "def greet(name):\n    pass", "private fn greet(name: text)\n    pass");
+        Reported(Habits, 0x03, "python-def", "def greet(name):\n    pass", "private fn greet(name: text)\n    pass");
 
     /// <summary><c>python-import</c></summary>
     public static DiagnosticDescriptor PythonImport { get; } =
-        Reported(Habits, 0x05, "python-import", "import pandas as pd", "use python pandas as pd");
+        Reported(Habits, 0x04, "python-import", "import pandas as pd", "use python pandas as pd");
 
     /// <summary><c>python-lambda</c></summary>
     public static DiagnosticDescriptor PythonLambda { get; } =
-        Reported(Habits, 0x06, "python-lambda", "xs |> map(lambda x: x * 2)", "xs |> map(x => x * 2)");
+        Reported(Habits, 0x05, "python-lambda", "xs |> map(lambda x: x * 2)", "xs |> map(x => x * 2)");
 
     /// <summary><c>f-string</c></summary>
     public static DiagnosticDescriptor FString { get; } =
-        Reported(Habits, 0x07, "f-string", "print(f\"Total: {total}\")", "print(\"Total: {total}\")");
+        Reported(Habits, 0x06, "f-string", "print(f\"Total: {total}\")", "print(\"Total: {total}\")");
 
     /// <summary><c>elif</c></summary>
     public static DiagnosticDescriptor Elif { get; } =
         Reported(
             Habits,
-            0x08,
+            0x07,
             "elif",
             "if x < 0\n    print(1)\nelif x > 0\n    print(2)",
             "if x < 0\n    print(1)\nelse if x > 0\n    print(2)"
@@ -375,37 +368,37 @@ public static class DiagnosticCatalog
 
     /// <summary><c>use-and</c></summary>
     public static DiagnosticDescriptor UseAnd { get; } =
-        Reported(Habits, 0x09, "use-and", "if a && b\n    pass", "if a and b\n    pass");
+        Reported(Habits, 0x08, "use-and", "if a && b\n    pass", "if a and b\n    pass");
 
     /// <summary><c>use-or</c></summary>
     public static DiagnosticDescriptor UseOr { get; } =
-        Reported(Habits, 0x0A, "use-or", "if a || b\n    pass", "if a or b\n    pass");
+        Reported(Habits, 0x09, "use-or", "if a || b\n    pass", "if a or b\n    pass");
 
     /// <summary><c>use-not</c></summary>
     public static DiagnosticDescriptor UseNot { get; } =
-        Reported(Habits, 0x0B, "use-not", "if !done\n    pass", "if not done\n    pass");
+        Reported(Habits, 0x0A, "use-not", "if !done\n    pass", "if not done\n    pass");
 
     /// <summary><c>named-argument-equals</c></summary>
     public static DiagnosticDescriptor NamedArgumentEquals { get; } =
-        Reported(Habits, 0x0C, "named-argument-equals", "connect(port=9000)", "connect(port: 9000)");
+        Reported(Habits, 0x0B, "named-argument-equals", "connect(port=9000)", "connect(port: 9000)");
 
     /// <summary><c>header-colon</c></summary>
     public static DiagnosticDescriptor HeaderColon { get; } =
-        Reported(Habits, 0x0D, "header-colon", "for n in range(3):\n    print(n)", "for n in range(3)\n    print(n)");
+        Reported(Habits, 0x0C, "header-colon", "for n in range(3):\n    print(n)", "for n in range(3)\n    print(n)");
 
     /// <summary><c>braces-block</c></summary>
     public static DiagnosticDescriptor BracesBlock { get; } =
-        Reported(Habits, 0x0E, "braces-block", "if ready {\n    go()\n}", "if ready\n    go()");
+        Reported(Habits, 0x0D, "braces-block", "if ready {\n    go()\n}", "if ready\n    go()");
 
     /// <summary><c>equals-in-condition</c></summary>
     public static DiagnosticDescriptor EqualsInCondition { get; } =
-        Reported(Habits, 0x0F, "equals-in-condition", "if x = 1\n    pass", "if x == 1\n    pass");
+        Reported(Habits, 0x0E, "equals-in-condition", "if x = 1\n    pass", "if x == 1\n    pass");
 
     /// <summary><c>inheritance</c></summary>
     public static DiagnosticDescriptor Inheritance { get; } =
         Reported(
             Habits,
-            0x10,
+            0x0F,
             "inheritance",
             "private class Circle(Shape)\n    pass",
             "private class Circle implements Shape\n    pass"
@@ -523,7 +516,6 @@ public static class DiagnosticCatalog
             UnexpectedToken,
             MissingComma,
             ExpectedExpression,
-            ConditionalWithoutThen,
             ConditionalWithoutElse,
             ChainedComparison,
             ExpectedDeclaration,
@@ -536,7 +528,6 @@ public static class DiagnosticCatalog
             ElseWithoutIf,
             DeclareWithIs,
             LetAndVar,
-            NoDef,
             PythonDef,
             PythonImport,
             PythonLambda,

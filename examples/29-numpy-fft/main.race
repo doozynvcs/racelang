@@ -3,8 +3,8 @@
 use python numpy as np
 use std:math
 
-private const SAMPLE_RATE = 1_024.0     // Hz
-private const SAMPLES = 1_024           // one second, so each FFT bin is exactly 1 Hz
+private const SAMPLE_RATE is 1_024.0     // Hz
+private const SAMPLES is 1_024           // one second, so each FFT bin is exactly 1 Hz
 
 /// A motor turning at 50 Hz with a bearing defect at 157 Hz, through a Hann window.
 private fn signal -> float[]

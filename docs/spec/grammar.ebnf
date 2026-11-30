@@ -28,13 +28,13 @@ use_name        = IDENT [ "as" IDENT ] ;
 item            = visibility ( const_decl | alias_decl | fn_decl | type_decl ) ;
 visibility      = "public" | "internal" | "private" ;
 
-const_decl      = "const" IDENT [ ":" type ] "=" expr NEWLINE ;
-alias_decl      = "type" IDENT [ generic_params ] "=" type NEWLINE ;
+const_decl      = "const" IDENT [ ":" type ] "is" expr NEWLINE ;
+alias_decl      = "type" IDENT [ generic_params ] "is" type NEWLINE ;
 
 fn_decl         = fn_signature block ;
 fn_signature    = "fn" IDENT [ generic_params ] [ param_list ] [ "->" value_type ] [ "!" value_type ] ;
 param_list      = "(" [ param { "," param } [ "," ] ] ")" ;
-param           = IDENT ":" type [ "=" expr ] ;
+param           = IDENT ":" type [ "is" expr ] ;
 generic_params  = "<" generic_param { "," generic_param } ">" ;
 generic_param   = IDENT [ ":" named_type { "+" named_type } ] ;
 
@@ -51,7 +51,7 @@ members         = INDENT member { member } DEDENT ;
 member          = visibility [ "static" ] [ modifier ] ( field | property | fn_decl | const_decl )
                 | "pass" NEWLINE ;
 modifier        = "readonly" | "lazy" | "shared" | "atomic" ;
-field           = IDENT ":" type [ "=" expr ] NEWLINE ;
+field           = IDENT ":" type [ "is" expr ] NEWLINE ;
 property        = IDENT ":" type "=>" value ;                   (* computed on each read, or once with lazy *)
 
 enum_decl       = "enum" type_head INDENT variant { variant } { member } DEDENT ;
@@ -131,10 +131,10 @@ lambda_param    = IDENT [ ":" type ] ;
 fail_expr       = "fail" expr ;
 try_expr        = "try" expr ;
 
-conditional     = "if" expr "then" then_branch "else" expr
-                | or_expr ;
-then_branch     = expr ;                                        (* without a top-level fallback "else": note 2 *)
-or_expr         = and_expr { "or" and_expr } ;
+conditional     = or_expr [ "if" condition "else" expr ] ;  (* a if c else b *)
+condition       = or_expr ;                                     (* without a top-level fallback "else": note 2 *)
+or_expr         = xor_expr { "or" xor_expr } ;
+xor_expr        = and_expr { "xor" and_expr } ;
 and_expr        = not_expr { "and" not_expr } ;
 not_expr        = "not" not_expr | comparison ;
 comparison      = fallback [ comp_op fallback | "is" [ "not" ] pattern ] ;
@@ -186,10 +186,11 @@ literal_pattern = [ "-" ] ( INT | FLOAT ) | CHAR | STRING | "true" | "false" ;
 (* ---------------------------------------------------------------- disambiguation notes *)
 (* 1. A "(" that starts an expression begins a lambda when its matching ")" is followed by "=>".     *)
 (*    An IDENT directly followed by "=>" is a lambda, except where a pattern is expected.            *)
-(* 2. "else" has two roles. After the "then" branch of a conditional, the first "else" at the same   *)
-(*    nesting level ends the branch: `if c then a else b` never reads `a else b` as a fallback. Write *)
-(*    `if c then (a else d) else b` for a fallback inside a branch. Everywhere else, "else" inside   *)
-(*    an expression is the fallback operator. A statement that starts with "if" is an if_stmt.       *)
+(* 2. "else" has two roles. After the condition of a conditional, the first "else" at the same     *)
+(*    nesting level is the conditional's: `a if c else b` never reads `c else b` as a fallback. Write *)
+(*    `a if (c else d) else b` for a fallback inside a condition. Everywhere else, "else" inside an   *)
+(*    expression is the fallback operator. A statement that starts with "if" is an if_stmt; an "if"  *)
+(*    after a value is a conditional.                                                                *)
 (* 3. In a match arm, the "if" after the pattern is a guard.                                         *)
 (* 4. `type_args` only appear in types, never in expressions, so "<" in an expression is always a   *)
 (*    comparison.                                                                                    *)

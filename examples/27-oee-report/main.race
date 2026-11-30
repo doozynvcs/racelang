@@ -21,7 +21,7 @@ private record Machine
     public oee: float => availability * performance * quality
 
 private fn rating(oee: float) -> text
-    return if oee >= 0.85 then "world class" else if oee >= 0.60 then "acceptable" else "needs attention"
+    return "world class" if oee >= 0.85 else "acceptable" if oee >= 0.60 else "needs attention"
 
 private fn percent(ratio: float) -> text
     return "{ratio * 100.0:.1}%"

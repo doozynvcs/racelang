@@ -5,10 +5,10 @@ private class Pid
     public kp: float
     public ki: float
     public kd: float
-    private integral: float = 0.0
-    private previous_error: float = 0.0
-    public output_min: float = 0.0
-    public output_max: float = 100.0
+    private integral: float is 0.0
+    private previous_error: float is 0.0
+    public output_min: float is 0.0
+    public output_max: float is 100.0
 
     public fn update(setpoint: float, measured: float, dt: float) -> float
         error is setpoint - measured

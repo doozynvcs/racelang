@@ -167,7 +167,7 @@
     <comment>code-outside-function</comment>
   </data>
   <data name="ExpectedDeclaration" xml:space="preserve">
-    <value>Expected a declaration, found {found}. A file holds `use` lines, then declarations such as `private fn main`, `private const LIMIT = 10` or `private struct Point`.</value>
+    <value>Expected a declaration, found {found}. A file holds `use` lines, then declarations such as `private fn main`, `private const LIMIT is 10` or `private struct Point`.</value>
     <comment>expected-declaration: found</comment>
   </data>
   <data name="ExpectedType" xml:space="preserve">
@@ -182,20 +182,12 @@
     <value>Race declares a name without `{word}`: write `{head} is ...`, or `mut {head} is ...` for a name whose value changes.</value>
     <comment>let-and-var: word, head</comment>
   </data>
-  <data name="NoDef" xml:space="preserve">
-    <value>Race declares a name without `def`: write `{head} is ...`.</value>
-    <comment>no-def: head</comment>
-  </data>
   <data name="ElseWithoutIf" xml:space="preserve">
     <value>This `else` has no `if` just above it: line it up with the `if` it belongs to, or remove it.</value>
     <comment>else-without-if</comment>
   </data>
   <data name="DeclareWithEquals" xml:space="preserve">
     <value>Race declares a name with `is`, not `=`: write `{head} is ...`. `=` gives a new value to a name declared with `mut`.</value>
-    <comment>declare-with-is: head</comment>
-  </data>
-  <data name="DeclareWithAs" xml:space="preserve">
-    <value>Race declares a name with `is`, not `as`: write `{head} is ...`.</value>
     <comment>declare-with-is: head</comment>
   </data>
   <data name="Elif" xml:space="preserve">
@@ -210,12 +202,8 @@
     <value>Race writes a function value with `=&gt;`, without `lambda`: `{parameter} =&gt; ...`.</value>
     <comment>python-lambda: parameter</comment>
   </data>
-  <data name="ConditionalWithoutThen" xml:space="preserve">
-    <value>A conditional value reads `if condition then a else b`: add `then` after the condition. An `if` that starts a block is a statement of its own.</value>
-    <comment>conditional-without-then</comment>
-  </data>
   <data name="ConditionalWithoutElse" xml:space="preserve">
-    <value>A conditional value needs both branches: add `else` and the value to use when the condition is false.</value>
+    <value>A conditional value needs a value for when the condition is false: write `a if condition else b`.</value>
     <comment>conditional-without-else</comment>
   </data>
   <data name="UseWordOperator" xml:space="preserve">

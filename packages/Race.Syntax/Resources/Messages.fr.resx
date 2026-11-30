@@ -167,7 +167,7 @@
     <comment>code-outside-function</comment>
   </data>
   <data name="ExpectedDeclaration" xml:space="preserve">
-    <value>Une déclaration est attendue, trouvé : {found}. Un fichier contient des lignes `use`, puis des déclarations comme `private fn main`, `private const LIMIT = 10` ou `private struct Point`.</value>
+    <value>Une déclaration est attendue, trouvé : {found}. Un fichier contient des lignes `use`, puis des déclarations comme `private fn main`, `private const LIMIT is 10` ou `private struct Point`.</value>
     <comment>expected-declaration: found</comment>
   </data>
   <data name="ExpectedType" xml:space="preserve">
@@ -182,20 +182,12 @@
     <value>Race déclare un nom sans `{word}` : écrivez `{head} is ...`, ou `mut {head} is ...` pour un nom dont la valeur change.</value>
     <comment>let-and-var: word, head</comment>
   </data>
-  <data name="NoDef" xml:space="preserve">
-    <value>Race déclare un nom sans `def` : écrivez `{head} is ...`.</value>
-    <comment>no-def: head</comment>
-  </data>
   <data name="ElseWithoutIf" xml:space="preserve">
     <value>Ce `else` n'a pas de `if` juste au-dessus : alignez-le sur le `if` auquel il appartient, ou supprimez-le.</value>
     <comment>else-without-if</comment>
   </data>
   <data name="DeclareWithEquals" xml:space="preserve">
     <value>Race déclare un nom avec `is`, pas `=` : écrivez `{head} is ...`. `=` donne une nouvelle valeur à un nom déclaré avec `mut`.</value>
-    <comment>declare-with-is: head</comment>
-  </data>
-  <data name="DeclareWithAs" xml:space="preserve">
-    <value>Race déclare un nom avec `is`, pas `as` : écrivez `{head} is ...`.</value>
     <comment>declare-with-is: head</comment>
   </data>
   <data name="Elif" xml:space="preserve">
@@ -210,12 +202,8 @@
     <value>Race écrit une valeur de fonction avec `=&gt;`, sans `lambda` : `{parameter} =&gt; ...`.</value>
     <comment>python-lambda: parameter</comment>
   </data>
-  <data name="ConditionalWithoutThen" xml:space="preserve">
-    <value>Une valeur conditionnelle s'écrit `if condition then a else b` : ajoutez `then` après la condition. Un `if` qui ouvre un bloc est une instruction à part entière.</value>
-    <comment>conditional-without-then</comment>
-  </data>
   <data name="ConditionalWithoutElse" xml:space="preserve">
-    <value>Une valeur conditionnelle a besoin de ses deux branches : ajoutez `else` et la valeur à utiliser quand la condition est fausse.</value>
+    <value>Une valeur conditionnelle a besoin d'une valeur pour quand la condition est fausse : écrivez `a if condition else b`.</value>
     <comment>conditional-without-else</comment>
   </data>
   <data name="UseWordOperator" xml:space="preserve">

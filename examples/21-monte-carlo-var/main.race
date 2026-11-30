@@ -4,8 +4,8 @@
 use std:math
 use std:time
 
-private const CHUNKS = 64
-private const SCENARIOS_PER_CHUNK = 15_625      // 64 x 15 625 = 1 000 000 scenarios
+private const CHUNKS is 64
+private const SCENARIOS_PER_CHUNK is 15_625      // 64 x 15 625 = 1 000 000 scenarios
 
 /// xorshift64*: small, fast and reproducible. Not for cryptography.
 private class Rng

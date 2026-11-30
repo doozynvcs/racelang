@@ -2,7 +2,7 @@
 
 use std:fs
 
-private const TOP = 8
+private const TOP is 8
 
 private fn count_words(content: text) -> Map<text, int>
     mut counts: Map<text, int> is {}

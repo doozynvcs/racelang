@@ -33,7 +33,7 @@ public sealed class ParserTests
 
     static string Expression(string source)
     {
-        var tree = Parse($"private const X = {source}\n");
+        var tree = Parse($"private const X is {source}\n");
         Assert.Empty(tree.Diagnostics);
         return Show(Assert.IsType<ConstDeclarationSyntax>(Assert.Single(tree.Root.Declarations)).Value.Green);
     }
@@ -60,12 +60,22 @@ public sealed class ParserTests
         "line is some value and ok",
         "(Binary (Is (Name line) is (WrappedPattern some (NamePattern value))) and (Name ok))"
     )]
-    [InlineData("if c then a else b", "(Conditional if (Name c) then (Name a) else (Name b))")]
+    [InlineData("a or b xor c and d", "(Binary (Name a) or (Binary (Name b) xor (Binary (Name c) and (Name d))))")]
+    [InlineData("a if c else b", "(Conditional (Name a) if (Name c) else (Name b))")]
     [InlineData(
-        "if c then (a else d) else b",
-        "(Conditional if (Name c) then (Parenthesized ( (Binary (Name a) else (Name d)) )) else (Name b))"
+        "a if c else b if d else e",
+        "(Conditional (Name a) if (Name c) else (Conditional (Name b) if (Name d) else (Name e)))"
     )]
-    [InlineData("if c then a else b else d", "(Conditional if (Name c) then (Name a) else (Binary (Name b) else (Name d)))")]
+    [InlineData(
+        "a if (c else d) else b",
+        "(Conditional (Name a) if (Parenthesized ( (Binary (Name c) else (Name d)) )) else (Name b))"
+    )]
+    [InlineData("a else d if c else b", "(Conditional (Binary (Name a) else (Name d)) if (Name c) else (Name b))")]
+    [InlineData("a if c else b else d", "(Conditional (Name a) if (Name c) else (Binary (Name b) else (Name d)))")]
+    [InlineData(
+        "x => x if x > 0 else -x",
+        "(Lambda x => (Conditional (Name x) if (Binary (Name x) > (Literal 0)) else (Unary - (Name x))))"
+    )]
     [InlineData(
         "try parse(s) else 0",
         "(Try try (Binary (Call (Name parse) (ArgumentList ( (Argument (Name s)) ))) else (Literal 0)))"
@@ -136,10 +146,8 @@ public sealed class ParserTests
     [Theory]
     [InlineData("total: float = 0.0", "declare-with-is", "write `total: float is ...`")]
     [InlineData("mut total = 0", "declare-with-is", "write `mut total is ...`")]
-    [InlineData("total as 0", "declare-with-is", "not `as`: write `total is ...`")]
     [InlineData("let mut count = 0", "let-and-var", "write `mut count is ...`.")]
     [InlineData("var step = 2", "let-and-var", "write `step is ...`, or `mut step is ...`")]
-    [InlineData("def (low, high) as bounds", "no-def", "write `(low, high) is ...`")]
     [InlineData("def greet(name):\n    pass", "python-def", "write `private fn greet`")]
     public void Declaration_habits_of_other_languages(string source, string code, string fix)
     {
@@ -185,7 +193,7 @@ public sealed class ParserTests
             /// A product.
             public record Product implements Display
                 public name: text
-                public price: decimal = 0
+                public price: decimal is 0
                 public label: text => "{name}"
 
             public enum StockError
@@ -227,7 +235,7 @@ public sealed class ParserTests
     [Fact]
     public void Types()
     {
-        var tree = Parse("private const X: Map<text, (int, u8[256])?>[] ! fn(int) -> text = 0\n");
+        var tree = Parse("private const X: Map<text, (int, u8[256])?>[] ! fn(int) -> text is 0\n");
         Assert.Empty(tree.Diagnostics);
         var type = ((ConstDeclarationSyntax)tree.Root.Declarations[0]).Type!.Type;
         Assert.Equal(
@@ -248,13 +256,16 @@ public sealed class ParserTests
 
     // A broken file still gives a whole tree, and the declarations after the error are read.
     [Theory]
-    [InlineData("private const X = 1 +\nprivate const Y = 2\n", "expected-expression")]
-    [InlineData("private const X = 1 2\nprivate const Y = 2\n", "unexpected-token")]
-    [InlineData("print(1)\nprivate const Y = 2\n", "code-outside-function")]
-    [InlineData("1 + 2\nprivate const Y = 2\n", "expected-declaration")]
-    [InlineData("private fn f\nprivate const Y = 2\n", "expected-block")]
-    [InlineData("private const X = f(1\nprivate const Y = 2\n", "unclosed-bracket")]
-    [InlineData("private const spawn = 1\nprivate const Y = 2\n", "reserved-word")]
+    [InlineData("private const X is 1 +\nprivate const Y is 2\n", "expected-expression")]
+    [InlineData("private const X is 1 2\nprivate const Y is 2\n", "unexpected-token")]
+    [InlineData("print(1)\nprivate const Y is 2\n", "code-outside-function")]
+    [InlineData("1 + 2\nprivate const Y is 2\n", "expected-declaration")]
+    [InlineData("private fn f\nprivate const Y is 2\n", "expected-block")]
+    [InlineData("private const X is f(1\nprivate const Y is 2\n", "unclosed-bracket")]
+    [InlineData("private const spawn is 1\nprivate const Y is 2\n", "reserved-word")]
+    [InlineData("private const X = 1\nprivate const Y is 2\n", "expected-token")]
+    [InlineData("private fn f(n: int = 1)\n    pass\nprivate const Y is 2\n", "expected-token")]
+    [InlineData("private const X is 2 if big\nprivate const Y is 2\n", "conditional-without-else")]
     public void Errors_leave_the_rest_of_the_file_readable(string source, string code)
     {
         var tree = Parse(source);
@@ -275,7 +286,7 @@ public sealed class ParserTests
     [InlineData("private fn f(\n")]
     [InlineData("private fn\n    )\n")]
     [InlineData("match\n")]
-    [InlineData("private const X = \"{\n")]
+    [InlineData("private const X is \"{\n")]
     [InlineData("private struct S\n    x:\n")]
     [InlineData("private fn f\n    (a, is 1\n")]
     [InlineData("    \n  x\n")]

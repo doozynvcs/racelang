@@ -1,6 +1,7 @@
 # 0005. `and`/`or`/`not`, `true`/`false`, `None`
 
-Date: 2026-11-27. Status: accepted (P0); amended by [0022](0022-errors-fail-try-else.md): the empty optional is `none` and `else` replaces `??`.
+Date: 2026-11-27. Status: accepted (P0); amended by [0022](0022-errors-fail-try-else.md): the empty optional is `none` and `else` replaces `??`,
+and by [0043](0043-is-gives-a-value.md): `xor`.
 
 **Decision.** Logical operators are words: `and`, `or`, `not`, plus `in`, `not in`, `is`, `is not`. Booleans are the
 lowercase keywords `true` and `false`, as in Rust, C# and TypeScript. The empty optional is `None`, an enum variant

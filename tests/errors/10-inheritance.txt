@@ -1,5 +1,5 @@
 error[inheritance]: Race has no inheritance: types share behavior through interfaces, as in `class Dog implements Animal`.
- --> 10-inheritance.race:5:18  4510
+ --> 10-inheritance.race:5:18  450F
   |
 5 | private class Dog(Animal)
   |                  ^

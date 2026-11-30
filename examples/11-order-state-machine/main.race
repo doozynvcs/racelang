@@ -21,8 +21,8 @@ private enum TransitionError
 private class Order
     public id: int
     public total_cents: int
-    public state: State = Created
-    public history: text[] = []
+    public state: State is Created
+    public history: text[] is []
 
     public fn apply(event: Event) ! TransitionError
         next is match (state, event)

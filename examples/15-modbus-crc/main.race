@@ -16,7 +16,7 @@ private class Crc16
     /// One entry per byte value, computed the first time a checksum is updated.
     private static lazy table: u16[256] => build_table()
 
-    public value: u16 = 0xFFFF
+    public value: u16 is 0xFFFF
 
     public fn update(data: u8[])
         for byte in data

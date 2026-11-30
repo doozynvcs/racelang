@@ -1,5 +1,5 @@
 erreur[chained-comparison] : Race n'enchaîne pas les comparaisons : écrivez `0 <= x and x < 10`.
- --> 16-chained-comparison.race:3:19  4204
+ --> 16-chained-comparison.race:3:19  4203
   |
 3 |     return 0 <= x < 10
   |                   ^

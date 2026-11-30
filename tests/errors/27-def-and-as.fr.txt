@@ -1,5 +1,0 @@
-erreur[no-def] : Race déclare un nom sans `def` : écrivez `mut count is ...`.
- --> 27-def-and-as.race:3:5  4503
-  |
-3 |     def mut count as 0
-  |     ^^^

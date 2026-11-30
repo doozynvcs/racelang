@@ -84,10 +84,10 @@ public sealed class DocCommentTests
     }
 
     [Theory]
-    [InlineData("/// Detached by a blank line.\n\npublic const X = 1\n")]
-    [InlineData("/// Detached by a comment.\n// A plain comment.\npublic const X = 1\n")]
-    [InlineData("//! A module comment.\npublic const X = 1\n")]
-    [InlineData("public const X = 1\n")]
+    [InlineData("/// Detached by a blank line.\n\npublic const X is 1\n")]
+    [InlineData("/// Detached by a comment.\n// A plain comment.\npublic const X is 1\n")]
+    [InlineData("//! A module comment.\npublic const X is 1\n")]
+    [InlineData("public const X is 1\n")]
     public void Only_the_lines_just_above_a_member_document_it(string source) => Assert.Null(FirstMemberDoc(source).Doc);
 
     [Fact]
@@ -95,7 +95,7 @@ public sealed class DocCommentTests
     {
         var tree = SyntaxTree.Parse(
             "module Shop\n\n//! The shop.\n//!\n//! @example setup\n//! ```race\n//! shop is 1\n//! ```\n\n"
-                + "/// A constant.\npublic const X = 1\n"
+                + "/// A constant.\npublic const X is 1\n"
         );
         var module = DocComment.OfModule(tree.Root)!;
         Assert.Equal("The shop.", module.Summary);
@@ -109,7 +109,7 @@ public sealed class DocCommentTests
     {
         var (doc, _) = FirstMemberDoc(
             "/// See [the take method](Inventory.take), [docs](https://example.com) and `[not a link]`.\n"
-                + "public const X = 1\n"
+                + "public const X is 1\n"
         );
         Assert.Equal(
             [("the take method", "Inventory.take"), ("docs", "https://example.com")],

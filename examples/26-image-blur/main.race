@@ -3,7 +3,7 @@
 use std:fs
 use std:time
 
-private const SIZE = 512
+private const SIZE is 512
 
 private fn generate -> u8[]
     mut pixels: u8[] is [0] * (SIZE * SIZE)
@@ -13,7 +13,7 @@ private fn generate -> u8[]
             dy is y - SIZE / 2
             inside is dx * dx + dy * dy < 150 * 150
             stripe is (x / 32 + y / 32) % 2 == 0
-            pixels[y * SIZE + x] = if inside then 230 else if stripe then 90 else 40
+            pixels[y * SIZE + x] = 230 if inside else 90 if stripe else 40
     return pixels
 
 private fn at(pixels: u8[], x: int, y: int) -> int

@@ -117,7 +117,7 @@ internal sealed partial class Parser
                     Eat(),
                     ExpectName(),
                     ParseTypeAnnotationIfAny(),
-                    Expect(EqualsToken),
+                    ExpectIs(),
                     ParseExpression(),
                     ExpectNewLine()
                 );
@@ -127,7 +127,7 @@ internal sealed partial class Parser
                     Eat(),
                     ExpectName(),
                     ParseGenericParameters(),
-                    Expect(EqualsToken),
+                    ExpectIs(),
                     ParseType(),
                     ExpectNewLine()
                 );
@@ -275,8 +275,7 @@ internal sealed partial class Parser
             var (value, newLine) = ParseValue();
             return GreenFactory.PropertyDeclaration(modifiers, name, type, arrow, value, newLine);
         }
-        var defaultValue = CurrentKind == EqualsToken ? GreenFactory.EqualsValueClause(Eat(), ParseExpression()) : null;
-        return GreenFactory.FieldDeclaration(modifiers, name, type, defaultValue, ExpectNewLine());
+        return GreenFactory.FieldDeclaration(modifiers, name, type, ParseDefaultValue(), ExpectNewLine());
     }
 
     GreenNode ParseMemberBlock()
@@ -307,12 +306,11 @@ internal sealed partial class Parser
             Expect(CloseParenToken)
         );
 
-    GreenNode ParseParameter() =>
-        GreenFactory.Parameter(
-            ExpectName(),
-            ParseTypeAnnotationIfAny(),
-            CurrentKind == EqualsToken ? GreenFactory.EqualsValueClause(Eat(), ParseExpression()) : null
-        );
+    GreenNode ParseParameter() => GreenFactory.Parameter(ExpectName(), ParseTypeAnnotationIfAny(), ParseDefaultValue());
+
+    // `is 1`, the default value of a parameter or a field, if any.
+    GreenNode? ParseDefaultValue() =>
+        CurrentKind is IsKeyword or EqualsToken ? GreenFactory.DefaultValueClause(ExpectIs(), ParseExpression()) : null;
 
     GreenNode? ParseTypeAnnotationIfAny() => CurrentKind == ColonToken ? GreenFactory.TypeAnnotation(Eat(), ParseType()) : null;
 }
