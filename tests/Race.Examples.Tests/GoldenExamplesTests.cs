@@ -24,7 +24,7 @@ public sealed class GoldenExamplesTests
         );
 
     [Fact]
-    public void There_are_34_examples() => Assert.Equal(34, Examples().Count);
+    public void There_are_35_examples() => Assert.Equal(35, Examples().Count);
 
     [Theory]
     [MemberData(nameof(Examples))]

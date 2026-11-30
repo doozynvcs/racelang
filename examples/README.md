@@ -1,6 +1,6 @@
 # Golden examples
 
-Thirty-four Race programs, each with the Rust crate the compiler must generate for it (`expected/`). Together with the
+Thirty-five Race programs, each with the Rust crate the compiler must generate for it (`expected/`). Together with the
 [specification](../docs/spec/race-v0.md) they define Race v0. Layout and checks are described in
 [section 19 of the spec](../docs/spec/race-v0.md#19-golden-examples).
 
@@ -40,6 +40,7 @@ Thirty-four Race programs, each with the Rust crate the compiler must generate f
 | 32 | [order-batches](32-order-batches/main.race) | logistics | a generator with parameters, yielding slices |
 | 33 | [command-history](33-command-history/main.race) | command-line tools | a class that implements `Iterable`, read by `for` and pipelines |
 | 34 | [signup-checks](34-signup-checks/main.race) | web forms | regular expression literals, a flag, captures, `replace` |
+| 35 | [anagram](35-anagram/main.race) | algorithms | a Python function rewritten line for line: `T[N]`, bytes, `zip`, `all`, compare with `original.py` |
 
 Run an example's expected Rust from its folder, where its data files are:
 

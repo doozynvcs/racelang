@@ -16,7 +16,7 @@ model; today it reads, checks and formats Race (`race fmt`), and no Race program
 | `packages/Race.Syntax.Generator/` | The source generator of the syntax tree |
 | `apps/Race.Cli/` | The `race` command, published with Native AOT |
 | `tests/` | One test project per project; `tests/errors/` holds broken files and the exact errors they give |
-| `examples/` | 34 golden examples: `main.race` and the Rust crate the compiler must generate for it |
+| `examples/` | 35 golden examples: `main.race` and the Rust crate the compiler must generate for it |
 | `eng/` | Scripts (Python, run with `uv run`) and the pinned command-line tools (`pyproject.toml`, `uv.lock`) |
 
 ## Commands

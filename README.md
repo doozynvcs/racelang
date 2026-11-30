@@ -238,7 +238,7 @@ just --list                         # every command; `just ci` runs what CI runs
 | [docs/decisions/](docs/decisions/) | Decision log |
 | [docs/roadmap.md](docs/roadmap.md) | Phases, versions and rules |
 | [apps/Race.Cli/](apps/Race.Cli/) | The `race` command: `race fmt` today, the other commands in P4 |
-| [examples/](examples/) | 34 golden examples with their expected Rust |
+| [examples/](examples/) | 35 golden examples with their expected Rust |
 | [packages/Race.Syntax/](packages/Race.Syntax/) | Lexer, layout pass, syntax tree ([Syntax.xml](packages/Race.Syntax/Syntax.xml)), parser, RaceDoc reader and formatter |
 | [packages/Race.Syntax.Generator/](packages/Race.Syntax.Generator/) | Source generator of the syntax tree classes |
 | [tests/](tests/) | .NET test suite (`just test`) |
