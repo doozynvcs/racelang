@@ -17,7 +17,7 @@ internal sealed partial class Parser
     readonly List<GreenTrivia> skipped = []; // skipped tokens, waiting for the next token to carry them
     int index;
 
-    // Grammar note 2: in the then branch of a conditional, the first `else` at its level ends the branch.
+    // Grammar note 2: in the condition of a conditional, the first `else` at its level is the conditional's.
     bool elseEndsExpression;
 
     // Only in an interface may a function have no body: it is then a required method.
@@ -85,6 +85,23 @@ internal sealed partial class Parser
             return Eat();
         Report(code, new TextSpan(PreviousEnd(), 0), message, arguments);
         return Missing(kind);
+    }
+
+    // `is` gives a name its value, `=` changes it (decision 0043): an `=` in place of `is` is reported once, then read
+    // as `is`, so that the value after it is still read.
+    GreenToken ExpectIs()
+    {
+        if (CurrentKind != EqualsToken)
+            return Expect(IsKeyword);
+        Report(
+            DiagnosticCatalog.ExpectedToken,
+            CurrentSpan,
+            MessageId.ExpectedToken,
+            Describe("expected", IsKeyword),
+            Describe("found", Current)
+        );
+        Skip();
+        return Missing(IsKeyword);
     }
 
     // The rest of a line that cannot be read, already reported: skipped, up to and including its line break.

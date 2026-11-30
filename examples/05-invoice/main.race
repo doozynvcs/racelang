@@ -10,7 +10,7 @@ private struct LineItem
     public description: text
     public category: Category
     public unit_price_cents: int
-    public quantity: int = 1
+    public quantity: int is 1
 
     public total_cents: int => unit_price_cents * quantity
 
@@ -21,7 +21,7 @@ private struct LineItem
 private class Invoice
     public number: text
     public customer: text
-    public items: LineItem[] = []
+    public items: LineItem[] is []
 
     public fn add(item: LineItem)
         items.push(item)

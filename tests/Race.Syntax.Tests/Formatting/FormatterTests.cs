@@ -18,19 +18,21 @@ public sealed class FormatterTests
         "private fn  main( )\n    x is(1+2 )*-3\n    print( x )\n",
         "private fn main()\n    x is (1 + 2) * -3\n    print(x)\n"
     )]
-    [InlineData("private const X = xs[ 1 : n ] else ys [0]\n", "private const X = xs[1:n] else ys[0]\n")]
-    [InlineData("private const X = \"a { b }{c:.2} d\"\n", "private const X = \"a {b}{c:.2} d\"\n")]
+    [InlineData("private const X is xs[ 1 : n ] else ys [0]\n", "private const X is xs[1:n] else ys[0]\n")]
+    [InlineData("private const X is \"a { b }{c:.2} d\"\n", "private const X is \"a {b}{c:.2} d\"\n")]
     [InlineData("use std . time : { now , Instant }\n", "use std.time:{now, Instant}\n")]
     [InlineData(
         "private fn f ( x : int , y : Map < text , int [ ] > ) -> int ? ! E\n    pass\n",
         "private fn f(x: int, y: Map<text, int[]>) -> int? ! E\n    pass\n"
     )]
     [InlineData(
-        "private const X = Point( x : 1 , y:2 ) |> map( p=>p.x )\n",
-        "private const X = Point(x: 1, y: 2) |> map(p => p.x)\n"
+        "private const X is Point( x : 1 , y:2 ) |> map( p=>p.x )\n",
+        "private const X is Point(x: 1, y: 2) |> map(p => p.x)\n"
     )]
-    [InlineData("private const X = [ 1 , 2 , ]\n", "private const X = [1, 2]\n")]
-    [InlineData("static private const X = 1\n", "private static const X = 1\n")]
+    [InlineData("private const X is [ 1 , 2 , ]\n", "private const X is [1, 2]\n")]
+    [InlineData("private const X is  a   xor b if  c else  d\n", "private const X is a xor b if c else d\n")]
+    [InlineData("private fn f(n: int  is  1)\n    pass\n", "private fn f(n: int is 1)\n    pass\n")]
+    [InlineData("static private const X is 1\n", "private static const X is 1\n")]
     [InlineData("private fn main\r\n    pass\r\n", "private fn main\n    pass\n")]
     public void Spaces_inside_a_line(string source, string expected) => Assert.Equal(expected, Format(source));
 
@@ -87,8 +89,8 @@ public sealed class FormatterTests
     public void A_list_over_several_lines_has_one_element_per_line_and_a_trailing_comma()
     {
         Assert.Equal(
-            "private const X = f(\n    1,\n    [2, 3],\n    g(\n        4,\n    ),\n)\n",
-            Format("private const X = f(1,\n        [2, 3], g(4\n  ))\n")
+            "private const X is f(\n    1,\n    [2, 3],\n    g(\n        4,\n    ),\n)\n",
+            Format("private const X is f(1,\n        [2, 3], g(4\n  ))\n")
         );
     }
 
@@ -159,8 +161,8 @@ public sealed class FormatterTests
     public void The_module_comment_is_a_group_of_its_own()
     {
         Assert.Equal(
-            "module Shop\n\n//! The shop.\n\nuse std:fs\nuse std:env\n\npublic const X = 1\npublic const Y = 2\n",
-            Format("module Shop\n//! The shop.\nuse std:fs\n\nuse std:env\npublic const X = 1\n\npublic const Y = 2\n")
+            "module Shop\n\n//! The shop.\n\nuse std:fs\nuse std:env\n\npublic const X is 1\npublic const Y is 2\n",
+            Format("module Shop\n//! The shop.\nuse std:fs\n\nuse std:env\npublic const X is 1\n\npublic const Y is 2\n")
         );
     }
 

@@ -57,7 +57,7 @@ public struct Product
     public price: decimal
 
     /// Number of units available.
-    public stock: int = 0
+    public stock: int is 0
 
     /// True when at least one unit is available.
     ///
@@ -98,7 +98,7 @@ public enum StockError
 /// 149.70
 /// ```
 public class Inventory
-    private items: Map<text, Product> = {}
+    private items: Map<text, Product> is {}
 
     /// Adds a product to the inventory. A product with the same [Product.name] is replaced.
     ///

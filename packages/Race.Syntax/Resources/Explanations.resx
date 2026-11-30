@@ -294,12 +294,8 @@
     <value>A value is needed here: a literal, a name, a call, an operation. The message says what was found instead.</value>
     <comment>the explanation of expected-expression: what happened, why, how to fix it</comment>
   </data>
-  <data name="conditional-without-then" xml:space="preserve">
-    <value>A conditional value reads `if condition then a else b`. An `if` that starts a block is a statement of its own.</value>
-    <comment>the explanation of conditional-without-then: what happened, why, how to fix it</comment>
-  </data>
   <data name="conditional-without-else" xml:space="preserve">
-    <value>A conditional value has both branches: a value for each case. Add `else` and the value to use when the condition is false.</value>
+    <value>A conditional value reads `a if condition else b`: what is declared always has a value, so the value for when the condition is false is required. An `if` that starts a line is a statement, with a block of its own.</value>
     <comment>the explanation of conditional-without-else: what happened, why, how to fix it</comment>
   </data>
   <data name="chained-comparison" xml:space="preserve">
@@ -345,10 +341,6 @@
   <data name="let-and-var" xml:space="preserve">
     <value>Race declares a name without a keyword: `total is 0`, or `mut total is 0` for a name whose value changes.</value>
     <comment>the explanation of let-and-var: what happened, why, how to fix it</comment>
-  </data>
-  <data name="no-def" xml:space="preserve">
-    <value>Race declares a name with `name is value`; the `def name as value` of earlier documents is gone.</value>
-    <comment>the explanation of no-def: what happened, why, how to fix it</comment>
   </data>
   <data name="python-def" xml:space="preserve">
     <value>Race declares a function with `fn`, its visibility, and the type of each parameter, without a `:` at the end of the line.</value>

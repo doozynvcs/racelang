@@ -13,7 +13,7 @@ digit for its phase.
 | `1` | The command line | P1 | 7 |
 | `2` | Files and projects | P1 | 2 |
 | `3` | Lexical structure and layout | P1 | 22 |
-| `4` | Syntax | P1 | 31 |
+| `4` | Syntax | P1 | 29 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Names, scopes, modules and visibility | P2 | 0 |
 | `7` | Types and inference | P2 | 0 |
@@ -684,46 +684,28 @@ Right:
 total is 1 + 2
 ```
 
-#### `conditional-without-then`
+#### `conditional-without-else`
 
 Code: `4202`. Severity: error. Status: implemented (P1).
 
-A conditional value reads `if condition then a else b`. An `if` that starts a block is a statement of its own.
+A conditional value reads `a if condition else b`: what is declared always has a value, so the value for when the
+condition is false is required. An `if` that starts a line is a statement, with a block of its own.
 
 Wrong:
 
 ```race
-size is if big 2 else 1
+size is 2 if big
 ```
 
 Right:
 
 ```race
-size is if big then 2 else 1
-```
-
-#### `conditional-without-else`
-
-Code: `4203`. Severity: error. Status: implemented (P1).
-
-A conditional value has both branches: a value for each case. Add `else` and the value to use when the condition is
-false.
-
-Wrong:
-
-```race
-size is if big then 2
-```
-
-Right:
-
-```race
-size is if big then 2 else 1
+size is 2 if big else 1
 ```
 
 #### `chained-comparison`
 
-Code: `4204`. Severity: error. Status: implemented (P1).
+Code: `4203`. Severity: error. Status: implemented (P1).
 
 Race does not chain comparisons: `0 <= x < 10` would compare a `bool` with `10`. Join two comparisons with `and`.
 
@@ -759,7 +741,7 @@ Wrong:
 Right:
 
 ```race
-private const THREE = 1 + 2
+private const THREE is 1 + 2
 ```
 
 #### `missing-visibility`
@@ -945,27 +927,9 @@ Right:
 total is 0
 ```
 
-#### `no-def`
-
-Code: `4503`. Severity: error. Status: implemented (P1).
-
-Race declares a name with `name is value`; the `def name as value` of earlier documents is gone.
-
-Wrong:
-
-```race
-def total as 0
-```
-
-Right:
-
-```race
-total is 0
-```
-
 #### `python-def`
 
-Code: `4504`. Severity: error. Status: implemented (P1).
+Code: `4503`. Severity: error. Status: implemented (P1).
 
 Race declares a function with `fn`, its visibility, and the type of each parameter, without a `:` at the end of the
 line.
@@ -986,7 +950,7 @@ private fn greet(name: text)
 
 #### `python-import`
 
-Code: `4505`. Severity: error. Status: implemented (P1).
+Code: `4504`. Severity: error. Status: implemented (P1).
 
 Race imports with `use`: `use python pandas as pd` for a Python package, `use std:math` for the standard library.
 
@@ -1004,7 +968,7 @@ use python pandas as pd
 
 #### `python-lambda`
 
-Code: `4506`. Severity: error. Status: implemented (P1).
+Code: `4505`. Severity: error. Status: implemented (P1).
 
 A function value is written `x => expression`, without `lambda`, and `(a, b) => a + b` for several parameters.
 
@@ -1022,7 +986,7 @@ xs |> map(x => x * 2)
 
 #### `f-string`
 
-Code: `4507`. Severity: error. Status: implemented (P1).
+Code: `4506`. Severity: error. Status: implemented (P1).
 
 Every text is interpolated in Race: `"Total: {total}"` needs no `f` before its quote.
 
@@ -1040,7 +1004,7 @@ print("Total: {total}")
 
 #### `elif`
 
-Code: `4508`. Severity: error. Status: implemented (P1).
+Code: `4507`. Severity: error. Status: implemented (P1).
 
 Race writes `else if`, not `elif`.
 
@@ -1064,7 +1028,7 @@ else if x > 0
 
 #### `use-and`
 
-Code: `4509`. Severity: error. Status: implemented (P1).
+Code: `4508`. Severity: error. Status: implemented (P1).
 
 Race writes the logical operators as words: `and`, not `&&`.
 
@@ -1084,7 +1048,7 @@ if a and b
 
 #### `use-or`
 
-Code: `450A`. Severity: error. Status: implemented (P1).
+Code: `4509`. Severity: error. Status: implemented (P1).
 
 Race writes the logical operators as words: `or`, not `||`.
 
@@ -1104,7 +1068,7 @@ if a or b
 
 #### `use-not`
 
-Code: `450B`. Severity: error. Status: implemented (P1).
+Code: `450A`. Severity: error. Status: implemented (P1).
 
 Race writes the logical operators as words: `not x`, not `!x`.
 
@@ -1124,7 +1088,7 @@ if not done
 
 #### `named-argument-equals`
 
-Code: `450C`. Severity: error. Status: implemented (P1).
+Code: `450B`. Severity: error. Status: implemented (P1).
 
 A named argument is written with `:`, `port: 9000`, as a field is; `=` only changes a variable.
 
@@ -1142,7 +1106,7 @@ connect(port: 9000)
 
 #### `header-colon`
 
-Code: `450D`. Severity: error. Status: implemented (P1).
+Code: `450C`. Severity: error. Status: implemented (P1).
 
 A block starts with its indentation: the first line of an `if`, a `for` or a `fn` needs no `:` at its end.
 
@@ -1162,7 +1126,7 @@ for n in range(3)
 
 #### `braces-block`
 
-Code: `450E`. Severity: error. Status: implemented (P1).
+Code: `450D`. Severity: error. Status: implemented (P1).
 
 Race marks blocks by indentation, not braces: remove `{` and `}`, and indent the lines of the block by 4 spaces.
 
@@ -1183,7 +1147,7 @@ if ready
 
 #### `equals-in-condition`
 
-Code: `450F`. Severity: error. Status: implemented (P1).
+Code: `450E`. Severity: error. Status: implemented (P1).
 
 `=` changes the value of a variable, in a statement of its own. To compare two values, write `==`.
 
@@ -1203,7 +1167,7 @@ if x == 1
 
 #### `inheritance`
 
-Code: `4510`. Severity: error. Status: implemented (P1).
+Code: `450F`. Severity: error. Status: implemented (P1).
 
 Race has no inheritance: types share behavior through interfaces, `implements`, and share data by holding values of
 other types.

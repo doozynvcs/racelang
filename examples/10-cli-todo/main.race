@@ -3,7 +3,7 @@
 use std:env
 use std:fs
 
-private const DB = "todo.txt"
+private const DB is "todo.txt"
 
 private enum Command
     Add(title: text)
@@ -34,7 +34,7 @@ private fn load -> Task[]
 private fn save(tasks: Task[]) ! IoError
     mut content is ""
     for task in tasks
-        mark is if task.done then "x" else " "
+        mark is "x" if task.done else " "
         content += "[{mark}] {task.title}\n"
     try fs.write_text(DB, content)
 
@@ -53,7 +53,7 @@ private fn main ! Error
             print("Completed #{id}: {tasks[id - 1].title}")
         List
             for (index, task) in tasks |> enumerate()
-                mark is if task.done then "x" else " "
+                mark is "x" if task.done else " "
                 print("{index + 1}. [{mark}] {task.title}")
             if tasks.is_empty
                 print("Nothing to do.")

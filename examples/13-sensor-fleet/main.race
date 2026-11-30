@@ -55,8 +55,8 @@ private class FlowMeter implements Sensor
 
 /// Alarms raised by a scan. Many tasks write to it at the same time.
 private class AlarmLog
-    private shared tags: text[] = []
-    private atomic checked: int = 0
+    private shared tags: text[] is []
+    private atomic checked: int is 0
 
     public fn scan(sensors: Sensor[], limits: Map<text, (float, float)>)
         parallel for sensor in sensors
@@ -70,7 +70,7 @@ private class AlarmLog
 
 private fn status_line(sensor: Sensor, limits: Map<text, (float, float)>) -> text
     (low, high) is limits[sensor.unit()]
-    status is if sensor.in_range(low, high) then "ok" else "ALARM"
+    status is "ok" if sensor.in_range(low, high) else "ALARM"
     return "{sensor.tag():<8} {sensor.value():>8.2} {sensor.unit():<6} {status}"
 
 private fn main

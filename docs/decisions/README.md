@@ -12,7 +12,7 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0002](0002-indentation-blocks.md) | Indentation blocks, no colon | accepted |
 | [0003](0003-declarations-and-types.md) | `fn`, `let`/`var`, PascalCase types with `<>` | superseded by 0018, 0019 |
 | [0004](0004-comments-hash.md) | `#` comments | superseded by 0017 |
-| [0005](0005-word-operators-and-literals.md) | `and`/`or`/`not`, `true`/`false`, `None` | amended by 0022 |
+| [0005](0005-word-operators-and-literals.md) | `and`/`or`/`not`, `true`/`false`, `None` | amended by 0022, 0043 |
 | [0006](0006-strings-always-interpolated.md) | Every string is interpolated | accepted |
 | [0007](0007-errors-as-values.md) | Errors are values: `T ! E`, `raise`, `?`, `??` | superseded by 0022 |
 | [0008](0008-optionals.md) | Optionals `T?` and the `is` operator | amended by 0022, 0034 |
@@ -25,11 +25,11 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0015](0015-python-exceptions.md) | Python exceptions propagate like in Python | superseded by 0028 |
 | [0016](0016-golden-examples.md) | Golden examples are full crates checked by cargo | accepted |
 | [0017](0017-comments-slash.md) | `//` comments, `///` and `//!` doc comments | accepted |
-| [0018](0018-def-and-const.md) | `def name as value`, `def mut`, `const`, `type` aliases | superseded in part by 0034 |
+| [0018](0018-def-and-const.md) | `def name as value`, `def mut`, `const`, `type` aliases | superseded by 0034, 0043 |
 | [0019](0019-builtin-types-lowercase.md) | Built-in types are lowercase keywords; `T[]` lists, `T[N]` arrays | accepted |
 | [0020](0020-mandatory-visibility.md) | Mandatory visibility: `public`, `internal`, `private` | accepted |
 | [0021](0021-struct-record-class-interface.md) | `struct`, `record`, `class`, `interface`; no inheritance | accepted |
-| [0022](0022-errors-fail-try-else.md) | Errors: `fail`, prefix `try`, `else` fallback, `if ... then ... else` | accepted |
+| [0022](0022-errors-fail-try-else.md) | Errors: `fail`, prefix `try`, `else` fallback, `if ... then ... else` | superseded in part by 0043 |
 | [0023](0023-python-ranges-and-length.md) | Python-style `range`, slices `xs[a:b]`, `length` | accepted |
 | [0024](0024-pipelines.md) | Pipelines `\|>`, `\|\|>`, `\|*>` | accepted |
 | [0025](0025-structured-concurrency.md) | Structured concurrency: `parallel`, `shared`, `atomic`, `lock` | accepted |
@@ -50,3 +50,4 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0040](0040-pinned-toolchains.md) | One pinned version for each tool | accepted |
 | [0041](0041-text-direction-characters.md) | No character that changes the text direction in comments and text | accepted |
 | [0042](0042-diagnostic-codes.md) | Diagnostics have a name and a code: `error[declare-with-is]`, `4501` | accepted |
+| [0043](0043-is-gives-a-value.md) | `is` gives every name its value; `a if c else b`; `xor` | accepted |

@@ -2,9 +2,9 @@
 
 use std:time
 
-private const WIDTH = 64
-private const HEIGHT = 64
-private const ALPHA = 0.24          // diffusion number: must stay below 0.25 for stability
+private const WIDTH is 64
+private const HEIGHT is 64
+private const ALPHA is 0.24          // diffusion number: must stay below 0.25 for stability
 
 private fn index(x: int, y: int) -> int
     return y * WIDTH + x

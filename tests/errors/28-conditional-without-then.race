@@ -1,4 +1,0 @@
-// A conditional value needs `then` between its condition and its first value.
-private fn main
-    size is 3
-    label is if size > 2 "big" else "small"

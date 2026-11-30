@@ -2,7 +2,7 @@
 //! generator. It keeps the last commands only, and gives them from the most recent, as a shell's search does.
 
 private class History implements Iterable<text>
-    private entries: text[] = []
+    private entries: text[] is []
     public readonly capacity: int
 
     public fn add(command: text)

@@ -46,7 +46,7 @@ public sealed class SourcePropertiesTests
         "is ",
         "if ",
         "else ",
-        "then ",
+        "xor ",
         "fn ",
         "\"\"\"",
         "//",

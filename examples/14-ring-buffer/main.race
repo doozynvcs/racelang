@@ -2,9 +2,9 @@
 //! constructor and spike detection.
 
 private class RingBuffer<T>
-    public items: T[] = []
+    public items: T[] is []
     private readonly capacity: int
-    private next: int = 0
+    private next: int is 0
 
     public static fn new(capacity: int) -> RingBuffer<T>
         return RingBuffer(capacity: capacity)

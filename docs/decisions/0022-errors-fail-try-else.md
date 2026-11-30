@@ -1,6 +1,7 @@
 # 0022. Errors: `fail`, prefix `try`, `else` fallback, `if ... then ... else`
 
 Date: 2026-11-28. Status: accepted (P0). Supersedes [0007](0007-errors-as-values.md); amends [0005](0005-word-operators-and-literals.md) and [0008](0008-optionals.md).
+Its conditional is superseded by [0043](0043-is-gives-a-value.md): `a if c else b`.
 
 **Context.** `raise`, postfix `?` and `??` were three symbols to learn. The user chose `else` for the fallback,
 which collided with the conditional `a if c else b`.

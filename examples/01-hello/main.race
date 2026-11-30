@@ -1,6 +1,6 @@
 //! The smallest Race program: a constant, a function, a loop and string interpolation.
 
-private const LANGUAGE = "Race"
+private const LANGUAGE is "Race"
 
 private fn greet(name: text) -> text
     return "Hello, {name}! Welcome to {LANGUAGE}."

@@ -10,7 +10,7 @@ private class TokenBucket
     public static fn new(capacity: float, refill_per_second: float) -> TokenBucket
         return TokenBucket(capacity, refill_per_second, tokens: capacity, last_refill: 0.0)
 
-    public fn try_acquire(now: float, cost: float = 1.0) -> bool
+    public fn try_acquire(now: float, cost: float is 1.0) -> bool
         refilled is tokens + (now - last_refill) * refill_per_second
         tokens = min(refilled, capacity)
         last_refill = now

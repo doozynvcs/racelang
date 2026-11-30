@@ -13,7 +13,7 @@ signale pas encore. Une catégorie sans entrée garde son chiffre pour sa phase.
 | `1` | La ligne de commande | P1 | 7 |
 | `2` | Fichiers et projets | P1 | 2 |
 | `3` | Structure lexicale et mise en page | P1 | 22 |
-| `4` | Syntaxe | P1 | 31 |
+| `4` | Syntaxe | P1 | 29 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Noms, portées, modules et visibilité | P2 | 0 |
 | `7` | Types et inférence | P2 | 0 |
@@ -687,47 +687,28 @@ Juste :
 total is 1 + 2
 ```
 
-#### `conditional-without-then`
+#### `conditional-without-else`
 
 Code : `4202`. Gravité : erreur. Statut : implémenté (P1).
 
-Une valeur conditionnelle s'écrit `if condition then a else b`. Un `if` qui ouvre un bloc est une instruction à part
-entière.
+Une valeur conditionnelle s'écrit `a if condition else b` : ce qui est déclaré a toujours une valeur, donc la valeur
+pour quand la condition est fausse est obligatoire. Un `if` en début de ligne est une instruction, avec son propre bloc.
 
 Faux :
 
 ```race
-size is if big 2 else 1
+size is 2 if big
 ```
 
 Juste :
 
 ```race
-size is if big then 2 else 1
-```
-
-#### `conditional-without-else`
-
-Code : `4203`. Gravité : erreur. Statut : implémenté (P1).
-
-Une valeur conditionnelle a ses deux branches : une valeur pour chaque cas. Ajoutez `else` et la valeur à utiliser quand
-la condition est fausse.
-
-Faux :
-
-```race
-size is if big then 2
-```
-
-Juste :
-
-```race
-size is if big then 2 else 1
+size is 2 if big else 1
 ```
 
 #### `chained-comparison`
 
-Code : `4204`. Gravité : erreur. Statut : implémenté (P1).
+Code : `4203`. Gravité : erreur. Statut : implémenté (P1).
 
 Race n'enchaîne pas les comparaisons : `0 <= x < 10` comparerait un `bool` à `10`. Reliez deux comparaisons par `and`.
 
@@ -763,7 +744,7 @@ Faux :
 Juste :
 
 ```race
-private const THREE = 1 + 2
+private const THREE is 1 + 2
 ```
 
 #### `missing-visibility`
@@ -950,27 +931,9 @@ Juste :
 total is 0
 ```
 
-#### `no-def`
-
-Code : `4503`. Gravité : erreur. Statut : implémenté (P1).
-
-Race déclare un nom avec `nom is valeur` ; le `def nom as valeur` d'anciens documents n'existe plus.
-
-Faux :
-
-```race
-def total as 0
-```
-
-Juste :
-
-```race
-total is 0
-```
-
 #### `python-def`
 
-Code : `4504`. Gravité : erreur. Statut : implémenté (P1).
+Code : `4503`. Gravité : erreur. Statut : implémenté (P1).
 
 Race déclare une fonction avec `fn`, sa visibilité et le type de chaque paramètre, sans `:` en fin de ligne.
 
@@ -990,7 +953,7 @@ private fn greet(name: text)
 
 #### `python-import`
 
-Code : `4505`. Gravité : erreur. Statut : implémenté (P1).
+Code : `4504`. Gravité : erreur. Statut : implémenté (P1).
 
 Race importe avec `use` : `use python pandas as pd` pour un paquet Python, `use std:math` pour la bibliothèque standard.
 
@@ -1008,7 +971,7 @@ use python pandas as pd
 
 #### `python-lambda`
 
-Code : `4506`. Gravité : erreur. Statut : implémenté (P1).
+Code : `4505`. Gravité : erreur. Statut : implémenté (P1).
 
 Une valeur de fonction s'écrit `x => expression`, sans `lambda`, et `(a, b) => a + b` pour plusieurs paramètres.
 
@@ -1026,7 +989,7 @@ xs |> map(x => x * 2)
 
 #### `f-string`
 
-Code : `4507`. Gravité : erreur. Statut : implémenté (P1).
+Code : `4506`. Gravité : erreur. Statut : implémenté (P1).
 
 Tout texte est interpolé en Race : `"Total: {total}"` n'a pas besoin de `f` avant son guillemet.
 
@@ -1044,7 +1007,7 @@ print("Total: {total}")
 
 #### `elif`
 
-Code : `4508`. Gravité : erreur. Statut : implémenté (P1).
+Code : `4507`. Gravité : erreur. Statut : implémenté (P1).
 
 Race écrit `else if`, pas `elif`.
 
@@ -1068,7 +1031,7 @@ else if x > 0
 
 #### `use-and`
 
-Code : `4509`. Gravité : erreur. Statut : implémenté (P1).
+Code : `4508`. Gravité : erreur. Statut : implémenté (P1).
 
 Race écrit les opérateurs logiques en mots : `and`, pas `&&`.
 
@@ -1088,7 +1051,7 @@ if a and b
 
 #### `use-or`
 
-Code : `450A`. Gravité : erreur. Statut : implémenté (P1).
+Code : `4509`. Gravité : erreur. Statut : implémenté (P1).
 
 Race écrit les opérateurs logiques en mots : `or`, pas `||`.
 
@@ -1108,7 +1071,7 @@ if a or b
 
 #### `use-not`
 
-Code : `450B`. Gravité : erreur. Statut : implémenté (P1).
+Code : `450A`. Gravité : erreur. Statut : implémenté (P1).
 
 Race écrit les opérateurs logiques en mots : `not x`, pas `!x`.
 
@@ -1128,7 +1091,7 @@ if not done
 
 #### `named-argument-equals`
 
-Code : `450C`. Gravité : erreur. Statut : implémenté (P1).
+Code : `450B`. Gravité : erreur. Statut : implémenté (P1).
 
 Un argument nommé s'écrit avec `:`, `port: 9000`, comme un champ ; `=` ne fait que changer une variable.
 
@@ -1146,7 +1109,7 @@ connect(port: 9000)
 
 #### `header-colon`
 
-Code : `450D`. Gravité : erreur. Statut : implémenté (P1).
+Code : `450C`. Gravité : erreur. Statut : implémenté (P1).
 
 Un bloc commence par son indentation : la première ligne d'un `if`, d'un `for` ou d'un `fn` n'a pas besoin de `:` à la
 fin.
@@ -1167,7 +1130,7 @@ for n in range(3)
 
 #### `braces-block`
 
-Code : `450E`. Gravité : erreur. Statut : implémenté (P1).
+Code : `450D`. Gravité : erreur. Statut : implémenté (P1).
 
 Race marque les blocs par l'indentation, pas par des accolades : supprimez `{` et `}`, et indentez les lignes du bloc de
 4 espaces.
@@ -1189,7 +1152,7 @@ if ready
 
 #### `equals-in-condition`
 
-Code : `450F`. Gravité : erreur. Statut : implémenté (P1).
+Code : `450E`. Gravité : erreur. Statut : implémenté (P1).
 
 `=` change la valeur d'une variable, dans une instruction à part. Pour comparer deux valeurs, écrivez `==`.
 
@@ -1209,7 +1172,7 @@ if x == 1
 
 #### `inheritance`
 
-Code : `4510`. Gravité : erreur. Statut : implémenté (P1).
+Code : `450F`. Gravité : erreur. Statut : implémenté (P1).
 
 Race n'a pas d'héritage : les types partagent un comportement par des interfaces, `implements`, et partagent des données
 en contenant des valeurs d'autres types.

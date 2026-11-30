@@ -3,7 +3,7 @@
 
 use std:math
 
-private const G = 4.0 * math.PI * math.PI   // AU³ / (solar mass · year²)
+private const G is 4.0 * math.PI * math.PI   // AU³ / (solar mass · year²)
 
 private record Vec3
     public x: float

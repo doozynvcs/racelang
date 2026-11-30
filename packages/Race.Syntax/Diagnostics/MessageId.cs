@@ -130,17 +130,11 @@ public enum MessageId
     /// <summary><c>let-and-var</c></summary>
     LetOrVar,
 
-    /// <summary><c>no-def</c></summary>
-    NoDef,
-
     /// <summary><c>else-without-if</c></summary>
     ElseWithoutIf,
 
     /// <summary><c>declare-with-is</c></summary>
     DeclareWithEquals,
-
-    /// <summary><c>declare-with-is</c></summary>
-    DeclareWithAs,
 
     /// <summary><c>elif</c></summary>
     Elif,
@@ -150,9 +144,6 @@ public enum MessageId
 
     /// <summary><c>python-lambda</c></summary>
     PythonLambda,
-
-    /// <summary><c>conditional-without-then</c></summary>
-    ConditionalWithoutThen,
 
     /// <summary><c>conditional-without-else</c></summary>
     ConditionalWithoutElse,
