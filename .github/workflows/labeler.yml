@@ -1,0 +1,22 @@
+name: Labeler
+
+# The area labels of a pull request, from the paths it changes (.github/labeler.yml). pull_request_target gives the
+# token the right to label a pull request from a fork; the job checks out nothing and runs no code of the pull request.
+on:
+  pull_request_target: # zizmor: ignore[dangerous-triggers] no code of the pull request is checked out or run
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        with:
+          sync-labels: true

@@ -1,0 +1,65 @@
+# The area labels of a pull request, from the paths it changes (.github/workflows/labeler.yml, actions/labeler).
+"area: syntax":
+  - changed-files:
+      - any-glob-to-any-file:
+          - packages/Race.Syntax/**/*.cs
+          - packages/Race.Syntax/Race.Syntax.csproj
+"area: generator":
+  - changed-files:
+      - any-glob-to-any-file:
+          - packages/Race.Syntax.Generator/**
+          - packages/Race.Syntax/Syntax.xml
+"area: diagnostics":
+  - changed-files:
+      - any-glob-to-any-file:
+          - packages/Race.Syntax/Diagnostics/**
+          - packages/Race.Syntax/Resources/Explanations*.resx
+          - docs/diagnostics*.md
+          - tests/errors/**
+"area: cli":
+  - changed-files:
+      - any-glob-to-any-file:
+          - apps/**
+"area: i18n":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/Resources/*.resx"
+          - packages/Race.Syntax/Localization/**
+          - crowdin.yml
+          - docs/translating.md
+          - docs/translations.md
+"area: spec":
+  - changed-files:
+      - any-glob-to-any-file:
+          - docs/spec/**
+"area: examples":
+  - changed-files:
+      - any-glob-to-any-file:
+          - examples/**
+"area: tests":
+  - changed-files:
+      - any-glob-to-any-file:
+          - tests/**
+"area: decisions":
+  - changed-files:
+      - any-glob-to-any-file:
+          - docs/decisions/**
+"area: docs":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "*.md"
+          - docs/*.md
+"area: ci":
+  - changed-files:
+      - any-glob-to-any-file:
+          - .github/**
+"area: eng":
+  - changed-files:
+      - any-glob-to-any-file:
+          - eng/**
+          - Justfile
+          - .githooks/**
+"area: devcontainer":
+  - changed-files:
+      - any-glob-to-any-file:
+          - .devcontainer/**

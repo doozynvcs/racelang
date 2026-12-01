@@ -1,6 +1,7 @@
 # Publishes a release of race (decision 0037; docs/releasing.md). Start it from Actions > Release > Run workflow, or
 # with `just release <stage>`: it computes the next CalVer version from the tags, runs every check, builds race with
-# Native AOT for each platform, then tags the commit and publishes the release with the changes since the last one.
+# Native AOT for each platform, checks each binary alone, then tags the commit and publishes the release with its
+# notes, its checksums and an attestation of where each archive was built.
 name: Release
 
 on:
@@ -24,6 +25,7 @@ jobs:
   version:
     name: Next version
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       version: ${{ steps.next.outputs.version }}
       tag: ${{ steps.next.outputs.tag }}
@@ -34,22 +36,25 @@ jobs:
       number: ${{ steps.next.outputs.number }}
       prerelease: ${{ steps.next.outputs.prerelease }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version-file: eng/pyproject.toml
 
       - run: uv run eng/next-version.py --test
 
       - id: next
-        run: uv run eng/next-version.py "${{ inputs.stage }}" --github-output
+        env:
+          STAGE: ${{ inputs.stage }}
+        run: uv run eng/next-version.py "$STAGE" --github-output
 
   checks:
     name: Checks
-    uses: ./.github/workflows/ci.yml
+    uses: ./.github/workflows/ci.yml # zizmor: ignore[self-repository] the documented syntax of a local reusable workflow
 
   build:
     name: Build ${{ matrix.rid }}
@@ -63,48 +68,58 @@ jobs:
           - { rid: linux-arm64, os: ubuntu-24.04-arm }
           - { rid: osx-arm64, os: macos-latest }
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     env:
       NAME: race-${{ needs.version.outputs.version }}-${{ matrix.rid }}
+      RID: ${{ matrix.rid }}
+      VERSION_YEAR: ${{ needs.version.outputs.year }}
+      VERSION_MONTH: ${{ needs.version.outputs.month }}
+      VERSION_PATCH: ${{ needs.version.outputs.patch }}
+      VERSION_STAGE: ${{ needs.version.outputs.stage }}
+      VERSION_NUMBER: ${{ needs.version.outputs.number }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
       - name: Publish with Native AOT
         shell: bash
         run: >
-          dotnet publish apps/Race.Cli --configuration Release --runtime ${{ matrix.rid }} --output publish
-          -p:VersionYear=${{ needs.version.outputs.year }}
-          -p:VersionMonth=${{ needs.version.outputs.month }}
-          -p:VersionPatch=${{ needs.version.outputs.patch }}
-          -p:VersionStage=${{ needs.version.outputs.stage }}
-          -p:VersionStageNumber=${{ needs.version.outputs.number }}
-          -p:BuildNumber=${{ github.run_number }}
+          dotnet publish apps/Race.Cli --configuration Release --runtime "$RID" --output publish
+          -p:VersionYear="$VERSION_YEAR"
+          -p:VersionMonth="$VERSION_MONTH"
+          -p:VersionPatch="$VERSION_PATCH"
+          -p:VersionStage="$VERSION_STAGE"
+          -p:VersionStageNumber="$VERSION_NUMBER"
+          -p:BuildNumber="$GITHUB_RUN_NUMBER"
 
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version-file: eng/pyproject.toml
 
-      # The binary itself, as it ships: it starts, speaks English and French, formats, explains, and gives its exit
-      # codes (eng/smoke.py, the texts it expects read from the resource files).
+      # The binary alone, as it ships: Native AOT compiles the French texts into it, so it needs no file beside it.
+      # It starts, speaks English and French, formats, explains, and gives its exit codes (eng/smoke.py).
       - name: Check the binary
         shell: bash
         run: |
-          uv run --quiet eng/smoke.py publish/race
-          ./publish/race fmt --check examples
+          mkdir "$NAME"
+          if [ "$RUNNER_OS" = "Windows" ]; then cp publish/race.exe "$NAME"/; else cp publish/race "$NAME"/; fi
+          uv run --quiet eng/smoke.py "$NAME/race"
+          "$NAME/race" fmt --check examples
 
+      # The binary, its licenses and the notices of the libraries compiled into it; no symbols (.pdb, .dbg, .dSYM)
+      # and no satellite folder.
       - name: Archive
         shell: bash
         run: |
-          mkdir "$NAME"
-          cp -R publish/. "$NAME"/
-          find "$NAME" -name '*.pdb' -delete
-          cp LICENSE-MIT LICENSE-APACHE README.md "$NAME"/
+          cp LICENSE-MIT LICENSE-APACHE THIRD-PARTY-NOTICES.md README.md "$NAME"/
           if [ "$RUNNER_OS" = "Windows" ]; then 7z a -tzip "$NAME.zip" "$NAME" > /dev/null; else tar -czf "$NAME.tar.gz" "$NAME"; fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.rid }}
           path: ${{ env.NAME }}.*
@@ -114,18 +129,23 @@ jobs:
     name: Publish ${{ needs.version.outputs.tag }}
     needs: [version, build]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ needs.version.outputs.tag }}
       VERSION: ${{ needs.version.outputs.version }}
+      PRERELEASE: ${{ needs.version.outputs.prerelease }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
           merge-multiple: true
@@ -134,27 +154,30 @@ jobs:
         working-directory: dist
         run: sha256sum race-* > SHA256SUMS
 
-      # The commits since the last release tag of this commit's history, the newest first.
+      # Where and how each archive was built, signed by GitHub: `gh attestation verify` checks a download.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/race-*
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version-file: eng/pyproject.toml
+
+      # The changes since the last release, grouped by type as in CHANGELOG.md (cliff.toml), then how to check a
+      # download.
       - name: Release notes
         run: |
-          previous=$(git describe --tags --abbrev=0 --match 'v*' HEAD 2>/dev/null || true)
+          uv run --project eng --locked git-cliff --unreleased --tag "$TAG" --strip header > notes.md
           {
-            if [ -n "$previous" ]; then echo "Changes since $previous:"; else echo "Changes:"; fi
             echo
-            git log --no-merges --pretty='- %s (%h)' ${previous:+$previous..}HEAD
-            echo
-            echo "Verify a download with \`sha256sum --check --ignore-missing SHA256SUMS\`."
-            if [ -n "$previous" ]; then
-              echo
-              echo "**Full changelog**: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$previous...$TAG"
-            fi
-          } > notes.md
+            echo "Check a download with \`sha256sum --check --ignore-missing SHA256SUMS\`, and where it was built with"
+            echo "\`gh attestation verify <archive> --repo $GITHUB_REPOSITORY\`."
+          } >> notes.md
           cat notes.md
 
       - name: Tag and publish
-        run: >
-          gh release create "$TAG" dist/*
-          --target "$GITHUB_SHA"
-          --title "RaceLang $VERSION"
-          --notes-file notes.md
-          ${{ needs.version.outputs.prerelease == 'true' && '--prerelease' || '' }}
+        run: |
+          prerelease=()
+          if [ "$PRERELEASE" = "true" ]; then prerelease=(--prerelease); fi
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "RaceLang $VERSION" --notes-file notes.md \
+            "${prerelease[@]}"

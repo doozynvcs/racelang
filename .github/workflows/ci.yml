@@ -1,31 +1,51 @@
 name: CI
 
+# What `just ci` runs, on Windows, Linux and macOS, with the coverage of the tests; on a pull request, its title and
+# the dependencies it adds too. A pull request runs once, not again for the push of its branch: pushes run on main
+# only. The release workflow calls this one before it builds anything.
 on:
   push:
+    branches: [main]
   pull_request:
-  # The release workflow runs the same checks before it builds anything.
+  merge_group:
   workflow_call:
 
 permissions:
   contents: read
 
+# A new push to a pull request cancels the run of the previous one; main and releases keep every run.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
+    name: just ci (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Every version comes from the files that pin it (decision 0040).
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
+      # The packages, keyed on the files that choose them: the repository has no NuGet lock files (decision 0040).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', '**/*.csproj', '.config/dotnet-tools.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
       # uv installs the Python of .python-version and the tools of eng/uv.lock, just included.
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version-file: eng/pyproject.toml
           enable-cache: true
@@ -42,20 +62,34 @@ jobs:
       - name: Install Rust
         run: rustup toolchain install
 
+      # The compiled crates of the golden examples, between runs.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: examples
+
       # The same recipe runs locally: just ci
       - run: uv run --project eng --locked just ci
 
   # The paths of the compiler and of the command line that no test reaches, as Cobertura files: just coverage.
   coverage:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
-      - uses: astral-sh/setup-uv@v10
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', '**/*.csproj', '.config/dotnet-tools.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version-file: eng/pyproject.toml
           enable-cache: true
@@ -75,8 +109,46 @@ jobs:
               'BEGIN { printf "| %s | %.1f %% | %.1f %% |\n", name, lines * 100, branches * 100 }' >> "$GITHUB_STEP_SUMMARY"
           done
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage
           path: TestResults/*.cobertura.xml
           if-no-files-found: error
+
+  # The title of a pull request becomes the commit of main (squash merge): it follows Conventional Commits, with the
+  # types and scopes of eng/commit-message.py, which the commit-msg hook runs on every commit.
+  title:
+    name: Pull request title
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version-file: eng/pyproject.toml
+
+      - name: Check the title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          printf '%s\n' "$TITLE" > title.txt
+          uv run --quiet eng/commit-message.py title.txt
+
+  # The packages a pull request adds or updates: none with a known vulnerability of high severity.
+  dependencies:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high

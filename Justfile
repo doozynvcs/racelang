@@ -35,12 +35,14 @@ format-check:
     {{ tool }} ruff format --check eng
 
 [group("checks")]
-[doc("Lint the scripts of eng/ (ruff, mypy), the spelling of every file (typos) and the Markdown documents (rumdl).")]
+[doc("Lint the scripts of eng/ (ruff, mypy), the spelling (typos), the Markdown (rumdl) and the workflows (actionlint, zizmor).")]
 lint:
     {{ tool }} ruff check eng
     {{ tool }} mypy --config-file eng/pyproject.toml eng/next-version.py eng/commit-message.py eng/smoke.py
     {{ tool }} typos
     {{ tool }} rumdl check .
+    {{ tool }} actionlint
+    {{ tool }} zizmor --offline --quiet .github
 
 [group("checks")]
 [doc("Run every test: the self-tests of eng/, then .NET, the golden examples included (they need cargo). tests/README.md")]
