@@ -1,11 +1,14 @@
 # Architecture
 
-How the Race compiler is built at the end of P1, and where each later phase adds to it. The reasons behind each choice
-are in the [decision log](decisions/); the plan is in the [roadmap](roadmap.md).
+For contributors to the compiler: how it is built at the end of P1, and where each later phase adds to it. The
+reasons behind each choice are in the [decision log](decisions/); the plan is in the [roadmap](roadmap.md).
 
 ## The pipeline
 
 ```text
+.race file
+  │  Reading         strict UTF-8, by the command (race fmt); a file that is not UTF-8 is an error (file-not-utf8)
+  ▼
 source text
   │  Lexer           tokens with their trivia (spaces, comments, line breaks); lexical errors
   ▼
@@ -47,7 +50,7 @@ Three properties hold at every step:
 | `Text/` | `TextSpan`, and `DisplayWidth`, the columns a text takes on screen |
 | `Diagnostics/` | `DiagnosticCatalog`, every diagnostic with its slug, its code from the digits of its category and subcategory, its severity, phase and status (decision 0042), each one explained in `Resources/Explanations.resx`; `Diagnostic` (an entry of the catalog, a message key and its arguments, a span); the messages (`MessageId`, `Messages`); and `DiagnosticFormatter`, the one layout of an error, as styled pieces |
 | `Localization/` | `Languages`: the languages Race speaks and how a template is written in each (ICU MessageFormat, CLDR) |
-| `Resources/` | `Messages.resx`, the English text of every message, and `Messages.fr.resx`, its French translation |
+| `Resources/` | `Messages.resx`, the English text of every message, and `Explanations.resx`, the explanation of every diagnostic, each with its French translation beside it (`.fr.resx`) |
 | `Lexing/` | `Lexer` (partial by topic: numbers, text, punctuation) and `Layout` |
 | `Parsing/` | `Parser`, partial by area of the grammar: declarations, types, statements, expressions, patterns, lists |
 | `Tree/` | `SyntaxKind`, `SyntaxFacts`, the red tree (`SyntaxNode`, `SyntaxToken`, lists) and `Green/`, the green tree |
@@ -127,13 +130,21 @@ and each script of `eng/` has a self-test, run by `just test`.
 
 ## What later phases add
 
-| Phase | Adds |
-|-------|------|
-| P2 | A semantic package on top of the red tree: modules and names, symbols, types, ownership inference, the RaceDoc checks |
-| P3 | The Rust emitter and its source maps, cargo driving, and rustc errors mapped back to `.race` lines |
-| P4 | The other commands under `Commands/` (`new`, `build`, `run`, `check`, `test`, `clean`) |
-| P5 | The Python runtime through uv, API extraction and the PyO3 glue |
-| P6 | A language server on the same packages, so the editor and the command line give the same answers |
+The pipeline grows by one stage per phase, each in a project of its own. The names of the projects are proposals,
+settled when their phase starts.
 
-Each phase reads the output of the one before through its public API: the semantic analysis reads red trees, the
-emitter reads symbols and types, and no phase reaches into the internals of another.
+| Phase | Stage | Project | Adds |
+|-------|-------|---------|------|
+| P2 | Analysis | `Race.Semantics` | Modules and names, symbols, types, ownership inference, the RaceDoc checks, on top of the red tree |
+| P3 | Generation | `Race.Emit.Rust` | The Rust emitter and its source maps |
+| P3, P4 | Toolchain | `Race.Toolchain` | Finding and running the pinned cargo, rustc and uv, and mapping rustc errors back to `.race` lines; it knows nothing of Race |
+| P4 | Commands | `Race.Cli` | The other commands under `Commands/`: `new`, `build`, `run`, `check`, `test`, `clean` |
+| P5 | Foreign files | `Race.Interop.Python` | The Python runtime through uv, API extraction, the PyO3 glue, the Python files of a project |
+| P6 | Editor | `Race.LanguageServer` | A language server on the same packages, so the editor and the command line give the same answers |
+| P8 | Foreign files | `Race.Interop.Rust` | `use rust`: crates, and their API from the JSON of rustdoc |
+| P12 | Packaging | `Race.Cli` | Cross-compilation, the embedded Python runtime, installers |
+
+Dependencies go one way, from the command line down to `Race.Syntax`: the semantic analysis reads red trees, the
+emitter reads symbols and types, and no phase reaches into the internals of another. Diagnostics and languages stay in
+`Race.Syntax`, which every later project depends on; they move to a project of their own the day one must report
+diagnostics without a syntax tree.

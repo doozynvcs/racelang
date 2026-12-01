@@ -1,6 +1,7 @@
 # Releasing RaceLang
 
-How versions are numbered and how a release is published (decision 0037). Releases are listed on the
+For maintainers who publish a release, and for users who check what they downloaded: how versions are numbered and
+how a release is published (decision 0037). Releases are listed on the
 [Releases page](https://github.com/doozynvcs/racelang/releases).
 
 ## Versions
