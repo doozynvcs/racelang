@@ -17,8 +17,8 @@ allowed-elements = ["b", "details", "div", "summary"]
 
 [per-file-ignores]
 # The README's title is inside a centered <div>; CLAUDE.md is one line that imports AGENTS.md.
-# shortcut: the README's paragraphs are not wrapped (MD013) until T11 of the P1 hardening rewrites it; remove MD013 then.
-"README.md" = ["MD013", "MD041"]
+"README.md" = ["MD041"]
+"README.fr.md" = ["MD041"]
 "CLAUDE.md" = ["MD041"]
 # The Contributor Covenant, word for word as its authors publish it.
 "CODE_OF_CONDUCT.md" = ["MD013"]

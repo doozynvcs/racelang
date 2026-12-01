@@ -2,6 +2,16 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-01 (P1 hardening: documents and translations)
+
+- Works: `docs/README.md` lists the documents by what the reader wants to do, each document says first who it is for,
+  and `docs/glossary.md` gives each term one meaning; `docs/getting-started.md` takes a first file through `race fmt`
+  and `race explain`. The decision log is indexed by domain, one file per decision as before (decision 0051).
+  `README.fr.md`, `CONTRIBUTING.fr.md` and `docs/cli.fr.md` translate their English, and a test names a translation
+  left behind. The spec, the grammar and the roadmap agree with the code again.
+- Blocks: nothing.
+- Next: the vision and the roadmap: interop, foreign files, the embedded toolchain (T12).
+
 ## 2026-12-01 (P1 hardening: GitHub, CI and releases)
 
 - Works: work is trunk-based (decision 0050, `CONTRIBUTING.md`): squash-merged pull requests with a checked title,

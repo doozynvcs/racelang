@@ -1,14 +1,18 @@
 # Decision log
 
-One file per important choice: context, decision, what was rejected. A decision is reopened only with a new fact
-(roadmap rule 4). Files are numbered in order and never renumbered or deleted: a later decision supersedes or amends
-an earlier one, and the earlier file says so in its status line.
+For anyone who wants to know why Race is as it is. Each important choice has one file: its context, the decision and
+what was rejected. A decision is reopened only with a new fact (roadmap rule 4). Files are numbered in order and never
+renumbered or deleted: a later decision supersedes or amends an earlier one, and the earlier file says so in its
+status line. The tables below group them by domain (decision [0051](0051-documentation.md)).
 
 The language as it stands is described by the [specification](../spec/race-v0.md); this log explains why.
 
+## Language
+
+The syntax and the meaning of Race; the [specification](../spec/race-v0.md) describes the result.
+
 | # | Decision | Status |
 |---|----------|--------|
-| [0001](0001-name-race.md) | The language is called Race | amended by 0039, 0042 |
 | [0002](0002-indentation-blocks.md) | Indentation blocks, no colon | accepted |
 | [0003](0003-declarations-and-types.md) | `fn`, `let`/`var`, PascalCase types with `<>` | superseded by 0018, 0019 |
 | [0004](0004-comments-hash.md) | `#` comments | superseded by 0017 |
@@ -22,8 +26,6 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0012](0012-stdlib-naming.md) | Standard library names follow Rust std | amended by 0023, 0027 |
 | [0013](0013-structs-traits-match.md) | Methods inside structs, traits, `match` without `case` | superseded by 0021 |
 | [0014](0014-no-generic-args-in-expressions.md) | No generic arguments in expressions | accepted |
-| [0015](0015-python-exceptions.md) | Python exceptions propagate like in Python | superseded by 0028 |
-| [0016](0016-golden-examples.md) | Golden examples are full crates checked by cargo | accepted |
 | [0017](0017-comments-slash.md) | `//` comments, `///` and `//!` doc comments | accepted |
 | [0018](0018-def-and-const.md) | `def name as value`, `def mut`, `const`, `type` aliases | superseded by 0034, 0043 |
 | [0019](0019-builtin-types-lowercase.md) | Built-in types are lowercase keywords; `T[]` lists, `T[N]` arrays | amended by 0049 |
@@ -33,28 +35,67 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0023](0023-python-ranges-and-length.md) | Python-style `range`, slices `xs[a:b]`, `length` | accepted |
 | [0024](0024-pipelines.md) | Pipelines `\|>`, `\|\|>`, `\|*>` | accepted |
 | [0025](0025-structured-concurrency.md) | Structured concurrency: `parallel`, `shared`, `atomic`, `lock` | accepted |
-| [0026](0026-racedoc.md) | RaceDoc: rustdoc with TSDoc tags, checked by the compiler | amended by 0029 |
 | [0027](0027-imports-with-colon.md) | Imports: `.` walks modules, `:` picks names | accepted |
-| [0028](0028-python-calls-use-try.md) | Python calls are fallible: `try` and `PyError` | accepted |
+| [0033](0033-generators.md) | Generators: `yield`, `Iterator<T>` and `Iterable<T>` | accepted |
+| [0034](0034-variables-with-is.md) | Variables: `name is value`, `mut name is value` | accepted |
+| [0041](0041-text-direction-characters.md) | No character that changes the text direction in comments and text | accepted |
+| [0043](0043-is-gives-a-value.md) | `is` gives every name its value; `a if c else b`; `xor` | accepted |
+| [0044](0044-regular-expression-literals.md) | Regular expression literals: `/pattern/flags` | accepted |
+| [0046](0046-ascii-names.md) | Names are ASCII, for good | accepted |
+| [0049](0049-conversions-with-as.md) | Conversions are written `value as Type` | accepted |
+
+## Documentation comments
+
+RaceDoc, the format of `///` and `//!` ([racedoc.md](../spec/racedoc.md)).
+
+| # | Decision | Status |
+|---|----------|--------|
+| [0026](0026-racedoc.md) | RaceDoc: rustdoc with TSDoc tags, checked by the compiler | amended by 0029 |
 | [0029](0029-racedoc-examples-are-doctests.md) | RaceDoc examples compile to rustdoc doctests | accepted |
+
+## Interop
+
+Python and Rust libraries used from Race.
+
+| # | Decision | Status |
+|---|----------|--------|
+| [0015](0015-python-exceptions.md) | Python exceptions propagate like in Python | superseded by 0028 |
+| [0028](0028-python-calls-use-try.md) | Python calls are fallible: `try` and `PyError` | accepted |
+
+## Compiler and diagnostics
+
+How the compiler is built and how it reports errors.
+
+| # | Decision | Status |
+|---|----------|--------|
+| [0016](0016-golden-examples.md) | Golden examples are full crates checked by cargo | accepted |
 | [0030](0030-roslyn-syntax-trees.md) | Lossless syntax trees in the Roslyn style | amended by 0031 |
 | [0031](0031-syntax-tree-generated-at-build.md) | The syntax tree is generated at build time from Syntax.xml | accepted |
 | [0032](0032-errors-and-docs-in-race-terms.md) | Every error and every documentation reaches the user in Race terms | amended by 0038, 0042 |
-| [0033](0033-generators.md) | Generators: `yield`, `Iterator<T>` and `Iterable<T>` | accepted |
-| [0034](0034-variables-with-is.md) | Variables: `name is value`, `mut name is value` | accepted |
-| [0035](0035-command-line-libraries.md) | The `race` command: System.CommandLine and Spectre.Console | accepted |
-| [0036](0036-dual-license.md) | Licensed under MIT or Apache-2.0 | accepted |
-| [0037](0037-calver-and-releases.md) | CalVer versions, released from one workflow | amended by 0050 |
-| [0038](0038-languages.md) | Race speaks English and French | amended by 0045 |
-| [0039](0039-product-name-racelang.md) | The product is RaceLang, the language is Race | accepted |
-| [0040](0040-pinned-toolchains.md) | One pinned version for each tool | accepted |
-| [0041](0041-text-direction-characters.md) | No character that changes the text direction in comments and text | accepted |
 | [0042](0042-diagnostic-codes.md) | Diagnostics have a name and a code: `error[declare-with-is]`, `4501` | accepted |
-| [0043](0043-is-gives-a-value.md) | `is` gives every name its value; `a if c else b`; `xor` | accepted |
-| [0044](0044-regular-expression-literals.md) | Regular expression literals: `/pattern/flags` | accepted |
+
+## Command line, languages and tests
+
+The `race` command, the languages it speaks, the tools and the tests.
+
+| # | Decision | Status |
+|---|----------|--------|
+| [0035](0035-command-line-libraries.md) | The `race` command: System.CommandLine and Spectre.Console | accepted |
+| [0038](0038-languages.md) | Race speaks English and French | amended by 0045 |
+| [0040](0040-pinned-toolchains.md) | One pinned version for each tool | accepted |
 | [0045](0045-message-format-and-languages.md) | Texts are ICU MessageFormat templates, with the rules of CLDR | amended by 0047 |
-| [0046](0046-ascii-names.md) | Names are ASCII, for good | accepted |
 | [0047](0047-translations-through-crowdin.md) | Translations through Crowdin | accepted |
 | [0048](0048-tests.md) | Tests: one role and one command per family | accepted |
-| [0049](0049-conversions-with-as.md) | Conversions are written `value as Type` | accepted |
+
+## Project
+
+The name, the license, the releases, the work on GitHub and the documents.
+
+| # | Decision | Status |
+|---|----------|--------|
+| [0001](0001-name-race.md) | The language is called Race | amended by 0039, 0042 |
+| [0036](0036-dual-license.md) | Licensed under MIT or Apache-2.0 | accepted |
+| [0037](0037-calver-and-releases.md) | CalVer versions, released from one workflow | amended by 0050 |
+| [0039](0039-product-name-racelang.md) | The product is RaceLang, the language is Race | accepted |
 | [0050](0050-github-workflow.md) | Trunk-based work on GitHub, hardened workflows, attested releases | accepted |
+| [0051](0051-documentation.md) | Documents by reader, a glossary, three documents in French | accepted |

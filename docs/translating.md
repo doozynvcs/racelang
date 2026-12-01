@@ -1,9 +1,10 @@
 # Translating Race
 
-Race speaks English and French; adding a language is translating its resource files, with no change to the code
-(decisions [0038](decisions/0038-languages.md), [0045](decisions/0045-message-format-and-languages.md) and
-[0047](decisions/0047-translations-through-crowdin.md)). Translators work in Crowdin, which shows how much each
-language translates; [translations.md](translations.md) shows the languages Race ships.
+For translators, and for contributors who add a text to Race: where the texts are, how they are written, and how a
+language is added. Race speaks English and French; adding a language is translating its resource files, with no change
+to the code (decisions [0038](decisions/0038-languages.md), [0045](decisions/0045-message-format-and-languages.md) and
+[0047](decisions/0047-translations-through-crowdin.md)). Translators work in Crowdin, which shows how much each language
+translates; [translations.md](translations.md) shows the languages Race ships.
 
 ## The files
 
@@ -101,6 +102,22 @@ Setting it up, once, by a maintainer:
 The tests read `Languages.Supported`: they check the new language with no change of their own. For a language written
 from right to left, check the output in a real terminal as well: Windows Terminal, the terminals of GNOME and macOS,
 and the terminal of VS Code each show bidirectional text their own way.
+
+## Translated documents
+
+Three documents are translated in the repository, beside their English: [README.fr.md](../README.fr.md),
+[CONTRIBUTING.fr.md](../CONTRIBUTING.fr.md) and [cli.fr.md](cli.fr.md) (decision
+[0051](decisions/0051-documentation.md)); [diagnostics.fr.md](diagnostics.fr.md) is generated from the resource files.
+Near its top, a translation names the version of the English it translates, the first 12 digits of its SHA-256:
+
+```markdown
+<!-- Translates README.md at sha256 1a2b3c4d5e6f: when the English changes, translate the change, then write its new
+sha256, which the test TranslatedDocumentsTests gives. -->
+```
+
+When the English changes, `TranslatedDocumentsTests` fails and names the translation left behind, with the new
+version: translate the change (`git diff` shows it), then write that version in the comment. Like a resource file, a
+translated document changes in every language in the same pull request.
 
 ## Pseudo-languages
 

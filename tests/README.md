@@ -1,6 +1,7 @@
 # Tests
 
-Each family of tests has one role and one command (decision [0048](../docs/decisions/0048-tests.md)). `just test` runs
+For contributors who change the compiler or its tests: what each family of tests checks, how to run it, and how to
+accept a changed output. Each family of tests has one role and one command (decision [0048](../docs/decisions/0048-tests.md)). `just test` runs
 them all; CI runs `just ci` on Windows, Linux and macOS, and measures coverage on Linux.
 
 | Family | What it checks | Where | Command |
@@ -28,6 +29,13 @@ snapshots of `Race.Cli.Tests/Expected/` and `Race.Syntax.Tests/Expected/`, `docs
 
 Adding a case is adding a file: a `.race` file in `errors/`, `syntax/` or `format/`, then `just update-expected`
 writes its expected output beside it.
+
+## Teaching errors
+
+Each file of `errors/` shows one kind of mistake, most of them habits from Python, C#, Rust or JavaScript; the `.txt`
+file beside it is exactly what Race prints for it in English, and the `.fr.txt` file in French. A message says what is
+wrong and how to fix it, in Race terms. One mistake gives one error: the parser reads on without reporting what
+follows from it.
 
 ## Rules
 

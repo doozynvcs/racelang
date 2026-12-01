@@ -1,7 +1,9 @@
 # Contributing to RaceLang
 
-Thank you for helping. This guide follows a change from an idea to a release; the rules of the code are in
-[AGENTS.md](AGENTS.md), which applies to people and AI agents alike, and the tests in
+English · [Français](CONTRIBUTING.fr.md)
+
+For anyone who wants to change RaceLang: thank you for helping. This guide follows a change from an idea to a release;
+the rules of the code are in [AGENTS.md](AGENTS.md), which applies to people and AI agents alike, and the tests in
 [tests/README.md](tests/README.md). Everyone follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Before writing code
@@ -11,8 +13,9 @@ Thank you for helping. This guide follows a change from an idea to a release; th
 - A change of the language, the command line, a diagnostic or a file format needs a decision record
   ([docs/decisions/](docs/decisions/)): propose it with the form "Language proposal" first, and wait for the label
   `status: needs decision` to be lifted.
-- Translations are made in Crowdin ([docs/translating.md](docs/translating.md)), not in pull requests, except the
-  French written with the change that adds an English text.
+- The texts of Race are translated in Crowdin ([docs/translating.md](docs/translating.md)), not in pull requests,
+  except the French written with the change that adds an English text. The translated documents change in the pull
+  request that changes their English.
 
 ## Setting up
 
@@ -37,7 +40,7 @@ to one topic and short-lived: several people and agents work at once, and small 
   output (`tests/errors/*.txt`, snapshots, `docs/diagnostics.md`) is solved by running `just update-expected` on the
   rebased code, not by hand.
 - Update every place a change reaches in the same branch: code, tests, expected outputs, spec, grammar, documents,
-  both languages of the resource files, and `STATUS.md` when a step ends.
+  both languages of the resource files and of the translated documents, and `STATUS.md` when a step ends.
 
 ## The pull request
 

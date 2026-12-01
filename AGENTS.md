@@ -46,7 +46,8 @@ just race fmt --check examples
 - A language feature starts with `.race` examples and their expected Rust (roadmap rule 3). The expected crates of
   `examples/*/expected/` are frozen: change them only when a decision asks for it.
 - Update every place a change reaches in the same change: code, tests, `tests/errors`, spec, grammar, docs, both
-  languages of the resource files.
+  languages of the resource files and of the translated documents (`README.fr.md`, `CONTRIBUTING.fr.md`,
+  `docs/cli.fr.md`: a test names the one left behind).
 - A diagnostic is an entry of `DiagnosticCatalog` (decision 0042): its slug is never renamed or reused, its code comes
   from the digits of its category and subcategory, its explanation is in `Resources/Explanations.resx` in every
   language, and `just update-expected` writes `docs/diagnostics.md` and every output that shows codes.

@@ -1,7 +1,8 @@
 # Golden examples
 
-Thirty-five Race programs, each with the Rust crate the compiler must generate for it (`expected/`). Together with the
-[specification](../docs/spec/race-v0.md) they define Race v0. Layout and checks are described in
+For readers who learn Race from programs, and for the tests of the compiler: thirty-five Race programs, each with the
+Rust crate the compiler must generate for it (`expected/`). Together with the [specification](../docs/spec/race-v0.md)
+they define Race v0. Layout and checks are described in
 [section 19 of the spec](../docs/spec/race-v0.md#19-golden-examples).
 
 | # | Example | Field | Shows |

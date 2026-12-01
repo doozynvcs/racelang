@@ -1,5 +1,7 @@
 # The race command
 
+English · [Français](cli.fr.md)
+
 For people who run `race`: its commands, its options, the language of its messages and its exit codes. The `race
 --help` of each command shows the same, in your language. Race programs do not run yet; the last section says how
 their exit codes are planned.
