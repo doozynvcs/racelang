@@ -14,7 +14,7 @@
       "commands": [
         "dotnet-sort"
       ],
-      "rollForward": false
+      "rollForward": true
     }
   }
 }
