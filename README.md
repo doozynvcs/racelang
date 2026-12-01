@@ -67,8 +67,8 @@ codebase, even in the same file.
 **Python and Rust libraries, natively.**
 `use python numpy` and `use rust tokio` work the same way. Any package from PyPI or crates.io can be used directly, with
 types, documentation and autocompletion, and no wrappers to write. Python code runs on the free-threaded interpreter, so
-it can use every CPU core when its packages support it. C# and TypeScript lend Race their keywords and structure, not
-their libraries.
+it can use every CPU core when its packages support it. C# and TypeScript lend Race their keywords and structure; the
+libraries of JavaScript, through Bun, and Lua for the mods of games are proposed for after the stable release.
 
 **No hidden costs.**
 When Race simplifies something for you, such as a copy, a shared pointer or a conversion from a Python value, your
@@ -160,7 +160,8 @@ assistants. That bet has to be proven with working programs, which is what the a
 Python developers whose programs are too slow, typically data processing with loops that pandas or NumPy cannot
 vectorize. The alpha is built for them alone: a Python program rewritten almost word for word, keeping its libraries,
 running natively. Rust crates, async, the editor extension and the package registry come after it. C# and TypeScript
-only lend their keywords (`class`, `interface`, `public`); no interop with them is planned.
+lend their keywords (`class`, `interface`, `public`). Calling JavaScript libraries, through Bun, and Lua, for the mods
+of games, are proposed for after the stable release ([roadmap](docs/roadmap.md#phases)); no interop with C# is planned.
 </details>
 
 <details>

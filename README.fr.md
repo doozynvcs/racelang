@@ -8,7 +8,7 @@
 
 </div>
 
-<!-- Translates README.md at sha256 7e803c7b46e5: when the English changes, translate the change, then write its new
+<!-- Translates README.md at sha256 004ab59e3523: when the English changes, translate the change, then write its new
 sha256, which the test TranslatedDocumentsTests gives. -->
 
 Race est un langage de programmation qui se compile en Rust. Vous écrivez un code propre et lisible, qui ressemble à du
@@ -76,7 +76,8 @@ fichier.
 `use python numpy` et `use rust tokio` fonctionnent de la même façon. N'importe quel paquet de PyPI ou de crates.io
 s'utilise directement, avec ses types, sa documentation et l'autocomplétion, sans wrapper à écrire. Le code Python
 s'exécute sur l'interpréteur free-threaded, et peut donc utiliser chaque cœur du processeur quand ses paquets le
-permettent. C# et TypeScript prêtent à Race leurs mots-clés et leur structure, pas leurs bibliothèques.
+permettent. C# et TypeScript prêtent à Race leurs mots-clés et leur structure ; les bibliothèques de JavaScript, à
+travers Bun, et Lua pour les mods de jeux sont proposés pour après la release stable.
 
 **Aucun coût caché.**
 Quand Race simplifie quelque chose pour vous, comme une copie, un pointeur partagé ou la conversion d'une valeur Python,
@@ -174,8 +175,9 @@ l'alpha.
 Les développeurs Python dont les programmes sont trop lents, typiquement du traitement de données avec des boucles que
 pandas ou NumPy ne savent pas vectoriser. L'alpha est construite pour eux seuls : un programme Python réécrit presque
 mot pour mot, qui garde ses bibliothèques et s'exécute nativement. Les crates Rust, l'async, l'extension d'éditeur et le
-registre de paquets viennent après. C# et TypeScript ne prêtent que leurs mots-clés (`class`, `interface`, `public`) ;
-aucune interop avec eux n'est prévue.
+registre de paquets viennent après. C# et TypeScript prêtent leurs mots-clés (`class`, `interface`, `public`). Appeler
+les bibliothèques JavaScript, à travers Bun, et Lua, pour les mods de jeux, est proposé pour après la release stable
+([roadmap](docs/roadmap.md#phases)) ; aucune interop avec C# n'est prévue.
 </details>
 
 <details>

@@ -17,11 +17,12 @@ these terms in another sense has a bug.
 | Doctest | An example of a doc comment, compiled into a doctest of rustdoc and run by `race test` (P4, decision [0029](decisions/0029-racedoc-examples-are-doctests.md)). |
 | Emitter | The part of the compiler that writes Rust from a checked program (P3). |
 | Expected output | A file of the repository that a test compares an output with, such as `tests/errors/*.txt`, rewritten by `just update-expected` ([tests/README.md](../tests/README.md#expected-outputs)). |
+| Foreign file | A file of a project written in another language, such as a `.py` script, built by a stage of its own: copied, compiled to bytecode or compiled natively ([design/interop.md](design/interop.md#foreign-files), proposed). |
 | Free-threaded | A build of CPython without the GIL, such as 3.15t: its threads run Python code in parallel. `use python` runs on it (decision [0040](decisions/0040-pinned-toolchains.md)). |
 | GIL | The global interpreter lock of CPython: one thread runs Python code at a time. A package that does not support free-threading turns it back on. |
 | Golden example | A program of [examples/](../examples/), with the Rust crate the compiler must generate for it. The golden examples and the specification define Race v0. |
 | Green tree, red tree | The two syntax trees of the compiler (decision [0030](decisions/0030-roslyn-syntax-trees.md)): the green tree is immutable, without positions, and shared; the red tree wraps it with parents and positions, on demand. |
-| Interop | Calling the libraries of another language from Race: Python with `use python` (P5), Rust with `use rust` (P8). |
+| Interop | Calling the libraries of another language from Race: Python with `use python` (P5), Rust with `use rust` (P8), then, as proposed, Lua and JavaScript. Each language has one backend, in the compiler and in the generated Rust ([design/interop.md](design/interop.md)). |
 | Item | A declaration at the top of a file: a constant, a type alias, a function or a type ([spec 4](spec/race-v0.md#4-program-structure)). |
 | Layer | How much of memory a program controls. In layer 1, the compiler manages memory: values, `class` for single owners, `shared`, `atomic` and `lock` for threads. Layer 3 adds explicit lifetimes, `unsafe` and SIMD (P10). Layer 2, borrows written by hand, was dropped in P0: the compiler infers them. |
 | Layout pass | The step after the lexer that turns indentation into `NEWLINE`, `INDENT` and `DEDENT` tokens ([spec 3](spec/race-v0.md#3-lines-and-indentation)). Not the canonical form. |
@@ -37,3 +38,4 @@ these terms in another sense has a bug.
 | Stage | The part of a version before a stable release: `alpha`, `beta` or `rc`. |
 | Template | A text of a resource file, written in ICU MessageFormat: named holes, plurals and choices in the rules of each language ([translating.md](translating.md)). |
 | Token, trivia | A token is a word, a symbol, a literal or a layout mark of the source; trivia are what lies between tokens, spaces, comments and line breaks, kept in the tree so that it gives back the file. |
+| Toolchain | The tools that compile a program: rustc, cargo, a linker and, with Python, uv and CPython. Proposed: pinned by each version of Race and downloaded on demand ([design/toolchain.md](design/toolchain.md)). |

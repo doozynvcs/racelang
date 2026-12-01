@@ -2,6 +2,15 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-01 (P1 hardening: vision and roadmap)
+
+- Works: `docs/design/interop.md` proposes one interop backend per language and a stage for foreign files, and
+  `docs/design/toolchain.md` a toolchain that Race pins, downloads on demand and checks, with a linker per platform,
+  the licenses and the security fixes (decisions 0052 and 0053, proposed). The roadmap says where P1 ends, what P2
+  holds, adds Lua (P13) and JavaScript through Bun (P14) after the stable release, and lists dependencies and risks.
+- Blocks: decisions 0052 and 0053 wait for acceptance; P2 starts after the merge, a first release and the P1 demo.
+- Next: the final check and the pull request of the hardening (T13).
+
 ## 2026-12-01 (P1 hardening: documents and translations)
 
 - Works: `docs/README.md` lists the documents by what the reader wants to do, each document says first who it is for,

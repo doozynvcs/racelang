@@ -1,7 +1,9 @@
 # Roadmap
 
-Updated 2026-11-29, at the end of P1: P0 and P1 are done, P2 (semantic analysis) is next. The original plan, in
-French, from when the project was still called Oxy, is
+For anyone who wants to know where Race is going: the vision, the phases and their finish lines, the rules that
+keep the project on track, and the risks. Updated 2026-12-01, at the end of P1 and its hardening: P0 and P1 are done,
+P2 (semantic analysis) is next. What this page proposes beyond the decisions already taken says so, with the decision
+that would settle it. The original plan, in French, from when the project was still called Oxy, is
 [background/roadmap-2026-11-27.pdf](background/roadmap-2026-11-27.pdf); this page replaces it.
 
 ## Vision
@@ -47,7 +49,8 @@ A hand-written compiler in C# on the Roslyn model: one engine serves the command
 - An incremental query engine: each result (tree, types, symbols) is cached and recomputed only when its inputs
   change. The CLI and the editor use the same engine.
 - Race drives cargo and uv; it does not rewrite them. Rust: `cargo build --message-format=json`. Python: uv for the
-  3.15t runtime and packages (decision 0040).
+  3.15t runtime and packages (decision 0040). Proposed: Race provides them too, each version of Race pinning its tools
+  and downloading them on demand, never from the `PATH` (decision 0053, [design/toolchain.md](design/toolchain.md)).
 - Source maps: each region of the generated Rust points to its region of `.race`, to translate rustc errors and for
   debugging.
 - External library APIs: a small Python script, run in the managed runtime, exports a package's API (`.pyi` files,
@@ -83,29 +86,31 @@ my-app/
 ```
 
 `dev` builds fast with checks and debug info; `prod` enables every optimization (LTO, `target-cpu`,
-`panic = "abort"`): `race build --prod --target linux-arm64`. What is identical across projects (Python runtimes,
-crate index, wheels, extracted APIs) is downloaded once into `~/.race/`.
+`panic = "abort"`): `race build --prod --target linux-arm64`. What is identical across projects (toolchains, Python
+runtimes, crate index, wheels, extracted APIs) is downloaded once into `~/.race/`.
 
 ## Phases
 
-Thirteen phases, about 70 weeks for one person full time. Each phase ends with a concrete demo; the next phase does not
-start until it passes.
+Thirteen phases up to the stable release, about 70 weeks for one person full time, then two proposed phases for Lua
+and JavaScript. Each phase ends with a concrete demo; the next phase does not start until it passes.
 
 | Phase | Weeks | What is built | Done when |
 |-------|-------|---------------|-----------|
 | **P0** Language design | 3 | Spec v0, EBNF grammar, keywords, indentation rules, RaceDoc, 30 golden examples with their expected Rust (including the pandas demo), .NET 10 solution, CI, decision log | The 30 examples are reviewed and frozen as golden tests |
-| **P1** Parser and syntax | 6 | Lexer with `INDENT`/`DEDENT`, recursive-descent parser, full trees, error recovery, teaching syntax errors, doc comments parsed, the `race` command and `race fmt` in English and French, CalVer releases of Native AOT binaries; generators (`yield`, `Iterator<T>`, `Iterable<T>`) specified with three golden examples; variables written `x is y` | The 33 examples parse and reformat identically; a broken file gives a clear error and analysis continues |
+| **P1** Parser and syntax | 6 | Lexer with `INDENT`/`DEDENT`, recursive-descent parser, full trees, error recovery, teaching syntax errors, doc comments parsed, the `race` command and `race fmt` in English and French, CalVer releases of Native AOT binaries; generators (`yield`, `Iterator<T>`, `Iterable<T>`) specified with three golden examples; variables written `x is y` | The examples parse and reformat identically (33 then, 35 now); a broken file gives a clear error and analysis continues |
 | **P2** Semantic analysis | 8 | Modules and names, visibility, types and local inference, enums and exhaustive `match`, `! E`, layer 1 ownership inference (`&`, `&mut`, move, copy), class single-owner checks, concurrency checks (`shared`, `atomic`, `lock`), RaceDoc checks, cost reporting | Every example is typed; every added copy is listed; 50 wrong programs give the right Race error |
 | **P3** Rust emission and errors | 5 | Idiomatic Rust emitter (including rayon, scoped threads, rustdoc and doctests from RaceDoc), source maps, cargo driving, generators lowered to state machines, rustc errors mapped back to `.race` (also those in code the user did not write: derives, generated iterators, PyO3 glue), `--json` output | The examples compile and run; a borrow-checker error shows on the right `.race` line with an explanation; an error in generated code points to the Race code that produced it |
-| **P4** CLI and project | 3 | `race new`, `build`, `run`, `check`, `test` (`cargo test`, RaceDoc examples included), `clean`, `fmt`; `race.toml`, `race.lock`, `.race/` folder | A project is created, built and run without ever touching cargo |
-| **P5** Python interop | 6 | Managed 3.15t runtime through uv, `race add python`, API extraction to JSON, generated PyO3 bindings, typed NumPy arrays, catching Python exceptions, Python errors in Race format (a traceback shows the `.race` lines that led to the call), docstrings extracted with the API, GIL fallback mode and a free-threading report for each package added, a reproducible benchmark (`benchmarks/`: the same program in CPython 3.15t, in Race and in hand-written Rust, with run time, build time and memory, and the machine they ran on) | The pandas demo runs, typed, with a measured speed-up; an exception raised inside pandas shows the `.race` line that called it → **Alpha** |
+| **P4** CLI and project | 3 | `race new`, `build`, `run`, `check`, `test` (`cargo test`, RaceDoc examples included), `clean`, `fmt`; `race.toml`, `race.lock`, `.race/` folder; proposed: the pinned Rust toolchain, downloaded on demand and checked (decision 0053) | A project is created, built and run without ever touching cargo |
+| **P5** Python interop | 6 | Managed 3.15t runtime through uv, both in the toolchain, `race add python`, the first interop backend (proposed, decision 0052), the stage of foreign files for `.py` files, API extraction to JSON, generated PyO3 bindings, typed NumPy arrays, catching Python exceptions, Python errors in Race format (a traceback shows the `.race` lines that led to the call), docstrings extracted with the API, GIL fallback mode and a free-threading report for each package added, a reproducible benchmark (`benchmarks/`: the same program in CPython 3.15t, in Race and in hand-written Rust, with run time, build time and memory, and the machine they ran on) | The pandas demo runs, typed, with a measured speed-up; an exception raised inside pandas shows the `.race` line that called it → **Alpha** |
 | **P6** LSP and VS Code | 6 | Language server on the shared engine: live errors, completion and hover with documentation (RaceDoc for Race, docstrings for Python), go to definition, rename, greyed cost hints; VS Code extension on the Marketplace and Open VSX | `pd.` offers the pandas API with its documentation; errors appear while typing in under 200 ms |
 | **P7** Ready for AI | 2 | MCP server (check, explain an error, search the docs), compact spec as `llms.txt`, fixes in the JSON output | An AI agent writes the pandas demo and fixes its own errors → **Preview** |
 | **P8** `use rust` | 6 | `race add rust`, API extraction through rustdoc JSON, Rust ↔ Race type mapping, crate completion and hover with rustdoc documentation | A program uses serde and regex with full completion and documentation |
 | **P9** Async, tokio, gRPC | 7 | `async`/`await`, `spawn`, channels, blocking calls, tokio runtime, `use proto` (tonic) | The semantic search service runs → **Services** |
 | **P10** Layer 3 | 5 | Explicit lifetimes, `unsafe`, SIMD types, attributes (`@inline`...) | The SIMD vector index compiles and matches hand-written Rust |
 | **P11** Package registry | 7 | ASP.NET Core server, `race publish`, Race version resolution (Rust and Python stay with cargo and uv), signatures and checksums, `race doc` (RaceDoc to HTML) | A published package installs on another machine with its documentation → **Ecosystem** |
-| **P12** Packaging | 6 | Cross-compilation per platform and architecture, embedded Python (folder or single file), trimming, GIL test, installers | The service runs on Windows, Linux and macOS from a copied folder, with nothing installed → **Stable** |
+| **P12** Packaging | 6 | Cross-compilation per platform and architecture, embedded Python (folder or single file), trimming, GIL test, installers; proposed: an offline bundle of the toolchain | The service runs on Windows, Linux and macOS from a copied folder, with nothing installed → **Stable** |
+| **P13** `use lua` (proposed) | to plan | The Lua backend on mlua, Luau for mods with its sandbox, limits of memory and time per mod, reloading a mod, Lua files of a project | A game written in Race loads a mod in Luau, which cannot touch files and is stopped when it runs too long |
+| **P14** `use js` through Bun (proposed) | to plan | The JavaScript backend: a Bun process built with `bun build --compile`, messages between it and the program, types from `.d.ts` files, `bun install` | A Race program calls an npm package through Bun, with completion from its types |
 
 What changed in P0 compared with the original plan: `shared`, `atomic`, `lock` and data parallelism (`parallel`,
 `||>`, `|*>`) moved from P9 and P10 into v0, in a structured form that needs no `Arc`; `own`, `edit` and `view` were
@@ -120,7 +125,48 @@ documentation of Python and Rust packages, became explicit deliverables of P3, P
 gained a reproducible benchmark and a free-threading report, after two outside reviews asked how the speed-up would be
 measured and what happens when a package needs the GIL ([background/](background/README.md)). The catalog of
 diagnostics, planned for P3, came with the hardening of P1: every diagnostic has a name and a hexadecimal code, an
-explanation that `race explain` shows, and a generated reference (decision 0042).
+explanation that `race explain` shows, and a generated reference (decision 0042). The hardening also reworked the
+syntax, so that `is` gives every name its value, with `a if c else b` and `xor` (decision 0043), regular expression
+literals (0044), names in ASCII (0046) and conversions with `as` (0049); made every text an ICU MessageFormat template
+translated in Crowdin (0045, 0047); gave each family of tests a role (0048); hardened CI and releases (0050); and
+organized the documents by reader (0051).
+
+Proposed at the end of P1 (decisions 0052 and 0053, [design/interop.md](design/interop.md),
+[design/toolchain.md](design/toolchain.md)): one interop backend per language, Lua and JavaScript through Bun after the
+stable release, and a toolchain that Race provides: Rust in P4, uv and CPython in P5, an offline bundle in P12.
+
+### Where P1 ends
+
+P1 delivered what its row promises, and more: every message has a name, a code and an explanation in two languages,
+the syntax took its final P1 form, and 735 tests check it. Three things are left before P2
+starts, by rule 1 and the hardening:
+
+1. merge the hardening into `main`, CI green on the three systems;
+2. publish the first release, `just release alpha` (no release has run yet);
+3. record the demo of P1: a broken file, its errors in English and French, then `race fmt` on the 35 examples.
+
+### P2 as defined today
+
+The row above, built in a project of its own, `Race.Semantics`, on the red tree ([architecture](architecture.md)). 19
+diagnostics are already specified for it ([diagnostics.md](diagnostics.md)): the 17 checks of RaceDoc, `invalid-cast`
+and `use-after-move`. [IDEAS.md](../IDEAS.md) holds 9 ideas marked P2, to read now that P1 ends (rule 2): each one joins
+P2 with three examples (rule 3) or waits.
+
+### Dependencies between phases
+
+- P3 emits from the symbols and types of P2; it settles the linker of each platform.
+- P4 brings the toolchain that P3 used from rustup, so that `race build` needs nothing installed but the platform's
+  linker prerequisite on Windows and macOS.
+- P5 adds uv and CPython to the toolchain and builds the first interop backend; P6 and P7 show its API models.
+- P8 checks that the backend holds for a second language, with a nightly rustdoc pinned for extraction.
+- P12 ships the offline bundle and embeds the Python runtime in packaged programs.
+- P13 needs the backend of P5 and P8 and the stage of foreign files; P14 also needs the packaging of P12, since its Bun
+  process ships with the program, and a decision on the LGPL of JavaScriptCore.
+
+### Moving to the next phase
+
+Proposed, beyond rule 1: a phase ends when its "done when" passes, CI is green on the three systems, its demo is
+recorded, `STATUS.md` says so, every change of course has its decision, and `IDEAS.md` has been read.
 
 ## Milestones and versions
 
@@ -135,6 +181,8 @@ reached by the releases of the stage they name.
 | **Services** | 52 | `beta` | Rust crates, async, gRPC: real services | Rust, C# and TypeScript developers |
 | **Ecosystem** | 64 | `rc` | Layer 3, package registry: the Race ecosystem starts | Library authors |
 | **Stable** | 70 | stable | Cross-platform packaging, syntax stability promised | Production use |
+
+Lua (P13) and JavaScript (P14), if decision 0052 is accepted, come in stable releases after it.
 
 ## Rules
 
@@ -169,3 +217,6 @@ cautious and improves afterwards.
 | Python calls inside hot loops | Each call crosses from native code into the interpreter, which can cost more than the loop saves | Show every crossing as a cost in the editor; the documentation and the examples convert data once at the boundary, then loop in Race |
 | Slow Rust compilation | cargo can take tens of seconds | `race check` and the editor use only Race's analysis; cargo only for `build` and `run`, with its incremental cache |
 | Scattering on a solo project | The scope is huge | The rules above, and the alpha as the only goal until it ships |
+| Linkers that Race may not ship | `link.exe`, the Windows SDK and the macOS SDK forbid redistribution | One prerequisite, installed once and checked by `race`; evaluate llvm-mingw on Windows in P3 ([design/toolchain.md](design/toolchain.md#linkers)) |
+| Embedding CPython from python-build-standalone | Its documentation does not say which archives ship a shared libpython | Check it at the start of P5, before the backend depends on it |
+| No way to embed Bun | Bun documents no embedding API, and its FFI is experimental | A separate Bun process, which costs a message per call, shown in the editor |
