@@ -33,27 +33,44 @@ The product name, the company, the copyright, the license and the version proper
 3. The workflow ([release.yml](../.github/workflows/release.yml)):
    1. computes the next version from the tags (`eng/next-version.py`), after its self-test;
    2. runs every check of CI on Windows, Linux and macOS;
-   3. builds `race` with Native AOT for `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64` and `osx-arm64`, and runs
-      each binary on the examples, in English and in French;
-   4. tags the commit `vVERSION` and publishes the release, marked as a pre-release before stable, with the commits
-      since the last release, a link to the full comparison, the archives and their `SHA256SUMS`.
+   3. builds `race` with Native AOT for `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64` and `osx-arm64`, and checks
+      each binary alone, as it ships, with `eng/smoke.py`: it starts, speaks English and French, formats, explains and
+      gives its exit codes;
+   4. attests where each archive was built (`actions/attest-build-provenance`), then tags the commit `vVERSION` and
+      publishes the release, marked as a pre-release before stable, with the archives, their `SHA256SUMS`, and notes
+      that git-cliff writes from the commit messages since the last release, grouped as in `CHANGELOG.md`.
 
-Nothing is changed in the repository: the version lives in the tag only. Only one release runs at a time.
+Nothing is changed in the repository: the version lives in the tag only, and only this workflow creates `v*` tags
+(the ruleset of [maintaining.md](maintaining.md)). Only one release runs at a time. `CHANGELOG.md` is rewritten from
+the same commits by `just changelog`, in a pull request of its own after a release.
+
+When to release: an `alpha` when `main` holds a change users can try, a `beta` when a phase of the roadmap is complete
+and its features no longer change, an `rc` when nothing is left but fixes, then `stable`. A `stable` release before
+1.0 does not exist yet: P1 to P6 publish pre-releases.
+
+macOS on Intel (`osx-x64`) is not built: Apple stopped selling Intel Macs, and its last macOS supports them for a few
+more years. Binaries are not signed yet: Windows SmartScreen and macOS Gatekeeper warn on first run until the release
+signs them, which needs a certificate of each platform. The toolchains a later phase embeds (Rust, CPython, section 15
+of the roadmap) will be downloaded and checked on first use rather than packed in the archives.
 
 ## What a release contains
 
 One archive per platform, `race-VERSION-PLATFORM.zip` on Windows and `.tar.gz` elsewhere, with:
 
-- `race` (or `race.exe`), a native binary that needs no .NET installed;
-- `fr/`, the French texts of Race and of its libraries, which must stay beside the binary;
-- `LICENSE-MIT`, `LICENSE-APACHE` and `README.md`.
+- `race` (or `race.exe`), one native binary that needs no .NET installed: Native AOT compiles the French texts into
+  it, and the release checks it alone;
+- `LICENSE-MIT`, `LICENSE-APACHE`, `README.md`, and `THIRD-PARTY-NOTICES.md`, the licenses of the .NET runtime and of
+  the libraries compiled into `race`.
 
 On Linux, `race` uses the system's ICU library for languages and number formats (`libicu`, installed on most
 distributions; decision 0045 explains why it is not shipped with the binary). Check a download before using it:
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
+gh attestation verify race-VERSION-linux-x64.tar.gz --repo doozynvcs/racelang
 ```
+
+The second command checks with GitHub that the archive was built by the release workflow of this repository.
 
 ## Building a release binary locally
 

@@ -1,0 +1,23 @@
+name: Documentation
+description: A document, the specification or an example is wrong, unclear or missing.
+labels: ["type: docs", "status: needs triage"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: The file and its section, or the link.
+      placeholder: docs/spec/race-v0.md, 7.4
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What is wrong, unclear or missing.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What it should say

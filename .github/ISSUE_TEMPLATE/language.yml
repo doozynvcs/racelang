@@ -1,0 +1,38 @@
+name: Language proposal
+description: A change of the Race language, its syntax or its meaning. An accepted proposal becomes a decision record.
+labels: ["type: language", "status: needs decision"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Every change of the language is a decision record (docs/decisions/), and starts with .race examples and the
+        Rust they must become (roadmap, rule 3). Read the decisions on the same subject first: they say what was
+        already weighed and rejected.
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Why
+      description: The code that is hard to write or to read today, and who it hurts.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Race before and after
+      description: The same program in today's Race and with your proposal.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: rust
+    attributes:
+      label: The Rust it becomes
+      description: What the compiler would generate, if you know it.
+      render: rust
+  - type: textarea
+    id: rejected
+    attributes:
+      label: Alternatives
+      description: Other syntaxes, what other languages do, and the decisions this one would amend.
+    validations:
+      required: true

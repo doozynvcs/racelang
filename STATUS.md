@@ -2,6 +2,17 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-01 (P1 hardening: GitHub, CI and releases)
+
+- Works: work is trunk-based (decision 0050, `CONTRIBUTING.md`): squash-merged pull requests with a checked title,
+  issue forms, a pull request template, labels kept in a file, rulesets for `main` and the release tags, ready to
+  apply (`docs/maintaining.md`). CI runs once per pull request, caches packages and crates, pins every action to a
+  commit, and adds a dependency review, CodeQL and the dev container build; `just lint` checks the workflows with
+  actionlint and zizmor. A release checks each binary alone, ships it with `THIRD-PARTY-NOTICES.md`, writes its notes
+  with git-cliff and attests its archives. `CHANGELOG.md`, the code of conduct and the support page exist.
+- Blocks: the settings and rulesets of `docs/maintaining.md` are to apply on GitHub; no release has run yet.
+- Next: the documents and their translations (T11).
+
 ## 2026-11-30 (P1 hardening: conversions with `as`)
 
 - Works: a conversion is `value as Type` (decision 0049): `n as float`, `(crc & 0xFF) as u8`, `"{ratio as float:.2}"`,

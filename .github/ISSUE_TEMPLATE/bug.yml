@@ -1,0 +1,45 @@
+name: Bug
+description: race does something the specification or the documentation says it should not.
+labels: ["type: bug", "status: needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Thank you for the report. For a security problem, do not open an issue: report it privately, as SECURITY.md
+        explains. For an error message that is correct but unclear, use the form "Unclear error message".
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you ran, and its whole output.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: The Race source
+      description: The smallest .race file that shows the problem.
+      render: text
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: What race should have done, with the section of the spec or the document that says so if you know it.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `race --version`.
+      placeholder: race 2026.11.0-alpha.1 (release, 1a2b3c4)
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [Windows x64, Windows Arm, Linux x64, Linux Arm, macOS Arm, built from source]
+    validations:
+      required: true

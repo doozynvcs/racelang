@@ -44,7 +44,7 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0034](0034-variables-with-is.md) | Variables: `name is value`, `mut name is value` | accepted |
 | [0035](0035-command-line-libraries.md) | The `race` command: System.CommandLine and Spectre.Console | accepted |
 | [0036](0036-dual-license.md) | Licensed under MIT or Apache-2.0 | accepted |
-| [0037](0037-calver-and-releases.md) | CalVer versions, released from one workflow | accepted |
+| [0037](0037-calver-and-releases.md) | CalVer versions, released from one workflow | amended by 0050 |
 | [0038](0038-languages.md) | Race speaks English and French | amended by 0045 |
 | [0039](0039-product-name-racelang.md) | The product is RaceLang, the language is Race | accepted |
 | [0040](0040-pinned-toolchains.md) | One pinned version for each tool | accepted |
@@ -57,3 +57,4 @@ The language as it stands is described by the [specification](../spec/race-v0.md
 | [0047](0047-translations-through-crowdin.md) | Translations through Crowdin | accepted |
 | [0048](0048-tests.md) | Tests: one role and one command per family | accepted |
 | [0049](0049-conversions-with-as.md) | Conversions are written `value as Type` | accepted |
+| [0050](0050-github-workflow.md) | Trunk-based work on GitHub, hardened workflows, attested releases | accepted |
