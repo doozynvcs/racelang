@@ -61,6 +61,7 @@ Python and Rust libraries used from Race.
 |---|----------|--------|
 | [0015](0015-python-exceptions.md) | Python exceptions propagate like in Python | superseded by 0028 |
 | [0028](0028-python-calls-use-try.md) | Python calls are fallible: `try` and `PyError` | accepted |
+| [0052](0052-interop-backends.md) | One interop backend per language; Lua and JavaScript through Bun after the stable release | proposed |
 
 ## Compiler and diagnostics
 
@@ -76,7 +77,7 @@ How the compiler is built and how it reports errors.
 
 ## Command line, languages and tests
 
-The `race` command, the languages it speaks, the tools and the tests.
+The `race` command, the languages it speaks, the tools, the toolchain and the tests.
 
 | # | Decision | Status |
 |---|----------|--------|
@@ -86,6 +87,7 @@ The `race` command, the languages it speaks, the tools and the tests.
 | [0045](0045-message-format-and-languages.md) | Texts are ICU MessageFormat templates, with the rules of CLDR | amended by 0047 |
 | [0047](0047-translations-through-crowdin.md) | Translations through Crowdin | accepted |
 | [0048](0048-tests.md) | Tests: one role and one command per family | accepted |
+| [0053](0053-embedded-toolchain.md) | Race provides its toolchain: pinned, downloaded on demand, never taken from the `PATH` | proposed |
 
 ## Project
 

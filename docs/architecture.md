@@ -131,18 +131,20 @@ and each script of `eng/` has a self-test, run by `just test`.
 ## What later phases add
 
 The pipeline grows by one stage per phase, each in a project of its own. The names of the projects are proposals,
-settled when their phase starts.
+settled when their phase starts; [design/interop.md](design/interop.md) and [design/toolchain.md](design/toolchain.md)
+describe the interop backends, the foreign files and the toolchain.
 
 | Phase | Stage | Project | Adds |
 |-------|-------|---------|------|
 | P2 | Analysis | `Race.Semantics` | Modules and names, symbols, types, ownership inference, the RaceDoc checks, on top of the red tree |
-| P3 | Generation | `Race.Emit.Rust` | The Rust emitter and its source maps |
-| P3, P4 | Toolchain | `Race.Toolchain` | Finding and running the pinned cargo, rustc and uv, and mapping rustc errors back to `.race` lines; it knows nothing of Race |
+| P3 | Generation | `Race.Emit.Rust` | The Rust emitter and its source maps, which lead rustc errors back to `.race` lines |
+| P3, P4 | Toolchain | `Race.Toolchain` | Downloading, checking and running the pinned cargo, rustc, linker and uv, never from the `PATH` (decision 0053, proposed); it knows nothing of Race |
 | P4 | Commands | `Race.Cli` | The other commands under `Commands/`: `new`, `build`, `run`, `check`, `test`, `clean` |
-| P5 | Foreign files | `Race.Interop.Python` | The Python runtime through uv, API extraction, the PyO3 glue, the Python files of a project |
+| P5 | Interop, foreign files | `Race.Interop.Python` | The Python runtime through uv, API extraction, the PyO3 glue, the Python files of a project |
 | P6 | Editor | `Race.LanguageServer` | A language server on the same packages, so the editor and the command line give the same answers |
-| P8 | Foreign files | `Race.Interop.Rust` | `use rust`: crates, and their API from the JSON of rustdoc |
-| P12 | Packaging | `Race.Cli` | Cross-compilation, the embedded Python runtime, installers |
+| P8 | Interop | `Race.Interop.Rust` | `use rust`: crates, and their API from the JSON of rustdoc |
+| P12 | Packaging | `Race.Cli` | Cross-compilation, the embedded Python runtime, installers, the offline bundle of the toolchain |
+| P13, P14 | Interop | `Race.Interop.Lua`, `Race.Interop.Js` | `use lua` on mlua and `use js` through a Bun process (decision 0052, proposed) |
 
 Dependencies go one way, from the command line down to `Race.Syntax`: the semantic analysis reads red trees, the
 emitter reads symbols and types, and no phase reaches into the internals of another. Diagnostics and languages stay in
