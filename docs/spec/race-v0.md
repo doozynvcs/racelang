@@ -1,7 +1,12 @@
 # Race language specification, v0 (layer 1)
 
-Status: frozen at the end of phase P0, 2026-11-28. Extended in P1, 2026-11-29: variables declared with `is` (6.1,
-decision 0034), generators (6.8, decision 0033) and the layout rules of `race fmt` (3.5).
+For people who write Race and for those who build its compiler: what Race v0 is, rule by rule. The
+[getting started](../getting-started.md) guide comes first for a newcomer.
+
+Status: frozen at the end of phase P0, 2026-11-28. Extended in P1: variables declared with `is` (6.1, decision 0034),
+generators (6.8, decision 0033) and the layout rules of `race fmt` (3.5); then `is` for every value, `a if c else b`
+and `xor` (decision 0043), regular expression literals (2.4, decision 0044), ASCII names (2.2, decision 0046) and
+conversions with `as` (5.4, decision 0049).
 
 Scope: layer 1 (the compiler manages memory), structured concurrency and `use python`. `use rust`, async, attributes,
 packages and layer 3 are out of scope (see [section 18](#18-out-of-scope-for-v0)).
@@ -266,8 +271,8 @@ order. Statements exist only inside functions.
 |------|------|
 | Module name | `module Shop.Inventory` |
 | Import | `use std:fs`, `use std.time:{now, Instant as Clock}`, `use python pandas as pd` |
-| Constant | `visibility const NAME[: Type] = expression` |
-| Type alias | `visibility type Name[<T>] = Type` |
+| Constant | `visibility const NAME[: Type] is expression` |
+| Type alias | `visibility type Name[<T>] is Type` |
 | Function | `visibility fn name[<T>][(params)] [-> Type] [! ErrorType]` + block |
 | Type | `visibility struct`, `record`, `class`, `enum` or `interface` + members (section 10) |
 
