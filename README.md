@@ -93,7 +93,7 @@ Race is not ready for production yet. Watch the repository to follow its progres
 
 ## Install
 
-Releases are published on the [Releases page](https://github.com/doozynvcs/racelang/releases), with one archive per platform: Windows, Linux and macOS, on x64 and Arm. Each holds `race`, a native binary that needs nothing else installed, and its `fr/` folder of French texts, to keep beside it. Versions are CalVer, such as `2026.11.0-alpha.1`; [docs/releasing.md](docs/releasing.md) explains them and how to check a download.
+Releases are published on the [Releases page](https://github.com/doozynvcs/racelang/releases), with one archive per platform: Windows and Linux on x64 and Arm, and macOS on Apple silicon. Each holds `race`, one native binary that needs nothing else installed, with its licenses and the notices of the libraries compiled into it. Versions are CalVer, such as `2026.11.0-alpha.1`; [docs/releasing.md](docs/releasing.md) explains them and how to check a download.
 
 ```sh
 race fmt --check src          # check that every .race file is in its canonical layout
@@ -241,14 +241,16 @@ just --list                         # every command; `just ci` runs what CI runs
 | [examples/](examples/) | 35 golden examples with their expected Rust |
 | [packages/Race.Syntax/](packages/Race.Syntax/) | Lexer, layout pass, syntax tree ([Syntax.xml](packages/Race.Syntax/Syntax.xml)), parser, RaceDoc reader and formatter |
 | [packages/Race.Syntax.Generator/](packages/Race.Syntax.Generator/) | Source generator of the syntax tree classes |
-| [tests/](tests/) | .NET test suite (`just test`) |
+| [tests/](tests/) | The tests, each family with its command ([tests/README.md](tests/README.md)) |
 | [tests/errors/](tests/errors/) | Broken files and the exact errors Race gives for them |
-| [eng/](eng/) | Build scripts (the version of the next release, the check of commit messages) and the pinned command-line tools |
+| [eng/](eng/) | Build scripts (the version of the next release, the check of commit messages, the check of a binary) and the pinned command-line tools |
 | [Justfile](Justfile) | Project commands: `just --list`; `just ci` runs what CI runs |
 | [.devcontainer/](.devcontainer/) | The development environment, with every tool at its pinned version |
 | [AGENTS.md](AGENTS.md) | How to work on the repository, for people and AI agents |
 | [STATUS.md](STATUS.md), [IDEAS.md](IDEAS.md) | Weekly status, ideas parked for later phases |
-| [SECURITY.md](SECURITY.md) | How to report a vulnerability |
+| [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | How to contribute, from a branch to a release, and the code of conduct |
+| [SUPPORT.md](SUPPORT.md), [SECURITY.md](SECURITY.md) | Where to ask a question, how to report a vulnerability |
+| [CHANGELOG.md](CHANGELOG.md), [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | What changed in each release, the licenses of the libraries in `race` |
 
 ## License
 

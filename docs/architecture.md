@@ -87,7 +87,7 @@ too, and gives the previous one back at the end.
 
 - Every text is a key of a resource file: `MessageId` in `Race.Syntax` for the messages of the compiler, `UiText` in
   `Race.Cli` for the command line. The English text is in the `.resx` file, each translation in a `.<language>.resx`
-  file beside it, compiled into a satellite assembly.
+  file beside it, compiled into a satellite assembly; Native AOT compiles every satellite into the binary.
 - Each text is an ICU MessageFormat template, written by `Languages.Format` with the MessageFormat package: named
   holes, and plurals, ordinals and choices by the CLDR rules of the language. A line is one template, never pieces
   joined in code; `Languages.FormatParts` gives the pieces of the result so that `Theme.Template` styles each value.

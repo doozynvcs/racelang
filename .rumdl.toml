@@ -20,3 +20,7 @@ allowed-elements = ["b", "details", "div", "summary"]
 # shortcut: the README's paragraphs are not wrapped (MD013) until T11 of the P1 hardening rewrites it; remove MD013 then.
 "README.md" = ["MD013", "MD041"]
 "CLAUDE.md" = ["MD041"]
+# The Contributor Covenant, word for word as its authors publish it.
+"CODE_OF_CONDUCT.md" = ["MD013"]
+# The body of a pull request: its title is the heading.
+".github/PULL_REQUEST_TEMPLATE.md" = ["MD041"]

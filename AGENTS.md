@@ -1,7 +1,8 @@
 # Working on RaceLang
 
 For anyone who changes this repository, people and AI agents alike: how it is built, the commands, the rules and the
-traps. The same rules apply to every contribution, whoever or whatever wrote it.
+traps. The same rules apply to every contribution, whoever or whatever wrote it; [CONTRIBUTING.md](CONTRIBUTING.md)
+follows a change from its branch to its release.
 
 ## What this is
 
