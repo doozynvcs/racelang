@@ -7,12 +7,14 @@ name = "racelang-eng"
 version = "0"
 requires-python = ">=3.15"
 dependencies = [
-    "git-cliff==2.14.2", # writes CHANGELOG.md from the commit messages
-    "mypy==2.4.1",       # checks the types of the scripts of eng/
-    "ruff==0.17.6",      # lints and formats the scripts of eng/
-    "rumdl==0.3.9",      # lints the Markdown documents
-    "rust-just==1.59.0", # the just command that runs the Justfile
-    "typos==1.52.2",     # finds spelling mistakes in the code and the documents
+    "actionlint-py==1.7.12.25", # checks the GitHub workflows: syntax, expressions, shell
+    "git-cliff==2.14.2",        # writes CHANGELOG.md and the notes of a release from the commit messages
+    "mypy==2.4.1",              # checks the types of the scripts of eng/
+    "ruff==0.17.6",             # lints and formats the scripts of eng/
+    "rumdl==0.3.9",             # lints the Markdown documents
+    "rust-just==1.59.0",        # the just command that runs the Justfile
+    "typos==1.52.2",            # finds spelling mistakes in the code and the documents
+    "zizmor==1.33.1",           # finds security problems in the GitHub workflows
 ]
 
 [tool.uv]

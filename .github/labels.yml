@@ -1,0 +1,129 @@
+# The labels of the repository: .github/workflows/labels.yml makes the repository match this file on every change of
+# it on main, and deletes the labels it does not list. Type and status labels go on issues, area labels on pull
+# requests (.github/labeler.yml sets them from the paths), phase and priority labels on both.
+
+# What an issue or a pull request is.
+- name: "type: bug"
+  color: d73a4a
+  description: Something does not work as the spec or the documentation says
+- name: "type: feature"
+  color: a2eeef
+  description: A new capability of the compiler or of the race command
+- name: "type: language"
+  color: 5319e7
+  description: A change of the Race language, which leads to a decision record
+- name: "type: error message"
+  color: fbca04
+  description: A diagnostic that does not say clearly what is wrong or how to fix it
+- name: "type: docs"
+  color: 0075ca
+  description: The documentation, the spec or the examples
+- name: "type: translation"
+  color: c2e0c6
+  description: A text in a language other than English
+- name: "type: chore"
+  color: ededed
+  description: Tooling, CI or maintenance, with no change for users
+
+# Which part of the repository a pull request changes.
+- name: "area: syntax"
+  color: 1d76db
+  description: packages/Race.Syntax, the lexer, parser, tree and formatter
+- name: "area: generator"
+  color: 1d76db
+  description: packages/Race.Syntax.Generator and Syntax.xml
+- name: "area: diagnostics"
+  color: 1d76db
+  description: The catalog of diagnostics and their messages
+- name: "area: cli"
+  color: 1d76db
+  description: apps/Race.Cli, the race command
+- name: "area: i18n"
+  color: 1d76db
+  description: The resource files, languages and Crowdin
+- name: "area: spec"
+  color: 1d76db
+  description: docs/spec, the specification and the grammar
+- name: "area: examples"
+  color: 1d76db
+  description: The golden examples and their expected Rust
+- name: "area: tests"
+  color: 1d76db
+  description: The tests and their expected outputs
+- name: "area: decisions"
+  color: 1d76db
+  description: The decision records
+- name: "area: docs"
+  color: 1d76db
+  description: The documents other than the spec
+- name: "area: ci"
+  color: 1d76db
+  description: The workflows and the GitHub configuration
+- name: "area: eng"
+  color: 1d76db
+  description: The scripts and tools of eng/, the Justfile and the hooks
+- name: "area: devcontainer"
+  color: 1d76db
+  description: The dev container
+
+# The phase of the roadmap a change belongs to.
+- name: P2
+  color: bfd4f2
+  description: "Semantic analysis: names, types, ownership, RaceDoc checks"
+- name: P3
+  color: bfd4f2
+  description: Rust generation and cargo
+- name: P4
+  color: bfd4f2
+  description: The commands of a project
+- name: P5
+  color: bfd4f2
+  description: Python interop
+- name: P6
+  color: bfd4f2
+  description: The language server and the editors
+- name: later
+  color: bfd4f2
+  description: After P6, or not planned yet
+
+# How soon.
+- name: "priority: high"
+  color: b60205
+  description: Blocks users or the next release
+- name: "priority: medium"
+  color: e99695
+  description: Wanted for the next release
+- name: "priority: low"
+  color: f9d0c4
+  description: When there is time
+
+# Where an issue stands.
+- name: "status: needs triage"
+  color: ffffff
+  description: Not read by a maintainer yet
+- name: "status: needs decision"
+  color: d4c5f9
+  description: Waits for a decision record before any code
+- name: "status: blocked"
+  color: 000000
+  description: Waits for something outside this issue
+- name: "status: duplicate"
+  color: cfd3d7
+  description: Another issue already tracks it
+- name: "status: wontfix"
+  color: cfd3d7
+  description: Will not be done, with the reason in the thread
+
+# Across categories.
+- name: good first issue
+  color: 7057ff
+  description: Small and well described, a good first contribution
+- name: help wanted
+  color: 008672
+  description: A maintainer would welcome a pull request
+- name: breaking change
+  color: b60205
+  description: Changes what existing Race code or the race command does
+- name: dependencies
+  color: 0366d6
+  description: An update of a pinned tool or package (Dependabot)
