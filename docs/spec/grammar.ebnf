@@ -12,6 +12,12 @@
 (* starts with ".", "|>", "||>" or "|*>" (chain continuation).                                       *)
 (* Comments are trivia. Doc comments ("///", "//!") are trivia attached to the next item or to the   *)
 (* file; their content follows racedoc.md.                                                           *)
+(*                                                                                                   *)
+(* This grammar is the language. The parser reads a wider one, so that a mistake gets an error from  *)
+(* a later phase rather than stopping the parse: `module`, `use` and items in any order; parameters  *)
+(* and variant fields without a type, variant fields with a default; any expression after `lock`;    *)
+(* variants, fields and methods in any type declaration; `implements` on an interface. Semantic      *)
+(* analysis (P2) rejects what this grammar does not allow.                                           *)
 
 (* ---------------------------------------------------------------- file and items *)
 
