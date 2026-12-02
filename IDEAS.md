@@ -8,6 +8,8 @@ of a phase.
 | A maximum line width enforced by `race fmt`, with rules for wrapping long conditions and calls (moved from P1: `race fmt` keeps the author's line breaks) | after the alpha |
 | Raw strings for Windows paths and regexes (moved from P1: paths work with `/` or `\\` until regexes arrive) | P8 |
 | Custom error messages (a `message` property used when printing an error) | P2 |
+| `SyntaxNode.Span` walks the tokens of its node at each call: cache it if the analysis of P2 measures it slow | P2 |
+| `race fmt --check=maybe` reads `maybe` as a path that does not exist: say that `--check` takes no value | P4 |
 | Optional chaining `user?.address?.city` | P2 |
 | Chained comparisons `0 <= x < 10` | P2 |
 | Automatic conversion between error enums (Rust `From`) | P2 |
