@@ -211,7 +211,7 @@
     <comment>expected-arrow</comment>
   </data>
   <data name="PythonLambda" xml:space="preserve">
-    <value>Race writes a function value with `=&gt;`, without `lambda`: `{parameter} =&gt; ...`.</value>
+    <value>A Race lambda gives its value after `=&gt;`, not `:`: `lambda {parameter} =&gt; {parameter}.length`.</value>
     <comment>python-lambda: parameter</comment>
   </data>
   <data name="ConditionalWithoutElse" xml:space="preserve">
@@ -233,6 +233,10 @@
   <data name="ImportColon" xml:space="preserve">
     <value>Race imports with `.` only: `use std.fs`, `use std.time.'{now, Instant}'`.</value>
     <comment>import-colon</comment>
+  </data>
+  <data name="LambdaKeyword" xml:space="preserve">
+    <value>A lambda starts with `lambda`: `lambda x =&gt; x * 2`.</value>
+    <comment>lambda-keyword</comment>
   </data>
   <data name="UseWordOperator" xml:space="preserve">
     <value>Race writes `{word}`, not `{symbol}`.</value>

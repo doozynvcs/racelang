@@ -83,15 +83,15 @@ that start with `__` are reserved for generated code.
 
 ### 2.3 Keywords
 
-Reserved keywords, never usable as identifiers (46):
+Reserved keywords, never usable as identifiers (47):
 
 ```text
 and        as         assert     atomic     break      class      const      continue
 else       enum       fail       false      fn         for        if         implements
-in         interface  internal   is         lazy       lock       match      module
-mut        none       not        or         parallel   pass       private    public
-readonly   record     return     self       shared     static     struct     true
-try        type       use        while      xor        yield
+in         interface  internal   is         lambda     lazy       lock       match
+module     mut        none       not        or         parallel   pass       private
+public     readonly   record     return     self       shared     static     struct
+true       try        type       use        while      xor        yield
 ```
 
 The names of the built-in types (5.1) are reserved too (19): `int`, `float`, `decimal`, `bool`, `char`, `text`,
@@ -235,8 +235,8 @@ private fn main()        PRIVATE FN IDENT ( ) NEWLINE
 
 ```race
 restock is items.values
-    |> filter(item => item.quantity <= item.reorder_level)
-    |> sorted_by(item => item.sku)
+    |> filter(lambda item => item.quantity <= item.reorder_level)
+    |> sorted_by(lambda item => item.sku)
 
 neighbors is (
     grid[index(x - 1, y)] + grid[index(x + 1, y)]
@@ -626,7 +626,7 @@ From lowest to highest:
 
 | Level | Operators | Associativity |
 |-------|-----------|---------------|
-| 1 | `x => e` (lambda), `fail e`, `try e` | right |
+| 1 | `lambda x => e`, `fail e`, `try e` | right |
 | 2 | `a if c else b` | right |
 | 3 | `or` | left |
 | 4 | `xor` | left |
@@ -740,11 +740,13 @@ not supported: use `.last` or `xs[xs.length - 1]`.
 ### 7.9 Lambdas and function values
 
 ```race
-xs |> map(x => x * 2)
-pairs |> map((a, b) => a + b)
-items |> sorted_by((item: Item) => item.sku)
+xs |> map(lambda x => x * 2)
+pairs |> map(lambda a, b => a + b)
+items |> sorted_by(lambda item: Item => item.sku)
 ```
 
+- `lambda` starts every lambda. The parameters have no parentheses, each takes an optional `: Type`, and `=>` ends the
+  list: in a lambda's parameters `:` starts a type. Inside a call, the body ends where the argument ends.
 - The body is a single expression.
 - A lambda can read and modify the variables around it.
 - When the argument is a tuple and the lambda has as many parameters as the tuple has elements, the tuple is unpacked
@@ -805,10 +807,10 @@ A pipe sends a value into a stage: `x |> stage(args)`. Pipelines replace chains 
 left to right, like LINQ and Unix pipes, and each stage is a small, named step.
 
 ```race
-ranked is counts.items |> sorted_by(entry => (-entry[1], entry[0]))
-errors is requests |> count(r => r.status >= 500)
-total is sales |> sum(sale => sale.revenue)
-names is tasks |> filter(t => t.needs.is_empty) |> map(t => t.name)
+ranked is counts.items |> sorted_by(lambda entry => (-entry[1], entry[0]))
+errors is requests |> count(lambda r => r.status >= 500)
+total is sales |> sum(lambda sale => sale.revenue)
+names is tasks |> filter(lambda t => t.needs.is_empty) |> map(lambda t => t.name)
 ```
 
 ### 8.1 Stages
@@ -838,8 +840,8 @@ stage's result, an `Iterator` or an `Iterable` (6.8).
 result, as long as the functions it calls do not depend on each other.
 
 ```race
-lines is sensors ||> map(sensor => status_line(sensor, limits))
-mut losses is range(CHUNKS) ||> flat_map(chunk => simulate(portfolio, chunk))
+lines is sensors ||> map(lambda sensor => status_line(sensor, limits))
+mut losses is range(CHUNKS) ||> flat_map(lambda chunk => simulate(portfolio, chunk))
 ```
 
 - After the first `||>`, every later stage of the same pipeline must also be `||>` (they run in the same parallel
@@ -854,7 +856,7 @@ mut losses is range(CHUNKS) ||> flat_map(chunk => simulate(portfolio, chunk))
 
 ```race
 (report, laggards) is machines |*> [
-    list => render("Lyon plant", 47, list),
+    lambda list => render("Lyon plant", 47, list),
     below_world_class,
 ]
 ```
@@ -1110,7 +1112,7 @@ Each statement of a `parallel` block runs at the same time as the others. The bl
 ```race
 parallel
     by_region is revenue_by_region(sales)
-    total is sales |> sum(sale => sale.revenue)
+    total is sales |> sum(lambda sale => sale.revenue)
 
 print("TOTAL {total:.2}")
 ```

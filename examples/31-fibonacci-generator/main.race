@@ -10,7 +10,7 @@ private fn fibonacci(): Iterator<int>
 
 private fn main()
     print("The first ten Fibonacci numbers: {fibonacci() |> take(10)}")
-    print("The first one above a thousand: {fibonacci() |> find(n => n > 1000) else 0}")
+    print("The first one above a thousand: {fibonacci() |> find(lambda n => n > 1000) else 0}")
 
     mut even_sum is 0
     for n in fibonacci()

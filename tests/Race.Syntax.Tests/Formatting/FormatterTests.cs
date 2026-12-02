@@ -26,8 +26,8 @@ public sealed class FormatterTests
         "private fn f(x: int, y: Map<text, int[]>): int? ! E\n    pass\n"
     )]
     [InlineData(
-        "private const X is Point( x : 1 , y:2 ) |> map( p=>p.x )\n",
-        "private const X is Point(x: 1, y: 2) |> map(p => p.x)\n"
+        "private const X is Point( x : 1 , y:2 ) |> map( lambda p=>p.x )\n",
+        "private const X is Point(x: 1, y: 2) |> map(lambda p => p.x)\n"
     )]
     [InlineData("private const X is [ 1 , 2 , ]\n", "private const X is [1, 2]\n")]
     [InlineData("private const X is  a   xor b if  c else  d\n", "private const X is a xor b if c else d\n")]

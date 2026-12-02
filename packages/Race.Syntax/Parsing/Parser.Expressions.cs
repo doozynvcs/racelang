@@ -8,19 +8,10 @@ internal sealed partial class Parser
 {
     GreenNode ParseExpression()
     {
-        // A Python habit: `lambda w: w.length`.
-        if (Current is { Kind: IdentifierToken, Text: "lambda" } && Peek(1) == IdentifierToken && Peek(2) == ColonToken)
-        {
-            Report(DiagnosticCatalog.PythonLambda, CurrentSpan, MessageId.PythonLambda, ("parameter", TokenAt(index + 1).Text));
-            Skip();
-            var parameter = Eat();
-            Skip();
-            return GreenFactory.LambdaExpression(parameter, null, Missing(FatArrowToken), ParseExpression());
-        }
-        if (AtLambda())
-            return CurrentKind == IdentifierToken
-                ? GreenFactory.LambdaExpression(Eat(), null, Eat(), ParseExpression())
-                : GreenFactory.LambdaExpression(null, ParseParameterList(), Expect(FatArrowToken), ParseExpression());
+        if (CurrentKind == LambdaKeyword)
+            return ParseLambda();
+        if (AtOldLambda())
+            return ParseOldLambda();
         return CurrentKind switch
         {
             FailKeyword => GreenFactory.FailExpression(Eat(), ParseExpression()),
@@ -415,8 +406,80 @@ internal sealed partial class Parser
         return GreenFactory.Interpolation(open, expression, format, Expect(CloseBraceToken));
     }
 
-    // Grammar note 1: `x =>` and `(...) =>` start a lambda.
-    bool AtLambda() =>
+    // `lambda a, b: Type => body` (spec 7.9, decision 0057): the parameters end at `=>`, the body is one expression.
+    GreenNode ParseLambda()
+    {
+        var keyword = Eat();
+        // A Python habit: `lambda w: w.length`, a value after `:` and no `=>` on the line.
+        if (CurrentKind == IdentifierToken && Peek(1) == ColonToken && !FatArrowFollows())
+        {
+            Report(DiagnosticCatalog.PythonLambda, CurrentSpan, MessageId.PythonLambda, ("parameter", Current.Text));
+            var parameter = GreenFactory.Parameter(Eat(), null, null);
+            Skip();
+            return GreenFactory.LambdaExpression(keyword, List([parameter])!, Missing(FatArrowToken), ParseExpression());
+        }
+        // `lambda (a, b) => e`: the parentheses are reported once, then skipped.
+        var parenthesized =
+            CurrentKind == OpenParenToken && ClosingBracket(index) is { } close && TokenAt(close + 1).Kind == FatArrowToken;
+        if (parenthesized)
+            ReportOldLambdaParameters();
+        var parameters = ParseLambdaParameters(parenthesized);
+        return GreenFactory.LambdaExpression(keyword, parameters, Expect(FatArrowToken), ParseExpression());
+    }
+
+    // `x => e` and `(a, b) => e`, the lambdas of earlier Race: reported once, then read as `lambda x => e`.
+    GreenNode ParseOldLambda()
+    {
+        var parenthesized = CurrentKind == OpenParenToken;
+        Report(DiagnosticCatalog.LambdaKeyword, CurrentSpan, MessageId.LambdaKeyword);
+        var parameters = ParseLambdaParameters(parenthesized);
+        return GreenFactory.LambdaExpression(Missing(LambdaKeyword), parameters, Expect(FatArrowToken), ParseExpression());
+    }
+
+    GreenNode ParseLambdaParameters(bool parenthesized)
+    {
+        if (parenthesized)
+            Skip();
+        var parameters = ParseSeparated(ParseParameter, parenthesized ? CloseParenToken : FatArrowToken);
+        if (parenthesized && CurrentKind == CloseParenToken)
+            Skip();
+        return parameters!;
+    }
+
+    void ReportOldLambdaParameters() =>
+        Report(
+            DiagnosticCatalog.ExpectedToken,
+            CurrentSpan,
+            MessageId.ExpectedToken,
+            Describe("expected", IdentifierToken),
+            Describe("found", Current)
+        );
+
+    // A `=>` before the end of the line or of the bracket that holds the lambda: tells `lambda w: w.length` from a typed
+    // parameter, `lambda item: Item => item.sku`.
+    bool FatArrowFollows()
+    {
+        var depth = 0;
+        for (var i = index; i < tokens.Length; i++)
+        {
+            switch (tokens[i].Kind)
+            {
+                case FatArrowToken when depth == 0:
+                    return true;
+                case OpenParenToken or OpenBracketToken or OpenBraceToken:
+                    depth++;
+                    break;
+                case CloseParenToken or CloseBracketToken or CloseBraceToken when --depth < 0:
+                    return false;
+                case NewLineToken or EndOfFileToken:
+                    return false;
+            }
+        }
+        return false;
+    }
+
+    // Earlier Race: `x =>` and `(...) =>` started a lambda.
+    bool AtOldLambda() =>
         CurrentKind == IdentifierToken
             ? Peek(1) == FatArrowToken
             : CurrentKind == OpenParenToken && ClosingBracket(index) is { } close && TokenAt(close + 1).Kind == FatArrowToken;

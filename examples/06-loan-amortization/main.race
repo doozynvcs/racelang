@@ -33,5 +33,5 @@ private fn main()
     for row in rows
         if row.month <= 3 or row.month % 60 == 0
             print("{row.month:>5} {row.interest:>10.2} {row.principal:>10.2} {row.balance:>12.2}")
-    total_interest is rows |> sum(row => row.interest)
+    total_interest is rows |> sum(lambda row => row.interest)
     print("Total interest over 25 years: {total_interest:.2}")

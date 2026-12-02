@@ -13,7 +13,7 @@ digit for its phase.
 | `1` | The command line | P1 | 7 |
 | `2` | Files and projects | P1 | 2 |
 | `3` | Lexical structure and layout | P1 | 25 |
-| `4` | Syntax | P1 | 33 |
+| `4` | Syntax | P1 | 34 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Names, scopes, modules and visibility | P2 | 0 |
 | `7` | Types and inference | P2 | 1 |
@@ -622,14 +622,14 @@ Wrong:
 
 ```race
 names is people
-|> map(p => p.name)
+|> map(lambda p => p.name)
 ```
 
 Right:
 
 ```race
 names is people
-    |> map(p => p.name)
+    |> map(lambda p => p.name)
 ```
 
 #### `unclosed-bracket`
@@ -1058,7 +1058,8 @@ use python pandas as pd
 
 Code: `4505`. Severity: error. Status: implemented (P1).
 
-A function value is written `x => expression`, without `lambda`, and `(a, b) => a + b` for several parameters.
+A function value is written `lambda x => expression`, and `lambda a, b => a + b` for several parameters. The value
+follows `=>`, not `:`, and a typed parameter is `lambda item: Item => item.sku`.
 
 Wrong:
 
@@ -1069,7 +1070,7 @@ xs |> map(lambda x: x * 2)
 Right:
 
 ```race
-xs |> map(x => x * 2)
+xs |> map(lambda x => x * 2)
 ```
 
 #### `f-string`
@@ -1313,6 +1314,26 @@ Right:
 ```race
 private fn total(): int
     return 3
+```
+
+#### `lambda-keyword`
+
+Code: `4512`. Severity: error. Status: implemented (P1).
+
+Every lambda starts with `lambda`, so that a `(` is never a guess: `lambda x => x * 2`, `lambda a, b => a + b`. The
+parameters have no parentheses, each takes an optional type, `lambda item: Item => item.sku`, and `=>` ends the list and
+starts the value.
+
+Wrong:
+
+```race
+xs |> map(x => x * 2)
+```
+
+Right:
+
+```race
+xs |> map(lambda x => x * 2)
 ```
 
 ## 5 RaceDoc

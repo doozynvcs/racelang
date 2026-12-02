@@ -22,5 +22,5 @@ private fn main()
         history.add(command)
     for command in history
         print(command)
-    git is history |> count(command => command.starts_with("git"))
+    git is history |> count(lambda command => command.starts_with("git"))
     print("{git} of them use git")

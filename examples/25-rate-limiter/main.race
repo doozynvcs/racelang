@@ -42,6 +42,6 @@ private fn main()
         else
             rejected[client] += 1
             print("t={now:.2}s {client:<12} cost {cost:.0}  429 Too Many Requests")
-    summary is rejected.items |> sorted_by(entry => entry[0])
+    summary is rejected.items |> sorted_by(lambda entry => entry[0])
     for (client, count) in summary
         print("{client}: {count} rejected")

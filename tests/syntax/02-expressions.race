@@ -4,6 +4,8 @@ private fn main()
     c is "big" if n > 2 else "small"
     d is value else 0
     e is /^\d+$/i.matches(line)
-    f is xs |> filter(x => x % 2 == 0) |> sum()
+    f is xs |> filter(lambda x => x % 2 == 0) |> sum()
+    f2 is items |> sorted_by(lambda item: Item => item.sku)
+    f3 is zip(xs, lambda a, b => a + b, c)
     g is item is some name
     h is count as float / total as float

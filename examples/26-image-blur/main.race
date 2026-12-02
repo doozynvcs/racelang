@@ -54,4 +54,4 @@ private fn main() ! Error
     print("Processed {SIZE}x{SIZE} pixels in {start.elapsed().millis} ms")
     try save_pgm("blurred.pgm", blurred)
     try save_pgm("edges.pgm", outline)
-    print("Edge pixels: {outline |> count(p => p > 24)}")
+    print("Edge pixels: {outline |> count(lambda p => p > 24)}")

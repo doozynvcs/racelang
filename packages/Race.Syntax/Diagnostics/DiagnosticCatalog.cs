@@ -252,8 +252,8 @@ public static class DiagnosticCatalog
             LineJoining,
             0x01,
             "continuation-indentation",
-            "names is people\n|> map(p => p.name)",
-            "names is people\n    |> map(p => p.name)"
+            "names is people\n|> map(lambda p => p.name)",
+            "names is people\n    |> map(lambda p => p.name)"
         );
 
     /// <summary><c>unclosed-bracket</c></summary>
@@ -370,7 +370,7 @@ public static class DiagnosticCatalog
 
     /// <summary><c>python-lambda</c></summary>
     public static DiagnosticDescriptor PythonLambda { get; } =
-        Reported(Habits, 0x05, "python-lambda", "xs |> map(lambda x: x * 2)", "xs |> map(x => x * 2)");
+        Reported(Habits, 0x05, "python-lambda", "xs |> map(lambda x: x * 2)", "xs |> map(lambda x => x * 2)");
 
     /// <summary><c>f-string</c></summary>
     public static DiagnosticDescriptor FString { get; } =
@@ -437,6 +437,10 @@ public static class DiagnosticCatalog
             "private fn total() -> int\n    return 3",
             "private fn total(): int\n    return 3"
         );
+
+    /// <summary><c>lambda-keyword</c> (decision 0057)</summary>
+    public static DiagnosticDescriptor LambdaKeyword { get; } =
+        Reported(Habits, 0x12, "lambda-keyword", "xs |> map(x => x * 2)", "xs |> map(lambda x => x * 2)");
 
     // RaceDoc: where doc comments go (racedoc.md, section 6)
 
@@ -587,6 +591,7 @@ public static class DiagnosticCatalog
             Inheritance,
             ConvertWithAs,
             ResultArrow,
+            LambdaKeyword,
             InvalidCast,
             MissingDoc,
             MisplacedDoc,

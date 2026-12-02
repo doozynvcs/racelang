@@ -1,0 +1,5 @@
+// A C# habit: a lambda without `lambda`, and parentheses around the parameters.
+private fn main()
+    print([1, 2, 3] |> map(x => x * 2))
+    print([1, 2, 3] |> zip([4, 5, 6]) |> map((a, b) => a + b))
+    print([1, 2, 3] |> zip([4, 5, 6]) |> map(lambda (a, b) => a + b))

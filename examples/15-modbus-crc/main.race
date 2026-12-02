@@ -71,7 +71,7 @@ private fn decode(frame: u8[]): ReadRequest ! FrameError
     )
 
 private fn hex(bytes: u8[]): text
-    return bytes |> map(b => "{b:02X}") |> join(" ")
+    return bytes |> map(lambda b => "{b:02X}") |> join(" ")
 
 private fn main()
     assert crc16([0x01, 0x03, 0x00, 0x00, 0x00, 0x0A]) == 0xCDC5, "CRC-16/MODBUS reference vector"

@@ -26,7 +26,7 @@ private fn mean(values: float[]): float
 
 private fn std_dev(values: float[]): float
     m is mean(values)
-    variance is values |> sum(v => (v - m) ** 2) / values.length as float
+    variance is values |> sum(lambda v => (v - m) ** 2) / values.length as float
     return variance.sqrt()
 
 private fn main()

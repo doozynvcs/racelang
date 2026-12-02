@@ -10,14 +10,14 @@ public sealed partial class Formatter
     enum Role
     {
         Default,
-        Open, // ( [ { of a tuple, list, map, parenthesized expression or lambda parameters: a space before
+        Open, // ( [ { of a tuple, list, map or parenthesized expression: a space before
         AttachedOpen, // ( [ < of a call, index, parameters or type arguments: no space before
         Close,
         Comma,
         Dot,
         Prefix, // - and ~ before their operand
         Colon, // name: Type, key: value, name: argument
-        TightColon, // slices, use selections and formats: xs[1:3], std:fs, {x:.2}
+        TightColon, // slices and formats: xs[1:3], {x:.2}
         Question,
         TextStart,
         TextInner,
@@ -50,7 +50,7 @@ public sealed partial class Formatter
                 or Role.AttachedOpen
             );
 
-    static Role RoleOf(GreenToken token, SyntaxKind owner, SyntaxKind ownerParent) =>
+    static Role RoleOf(GreenToken token, SyntaxKind owner) =>
         token.Kind switch
         {
             StringStartToken => Role.TextStart,
@@ -72,7 +72,7 @@ public sealed partial class Formatter
                     or ArrayType
                     or IndexExpression
                     or FunctionType
-            || owner == ParameterList && ownerParent != LambdaExpression
+            || owner == ParameterList
                 ? Role.AttachedOpen
                 : Role.Open,
             CloseParenToken or CloseBracketToken or CloseBraceToken => Role.Close,

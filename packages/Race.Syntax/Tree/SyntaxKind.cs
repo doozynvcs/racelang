@@ -273,6 +273,9 @@ public enum SyntaxKind : ushort
     /// <summary>The keyword <c>is</c>.</summary>
     IsKeyword,
 
+    /// <summary>The keyword <c>lambda</c>.</summary>
+    LambdaKeyword,
+
     /// <summary>The keyword <c>lazy</c>.</summary>
     LazyKeyword,
 

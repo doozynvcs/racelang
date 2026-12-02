@@ -26,10 +26,10 @@ private class Invoice
     public fn add(item: LineItem)
         items.push(item)
 
-    public subtotal_cents: int => items |> sum(item => item.total_cents)
+    public subtotal_cents: int => items |> sum(lambda item => item.total_cents)
 
     // Rounded to the nearest cent, line by line
-    public vat_cents: int => items |> sum(item => (item.total_cents * item.vat_percent + 50) / 100)
+    public vat_cents: int => items |> sum(lambda item => (item.total_cents * item.vat_percent + 50) / 100)
 
 private fn money(cents: int): text
     return "{cents / 100}.{cents % 100:02}"

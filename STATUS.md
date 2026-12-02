@@ -2,6 +2,13 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-02 (syntax v1: `lambda`)
+
+- Works: `lambda x => e`, `lambda a, b => e`, `lambda item: Item => e` (decision 0057); `x => e` gives `lambda-keyword`
+  once and still a whole tree. The parser no longer guesses a lambda (grammar note 1 is gone).
+- Blocks: nothing.
+- Next: the next decision of `docs/design/syntax.md`, one commit each (the block lambda is Task 5).
+
 ## 2026-12-02 (syntax v1: imports with `.`)
 
 - Works: `use std.fs`, `use std.time.{now, Instant}`, `use a.b.C as D` (decision 0056); the `:` of earlier Race gives

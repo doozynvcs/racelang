@@ -154,6 +154,9 @@ public enum MessageId
     /// <summary><c>python-lambda</c></summary>
     PythonLambda,
 
+    /// <summary><c>lambda-keyword</c></summary>
+    LambdaKeyword,
+
     /// <summary><c>conditional-without-else</c></summary>
     ConditionalWithoutElse,
 
