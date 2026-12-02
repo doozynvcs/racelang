@@ -1,9 +1,10 @@
 # Interop and foreign files
 
 For contributors who will build the interop of Race, and for anyone who wants to know how Race will reach the libraries
-of Python, Rust, Lua and JavaScript: the design proposed at the end of P1, its sources, and the decisions it leaves
-open. Nothing here is implemented; Python comes in P5, Rust in P8, Lua and JavaScript after the stable release
-([roadmap](../roadmap.md), decision [0052](../decisions/0052-interop-backends.md), proposed).
+of Python, Rust and Lua, and maybe code in C, C++ and assembly: the design settled at the end of P1, its sources, and
+the decisions it leaves open. Nothing here is implemented; Python comes in P5, Rust in P8, Lua after the stable release,
+and C, C++ and assembly are an idea for after layer 3 ([roadmap](../roadmap.md), decision
+[0052](../decisions/0052-interop-backends.md)).
 
 ## Two levels
 
@@ -17,19 +18,19 @@ Each foreign language is reached at two levels, which live in different places:
 The compiler never runs foreign code to type a program, except the API extraction of a package, which runs once per
 package version and is cached in `~/.race/` ([roadmap, project layout](../roadmap.md#project-layout)).
 
-## One backend per language (proposed)
+## One backend per language
 
 Every language implements the same backend, so that the semantic analysis, the emitter and the editor do not know which
 language they call:
 
-| Part of the backend | Python (P5) | Rust (P8) | Lua (after Stable) | JavaScript (after Stable) |
-|---------------------|-------------|-----------|--------------------|---------------------------|
-| Packages | uv, `uv.lock` | cargo, `Cargo.lock` | LuaRocks | `bun install`, `bun.lock` |
-| API and documentation | stubs `.pyi`, else inspection; docstrings | the JSON of rustdoc | LuaCATS annotations, or the types of Luau | `.d.ts` files, JSDoc |
-| Types | a mapping table and `PyObject` for the rest | Rust types, directly | a mapping table and `LuaValue` for the rest | a mapping table and a dynamic value for the rest |
-| Errors at run time | `PyError` with the traceback and the `.race` lines (decision [0032](../decisions/0032-errors-and-docs-in-race-terms.md)) | none: Rust errors are values | a Lua error with its traceback | a JavaScript exception with its stack |
-| Runtime | embedded in the process (PyO3) | compiled in | embedded in the process (mlua) | a separate process |
-| Foreign files of a project | copy, bytecode, native | compiled by cargo | copy, bytecode | bundle, executable |
+| Part of the backend | Python (P5) | Rust (P8) | Lua (after Stable) | C, C++, assembly (idea) |
+|---------------------|-------------|-----------|--------------------|-------------------------|
+| Packages | uv, `uv.lock` | cargo, `Cargo.lock` | LuaRocks | the files of the project |
+| API and documentation | stubs `.pyi`, else inspection; docstrings | the JSON of rustdoc | LuaCATS annotations, or the types of Luau | headers, read by bindgen; a cxx bridge for C++; a signature written in Race for assembly |
+| Types | a mapping table and `PyObject` for the rest | Rust types, directly | a mapping table and `LuaValue` for the rest | the C types, which Rust already maps |
+| Errors at run time | `PyError` with the traceback and the `.race` lines (decision [0032](../decisions/0032-errors-and-docs-in-race-terms.md)) | none: Rust errors are values | a Lua error with its traceback | none: C has no exceptions, and a C++ exception must not cross the boundary |
+| Runtime | embedded in the process (PyO3) | compiled in | embedded in the process (mlua) | compiled in |
+| Foreign files of a project | copy, bytecode, native | compiled by cargo | copy, bytecode | compiled by the `cc` crate |
 
 A backend gives the compiler:
 
@@ -44,7 +45,7 @@ A backend gives the compiler:
 5. `emit`: the Rust that loads the runtime and makes each call, and the build steps of the foreign files (below).
 
 The names and the JSON model are settled when P5 starts, with Python as the first backend; Rust in P8 checks that the
-interface holds for a second language before Lua and JavaScript use it.
+interface holds for a second language before Lua uses it.
 
 ## Python (P5)
 
@@ -106,34 +107,43 @@ The target is the modding of games: a program written in Race loads mods written
 - **Hot reload.** Reloading a mod is running its chunk again in a fresh environment; what state survives is the game's
   choice. mlua says nothing more.
 
-Proposed: Luau for mods, for its sandbox and its types, which also give the API of a mod to the editor; Lua 5.5 or
-LuaJIT for a program's own trusted scripts. Open: the variant, the limits of memory and time per mod, the API that a
-game exposes, and whether LuaRocks serves Luau.
+Settled by decision 0052: Luau for mods, for its sandbox and its types, which also give the API of a mod to the editor;
+Lua 5.5 or LuaJIT for a program's own trusted scripts. Open: the limits of memory and time per mod, the API that a game
+exposes, and whether LuaRocks serves Luau.
 
-## JavaScript through Bun (after the stable release)
+## C, C++ and assembly (idea)
 
-Bun, not Node.js. What Bun offers today ([documentation](https://bun.com/docs), version 1.4.5):
+The idea: a project holds files in C, C++ or assembly, and Race calls their functions as it calls Python and Rust, with
+`use c`, `use cpp` and `use asm`; the exact form of these lines is open. It waits in [IDEAS.md](../../IDEAS.md) for
+after layer 3 (P10), for the reason below. What Rust gives to build it:
 
-- **No embedding.** Bun documents no API to host it inside another process; an issue asks for a crate like Deno's
-  ([#44920](https://github.com/oven-sh/bun/issues/44920), open).
-- **FFI, the other way round.** `bun:ffi` lets JavaScript call a C ABI library, such as a Rust `cdylib`, but Bun calls
-  it experimental: "Do not rely on it in production" ([FFI](https://bun.com/docs/api/ffi)).
-- **A process.** `bun build --compile` writes an executable that holds the bundled code and a copy of the Bun runtime,
-  for a target chosen with `--target`: Linux, Windows and macOS, on x64 and Arm
-  ([executables](https://bun.com/docs/compiler/executables)).
+- **Building.** The [`cc` crate](https://github.com/rust-lang/cc-rs) compiles "C/C++/assembly" files from a build script
+  into a static archive that cargo links into the program. It calls the compiler of the platform, `cl.exe` with MSVC and
+  `cc` elsewhere, or the one that `CC` and `CXX` name: the linker prerequisites of [toolchain.md](toolchain.md#linkers)
+  already provide one, and Zig on Linux.
+- **The API.** [bindgen](https://rust-lang.github.io/rust-bindgen/) writes the Rust declarations of C headers with
+  libclang (Clang 9 or later), one more tool for the toolchain. For C++ it handles only part of the language: no inline
+  functions, no template functions, no automatic constructors and destructors, and an exception that crosses the
+  boundary is undefined behavior. [cxx](https://cxx.rs) gives a safe bridge with C++ instead, for the types and
+  signatures it supports, a set it calls "intentionally restrictive". Assembly has no header: its functions are declared
+  in Race.
+- **Inline assembly.** `asm!` and `global_asm!` are stable since Rust 1.59, for x86, ARM, AArch64, RISC-V and a few more
+  architectures, and fail on the others ([reference](https://doc.rust-lang.org/reference/inline-assembly.html)): code in
+  assembly is written once per architecture.
+- **Safety.** A function declared in an `extern` block is unsafe to call unless it is marked `safe`
+  ([reference](https://doc.rust-lang.org/reference/items/external-blocks.html)). Race never writes `unsafe` outside
+  layer 3, so a call to C, C++ or assembly is either a layer 3 call, or a function that the author declares safe in
+  Race, taking responsibility for it.
 
-Proposed: a Race program runs its JavaScript in a separate Bun process, built with `bun build --compile`, and talks to
-it through messages on standard input and output; the backend generates both sides from the `.d.ts` files. Calls cost a
-message each, which the editor shows. Open: the message format, the lifetime of the process, and the license: Bun is
-MIT, but it links JavaScriptCore and WebKit statically, under the LGPL 2, and asks whoever distributes it to let users
-relink it ([licensing](https://bun.com/docs/project/licensing)).
+Open: the form of `use c`, `use cpp` and `use asm`; bindgen or cxx for C++; whether libclang joins the toolchain; how
+errors of the C compiler show in the format of Race.
 
 ## Foreign files
 
 The roadmap plans the Python packages of a project (`.race/obj/python/`), not its own `.py` files; nor does it plan Lua
-or JavaScript files. A new stage of the pipeline handles the files of a project written in another language, after the
-generation of Rust and before packaging ([architecture](../architecture.md#what-later-phases-add)). Proposed, in
-`race.toml`:
+files. A new stage of the pipeline handles the files of a project written in another language, after the generation of
+Rust and before packaging ([architecture](../architecture.md#what-later-phases-add)). A sketch of `race.toml`, settled
+in P5:
 
 ```toml
 [foreign.python]
@@ -146,7 +156,7 @@ optimize = 0            # bytecode: 0, 1 (python -O) or 2 (python -OO)
 |----------|--------|------------|----------|
 | Python | The `.py` files, as they are: tracebacks show their lines | `compileall` writes `.pyc` files, tied to the version of CPython, which Race pins. `-O` removes `assert` and code under `__debug__`, `-OO` docstrings too ([command line](https://docs.python.org/3/using/cmdline.html)). A `.pyc` runs without its `.py` only when it sits where the `.py` would be, not in `__pycache__` ([PEP 3147](https://peps.python.org/pep-3147/)) | Cython (free-threading "experimental" since 3.1), mypyc (supports free threading, needs code that passes mypy), Nuitka (AGPL 3.0): each builds C extensions or executables with its own constraints |
 | Lua | The sources | `luac` output, which changes with each version of Lua and does not move between architectures ([luac](https://www.lua.org/manual/5.4/luac.html)); LuaJIT has its own format, portable within one version. Never for mods: crafted bytecode can crash the interpreter, and Luau refuses it | none |
-| JavaScript | The sources, run by Bun | `bun build --bytecode`: Bun ignores bytecode from another Bun version and parses the source again ([bytecode](https://bun.com/docs/compiler/bytecode)) | `bun build --compile`, the executable above; `--minify` shrinks the code |
+| C, C++, assembly (idea) | none | none | always: compiled into the program |
 
-Proposed defaults: `copy` in `dev`, so that errors show the source; in `prod`, `bytecode` at level 0 for Python, since
-`-O` changes what a program does, the sources for Lua, and a bundle for JavaScript. `native` is never a default.
+Defaults: `copy` in `dev`, so that errors show the source; in `prod`, `bytecode` at level 0 for Python, since `-O`
+changes what a program does, and the sources for Lua. `native` is never a default.
