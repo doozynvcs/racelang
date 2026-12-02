@@ -1,3 +1,4 @@
+using System.Globalization;
 using Race.Syntax.Green;
 using Xunit;
 
@@ -319,6 +320,141 @@ public sealed class ParserTests
         var members = ((TypeDeclarationSyntax)tree.Root.Declarations[0]).Body.Members;
         Assert.Equal(":", ((FunctionDeclarationSyntax)members[0]).ReturnType!.ColonToken.Text);
         Assert.Null(((FunctionDeclarationSyntax)members[1]).ReturnType);
+    }
+
+    // Decision 0063: the parent after `extends`, then the interfaces after `implements`; the modifiers of types and
+    // members; `extend`, a name but at the start of a member where a type follows.
+    [Theory]
+    [InlineData("public class Dog extends Animal\n    pass\n", "(ExtendsClause extends (NamedType (Path Animal)))")]
+    [InlineData(
+        "public interface Pet extends Named, Fed\n    age: int\n",
+        "(ExtendsClause extends (NamedType (Path Named)) , (NamedType (Path Fed)))"
+    )]
+    [InlineData("public abstract class Shape\n    public abstract fn area(): float\n", "public abstract class Shape")]
+    [InlineData("public class Dog\n    protected age: int\n", "(FieldDeclaration protected age")]
+    [InlineData("public extend text\n    pass\n", "(ExtendDeclaration public extend (PredefinedType text)")]
+    [InlineData("public extend int[]\n    pass\n", "extend (ArrayType (PredefinedType int) [ ])")]
+    [InlineData("public extend (int, int)\n    pass\n", "extend (TupleType ( (PredefinedType int) ,")]
+    [InlineData("private extend Map<text, int> implements Summed\n    pass\n", "(ImplementsClause implements")]
+    [InlineData("private struct S\n    public extend: int\n", "(FieldDeclaration public extend")]
+    [InlineData("public interface I\n    extend: int\n\n    fn extend()\n", "(FieldDeclaration extend")]
+    [InlineData("private enum E\n    Extend(by: int)\n", "(EnumVariant Extend")]
+    [InlineData("private fn f(extend: int)\n    extend.extend(extend)\n", "(Parameter extend")]
+    [InlineData("private fn f()\n    extend is 3\n", "(VariableStatement (NamePattern extend) is")]
+    [InlineData("private fn f()\n    abstract sealed class C\n        pass\n", "(TypeDeclaration abstract sealed class C")]
+    [InlineData("private class C\n    private fn f()\n        base.f()\n", "(MemberAccess (Name base) . f)")]
+    public void Inheritance_reads(string source, string part)
+    {
+        var tree = Parse(source);
+        Assert.Empty(tree.Diagnostics);
+        Assert.Contains(part, Show(tree.Root.Green));
+    }
+
+    // One error, which names the type and its parent as the user wrote them; a colon alone is still the Python habit.
+    [Theory]
+    [InlineData(
+        "private class Dog(Animal)\n    pass\n",
+        "inheritance",
+        "Race inherits with `extends`: `class Dog extends Animal`."
+    )]
+    [InlineData("private class Dog : zoo.Animal\n    pass\n", "inheritance", "`class Dog extends zoo.Animal`.")]
+    [InlineData("private interface Pet : Named, Fed\n    pass\n", "inheritance", "`interface Pet extends Named`.")]
+    [InlineData("private struct Point: Shape\n    pass\n", "inheritance", "`struct Point implements Shape`.")]
+    [InlineData("private record Point(Shape)\n    pass\n", "inheritance", "`record Point implements Shape`.")]
+    [InlineData("private enum Color : Shape\n    Red\n", "inheritance", "`enum Color implements Shape`.")]
+    [InlineData("private class Dog : Animal implements Pet\n    pass\n", "inheritance", "`class Dog extends Animal`.")]
+    [InlineData("private class Dog:\n    pass\n", "header-colon", "")]
+    [InlineData("private class Dog: pass\n", "unexpected-token", "")]
+    [InlineData("private class Dog implements Pet extends Animal\n    pass\n", "unexpected-token", "")]
+    [InlineData("private class Dog extends\n    pass\n", "expected-token", "")]
+    [InlineData("private class extends Animal\n    pass\n", "expected-token", "")]
+    [InlineData("private class implements Pet\n    pass\n", "expected-token", "")]
+    [InlineData("extend text\n    pass\n", "missing-visibility", "`private extend text`")]
+    [InlineData("extend int[]\n    pass\n", "missing-visibility", "`private extend int`")]
+    [InlineData("extend(xs)\n", "code-outside-function", "")]
+    [InlineData("public extend fn f()\n    pass\n", "code-outside-function", "")]
+    [InlineData("private fn f()\n    protected x: int\n", "expected-expression", "")]
+    [InlineData("private fn f()\n    readonly x is 3\n", "expected-expression", "")]
+    [InlineData("private fn f()\n    y is x is self.z\n", "expected-pattern", "")]
+    [InlineData("private fn f()\n    y is g(override x)\n", "expected-expression", "")]
+    [InlineData("extend is 3\n", "code-outside-function", "")]
+    [InlineData("base.speak()\n", "code-outside-function", "")]
+    [InlineData("private class C\n    private fn area(): float\n", "expected-block", "")]
+    [InlineData("private class C\n    abstract fn area(): float\n", "missing-visibility", "`private abstract fn area()`")]
+    [InlineData("private class C\n    private x: int is f(1\n    protected fn g()\n        pass\n", "unclosed-bracket", "")]
+    public void Inheritance_mistakes_are_one_error(string source, string slug, string message)
+    {
+        var tree = Parse(source + "private const Y is 2\n");
+        var diagnostic = Assert.Single(tree.Diagnostics);
+        Assert.Equal(slug, diagnostic.Slug);
+        Assert.Contains(message, diagnostic.GetMessage(CultureInfo.GetCultureInfo("en")));
+        Assert.Contains(tree.Root.Declarations, declaration => declaration is ConstDeclarationSyntax { Name.Text: "Y" });
+    }
+
+    // Words that decision 0063 made keywords, in every place where a name goes; `base` is also an expression. Then
+    // older keywords at the start of a statement.
+    public static TheoryData<string, string> KeywordNames()
+    {
+        string[] words = ["extends", "abstract", "virtual", "override", "sealed", "protected", "partial", "base"];
+        string[] places =
+        [
+            "private fn f()\n    @ is 3\n",
+            "private fn f()\n    @: int is 3\n",
+            "private fn f()\n    mut @ is 3\n",
+            "private fn f()\n    (@, b) is 3\n",
+            "private fn f()\n    for @ in xs\n        pass\n",
+            "private fn f()\n    match x\n        @ => pass\n",
+            "private fn f()\n    match x\n        some @ => pass\n",
+            "private fn f()\n    match x\n        (@, b) if a => pass\n",
+            "private fn f()\n    xs.@(ys)\n",
+            "private fn f()\n    y is xs |> @(ys)\n",
+            "private fn f()\n    g( @: 3, b: 4)\n",
+            "private fn f()\n    g(lambda @ => 3)\n",
+            "private fn f()\n    x: std.@ is 3\n",
+            "private fn f(@: int, b: int)\n    pass\n",
+            "private fn @(b: int)\n    pass\n",
+            "private class @\n    pass\n",
+            "private class Box<@>\n    pass\n",
+            "private struct S\n    public @: int\n    public b: int\n",
+            "public interface I\n    @: int\n",
+            "use std.@\n",
+            "use std.@.fs\n",
+            "use std.{@, fs}\n",
+            "use python @\n",
+            "use python pandas as @\n",
+            "private const @ is 3\n",
+            "private type @ is int\n",
+        ];
+        string[] values =
+        [
+            "private fn f()\n    print( @ , 1)\n",
+            "private fn f()\n    x is @ + 1\n",
+            "private fn f()\n    return @\n",
+            "private fn f()\n    @ = 3\n",
+            "private fn f()\n    @.push(1)\n",
+        ];
+        var data = new TheoryData<string, string>();
+        foreach (var word in words)
+        foreach (var place in word == "base" ? places : [.. places, .. values])
+            data.Add(place.Replace("@", word, StringComparison.Ordinal), word);
+        foreach (var word in "class fn for match public static readonly shared mut use self int".Split(' '))
+            data.Add($"private fn f()\n    {word} is 3\n", word);
+        return data;
+    }
+
+    // One error, which says that the word is a keyword; the rest of the line is still read.
+    [Theory]
+    [MemberData(nameof(KeywordNames))]
+    public void A_keyword_is_no_name(string source, string word)
+    {
+        var tree = Parse(source + "private const Y is 2\n");
+        var diagnostic = Assert.Single(tree.Diagnostics);
+        Assert.Equal("reserved-word", diagnostic.Slug);
+        Assert.Equal(
+            $"`{word}` is a keyword of Race and cannot be a name: choose another one.",
+            diagnostic.GetMessage(CultureInfo.GetCultureInfo("en"))
+        );
+        Assert.Contains(tree.Root.Declarations, declaration => declaration is ConstDeclarationSyntax { Name.Text: "Y" });
     }
 
     [Fact]

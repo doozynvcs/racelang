@@ -1,0 +1,23 @@
+// The comment stays first.
+sealed   abstract public   class Shape<T>   extends  zoo . Box< T >  implements Pet ,Fed
+    static protected   count : int is 0
+    abstract public fn area( ) : float
+    protected abstract  fn outline():text
+    override sealed public fn speak():text
+        return base . speak( )
+    atomic static public hits: int is 0
+    lazy override public name: text is build()
+partial public  class Order
+    readonly virtual public id:int
+static public class Units
+    public const A is 1
+    public const B is 2
+public interface  Pet   extends Named,Fed
+    name :  text
+    age: int
+    fn greet( ):text
+public extend   text
+    public fn word_count():int
+        return split_whitespace().length
+internal extend int [ ]   implements Summed
+    pass

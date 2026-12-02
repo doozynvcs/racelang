@@ -2,6 +2,14 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-02 (syntax v1: inheritance and extensions)
+
+- Works: `class Dog extends Animal implements Pet`, `abstract`, `virtual`, `override`, `sealed`, `protected`,
+  `partial`, `base.speak()`, properties in interfaces, `extend text` (decision 0063, supersedes 0021); a keyword in
+  the place of a name gives one `reserved-word`.
+- Blocks: nothing. Which modifiers go together is for the checker of P2; the Rust of a class comes in a later step.
+- Next: the next decision of `docs/design/syntax.md`, one commit each (construction with `init`).
+
 ## 2026-12-02 (syntax v1: type and field patterns)
 
 - Works: `c: Circle`, `err e: OutOfStock`, `if animal is d: Dog`, `Order(status: Paid, total: t)` and `ok =>` parse

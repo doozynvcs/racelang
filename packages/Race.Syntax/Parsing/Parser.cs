@@ -29,7 +29,7 @@ internal sealed partial class Parser
     // In a map key, a slice bound and a text hole, a `:` after a pattern is the bracket's, not a type's.
     bool colonEndsPattern;
 
-    // Only in an interface may a function have no body: it is then a required method.
+    // In an interface, a function without a body is a required method.
     bool inInterface;
 
     // Statements at the top of a file are reported once per run of lines, not once per line.
@@ -173,15 +173,40 @@ internal sealed partial class Parser
         return element.ToFullString()[((GreenToken)first).LeadingWidth..].Trim();
     }
 
-    // A name. Words reserved for later phases are reported, then read as names.
+    // A name. A keyword in its place is reported, then read as the name, so that it is one error.
     GreenToken ExpectName()
     {
-        if (CurrentKind is not (AsyncKeyword or AwaitKeyword or PartialKeyword or SpawnKeyword or UnsafeKeyword))
+        if (!AtKeywordName())
             return Expect(IdentifierToken);
-        Report(DiagnosticCatalog.ReservedWord, CurrentSpan, MessageId.ReservedWord, ("word", Current.Text));
+        var message = CurrentKind >= AsyncKeyword ? MessageId.ReservedWord : MessageId.KeywordName;
+        Report(DiagnosticCatalog.ReservedWord, CurrentSpan, message, ("word", Current.Text));
         var token = Eat();
         return new GreenToken(IdentifierToken, token.Text, token.LeadingTrivia, token.TrailingTrivia);
     }
+
+    // A keyword that stands for a name, as in `class is 3`. Not one that goes on after a name left out, as in
+    // `class implements Pet` or `for in xs`, nor one that starts a block or a value of another language: `try:`.
+    bool AtKeywordName(int offset = 0) =>
+        SyntaxFacts.IsKeyword(Peek(offset))
+        && Peek(offset)
+            is not (
+                IsKeyword
+                or AsKeyword
+                or InKeyword
+                or IfKeyword
+                or ElseKeyword
+                or AndKeyword
+                or OrKeyword
+                or XorKeyword
+                or NotKeyword
+                or LambdaKeyword
+                or TryKeyword
+            )
+        && !(Peek(offset) is ExtendsKeyword or ImplementsKeyword && Peek(offset + 1) == IdentifierToken);
+
+    // A token that may start a type: after `name:`, or after `extend`.
+    static bool StartsType(SyntaxKind kind) =>
+        kind is IdentifierToken or OpenParenToken or FnKeyword || SyntaxFacts.IsPredefinedType(kind);
 
     // A statement or a declaration ends with its line: what is left on it is reported once and skipped.
     GreenToken ExpectNewLine()

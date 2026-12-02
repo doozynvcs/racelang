@@ -838,8 +838,8 @@ private const THREE is 1 + 2
 
 Code : `4302`. Gravité : erreur. Statut : implémenté (P1).
 
-Chaque déclaration dit qui peut l'utiliser, `private`, `internal` ou `public`, parce que Race n'a pas de visibilité par
-défaut : le choix est fait, jamais supposé.
+Chaque déclaration dit qui peut l'utiliser, `private`, `internal` ou `public`, ou `protected` pour un membre d'une
+classe, parce que Race n'a pas de visibilité par défaut : le choix est fait, jamais supposé.
 
 Faux :
 
@@ -899,8 +899,9 @@ private fn square(x: int): int
 
 Code : `4305`. Gravité : erreur. Statut : implémenté (P1).
 
-`async`, `await`, `partial`, `spawn` et `unsafe` sont réservés à des versions futures de Race, pour qu'un programme
-écrit aujourd'hui fonctionne encore alors. Choisissez un autre nom.
+Un mot du langage ne peut pas être un nom : un mot-clé comme `class` ou `override`, ou un mot gardé pour des versions
+futures de Race, `async`, `await`, `spawn` ou `unsafe`, pour qu'un programme écrit aujourd'hui fonctionne encore alors.
+Choisissez un autre nom.
 
 Faux :
 
@@ -1349,8 +1350,9 @@ if x == 1
 
 Code : `450F`. Gravité : erreur. Statut : implémenté (P1).
 
-Race n'a pas d'héritage : les types partagent un comportement par des interfaces, `implements`, et partagent des données
-en contenant des valeurs d'autres types.
+Une classe reçoit les membres d'une classe parente avec `extends`, et une interface ceux d'autres interfaces. Une
+structure, un record ou une énumération n'a pas de parent : le type partage un comportement par des interfaces,
+`implements`.
 
 Faux :
 
@@ -1362,7 +1364,7 @@ private class Circle(Shape)
 Juste :
 
 ```race
-private class Circle implements Shape
+private class Circle extends Shape
     pass
 ```
 

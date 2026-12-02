@@ -1,9 +1,10 @@
-// A Python, C# and TypeScript habit: inheriting from another type.
-private interface Animal
-    fn sound(): text
+// A Python habit: inheriting from another type in parentheses.
+private class Animal
+    public virtual fn sound(): text
+        return "..."
 
 private class Dog(Animal)
-    public fn sound(): text
+    public override fn sound(): text
         return "Woof"
 
 private fn main()

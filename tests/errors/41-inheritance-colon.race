@@ -1,0 +1,9 @@
+// A C# habit: the parent after a colon. Structs, records and enums share behavior through interfaces.
+private class Dog : Animal
+    pass
+
+private interface Pet: Named
+    fn name(): text
+
+private struct Point: Shape
+    public x: float

@@ -25,6 +25,7 @@ internal sealed partial class Lexer
                     or FalseKeyword
                     or NoneKeyword
                     or SelfKeyword
+                    or BaseKeyword
                 );
 
     SyntaxKind LexRegex()

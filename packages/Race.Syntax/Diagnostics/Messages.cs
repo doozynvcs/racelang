@@ -30,7 +30,7 @@ internal static class Messages
     {
         foreach (var argument in arguments)
         {
-            yield return (argument.Name, argument.ToString(culture));
+            yield return (argument.Name, argument.IsKey ? new MessageKey(argument.Text) : argument.ToString(culture));
             if (argument.Phrase is { } phrase)
                 yield return (
                     argument.Name + "_gender",

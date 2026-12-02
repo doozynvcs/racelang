@@ -34,13 +34,13 @@ internal sealed partial class Parser
     GreenNode ParseUse()
     {
         var use = Eat();
-        var python = Current is { Kind: IdentifierToken, Text: "python" } && Peek(1) == IdentifierToken ? Eat() : null;
+        var python = Current is { Kind: IdentifierToken, Text: "python" } && AtName(1) ? Eat() : null;
         var reported = false;
         var parts = new List<GreenElement> { ExpectName() };
-        while (CurrentKind is DotToken or ColonToken && Peek(1) == IdentifierToken)
+        while (CurrentKind is DotToken or ColonToken && AtName(1))
         {
             parts.Add(ReadUseSeparator(ref reported));
-            parts.Add(Eat());
+            parts.Add(ExpectName());
         }
         var path = GreenFactory.Path(List(parts));
         var alias = CurrentKind == AsKeyword ? ParseAlias() : null;
@@ -77,37 +77,37 @@ internal sealed partial class Parser
     GreenNode ParsePath()
     {
         var parts = new List<GreenElement> { ExpectName() };
-        while (CurrentKind == DotToken && Peek(1) == IdentifierToken)
+        while (CurrentKind == DotToken && AtName(1))
         {
             parts.Add(Eat());
-            parts.Add(Eat());
+            parts.Add(ExpectName());
         }
         return GreenFactory.Path(List(parts));
     }
 
-    // Items and members share one rule: P2 checks which declarations are valid where. A local declaration (`const`
-    // in a function) has no visibility.
-    GreenNode ParseMember(bool local = false)
-    {
-        var declarationStart = CurrentSpan;
-        var modifiers = new List<GreenElement>();
-        while (
-            CurrentKind
-                is PublicKeyword
-                    or InternalKeyword
-                    or PrivateKeyword
-                    or StaticKeyword
-                    or ReadonlyKeyword
-                    or LazyKeyword
-                    or SharedKeyword
-                    or AtomicKeyword
-        )
-            modifiers.Add(Eat());
-        var list = List(modifiers);
+    // A name, or a keyword in its place, which ExpectName reports; `as` is the one that follows a path.
+    bool AtName(int offset) =>
+        Peek(offset) == IdentifierToken || SyntaxFacts.IsKeyword(Peek(offset)) && Peek(offset) != AsKeyword;
 
-        var field = CurrentKind == IdentifierToken && Peek(1) == ColonToken;
-        var declaration =
-            CurrentKind
+    // What a declaration may start with (decision 0063): P2 checks which modifiers go together, and where.
+    static bool IsModifier(SyntaxKind kind) =>
+        IsVisibility(kind)
+        || kind
+            is StaticKeyword
+                or AbstractKeyword
+                or SealedKeyword
+                or VirtualKeyword
+                or OverrideKeyword
+                or PartialKeyword
+                or ReadonlyKeyword
+                or LazyKeyword
+                or SharedKeyword
+                or AtomicKeyword;
+
+    static bool IsVisibility(SyntaxKind kind) => kind is PublicKeyword or InternalKeyword or ProtectedKeyword or PrivateKeyword;
+
+    static bool StartsDeclaration(SyntaxKind kind) =>
+        kind
             is ConstKeyword
                 or TypeKeyword
                 or FnKeyword
@@ -116,15 +116,33 @@ internal sealed partial class Parser
                 or ClassKeyword
                 or EnumKeyword
                 or InterfaceKeyword;
-        if (declaration || field)
+
+    // `name: Type`; a keyword in the place of the name is reported by ParseField.
+    bool AtField() => Peek(1) == ColonToken && (CurrentKind == IdentifierToken || AtKeywordName() && StartsType(Peek(2)));
+
+    // Items and members share one rule: P2 checks which declarations are valid where. A local declaration (`const`
+    // in a function) has no visibility.
+    GreenNode ParseMember(bool local = false)
+    {
+        var declarationStart = CurrentSpan;
+        var modifiers = new List<GreenElement>();
+        while (IsModifier(CurrentKind) && !AtField())
+            modifiers.Add(Eat());
+        var list = List(modifiers);
+
+        var field = AtField();
+        // `extend` is a name elsewhere. Without a modifier, `extend (` is a call that strayed out of a function, and
+        // `extend fn` starts a type only as `extend fn(`.
+        var extend =
+            Current is { Kind: IdentifierToken, Text: "extend" }
+            && StartsType(Peek(1))
+            && (list is not null || Peek(1) != OpenParenToken)
+            && (Peek(1) != FnKeyword || Peek(2) == OpenParenToken);
+        var declaration = field || extend || StartsDeclaration(CurrentKind);
+        if (declaration)
             strayCodeReported = false;
         // Spec 4.2: every item and member states its visibility, except interface members and enum variants.
-        if (
-            (declaration || field)
-            && !local
-            && !inInterface
-            && !modifiers.Any(modifier => modifier.Kind is PublicKeyword or InternalKeyword or PrivateKeyword)
-        )
+        if (declaration && !local && !inInterface && !modifiers.Any(modifier => IsVisibility(modifier.Kind)))
             Report(
                 DiagnosticCatalog.MissingVisibility,
                 declarationStart,
@@ -132,6 +150,16 @@ internal sealed partial class Parser
                 ("head", Head(modifiers))
             );
 
+        if (field)
+            return ParseField(list);
+        if (extend)
+            return GreenFactory.ExtendDeclaration(
+                list,
+                Eat(),
+                ParseValueType(),
+                ParseImplementsIfAny(),
+                ParseTypeBody(isInterface: false)
+            );
         switch (CurrentKind)
         {
             case ConstKeyword:
@@ -155,38 +183,30 @@ internal sealed partial class Parser
                     ExpectNewLine()
                 );
             case FnKeyword:
-                return ParseFunction(list);
+                return ParseFunction(list, modifiers.Any(modifier => modifier.Kind == AbstractKeyword));
             case StructKeyword or RecordKeyword or ClassKeyword or EnumKeyword or InterfaceKeyword:
             {
                 var keyword = Eat();
                 var name = ExpectName();
                 var generics = ParseGenericParameters();
-                if (CurrentKind == OpenParenToken)
-                {
-                    Report(
-                        DiagnosticCatalog.Inheritance,
-                        CurrentSpan,
-                        MessageId.Inheritance,
-                        ("keyword", keyword.Text),
-                        ("name", name.Text),
-                        ("interface", Peek(1) == IdentifierToken ? TokenAt(index + 1).Text : "Shape")
-                    );
-                    SkipParenthesized();
-                }
-                var implements =
-                    CurrentKind == ImplementsKeyword
-                        ? GreenFactory.ImplementsClause(Eat(), ParseSeparatedNamedTypes(CommaToken))
+                SkipOtherInheritance(keyword, name);
+                var extends =
+                    CurrentKind == ExtendsKeyword
+                        ? GreenFactory.ExtendsClause(Eat(), ParseSeparatedNamedTypes(CommaToken))
                         : null;
-                var outer = inInterface;
-                inInterface = keyword.Kind == InterfaceKeyword;
-                var body = ParseMemberBlock();
-                inInterface = outer;
-                return GreenFactory.TypeDeclaration(list, keyword, name, generics, implements, body);
+                var implements = ParseImplementsIfAny();
+                // The parent comes first: after the interfaces, it is reported once and skipped.
+                if (CurrentKind == ExtendsKeyword && extends is null)
+                {
+                    Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.ExtendsFirst);
+                    while (CurrentKind is not (NewLineToken or EndOfFileToken))
+                        Skip();
+                }
+                var body = ParseTypeBody(isInterface: keyword.Kind == InterfaceKeyword);
+                return GreenFactory.TypeDeclaration(list, keyword, name, generics, extends, implements, body);
             }
             case PassKeyword:
                 return GreenFactory.PassMember(list, Eat(), ExpectNewLine());
-            case IdentifierToken when Peek(1) == ColonToken:
-                return ParseField(list);
             // Spec 2.2: a variant starts with an uppercase letter.
             case IdentifierToken when char.IsUpper(Current.Text[0]):
                 return GreenFactory.EnumVariant(
@@ -201,6 +221,49 @@ internal sealed partial class Parser
                 SkipBlock();
                 return incomplete;
         }
+    }
+
+    // `class Dog(Animal)` of Python and `class Dog : Animal` of C#: reported once, then skipped. A colon with nothing
+    // after it is the Python habit of a block header.
+    void SkipOtherInheritance(GreenToken keyword, GreenToken name)
+    {
+        var colon = CurrentKind == ColonToken && Peek(1) == IdentifierToken;
+        if (!colon && CurrentKind != OpenParenToken)
+            return;
+        var last = index + 1;
+        while (TokenAt(last + 1).Kind == DotToken && TokenAt(last + 2).Kind == IdentifierToken)
+            last += 2;
+        Report(
+            DiagnosticCatalog.Inheritance,
+            CurrentSpan,
+            MessageId.Inheritance,
+            MessageArgument.Key("keyword", keyword.Text),
+            ("name", name.Text),
+            (
+                "parent",
+                Peek(1) == IdentifierToken ? string.Concat(tokens[(index + 1)..(last + 1)].Select(t => t.Text)) : "Shape"
+            )
+        );
+        if (!colon)
+        {
+            SkipParenthesized();
+            return;
+        }
+        while (CurrentKind is not (ImplementsKeyword or OpenBraceToken or NewLineToken or EndOfFileToken))
+            Skip();
+    }
+
+    GreenNode? ParseImplementsIfAny() =>
+        CurrentKind == ImplementsKeyword ? GreenFactory.ImplementsClause(Eat(), ParseSeparatedNamedTypes(CommaToken)) : null;
+
+    // The members of a type or an extension.
+    GreenNode ParseTypeBody(bool isInterface)
+    {
+        var outer = inInterface;
+        inInterface = isInterface;
+        var body = ParseMemberBlock();
+        inInterface = outer;
+        return body;
     }
 
     // A line that is not a declaration, at the top of a file or in a type: explain the habit it most likely comes from.
@@ -235,6 +298,7 @@ internal sealed partial class Parser
                     or LockKeyword
                     or TryKeyword
                     or YieldKeyword
+                    or BaseKeyword
             || CurrentKind == IdentifierToken && char.IsLower(Current.Text[0])
         )
         {
@@ -255,11 +319,11 @@ internal sealed partial class Parser
     void ReportPythonDef() =>
         Report(DiagnosticCatalog.PythonDef, CurrentSpan, MessageId.PythonDef, ("name", TokenAt(index + 1).Text));
 
-    // The start of a declaration, to show it with its visibility: `fn main()`, `static lazy table`, `debug:`.
+    // The start of a declaration, to show it with its visibility: `fn main()`, `extend text`, `debug: ...`.
     string Head(List<GreenElement> modifiers)
     {
         var words = modifiers.Select(modifier => ((GreenToken)modifier).Text).Append(Current.Text);
-        if (Peek(1) == IdentifierToken)
+        if (Peek(1) == IdentifierToken || SyntaxFacts.IsPredefinedType(Peek(1)))
             words = words.Append(TokenAt(index + 1).Text);
         return string.Join(" ", words)
             + (
@@ -269,7 +333,7 @@ internal sealed partial class Parser
             );
     }
 
-    GreenNode ParseFunction(GreenNode? modifiers)
+    GreenNode ParseFunction(GreenNode? modifiers, bool isAbstract)
     {
         var fn = Eat();
         var name = ExpectName();
@@ -277,8 +341,9 @@ internal sealed partial class Parser
         var parameters = ParseFunctionParameters();
         var returnType = ParseReturnClause(ParseValueType);
         var errorType = CurrentKind == BangToken ? GreenFactory.ErrorClause(Eat(), ParseValueType()) : null;
-        // A body is an indented block; a required interface method ends with its line.
-        var body = !inInterface || CurrentKind == NewLineToken && Peek(1) == IndentToken ? ParseBlock() : null;
+        // A body is an indented block; a required interface method and an `abstract` one end with their line. P2
+        // reports an `abstract` method with a body.
+        var body = !inInterface && !isAbstract || CurrentKind == NewLineToken && Peek(1) == IndentToken ? ParseBlock() : null;
         var newLine = body is null ? ExpectNewLine() : null;
         return GreenFactory.FunctionDeclaration(
             modifiers,
@@ -319,7 +384,7 @@ internal sealed partial class Parser
     // reads. A `match` value ends with its arms, so the line break is optional.
     GreenNode ParseField(GreenNode? modifiers)
     {
-        var name = Eat();
+        var name = ExpectName();
         var type = GreenFactory.TypeAnnotation(Eat(), ParseType());
         if (CurrentKind == FatArrowToken)
         {

@@ -213,6 +213,9 @@ public enum SyntaxKind : ushort
     AtToken,
 
     // Keywords (spec 2.3). A keyword's text is its name without "Keyword", in lowercase (see SyntaxFacts).
+    /// <summary>The keyword <c>abstract</c>.</summary>
+    AbstractKeyword,
+
     /// <summary>The keyword <c>and</c>.</summary>
     AndKeyword,
 
@@ -224,6 +227,9 @@ public enum SyntaxKind : ushort
 
     /// <summary>The keyword <c>atomic</c>.</summary>
     AtomicKeyword,
+
+    /// <summary>The keyword <c>base</c>.</summary>
+    BaseKeyword,
 
     /// <summary>The keyword <c>break</c>.</summary>
     BreakKeyword,
@@ -242,6 +248,9 @@ public enum SyntaxKind : ushort
 
     /// <summary>The keyword <c>enum</c>.</summary>
     EnumKeyword,
+
+    /// <summary>The keyword <c>extends</c>.</summary>
+    ExtendsKeyword,
 
     /// <summary>The keyword <c>fail</c>.</summary>
     FailKeyword,
@@ -300,14 +309,23 @@ public enum SyntaxKind : ushort
     /// <summary>The keyword <c>or</c>.</summary>
     OrKeyword,
 
+    /// <summary>The keyword <c>override</c>.</summary>
+    OverrideKeyword,
+
     /// <summary>The keyword <c>parallel</c>.</summary>
     ParallelKeyword,
+
+    /// <summary>The keyword <c>partial</c>.</summary>
+    PartialKeyword,
 
     /// <summary>The keyword <c>pass</c>.</summary>
     PassKeyword,
 
     /// <summary>The keyword <c>private</c>.</summary>
     PrivateKeyword,
+
+    /// <summary>The keyword <c>protected</c>.</summary>
+    ProtectedKeyword,
 
     /// <summary>The keyword <c>public</c>.</summary>
     PublicKeyword,
@@ -320,6 +338,9 @@ public enum SyntaxKind : ushort
 
     /// <summary>The keyword <c>return</c>.</summary>
     ReturnKeyword,
+
+    /// <summary>The keyword <c>sealed</c>.</summary>
+    SealedKeyword,
 
     /// <summary>The keyword <c>self</c>.</summary>
     SelfKeyword,
@@ -344,6 +365,9 @@ public enum SyntaxKind : ushort
 
     /// <summary>The keyword <c>use</c>.</summary>
     UseKeyword,
+
+    /// <summary>The keyword <c>virtual</c>.</summary>
+    VirtualKeyword,
 
     /// <summary>The keyword <c>while</c>.</summary>
     WhileKeyword,
@@ -419,9 +443,6 @@ public enum SyntaxKind : ushort
     /// <summary><c>await</c>, reserved for a later phase: the parser reports it, then reads it as a name.</summary>
     AwaitKeyword,
 
-    /// <summary><c>partial</c>, reserved for a later phase: the parser reports it, then reads it as a name.</summary>
-    PartialKeyword,
-
     /// <summary><c>spawn</c>, reserved for a later phase: the parser reports it, then reads it as a name.</summary>
     SpawnKeyword,
 
@@ -472,8 +493,14 @@ public enum SyntaxKind : ushort
     /// <summary>The node <see cref="TypeDeclarationSyntax"/>.</summary>
     TypeDeclaration,
 
+    /// <summary>The node <see cref="ExtendDeclarationSyntax"/>.</summary>
+    ExtendDeclaration,
+
     /// <summary>The node <see cref="MemberBlockSyntax"/>.</summary>
     MemberBlock,
+
+    /// <summary>The node <see cref="ExtendsClauseSyntax"/>.</summary>
+    ExtendsClause,
 
     /// <summary>The node <see cref="ImplementsClauseSyntax"/>.</summary>
     ImplementsClause,

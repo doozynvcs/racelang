@@ -295,6 +295,12 @@ internal static class Layout
                 or PublicKeyword
                 or InternalKeyword
                 or PrivateKeyword
+                or ProtectedKeyword
+                or AbstractKeyword
+                or SealedKeyword
+                or VirtualKeyword
+                or OverrideKeyword
+                or PartialKeyword
                 or StructKeyword
                 or RecordKeyword
                 or ClassKeyword

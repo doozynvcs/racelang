@@ -328,7 +328,7 @@
     <comment>the explanation of expected-declaration: what happened, why, how to fix it</comment>
   </data>
   <data name="missing-visibility" xml:space="preserve">
-    <value>Chaque déclaration dit qui peut l'utiliser, `private`, `internal` ou `public`, parce que Race n'a pas de visibilité par défaut : le choix est fait, jamais supposé.</value>
+    <value>Chaque déclaration dit qui peut l'utiliser, `private`, `internal` ou `public`, ou `protected` pour un membre d'une classe, parce que Race n'a pas de visibilité par défaut : le choix est fait, jamais supposé.</value>
     <comment>the explanation of missing-visibility: what happened, why, how to fix it</comment>
   </data>
   <data name="code-outside-function" xml:space="preserve">
@@ -340,7 +340,7 @@
     <comment>the explanation of expected-type: what happened, why, how to fix it</comment>
   </data>
   <data name="reserved-word" xml:space="preserve">
-    <value>`async`, `await`, `partial`, `spawn` et `unsafe` sont réservés à des versions futures de Race, pour qu'un programme écrit aujourd'hui fonctionne encore alors. Choisissez un autre nom.</value>
+    <value>Un mot du langage ne peut pas être un nom : un mot-clé comme `class` ou `override`, ou un mot gardé pour des versions futures de Race, `async`, `await`, `spawn` ou `unsafe`, pour qu'un programme écrit aujourd'hui fonctionne encore alors. Choisissez un autre nom.</value>
     <comment>the explanation of reserved-word: what happened, why, how to fix it</comment>
   </data>
   <data name="expected-pattern" xml:space="preserve">
@@ -416,7 +416,7 @@
     <comment>the explanation of equals-in-condition: what happened, why, how to fix it</comment>
   </data>
   <data name="inheritance" xml:space="preserve">
-    <value>Race n'a pas d'héritage : les types partagent un comportement par des interfaces, `implements`, et partagent des données en contenant des valeurs d'autres types.</value>
+    <value>Une classe reçoit les membres d'une classe parente avec `extends`, et une interface ceux d'autres interfaces. Une structure, un record ou une énumération n'a pas de parent : le type partage un comportement par des interfaces, `implements`.</value>
     <comment>the explanation of inheritance: what happened, why, how to fix it</comment>
   </data>
   <data name="convert-with-as" xml:space="preserve">

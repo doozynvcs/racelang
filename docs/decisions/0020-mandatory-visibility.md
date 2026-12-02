@@ -1,6 +1,6 @@
 # 0020. Mandatory visibility: `public`, `internal`, `private`
 
-Date: 2026-11-28. Status: accepted (P0).
+Date: 2026-11-28. Status: accepted (P0); amended by [0063](0063-inheritance.md) (`protected`, `sealed`, `partial`).
 
 **Context.** v0 had no visibility. Professional codebases need encapsulation, and C# developers expect its
 keywords. An explicit choice on every declaration is also clearer for LLMs than a default.

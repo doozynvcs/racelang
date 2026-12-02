@@ -27,7 +27,8 @@ internal sealed partial class Parser
     {
         switch (CurrentKind)
         {
-            case IdentifierToken when Current.Text is "some" or "ok" or "err" && StartsPattern(Peek(1)):
+            case IdentifierToken
+                when Current.Text is "some" or "ok" or "err" && (StartsPattern(Peek(1)) || AtKeywordPattern(1)):
                 var (span, keyword) = (CurrentSpan, Eat());
                 var inner = ParseSinglePattern();
                 // `_` is the name token of the pattern, however it is typed: a comment after it is no part of it.
@@ -83,6 +84,8 @@ internal sealed partial class Parser
             or NoneKeyword:
                 return ParseLiteralPattern();
             default:
+                if (AtKeywordPattern())
+                    return GreenFactory.NamePattern(ExpectName());
                 Report(DiagnosticCatalog.ExpectedPattern, CurrentSpan, MessageId.ExpectedPattern, Describe("found", Current));
                 return GreenFactory.NamePattern(Missing(IdentifierToken));
         }
@@ -91,11 +94,17 @@ internal sealed partial class Parser
     // `name: Type`, where a pattern is tested. A `:` that ends its line is the Python habit of a block header, and in a
     // map key, a slice bound or a text hole the `:` belongs to the brackets: parentheses read a typed pattern again.
     // The token after the `:` must start a type: `if a is d: pass` is a one-line header of another language, not a type.
-    bool AtTypedPattern() =>
-        !declaringNames
-        && !colonEndsPattern
-        && Peek(1) == ColonToken
-        && (Peek(2) is IdentifierToken or OpenParenToken or FnKeyword || SyntaxFacts.IsPredefinedType(Peek(2)));
+    bool AtTypedPattern() => !declaringNames && !colonEndsPattern && Peek(1) == ColonToken && StartsType(Peek(2));
+
+    // A keyword in the place of a name; where a pattern is tested, only when the pattern ends there: `x is self.y` is
+    // another mistake.
+    bool AtKeywordPattern(int offset = 0) =>
+        AtKeywordName(offset)
+        && (
+            declaringNames
+            || !SyntaxFacts.IsPredefinedType(Peek(offset))
+                && Peek(offset + 1) is FatArrowToken or IfKeyword or BarToken or CommaToken or CloseParenToken or NewLineToken
+        );
 
     // `0`, or `status: Paid` (a field by name), in `Type(...)`; `item: d: Dog` names the field, then types the element.
     GreenNode ParseFieldPattern() =>

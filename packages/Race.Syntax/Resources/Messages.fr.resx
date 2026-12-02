@@ -159,8 +159,8 @@
     <comment>missing-visibility: head</comment>
   </data>
   <data name="Inheritance" xml:space="preserve">
-    <value>Race n'a pas d'héritage : les types partagent un comportement par des interfaces, comme dans `{keyword} {name} implements {interface}`.</value>
-    <comment>inheritance: keyword, name, interface</comment>
+    <value>{keyword, select, class {En Race, l'héritage s'écrit avec `extends` : `class {name} extends {parent}`.} interface {En Race, l'héritage s'écrit avec `extends` : `interface {name} extends {parent}`.} other {Seule une classe ou une interface hérite : les autres types partagent un comportement par des interfaces, comme dans `{keyword} {name} implements {parent}`.}}</value>
+    <comment>inheritance: keyword (class, interface, struct, record, enum), name, parent</comment>
   </data>
   <data name="PythonImport" xml:space="preserve">
     <value>Race importe avec `use` : écrivez `use python {module}` pour un paquet Python. La bibliothèque standard est sous `std`, comme dans `use std.math`.</value>
@@ -314,9 +314,17 @@
     <value>`{word}` est réservé à une version future de Race et ne peut pas être un nom : choisissez-en un autre.</value>
     <comment>reserved-word: word</comment>
   </data>
+  <data name="KeywordName" xml:space="preserve">
+    <value>`{word}` est un mot-clé de Race et ne peut pas être un nom : choisissez-en un autre.</value>
+    <comment>reserved-word: word</comment>
+  </data>
   <data name="LineShouldEnd" xml:space="preserve">
     <value>Élément inattendu : {found}. La ligne devrait se terminer ici.</value>
     <comment>unexpected-token: found</comment>
+  </data>
+  <data name="ExtendsFirst" xml:space="preserve">
+    <value>`extends` vient avant `implements` : `class Dog extends Animal implements Pet`.</value>
+    <comment>unexpected-token</comment>
   </data>
   <data name="PhraseEndOfLine" xml:space="preserve">
     <value>la fin de la ligne</value>

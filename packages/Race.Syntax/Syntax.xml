@@ -72,8 +72,8 @@
 
     <Abstract Name="Member" Base="Declaration">
         <Comment>
-      A declaration with its modifiers (visibility, `static`, `readonly`, `lazy`, `shared`, `atomic`): what the
-      grammar calls an item at the top of a file and a member inside a type.
+      A declaration with its modifiers (visibility, `static`, `abstract`, `override`, `readonly`...), in the order
+      the author wrote them: what the grammar calls an item at the top of a file and a member inside a type.
     </Comment>
         <Field Name="Modifiers" Type="Token" List="plain" />
     </Abstract>
@@ -103,7 +103,7 @@
     <Node Name="FunctionDeclaration" Base="Member">
         <Comment>
       `public fn take(name: text, quantity: int): Product ! StockError` and its body. A required interface method
-      has no body and ends with its line break.
+      and an `abstract` method have no body and end with their line break.
     </Comment>
         <Field Name="Modifiers" Type="Token" List="plain" />
         <Field Name="FnKeyword" Type="Token" Kinds="FnKeyword" />
@@ -131,22 +131,38 @@
     <Node Name="TypeDeclaration" Base="Member">
         <Comment>
       A `struct`, `record`, `class`, `enum` or `interface`, told apart by its keyword:
-      `private class Thermocouple implements Sensor` and its members.
+      `private class Thermocouple extends Probe implements Sensor` and its members.
     </Comment>
         <Field Name="Modifiers" Type="Token" List="plain" />
         <Field Name="Keyword" Type="Token" Kinds="StructKeyword RecordKeyword ClassKeyword EnumKeyword InterfaceKeyword" />
         <Field Name="Name" Type="Token" Kinds="IdentifierToken" />
         <Field Name="GenericParameters" Type="GenericParameterList" Optional="true" />
+        <Field Name="Extends" Type="ExtendsClause" Optional="true" />
+        <Field Name="Implements" Type="ImplementsClause" Optional="true" />
+        <Field Name="Body" Type="MemberBlock" />
+    </Node>
+
+    <Node Name="ExtendDeclaration" Base="Member">
+        <Comment>`public extend text`, which adds members to an existing type (decision 0063), and its members.</Comment>
+        <Field Name="Modifiers" Type="Token" List="plain" />
+        <Field Name="ExtendKeyword" Type="Token" Kinds="IdentifierToken" />
+        <Field Name="Type" Type="Type" />
         <Field Name="Implements" Type="ImplementsClause" Optional="true" />
         <Field Name="Body" Type="MemberBlock" />
     </Node>
 
     <Node Name="MemberBlock">
-        <Comment>The indented members of a type, enum variants included.</Comment>
+        <Comment>The indented members of a type or an extension, enum variants included.</Comment>
         <Field Name="NewLine" Type="Token" Kinds="NewLineToken" />
         <Field Name="Indent" Type="Token" Kinds="IndentToken" />
         <Field Name="Members" Type="Member" List="plain" />
         <Field Name="Dedent" Type="Token" Kinds="DedentToken" />
+    </Node>
+
+    <Node Name="ExtendsClause">
+        <Comment>`extends Animal`, the parent of a class; `extends Named, Fed`, the parents of an interface.</Comment>
+        <Field Name="ExtendsKeyword" Type="Token" Kinds="ExtendsKeyword" />
+        <Field Name="Types" Type="NamedType" List="separated" />
     </Node>
 
     <Node Name="ImplementsClause">
@@ -497,11 +513,11 @@
     </Node>
 
     <Node Name="NameExpression" Base="Expression">
-        <Comment>A name: a variable, a function, a type, `self`, or a built-in type as in `float.INFINITY`.</Comment>
+        <Comment>A name: a variable, a function, a type, `self`, `base`, or a built-in type as in `float.INFINITY`.</Comment>
         <Field
             Name="Name"
             Type="Token"
-            Kinds="IdentifierToken SelfKeyword IntKeyword FloatKeyword DecimalKeyword BoolKeyword CharKeyword TextKeyword NeverKeyword I8Keyword I16Keyword I32Keyword I64Keyword I128Keyword U8Keyword U16Keyword U32Keyword U64Keyword U128Keyword F32Keyword F64Keyword"
+            Kinds="IdentifierToken SelfKeyword BaseKeyword IntKeyword FloatKeyword DecimalKeyword BoolKeyword CharKeyword TextKeyword NeverKeyword I8Keyword I16Keyword I32Keyword I64Keyword I128Keyword U8Keyword U16Keyword U32Keyword U64Keyword U128Keyword F32Keyword F64Keyword"
         />
     </Node>
 

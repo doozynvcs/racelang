@@ -833,8 +833,8 @@ private const THREE is 1 + 2
 
 Code: `4302`. Severity: error. Status: implemented (P1).
 
-Every declaration states who may use it, `private`, `internal` or `public`, because Race has no default visibility: the
-choice is made, never assumed.
+Every declaration states who may use it, `private`, `internal` or `public`, or `protected` for a member of a class,
+because Race has no default visibility: the choice is made, never assumed.
 
 Wrong:
 
@@ -893,8 +893,8 @@ private fn square(x: int): int
 
 Code: `4305`. Severity: error. Status: implemented (P1).
 
-`async`, `await`, `partial`, `spawn` and `unsafe` are reserved for later versions of Race, so a program written today
-keeps working then. Choose another name.
+A word of the language cannot be a name: a keyword such as `class` or `override`, or a word kept for later versions of
+Race, `async`, `await`, `spawn` or `unsafe`, so that a program written today keeps working then. Choose another name.
 
 Wrong:
 
@@ -1340,8 +1340,8 @@ if x == 1
 
 Code: `450F`. Severity: error. Status: implemented (P1).
 
-Race has no inheritance: types share behavior through interfaces, `implements`, and share data by holding values of
-other types.
+A class gets the members of one parent class with `extends`, and an interface those of other interfaces. A struct, a
+record or an enum has no parent: it shares behavior through interfaces, `implements`.
 
 Wrong:
 
@@ -1353,7 +1353,7 @@ private class Circle(Shape)
 Right:
 
 ```race
-private class Circle implements Shape
+private class Circle extends Shape
     pass
 ```
 

@@ -454,14 +454,14 @@ public static class DiagnosticCatalog
     public static DiagnosticDescriptor EqualsInCondition { get; } =
         Reported(Habits, 0x0E, "equals-in-condition", "if x = 1\n    pass", "if x == 1\n    pass");
 
-    /// <summary><c>inheritance</c></summary>
+    /// <summary><c>inheritance</c> (decision 0063)</summary>
     public static DiagnosticDescriptor Inheritance { get; } =
         Reported(
             Habits,
             0x0F,
             "inheritance",
             "private class Circle(Shape)\n    pass",
-            "private class Circle implements Shape\n    pass"
+            "private class Circle extends Shape\n    pass"
         );
 
     /// <summary><c>convert-with-as</c> (decision 0049)</summary>
