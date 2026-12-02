@@ -128,7 +128,13 @@ internal sealed partial class Parser
             modifiers.Add(Eat());
         var list = List(modifiers);
 
-        var field = AtField();
+        // `static init:` is the Python habit of a header colon, not a field `init: Type`: ParseBlock reports it.
+        var staticHeader =
+            IsInit
+            && Peek(1) == ColonToken
+            && Peek(2) == NewLineToken
+            && modifiers.Any(modifier => modifier.Kind == StaticKeyword);
+        var field = AtField() && !staticHeader;
         // `extend` is a name elsewhere. Without a modifier, `extend (` is a call that strayed out of a function, and
         // `extend fn` starts a type only as `extend fn(`.
         var extend =
@@ -137,10 +143,13 @@ internal sealed partial class Parser
             && (list is not null || Peek(1) != OpenParenToken)
             && (Peek(1) != FnKeyword || Peek(2) == OpenParenToken);
         // `init` is a name elsewhere (`public init: int`, `base.init(name)`). It starts a constructor when `(` follows
-        // after modifiers or before a block, and `static init` ends its line. A static one needs no visibility. A bare `init(x: int)` with no block is
-        // not one, as it was not before.
+        // after modifiers or before a block, and `static init` ends its line, or its header colon. A bare
+        // `init(x: int)` with no block is not one, as it was not before.
         var staticInit =
-            !field && IsInit && Peek(1) == NewLineToken && modifiers.Any(modifier => modifier.Kind == StaticKeyword);
+            !field
+            && IsInit
+            && (Peek(1) == NewLineToken || staticHeader)
+            && modifiers.Any(modifier => modifier.Kind == StaticKeyword);
         var init = staticInit || !field && IsInit && Peek(1) == OpenParenToken && (list is not null || HasBlockAfterLine());
         var declaration = field || extend || init || StartsDeclaration(CurrentKind);
         if (declaration)
@@ -251,7 +260,7 @@ internal sealed partial class Parser
     GreenNode ParseInit(GreenNode? modifiers, bool isStatic)
     {
         var init = Eat();
-        if (isStatic && CurrentKind == OpenParenToken && Peek(1) == CloseParenToken)
+        if (isStatic && CurrentKind == OpenParenToken)
             Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.StaticInitParentheses);
         var parameters = CurrentKind == OpenParenToken ? ParseParameterList() : null;
         if (CurrentKind == ColonToken && Peek(1) != NewLineToken || CurrentKind == ArrowToken)
@@ -368,7 +377,7 @@ internal sealed partial class Parser
             words = words.Append(TokenAt(index + 1).Text);
         return string.Join(" ", words)
             + (
-                CurrentKind == FnKeyword || IsInit ? "()"
+                CurrentKind == FnKeyword || IsInit && Peek(1) == OpenParenToken ? "()"
                 : Peek(1) == ColonToken ? ": ..."
                 : ""
             );

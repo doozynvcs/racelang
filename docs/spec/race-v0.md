@@ -106,6 +106,7 @@ Contextual keywords keep their meaning only in one position and stay valid ident
 
 - `python` right after `use`.
 - `extend` at the start of a member, after its modifiers, where a type follows (10.9).
+- `init` at the start of a member, after its modifiers, when `(` follows, or alone on its line after `static` (10.4).
 - `some`, `ok`, `err` and `range` at the start of a pattern (section 9).
 
 Prelude names are always in scope and cannot be redefined: the library types of 5.2 (`Map`, `Set`, `Error`,
@@ -339,7 +340,7 @@ Every item and every member states its visibility first. There is no default.
 | `private` | visible inside this file only | visible inside the type only |
 
 - Visibility is not written on enum variants (they share their enum's), interface members (they share their
-  interface's), parameters, locals and local constants.
+  interface's), `static init`, parameters, locals and local constants.
 - A member cannot be more visible than its type: a `public` method of an `internal` class is `internal`.
 - `fn main()` is `private`.
 - There is one visibility per declaration: neither `private protected` nor `protected internal`.

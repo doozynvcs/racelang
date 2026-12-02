@@ -365,6 +365,28 @@ public sealed class ParserTests
         Assert.Contains(part, Show(tree.Root.Green));
     }
 
+    // A field named `init` keeps the suggestion of a field, and `static init:` is one header colon, not a field.
+    [Theory]
+    [InlineData("public class D\n    init: int\n", "write `private init: ...`")]
+    [InlineData("public class D\n    readonly init: int\n", "write `private readonly init: ...`")]
+    public void A_field_named_init_without_visibility_suggests_a_field(string source, string fix)
+    {
+        var tree = Parse(source);
+        Assert.Equal("missing-visibility", Assert.Single(tree.Diagnostics).Descriptor.Slug);
+        Assert.Contains(fix, tree.Diagnostics[0].GetMessage());
+    }
+
+    [Theory]
+    [InlineData("public class D\n    static init:\n        pass\n", "header-colon")]
+    [InlineData("public class D\n    public static init:\n        pass\n", "header-colon")]
+    [InlineData("public class D\n    static init(size: int)\n        pass\n", "unexpected-token")]
+    public void A_mistaken_static_init_gives_one_error(string source, string slug)
+    {
+        var tree = Parse(source);
+        Assert.Contains("InitDeclaration", Show(tree.Root.Green));
+        Assert.Equal(slug, Assert.Single(tree.Diagnostics).Descriptor.Slug);
+    }
+
     [Fact]
     public void A_bare_init_line_without_a_block_is_not_a_constructor()
     {

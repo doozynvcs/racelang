@@ -20,7 +20,7 @@ they define Race v0. Layout and checks are described in
 | 11 | [order-state-machine](11-order-state-machine/main.race) | e-commerce | a class that owns its state, guards, or-patterns, `ok`/`err` |
 | 12 | [inventory](12-inventory/main.race) | retail | a library: `module`, `public`, full RaceDoc compiled to doctests, `decimal`, `else fail` |
 | 13 | [sensor-fleet](13-sensor-fleet/main.race) | industrial IoT | `interface`, default methods, `\|\|>`, `parallel for`, `shared` + `lock`, `atomic` |
-| 14 | [ring-buffer](14-ring-buffer/main.race) | telemetry | generic class, `readonly`, static constructor, slices |
+| 14 | [ring-buffer](14-ring-buffer/main.race) | telemetry | generic class, `readonly`, `init`, slices |
 | 15 | [modbus-crc](15-modbus-crc/main.race) | industrial protocols | `u8`/`u16`, bit operations, `static lazy` table, `T[N]`, `assert` |
 | 16 | [pid-controller](16-pid-controller/main.race) | control systems | classes whose methods change their state, anti-windup |
 | 17 | [heat-diffusion](17-heat-diffusion/main.race) | simulation | flat grids, value copies, tuple swap, `range` with a step |
@@ -31,7 +31,7 @@ they define Race v0. Layout and checks are described in
 | 22 | [order-book](22-order-book/main.race) | trading | functions that modify their parameters, private methods |
 | 23 | [dijkstra-routing](23-dijkstra-routing/main.race) | logistics | graphs, `Set`, `while ... is some`, `match` on an optional |
 | 24 | [task-scheduler](24-task-scheduler/main.race) | DevOps | topological sort, cycle errors, `err Cycle(tasks)` |
-| 25 | [rate-limiter](25-rate-limiter/main.race) | APIs | token buckets, private fields, static constructor, named arguments |
+| 25 | [rate-limiter](25-rate-limiter/main.race) | APIs | token buckets, private fields, `init`, named arguments |
 | 26 | [image-blur](26-image-blur/main.race) | image processing | `u8[]` buffers, binary files, nested conditionals |
 | 27 | [oee-report](27-oee-report/main.race) | manufacturing | record properties, functions as values, `\|*>` fan-out, Markdown template |
 | 28 | [pandas-best-trade](28-pandas-best-trade/main.race) | **alpha demo** | `use python pandas`, `try`, compare with `original.py` |
