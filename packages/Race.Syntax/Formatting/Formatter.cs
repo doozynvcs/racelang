@@ -24,7 +24,9 @@ public sealed partial class Formatter
 
     readonly StringBuilder output = new();
     readonly HashSet<GreenToken> lineStarts = new(ReferenceEqualityComparer.Instance);
-    readonly Stack<int> bracketBases = new(); // indentation of the line of each open bracket
+
+    // Of each open bracket: the indentation of its line, and the anchor of its expression, which goes on after it.
+    readonly Stack<(int Base, int Anchor)> brackets = new();
     int level; // blocks open
     int? pendingIndent; // the indentation of the next line, when a list or a kept break sets it
     int lineIndent; // indentation of the current line
@@ -36,16 +38,27 @@ public sealed partial class Formatter
 
     Formatter(GreenNode root)
     {
-        // The tokens that start a line in the source. Layout tokens have no text and start nothing.
+        // The tokens that start a line in the source. Layout tokens have no text and start nothing. What follows a block
+        // starts a line because the block ends there, which says nothing of the author's choice.
         GreenToken? before = null;
-        foreach (var token in Tokens(root).Where(token => token.Text.Length > 0))
+        var afterBlock = false;
+        foreach (var token in Tokens(root))
         {
+            if (token.Text.Length == 0)
+            {
+                afterBlock |= token.Kind == DedentToken;
+                continue;
+            }
             if (
-                before is null
-                || before.TrailingTrivia is [.., { Kind: EndOfLineTrivia }]
-                || token.LeadingTrivia.Any(trivia => trivia.Kind == EndOfLineTrivia)
+                !afterBlock
+                && (
+                    before is null
+                    || before.TrailingTrivia is [.., { Kind: EndOfLineTrivia }]
+                    || token.LeadingTrivia.Any(trivia => trivia.Kind == EndOfLineTrivia)
+                )
             )
                 lineStarts.Add(token);
+            afterBlock = false;
             before = token;
         }
     }
@@ -94,6 +107,13 @@ public sealed partial class Formatter
                 Write(node.GetSlot(MemberBlockSyntax.IndentSlot)!, node.Kind);
                 WriteDeclarations(node.GetSlot(MemberBlockSyntax.MembersSlot) as GreenNode, top: false);
                 Write(node.GetSlot(MemberBlockSyntax.DedentSlot)!, node.Kind);
+                return;
+            // A lambda's block is indented from the line of its `=>`, and the line after it goes back to that line.
+            case Block when owner == LambdaExpression:
+                var (outerLevel, arrowLine) = (level, lineIndent);
+                level = arrowLine;
+                Write(node, node.Kind);
+                (level, pendingIndent) = (outerLevel, arrowLine);
                 return;
             case Block or MatchExpression:
                 var items = node.Kind == Block ? BlockSyntax.StatementsSlot : MatchExpressionSyntax.ArmsSlot;
@@ -144,8 +164,12 @@ public sealed partial class Formatter
         WriteToken(open, RoleOf(open, owner));
         var children = list is null ? [] : Enumerable.Range(0, list.SlotCount).Select(i => Element(list, i)).ToList();
         var multiLine =
-            children.Count > 0 && (lineStarts.Contains(close) || children.SelectMany(Tokens).Any(lineStarts.Contains));
-        var bracketBase = bracketBases.Peek();
+            children.Count > 0
+            && (
+                lineStarts.Contains(close)
+                || children.SelectMany(child => Tokens(child, blocks: false)).Any(lineStarts.Contains)
+            );
+        var bracketBase = brackets.Peek().Base;
         for (var i = 0; i < children.Count; i++)
         {
             if (i % 2 == 1) // a separator

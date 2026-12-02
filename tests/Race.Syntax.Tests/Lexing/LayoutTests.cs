@@ -159,6 +159,100 @@ public sealed class LayoutTests
             Kinds("for x in xs\n    |> sorted()\n    pass\n")
         );
 
+    [Theory]
+    // The bracket closes on the line after the block, at any indentation, or at the end of its last line.
+    [InlineData("f(lambda x =>\n    return x\n)\n")]
+    [InlineData("f(lambda x =>\n    return x\n      )\n")]
+    [InlineData("f(lambda x => // a comment\n\n    return x)\n")]
+    public void Fat_arrow_at_end_of_line_inside_brackets_opens_a_block(string source)
+    {
+        Assert.Empty(Codes(source));
+        Assert.Equal(
+            [
+                IdentifierToken,
+                OpenParenToken,
+                LambdaKeyword,
+                IdentifierToken,
+                FatArrowToken,
+                NewLineToken,
+                IndentToken,
+                ReturnKeyword,
+                IdentifierToken,
+                NewLineToken,
+                DedentToken,
+                CloseParenToken,
+                NewLineToken,
+                EndOfFileToken,
+            ],
+            Kinds(source)
+        );
+    }
+
+    [Theory]
+    [InlineData("f(lambda x =>\n    g(lambda y =>\n        return y\n    )\n)\n")]
+    [InlineData("f(lambda x =>\n    g(lambda y =>\n        return y\n))\n")]
+    public void A_block_inside_a_block_ends_first(string source)
+    {
+        Assert.Empty(Codes(source));
+        Assert.Equal(
+            [
+                IdentifierToken,
+                OpenParenToken,
+                LambdaKeyword,
+                IdentifierToken,
+                FatArrowToken,
+                NewLineToken,
+                IndentToken,
+                IdentifierToken,
+                OpenParenToken,
+                LambdaKeyword,
+                IdentifierToken,
+                FatArrowToken,
+                NewLineToken,
+                IndentToken,
+                ReturnKeyword,
+                IdentifierToken,
+                NewLineToken,
+                DedentToken,
+                CloseParenToken,
+                NewLineToken,
+                DedentToken,
+                CloseParenToken,
+                NewLineToken,
+                EndOfFileToken,
+            ],
+            Kinds(source)
+        );
+    }
+
+    // A block that is not indented is read as a block all the same; a line with a comma is left to the bracket, and its
+    // error to the parser.
+    [Theory]
+    [InlineData("f(lambda x =>\nreturn x\n)\n", "expected-block")]
+    [InlineData("f(\n    lambda x =>\n    x)\n", "expected-block")]
+    [InlineData("f(\n    lambda x =>\n    x,\n)\n", "")]
+    public void The_block_of_a_lambda_is_deeper_than_the_line_of_its_arrow(string source, string codes)
+    {
+        Assert.Equal(codes, string.Join(' ', Codes(source)));
+        Assert.Equal(codes.Length > 0, Kinds(source).Contains(IndentToken));
+    }
+
+    [Theory]
+    // The line after the block goes on with the bracket (`,`, `)`), or with the chain around it.
+    [InlineData("f(lambda x =>\n    return x\n, lambda y =>\n    return y\n)\n", "")]
+    [InlineData("f(1, [lambda x =>\n    return x\n], 2)\n", "")]
+    [InlineData("r is xs\n    |> map(lambda x =>\n        return x\n    )\n    |> sum()\n", "")]
+    // Indentation means nothing inside a bracket of the block, as anywhere (spec 3.4).
+    [InlineData("f(lambda x =>\n    return g(\n1)\n)\n", "")]
+    // Any other line shows that the bracket was never closed: each bracket left open gives one error.
+    [InlineData("f(lambda x =>\n    return x\ng(1)\n", "unclosed-bracket")]
+    [InlineData("f(lambda x =>\n    return x\n", "unclosed-bracket")]
+    [InlineData("r is xs\n    |> map(lambda x =>\n        return x\n    |> sum()\n", "unclosed-bracket")]
+    [InlineData("f(lambda x =>\n    g(x\n    return x\n)\n", "unclosed-bracket")]
+    [InlineData("f(lambda x =>\n    g(lambda y =>\n        return y\nh(1)\n", "unclosed-bracket unclosed-bracket")]
+    public void Joining_resumes_after_the_block_of_a_lambda(string source, string codes) =>
+        Assert.Equal(codes, string.Join(' ', Codes(source)));
+
     [Fact]
     public void Multi_line_text_has_no_layout() =>
         Assert.Equal(

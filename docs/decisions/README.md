@@ -13,7 +13,7 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 
 | # | Decision | Status |
 |---|----------|--------|
-| [0002](0002-indentation-blocks.md) | Indentation blocks, no colon | accepted |
+| [0002](0002-indentation-blocks.md) | Indentation blocks, no colon | amended by 0059 |
 | [0003](0003-declarations-and-types.md) | `fn`, `let`/`var`, PascalCase types with `<>` | superseded by 0018, 0019 |
 | [0004](0004-comments-hash.md) | `#` comments | superseded by 0017 |
 | [0005](0005-word-operators-and-literals.md) | `and`/`or`/`not`, `true`/`false`, `None` | amended by 0022, 0043 |
@@ -45,8 +45,9 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0049](0049-conversions-with-as.md) | Conversions are written `value as Type` | amended by 0055 |
 | [0055](0055-result-after-colon.md) | The result type follows `:`, parentheses are always written | accepted |
 | [0056](0056-imports-with-dots.md) | Imports use `.` only | accepted |
-| [0057](0057-lambda-keyword.md) | Every lambda starts with `lambda` | accepted |
+| [0057](0057-lambda-keyword.md) | Every lambda starts with `lambda` | amended by 0059 |
 | [0058](0058-properties-with-is.md) | A member takes its value with `is`, a property included | accepted |
+| [0059](0059-lambda-blocks.md) | A lambda that ends its line takes a block | accepted |
 
 ## Documentation comments
 

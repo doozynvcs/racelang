@@ -100,7 +100,8 @@ public sealed partial class Formatter
     static bool HasComment(GreenToken token) =>
         token.LeadingTrivia.Any(trivia => trivia.Kind is CommentTrivia or DocCommentTrivia or ModuleDocCommentTrivia);
 
-    static IEnumerable<GreenToken> Tokens(GreenElement element)
+    // The tokens of an element, with or without those of the blocks of its lambdas.
+    static IEnumerable<GreenToken> Tokens(GreenElement element, bool blocks = true)
     {
         if (element is GreenToken token)
         {
@@ -108,9 +109,11 @@ public sealed partial class Formatter
             yield break;
         }
         var node = (GreenNode)element;
+        if (node.Kind == Block && !blocks)
+            yield break;
         for (var i = 0; i < node.SlotCount; i++)
             if (node.GetSlot(i) is { } child)
-                foreach (var descendant in Tokens(child))
+                foreach (var descendant in Tokens(child, blocks))
                     yield return descendant;
     }
 }

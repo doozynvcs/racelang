@@ -169,13 +169,13 @@ internal sealed partial class Parser
         return null;
     }
 
-    // Inside brackets, `else` is a fallback again (grammar note 2).
-    T InBrackets<T>(Func<T> parse)
+    // Inside brackets, `else` is a fallback again (grammar note 2). A lambda's block is outside them, like any block.
+    T InBrackets<T>(Func<T> parse, bool inside = true)
     {
-        var outer = elseEndsExpression;
-        elseEndsExpression = false;
+        var outer = (elseEndsExpression, inBrackets);
+        (elseEndsExpression, inBrackets) = (false, inside);
         var result = parse();
-        elseEndsExpression = outer;
+        (elseEndsExpression, inBrackets) = outer;
         return result;
     }
 

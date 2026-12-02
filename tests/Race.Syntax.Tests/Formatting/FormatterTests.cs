@@ -46,6 +46,13 @@ public sealed class FormatterTests
     }
 
     [Fact]
+    public void A_chain_goes_on_at_its_level_after_a_call_of_several_lines()
+    {
+        const string source = "private fn main()\n    x is xs\n        |> f(\n            1,\n        )\n        |> g()\n";
+        Assert.Equal(source, Format(source));
+    }
+
+    [Fact]
     public void Blank_lines()
     {
         Assert.Equal(

@@ -1,0 +1,229 @@
+CompilationUnit
+  FunctionDeclaration
+    PrivateKeyword private
+    FnKeyword fn
+    IdentifierToken main
+    ParameterList
+      OpenParenToken (
+      CloseParenToken )
+    Block
+      NewLineToken
+      IndentToken
+      VariableStatement
+        NamePattern
+          IdentifierToken totals
+        IsKeyword is
+        PipeExpression
+          NameExpression
+            IdentifierToken orders
+          PipeToken |>
+          CallExpression
+            NameExpression
+              IdentifierToken map
+            ArgumentList
+              OpenParenToken (
+              Argument
+                LambdaExpression
+                  LambdaKeyword lambda
+                  Parameter
+                    IdentifierToken order
+                  FatArrowToken =>
+                  Block
+                    NewLineToken
+                    IndentToken
+                    VariableStatement
+                      NamePattern
+                        IdentifierToken subtotal
+                      IsKeyword is
+                      PipeExpression
+                        PipeExpression
+                          MemberAccessExpression
+                            NameExpression
+                              IdentifierToken order
+                            DotToken .
+                            IdentifierToken lines
+                          PipeToken |>
+                          CallExpression
+                            NameExpression
+                              IdentifierToken map
+                            ArgumentList
+                              OpenParenToken (
+                              Argument
+                                LambdaExpression
+                                  LambdaKeyword lambda
+                                  Parameter
+                                    IdentifierToken line
+                                  FatArrowToken =>
+                                  MemberAccessExpression
+                                    NameExpression
+                                      IdentifierToken line
+                                    DotToken .
+                                    IdentifierToken total
+                              CloseParenToken )
+                        PipeToken |>
+                        CallExpression
+                          NameExpression
+                            IdentifierToken sum
+                          ArgumentList
+                            OpenParenToken (
+                            CloseParenToken )
+                      NewLineToken
+                    ReturnStatement
+                      ReturnKeyword return
+                      BinaryExpression
+                        NameExpression
+                          IdentifierToken subtotal
+                        StarToken *
+                        ParenthesizedExpression
+                          OpenParenToken (
+                          BinaryExpression
+                            LiteralExpression
+                              FloatLiteralToken 1.0
+                            MinusToken -
+                            MemberAccessExpression
+                              NameExpression
+                                IdentifierToken order
+                              DotToken .
+                              IdentifierToken discount
+                          CloseParenToken )
+                      NewLineToken
+                    DedentToken
+              CloseParenToken )
+        NewLineToken
+      ExpressionStatement
+        CallExpression
+          NameExpression
+            IdentifierToken split
+          ArgumentList
+            OpenParenToken (
+            Argument
+              NameExpression
+                IdentifierToken orders
+            CommaToken ,
+            Argument
+              LambdaExpression
+                LambdaKeyword lambda
+                Parameter
+                  IdentifierToken order
+                FatArrowToken =>
+                Block
+                  NewLineToken
+                  IndentToken
+                  ReturnStatement
+                    ReturnKeyword return
+                    MemberAccessExpression
+                      NameExpression
+                        IdentifierToken order
+                      DotToken .
+                      IdentifierToken paid
+                    NewLineToken
+                  DedentToken
+            CommaToken ,
+            Argument
+              LambdaExpression
+                LambdaKeyword lambda
+                Parameter
+                  IdentifierToken order
+                FatArrowToken =>
+                Block
+                  NewLineToken
+                  IndentToken
+                  ReturnStatement
+                    ReturnKeyword return
+                    UnaryExpression
+                      NotKeyword not
+                      MemberAccessExpression
+                        NameExpression
+                          IdentifierToken order
+                        DotToken .
+                        IdentifierToken paid
+                    NewLineToken
+                  DedentToken
+            CloseParenToken )
+        NewLineToken
+      ExpressionStatement
+        CallExpression
+          NameExpression
+            IdentifierToken run
+          ArgumentList
+            OpenParenToken (
+            Argument
+              ListExpression
+                OpenBracketToken [
+                LambdaExpression
+                  LambdaKeyword lambda
+                  Parameter
+                    IdentifierToken x
+                  FatArrowToken =>
+                  Block
+                    NewLineToken
+                    IndentToken
+                    IfStatement
+                      IfKeyword if
+                      BinaryExpression
+                        NameExpression
+                          IdentifierToken x
+                        GreaterThanToken >
+                        LiteralExpression
+                          IntLiteralToken 0
+                      Block
+                        NewLineToken
+                        IndentToken
+                        ReturnStatement
+                          ReturnKeyword return
+                          NameExpression
+                            IdentifierToken x
+                          NewLineToken
+                        DedentToken
+                    ReturnStatement
+                      ReturnKeyword return
+                      LiteralExpression
+                        IntLiteralToken 0
+                      NewLineToken
+                    DedentToken
+                CloseBracketToken ]
+            CloseParenToken )
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken sum
+        IsKeyword is
+        PipeExpression
+          PipeExpression
+            NameExpression
+              IdentifierToken orders
+            PipeToken |>
+            CallExpression
+              NameExpression
+                IdentifierToken map
+              ArgumentList
+                OpenParenToken (
+                Argument
+                  LambdaExpression
+                    LambdaKeyword lambda
+                    Parameter
+                      IdentifierToken order
+                    FatArrowToken =>
+                    Block
+                      NewLineToken
+                      IndentToken
+                      ReturnStatement
+                        ReturnKeyword return
+                        MemberAccessExpression
+                          NameExpression
+                            IdentifierToken order
+                          DotToken .
+                          IdentifierToken total
+                        NewLineToken
+                      DedentToken
+                CloseParenToken )
+          PipeToken |>
+          CallExpression
+            NameExpression
+              IdentifierToken sum
+            ArgumentList
+              OpenParenToken (
+              CloseParenToken )
+        NewLineToken
+      DedentToken
+  EndOfFileToken

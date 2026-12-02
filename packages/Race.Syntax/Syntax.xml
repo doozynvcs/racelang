@@ -634,11 +634,15 @@
     </Node>
 
     <Node Name="LambdaExpression" Base="Expression">
-        <Comment>`lambda item => item.price`, `lambda a, b => a + b`: parameters without parentheses, each with an optional type.</Comment>
+        <Comment>
+      `lambda item => item.price`, `lambda a, b => a + b`: parameters without parentheses, each with an optional type.
+      After `=>` comes an expression, or a block when `=>` ends its line inside brackets (decision 0059).
+    </Comment>
         <Field Name="LambdaKeyword" Type="Token" Kinds="LambdaKeyword" />
         <Field Name="Parameters" Type="Parameter" List="separated" />
         <Field Name="FatArrowToken" Type="Token" Kinds="FatArrowToken" />
-        <Field Name="Body" Type="Expression" />
+        <Field Name="Body" Type="Expression" Optional="true" />
+        <Field Name="Block" Type="Block" Optional="true" />
     </Node>
 
     <Node Name="TryExpression" Base="Expression">

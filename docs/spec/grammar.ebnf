@@ -9,7 +9,8 @@
 (* A STRING token carries its literal parts and the expressions of its interpolation holes; each     *)
 (* hole is parsed with the rule `hole` below.                                                        *)
 (* The lexer emits no NEWLINE, INDENT or DEDENT inside ( ), [ ] or { }, nor before a line that       *)
-(* starts with ".", "|>", "||>" or "|*>" (chain continuation).                                       *)
+(* starts with ".", "|>", "||>" or "|*>" (chain continuation), but for the block of a lambda inside  *)
+(* brackets: NEWLINE INDENT after a "=>" that ends its line, up to the DEDENT (race-v0.md, 3.4).     *)
 (* Comments are trivia. Doc comments ("///", "//!") are trivia attached to the next item or to the   *)
 (* file; their content follows racedoc.md.                                                           *)
 (*                                                                                                   *)
@@ -129,7 +130,8 @@ guard           = or_expr ;
 
 expr            = lambda | fail_expr | try_expr | conditional ;
 
-lambda          = "lambda" lambda_param { "," lambda_param } "=>" expr ;  (* in the parameters, ":" starts a type *)
+lambda          = "lambda" lambda_param { "," lambda_param } "=>"   (* in the parameters, ":" starts a type *)
+                  ( expr | block ) ;                            (* a block only inside ( ), [ ] or { } *)
 lambda_param    = IDENT [ ":" type ] ;
 fail_expr       = "fail" expr ;
 try_expr        = "try" expr ;

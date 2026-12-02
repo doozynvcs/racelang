@@ -283,7 +283,7 @@
     <comment>the explanation of unexpected-indentation: what happened, why, how to fix it</comment>
   </data>
   <data name="expected-block" xml:space="preserve">
-    <value>A line such as `if`, `for` or `fn` is followed by its block, indented one level deeper. An empty block holds `pass`.</value>
+    <value>A line such as `if`, `for` or `fn`, or a line that ends with the `=&gt;` of a lambda inside brackets, is followed by its block, indented one level deeper. An empty block holds `pass`.</value>
     <comment>the explanation of expected-block: what happened, why, how to fix it</comment>
   </data>
   <data name="continuation-indentation" xml:space="preserve">

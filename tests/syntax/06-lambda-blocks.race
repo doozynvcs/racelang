@@ -1,0 +1,21 @@
+// Lambdas with a block: `=>` ends its line inside brackets, and joining resumes after the block.
+private fn main()
+    totals is orders |> map(lambda order =>
+        subtotal is order.lines |> map(lambda line => line.total) |> sum()
+        return subtotal * (1.0 - order.discount)
+    )
+    split(orders, lambda order =>
+        return order.paid
+    , lambda order =>
+        return not order.paid
+    )
+    run([lambda x =>
+        if x > 0
+            return x
+        return 0
+    ])
+    sum is orders
+        |> map(lambda order =>
+            return order.total
+        )
+        |> sum()

@@ -593,7 +593,8 @@ print(total)
 
 Code: `3504`. Severity: error. Status: implemented (P1).
 
-A line such as `if`, `for` or `fn` is followed by its block, indented one level deeper. An empty block holds `pass`.
+A line such as `if`, `for` or `fn`, or a line that ends with the `=>` of a lambda inside brackets, is followed by its
+block, indented one level deeper. An empty block holds `pass`.
 
 Wrong:
 

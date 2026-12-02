@@ -406,7 +406,7 @@ internal sealed partial class Parser
         return GreenFactory.Interpolation(open, expression, format, Expect(CloseBraceToken));
     }
 
-    // `lambda a, b: Type => body` (spec 7.9, decision 0057): the parameters end at `=>`, the body is one expression.
+    // `lambda a, b: Type => body` (spec 7.9, decision 0057): the parameters end at `=>`.
     GreenNode ParseLambda()
     {
         var keyword = Eat();
@@ -416,15 +416,14 @@ internal sealed partial class Parser
             Report(DiagnosticCatalog.PythonLambda, CurrentSpan, MessageId.PythonLambda, ("parameter", Current.Text));
             var parameter = GreenFactory.Parameter(Eat(), null, null);
             Skip();
-            return GreenFactory.LambdaExpression(keyword, List([parameter])!, Missing(FatArrowToken), ParseExpression());
+            return GreenFactory.LambdaExpression(keyword, List([parameter])!, Missing(FatArrowToken), ParseExpression(), null);
         }
         // `lambda (a, b) => e`: the parentheses are reported once, then skipped.
         var parenthesized =
             CurrentKind == OpenParenToken && ClosingBracket(index) is { } close && TokenAt(close + 1).Kind == FatArrowToken;
         if (parenthesized)
             ReportOldLambdaParameters();
-        var parameters = ParseLambdaParameters(parenthesized);
-        return GreenFactory.LambdaExpression(keyword, parameters, Expect(FatArrowToken), ParseExpression());
+        return ParseLambdaBody(keyword, ParseLambdaParameters(parenthesized));
     }
 
     // `x => e` and `(a, b) => e`, the lambdas of earlier Race: reported once, then read as `lambda x => e`.
@@ -432,8 +431,21 @@ internal sealed partial class Parser
     {
         var parenthesized = CurrentKind == OpenParenToken;
         Report(DiagnosticCatalog.LambdaKeyword, CurrentSpan, MessageId.LambdaKeyword);
-        var parameters = ParseLambdaParameters(parenthesized);
-        return GreenFactory.LambdaExpression(Missing(LambdaKeyword), parameters, Expect(FatArrowToken), ParseExpression());
+        return ParseLambdaBody(Missing(LambdaKeyword), ParseLambdaParameters(parenthesized));
+    }
+
+    // One expression, or the block that follows a `=>` at the end of its line, inside brackets (decision 0059). When
+    // the next line is no deeper, the block is missing: reported once, the line is left to the bracket.
+    GreenNode ParseLambdaBody(GreenToken keyword, GreenNode parameters)
+    {
+        var arrow = Expect(FatArrowToken);
+        if (!inBrackets || arrow.TrailingTrivia is not [.., { Kind: EndOfLineTrivia }])
+            return GreenFactory.LambdaExpression(keyword, parameters, arrow, ParseExpression(), null);
+        if (CurrentKind == NewLineToken)
+            return GreenFactory.LambdaExpression(keyword, parameters, arrow, null, InBrackets(ParseBlock, inside: false));
+        Report(DiagnosticCatalog.ExpectedBlock, new TextSpan(PreviousEnd(), 0), MessageId.ExpectedBlock);
+        var missing = GreenFactory.Block(Missing(NewLineToken), Missing(IndentToken), null, Missing(DedentToken));
+        return GreenFactory.LambdaExpression(keyword, parameters, arrow, null, missing);
     }
 
     // One or more `name` or `name: Type`, no default and no trailing comma: a missing name is reported once.
