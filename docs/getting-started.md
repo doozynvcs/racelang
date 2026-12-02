@@ -8,8 +8,8 @@ Race program runs yet: the compiler reads Race, explains its errors and formats 
 
 Download the archive of your platform from the [Releases page](https://github.com/doozynvcs/racelang/releases),
 extract it, and put the folder that holds `race` (`race.exe` on Windows) on your `PATH`. The binary needs nothing
-else; [releasing.md](releasing.md) explains how to check a download. Until the first release is out, build `race` from
-the sources ([README](../README.md#building-from-source)) and write `just race` where this page writes `race`.
+else; [releasing.md](releasing.md) explains how to check a download. To try `main` between two releases, build `race`
+from the sources ([README](../README.md#building-from-source)) and write `just race` where this page writes `race`.
 
 ```sh
 race --version
