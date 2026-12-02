@@ -23,3 +23,6 @@ private fn patterns()
     part is xs[a is b:3]
     label is "{x is d:.2}"
     both is {(x is d: Dog): 1}
+    last is xs[(x is d: Dog):3]
+    end is xs[1:a is b]
+    both_hole is "{(x is d: Dog):.2}"

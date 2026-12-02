@@ -199,6 +199,7 @@ public sealed class ParserTests
     [InlineData("if animal is d: Dog\n        pass")]
     [InlineData("y is {x is d: 1}\n    z is xs[a is b:3]\n    t is \"{x is d:.2}\"")]
     [InlineData("y is {(x is d: Dog): 1}")]
+    [InlineData("z is xs[(x is d: Dog):3]\n    w is xs[1:a is b]\n    t is \"{(x is d: Dog):.2}\"")]
     public void These_patterns_read_without_error(string body) =>
         Assert.Empty(Parse($"private fn f()\n    {body}\n").Diagnostics);
 
@@ -207,6 +208,10 @@ public sealed class ParserTests
     [InlineData("err =>")]
     [InlineData("err _ =>")]
     [InlineData("err if cond =>")]
+    [InlineData("err: OutOfStock =>")]
+    [InlineData("err _: OutOfStock =>")]
+    [InlineData("err err =>")]
+    [InlineData("some err =>")]
     public void An_err_pattern_without_a_name_is_one_error(string arm)
     {
         var tree = Parse($"private fn f()\n    match r\n        {arm} pass\n");
@@ -217,6 +222,10 @@ public sealed class ParserTests
     [Theory]
     [InlineData("if animal is d:\n        pass", "header-colon")]
     [InlineData("for x: int in xs\n        pass", "expected-token")]
+    [InlineData("if r is err: OutOfStock\n        pass", "error-needs-name")]
+    [InlineData("if r is err _ // note\n        pass", "error-needs-name")]
+    [InlineData("if a is d: pass", "unexpected-token")]
+    [InlineData("while a is d: break", "unexpected-token")]
     public void A_colon_after_a_pattern_keeps_its_meaning_where_it_is_no_type(string body, string slug)
     {
         var tree = Parse($"private fn f()\n    {body}\n");
