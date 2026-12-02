@@ -1,0 +1,261 @@
+CompilationUnit
+  TypeDeclaration
+    PublicKeyword public
+    ClassKeyword class
+    IdentifierToken Dog
+    ExtendsClause
+      ExtendsKeyword extends
+      NamedType
+        Path
+          IdentifierToken Animal
+    MemberBlock
+      NewLineToken
+      IndentToken
+      FieldDeclaration
+        PublicKeyword public
+        ReadonlyKeyword readonly
+        IdentifierToken breed
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            TextKeyword text
+        NewLineToken
+      FieldDeclaration
+        PublicKeyword public
+        IdentifierToken init
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            IntKeyword int
+        NewLineToken
+      InitDeclaration
+        PublicKeyword public
+        IdentifierToken init
+        ParameterList
+          OpenParenToken (
+          Parameter
+            IdentifierToken name
+            TypeAnnotation
+              ColonToken :
+              PredefinedType
+                TextKeyword text
+          CommaToken ,
+          Parameter
+            IdentifierToken breed
+            TypeAnnotation
+              ColonToken :
+              PredefinedType
+                TextKeyword text
+          CloseParenToken )
+        ErrorClause
+          BangToken !
+          NamedType
+            Path
+              IdentifierToken PetError
+        Block
+          NewLineToken
+          IndentToken
+          ExpressionStatement
+            CallExpression
+              MemberAccessExpression
+                NameExpression
+                  BaseKeyword base
+                DotToken .
+                IdentifierToken init
+              ArgumentList
+                OpenParenToken (
+                Argument
+                  NameExpression
+                    IdentifierToken name
+                CloseParenToken )
+            NewLineToken
+          AssignmentStatement
+            MemberAccessExpression
+              NameExpression
+                SelfKeyword self
+              DotToken .
+              IdentifierToken breed
+            EqualsToken =
+            NameExpression
+              IdentifierToken breed
+            NewLineToken
+          DedentToken
+      InitDeclaration
+        InternalKeyword internal
+        IdentifierToken init
+        ParameterList
+          OpenParenToken (
+          Parameter
+            IdentifierToken breed
+            TypeAnnotation
+              ColonToken :
+              PredefinedType
+                TextKeyword text
+          CloseParenToken )
+        Block
+          NewLineToken
+          IndentToken
+          SimpleStatement
+            PassKeyword pass
+            NewLineToken
+          DedentToken
+      InitDeclaration
+        StaticKeyword static
+        IdentifierToken init
+        Block
+          NewLineToken
+          IndentToken
+          AssignmentStatement
+            NameExpression
+              IdentifierToken registry
+            EqualsToken =
+            CallExpression
+              MemberAccessExpression
+                NameExpression
+                  IdentifierToken Registry
+                DotToken .
+                IdentifierToken load
+              ArgumentList
+                OpenParenToken (
+                CloseParenToken )
+            NewLineToken
+          DedentToken
+      InitDeclaration
+        PublicKeyword public
+        StaticKeyword static
+        IdentifierToken init
+        Block
+          NewLineToken
+          IndentToken
+          SimpleStatement
+            PassKeyword pass
+            NewLineToken
+          DedentToken
+      DedentToken
+  TypeDeclaration
+    PublicKeyword public
+    StructKeyword struct
+    IdentifierToken Point
+    MemberBlock
+      NewLineToken
+      IndentToken
+      FieldDeclaration
+        PublicKeyword public
+        IdentifierToken x
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            FloatKeyword float
+        NewLineToken
+      FieldDeclaration
+        PublicKeyword public
+        IdentifierToken y
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            FloatKeyword float
+        NewLineToken
+      InitDeclaration
+        PublicKeyword public
+        IdentifierToken init
+        ParameterList
+          OpenParenToken (
+          Parameter
+            IdentifierToken x
+            TypeAnnotation
+              ColonToken :
+              PredefinedType
+                FloatKeyword float
+          CommaToken ,
+          Parameter
+            IdentifierToken y
+            TypeAnnotation
+              ColonToken :
+              PredefinedType
+                FloatKeyword float
+          CloseParenToken )
+        Block
+          NewLineToken
+          IndentToken
+          AssignmentStatement
+            MemberAccessExpression
+              NameExpression
+                SelfKeyword self
+              DotToken .
+              IdentifierToken x
+            EqualsToken =
+            NameExpression
+              IdentifierToken x
+            NewLineToken
+          AssignmentStatement
+            MemberAccessExpression
+              NameExpression
+                SelfKeyword self
+              DotToken .
+              IdentifierToken y
+            EqualsToken =
+            NameExpression
+              IdentifierToken y
+            NewLineToken
+          DedentToken
+      DedentToken
+  FunctionDeclaration
+    PrivateKeyword private
+    FnKeyword fn
+    IdentifierToken main
+    ParameterList
+      OpenParenToken (
+      CloseParenToken )
+    Block
+      NewLineToken
+      IndentToken
+      VariableStatement
+        NamePattern
+          IdentifierToken init
+        IsKeyword is
+        LiteralExpression
+          IntLiteralToken 3
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken dog
+        IsKeyword is
+        CallExpression
+          NameExpression
+            IdentifierToken Dog
+          ArgumentList
+            OpenParenToken (
+            Argument
+              IdentifierToken init
+              ColonToken :
+              LiteralExpression
+                IntLiteralToken 1
+            CloseParenToken )
+        NewLineToken
+      ExpressionStatement
+        CallExpression
+          NameExpression
+            IdentifierToken print
+          ArgumentList
+            OpenParenToken (
+            Argument
+              NameExpression
+                IdentifierToken init
+            CloseParenToken )
+        NewLineToken
+      ExpressionStatement
+        CallExpression
+          MemberAccessExpression
+            NameExpression
+              BaseKeyword base
+            DotToken .
+            IdentifierToken init
+          ArgumentList
+            OpenParenToken (
+            Argument
+              NameExpression
+                IdentifierToken init
+            CloseParenToken )
+        NewLineToken
+      DedentToken
+  EndOfFileToken

@@ -136,11 +136,23 @@ internal sealed partial class Parser
             && StartsType(Peek(1))
             && (list is not null || Peek(1) != OpenParenToken)
             && (Peek(1) != FnKeyword || Peek(2) == OpenParenToken);
-        var declaration = field || extend || StartsDeclaration(CurrentKind);
+        // `init` is a name elsewhere (`public init: int`, `base.init(name)`). It starts a constructor when `(` follows
+        // after modifiers or before a block, and `static init` ends its line. A static one needs no visibility. A bare `init(x: int)` with no block is
+        // not one, as it was not before.
+        var staticInit =
+            !field && IsInit && Peek(1) == NewLineToken && modifiers.Any(modifier => modifier.Kind == StaticKeyword);
+        var init = staticInit || !field && IsInit && Peek(1) == OpenParenToken && (list is not null || HasBlockAfterLine());
+        var declaration = field || extend || init || StartsDeclaration(CurrentKind);
         if (declaration)
             strayCodeReported = false;
         // Spec 4.2: every item and member states its visibility, except interface members and enum variants.
-        if (declaration && !local && !inInterface && !modifiers.Any(modifier => IsVisibility(modifier.Kind)))
+        if (
+            declaration
+            && !local
+            && !inInterface
+            && !(init && modifiers.Any(modifier => modifier.Kind == StaticKeyword))
+            && !modifiers.Any(modifier => IsVisibility(modifier.Kind))
+        )
             Report(
                 DiagnosticCatalog.MissingVisibility,
                 declarationStart,
@@ -150,6 +162,8 @@ internal sealed partial class Parser
 
         if (field)
             return ParseField(list);
+        if (init)
+            return ParseInit(list, modifiers.Any(modifier => modifier.Kind == StaticKeyword));
         if (extend)
             return GreenFactory.ExtendDeclaration(
                 list,
@@ -219,6 +233,35 @@ internal sealed partial class Parser
                 SkipBlock();
                 return incomplete;
         }
+    }
+
+    bool IsInit => Current is { Kind: IdentifierToken, Text: "init" };
+
+    // The line that starts here is followed by an indented block.
+    bool HasBlockAfterLine()
+    {
+        var at = index;
+        while (TokenAt(at).Kind is not (NewLineToken or EndOfFileToken))
+            at++;
+        return TokenAt(at + 1).Kind == IndentToken;
+    }
+
+    // `init(parameters) ! Error` and its block, or `static init` (decision 0064). A result type is reported once and
+    // skipped; a missing block is the one error of every block.
+    GreenNode ParseInit(GreenNode? modifiers, bool isStatic)
+    {
+        var init = Eat();
+        if (isStatic && CurrentKind == OpenParenToken && Peek(1) == CloseParenToken)
+            Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.StaticInitParentheses);
+        var parameters = CurrentKind == OpenParenToken ? ParseParameterList() : null;
+        if (CurrentKind == ColonToken && Peek(1) != NewLineToken || CurrentKind == ArrowToken)
+        {
+            Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.InitResult);
+            while (CurrentKind is not (BangToken or NewLineToken or EndOfFileToken))
+                Skip();
+        }
+        var errorType = CurrentKind == BangToken ? GreenFactory.ErrorClause(Eat(), ParseValueType()) : null;
+        return GreenFactory.InitDeclaration(modifiers, init, parameters, errorType, ParseBlock());
     }
 
     // `class Dog(Animal)` of Python and `class Dog : Animal` of C#: reported once, then skipped. A colon with nothing
@@ -325,7 +368,7 @@ internal sealed partial class Parser
             words = words.Append(TokenAt(index + 1).Text);
         return string.Join(" ", words)
             + (
-                CurrentKind == FnKeyword ? "()"
+                CurrentKind == FnKeyword || IsInit ? "()"
                 : Peek(1) == ColonToken ? ": ..."
                 : ""
             );

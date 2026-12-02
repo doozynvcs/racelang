@@ -1,6 +1,7 @@
 # 0021. `struct`, `record`, `class`, `interface`; no inheritance
 
-Date: 2026-11-28. Status: superseded by [0063](0063-inheritance.md), which says what stays. Amended by
+Date: 2026-11-28. Status: superseded by [0063](0063-inheritance.md), which says what stays; amended by
+[0064](0064-constructors.md). Amended by
 [0058](0058-properties-with-is.md) (a property takes its value with `is`). Supersedes
 [0013](0013-structs-traits-match.md); amends [0009](0009-value-semantics.md).
 

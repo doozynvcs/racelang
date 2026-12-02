@@ -1,0 +1,31 @@
+// Constructors (decision 0064): `init(...)` builds a value and may fail; `static init` runs once.
+public class Dog extends Animal
+    public readonly breed: text
+    public init: int
+
+    public init(name: text, breed: text) ! PetError
+        base.init(name)
+        self.breed = breed
+
+    internal init(breed: text)
+        pass
+
+    static init
+        registry = Registry.load()
+
+    public static init
+        pass
+
+public struct Point
+    public x: float
+    public y: float
+
+    public init(x: float, y: float)
+        self.x = x
+        self.y = y
+
+private fn main()
+    init is 3
+    dog is Dog(init: 1)
+    print(init)
+    base.init(init)

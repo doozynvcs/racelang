@@ -116,6 +116,18 @@
         <Field Name="NewLine" Type="Token" Kinds="NewLineToken" Optional="true" />
     </Node>
 
+    <Node Name="InitDeclaration" Base="Member">
+        <Comment>
+      `public init(name: text) ! PetError` and its body, the constructor of a type (decision 0064), or `static init`,
+      which runs once and has no parameters: P2 checks that it has none, and what else goes with `static`.
+    </Comment>
+        <Field Name="Modifiers" Type="Token" List="plain" />
+        <Field Name="InitKeyword" Type="Token" Kinds="IdentifierToken" />
+        <Field Name="Parameters" Type="ParameterList" Optional="true" />
+        <Field Name="ErrorType" Type="ErrorClause" Optional="true" />
+        <Field Name="Body" Type="Block" />
+    </Node>
+
     <Node Name="ReturnClause">
         <Comment>`: Product`</Comment>
         <Field Name="ColonToken" Type="Token" Kinds="ColonToken" />

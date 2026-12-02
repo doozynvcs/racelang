@@ -238,6 +238,12 @@ public enum MessageId
     /// <summary><c>unexpected-token</c></summary>
     ExtendsFirst,
 
+    /// <summary><c>unexpected-token</c></summary>
+    StaticInitParentheses,
+
+    /// <summary><c>unexpected-token</c></summary>
+    InitResult,
+
     /// <summary>A phrase inserted in other messages: “the end of the line”.</summary>
     PhraseEndOfLine,
 

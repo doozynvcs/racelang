@@ -58,10 +58,12 @@ type_head       = IDENT [ generic_params ] [ implements ] NEWLINE ;
 implements      = "implements" named_type { "," named_type } ;
 members         = INDENT member { member } DEDENT ;
 
-member          = visibility [ "static" ] [ overriding ] [ modifier ] ( field | fn_decl | const_decl )
+member          = visibility [ "static" ] [ overriding ] [ modifier ] ( field | fn_decl | init_decl | const_decl )
+                | "static" "init" block                          (* runs once: no visibility, no parameters *)
                 | visibility "abstract" fn_signature NEWLINE      (* in an abstract class: race-v0.md 10.8 *)
                 | "pass" NEWLINE ;
 overriding      = "virtual" | [ "sealed" ] "override" ;          (* a method or a property of a class *)
+init_decl       = "init" param_list [ "!" value_type ] block ;   (* the constructor: race-v0.md 10.4, note 6 *)
 modifier        = "readonly" | "lazy" | "shared" | "atomic" ;   (* a field or a property *)
 field           = IDENT ":" type ( "is" value | NEWLINE ) ;     (* a value that reads the instance is a property *)
 
@@ -217,7 +219,8 @@ literal_pattern = [ "-" ] ( INT | FLOAT ) | CHAR | STRING | "true" | "false" ;
 (*    "T ! E" as one result type.                                                                    *)
 (* 6. "some", "ok", "err" and "range" are keywords only at the start of a pattern; "python" only     *)
 (*    right after "use"; "extend" only at the start of a member, after its modifiers, where a type   *)
-(*    follows. They stay valid identifiers elsewhere: xs.extend(ys).                                 *)
+(*    follows; "init" only at the start of a member, after its modifiers, before "(", or alone on   *)
+(*    its line after "static". They stay valid identifiers elsewhere: xs.extend(ys), base.init(x).   *)
 (* 7. In a type, "[" after a type starts an array suffix; in an expression it starts an index.       *)
 (* 8. A statement that starts with "mut", "shared" or "atomic", or with a binding followed by "is"   *)
 (*    or ":", is a var_stmt. Elsewhere, "is" is the pattern test of `comparison`: a test alone on a  *)

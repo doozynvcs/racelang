@@ -1,0 +1,21 @@
+public class Dog extends Animal
+    public readonly breed: text
+
+    public init(name: text, breed: text) ! PetError
+        base.init(name)
+        self.breed = breed
+
+    static init
+        registry = Registry.load()
+
+    public fn bark(): text
+        return "Woof"
+
+    private init()
+        pass
+
+public struct Point
+    public x: float
+
+    public init(x: float)
+        self.x = x

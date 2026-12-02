@@ -23,7 +23,7 @@ no documentation tool of its own until `race doc` (P11), which renders the same 
 | Comment | Documents | Position |
 |---------|-----------|----------|
 | `//!` | the module (the file) | at the top of the file, after the optional `module` line, before `use` lines |
-| `///` | the next item, field, property, method, enum variant or interface member | on the lines just above it |
+| `///` | the next item, field, property, method, constructor (`init`), enum variant or interface member | on the lines just above it |
 
 A doc comment between attributes or on a local variable is an error (`misplaced-doc`).
 
@@ -60,10 +60,10 @@ public fn take(name: text, quantity: int): Product ! StockError
 
 | Tag | Form | On | Meaning |
 |-----|------|----|---------|
-| `@param` | `@param name  text` | functions, methods, enum variants | one parameter, or one variant field |
+| `@param` | `@param name  text` | functions, methods, constructors, enum variants | one parameter, or one variant field |
 | `@returns` | `@returns  text` | functions and properties with a result | what the result is |
-| `@fails` | `@fails Variant  text` | fallible functions | when the function fails with this error variant (or error type) |
-| `@panics` | `@panics  text` | functions | when the function panics |
+| `@fails` | `@fails Variant  text` | fallible functions and constructors | when the function or the `init` fails with this error variant (or error type) |
+| `@panics` | `@panics  text` | functions and constructors | when the function panics |
 | `@deprecated` | `@deprecated  text` | anything | the item should no longer be used; `text` says what to use instead. Every use of the item is a warning (`deprecated-use`) |
 | `@see` | `@see Target` | anything | a related symbol, as a link |
 | `@inheritdoc` | `@inheritdoc` | members that implement an interface member | copies the interface member's documentation; text after it is added |

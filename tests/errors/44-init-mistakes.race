@@ -1,0 +1,14 @@
+// A constructor states its visibility, has no parentheses when static, no result, and a block.
+public class Dog
+    init(name: text)
+        pass
+
+    static init()
+        pass
+
+    public init(name: text): Dog
+        pass
+
+    public init(breed: text)
+public class Cat
+    pass

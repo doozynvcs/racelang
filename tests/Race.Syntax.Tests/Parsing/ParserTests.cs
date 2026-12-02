@@ -350,6 +350,36 @@ public sealed class ParserTests
         Assert.Contains(part, Show(tree.Root.Green));
     }
 
+    // `init` starts a constructor only before `(` after modifiers or before a block, or as `static init`; elsewhere it
+    // is a name (decision 0064).
+    [Theory]
+    [InlineData("public class D\n    public init(name: text) ! PetError\n        pass\n", "(InitDeclaration public init")]
+    [InlineData("public class D\n    static init\n        pass\n", "(InitDeclaration static init")]
+    [InlineData("public class D\n    public init: int\n", "(FieldDeclaration public init")]
+    [InlineData("public class D\n    public fn f(init: int)\n        base.init(init)\n", "(Parameter init")]
+    [InlineData("private fn f()\n    init is 3\n    g(init: 1)\n", "(VariableStatement (NamePattern init) is")]
+    public void Init_reads(string source, string part)
+    {
+        var tree = Parse(source);
+        Assert.Empty(tree.Diagnostics);
+        Assert.Contains(part, Show(tree.Root.Green));
+    }
+
+    [Fact]
+    public void A_bare_init_line_without_a_block_is_not_a_constructor()
+    {
+        var tree = Parse("public enum E\n    A\n    init(x: int)\n");
+        Assert.DoesNotContain("InitDeclaration", Show(tree.Root.Green));
+    }
+
+    [Fact]
+    public void An_init_without_modifiers_gives_one_missing_visibility()
+    {
+        var tree = Parse("public class D\n    init(x: int)\n        pass\n");
+        Assert.Contains("InitDeclaration", Show(tree.Root.Green));
+        Assert.Equal("missing-visibility", Assert.Single(tree.Diagnostics).Descriptor.Slug);
+    }
+
     // One error, which names the type and its parent as the user wrote them; a colon alone is still the Python habit.
     [Theory]
     [InlineData(

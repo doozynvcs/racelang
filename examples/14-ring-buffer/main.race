@@ -1,4 +1,4 @@
-//! Telemetry smoothing with a generic ring buffer: a generic class, a `readonly` field, a static
+//! Telemetry smoothing with a generic ring buffer: a generic class, a `readonly` field, a
 //! constructor and spike detection.
 
 private class RingBuffer<T>
@@ -6,8 +6,8 @@ private class RingBuffer<T>
     private readonly capacity: int
     private next: int is 0
 
-    public static fn new(capacity: int): RingBuffer<T>
-        return RingBuffer(capacity: capacity)
+    public init(capacity: int)
+        self.capacity = capacity
 
     public fn push(item: T)
         if items.length < capacity
@@ -31,7 +31,7 @@ private fn std_dev(values: float[]): float
 
 private fn main()
     readings is [20.1, 20.3, 20.2, 20.4, 20.3, 20.5, 27.9, 20.4, 20.6, 20.5, 20.7, 20.6, 14.2, 20.8, 20.9]
-    window: RingBuffer<float> is RingBuffer.new(5)
+    window: RingBuffer<float> is RingBuffer(5)
     for (index, value) in readings |> enumerate()
         if window.is_full
             m is mean(window.items)
@@ -41,7 +41,7 @@ private fn main()
         window.push(value)
     print("Final window: {window.ordered}, mean {mean(window.items):.2}")
 
-    events: RingBuffer<text> is RingBuffer.new(3)
+    events: RingBuffer<text> is RingBuffer(3)
     for event in ["boot", "calibrate", "run", "pause", "run"]
         events.push(event)
     print("Last events: {events.ordered}")
