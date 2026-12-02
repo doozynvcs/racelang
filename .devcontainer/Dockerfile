@@ -3,7 +3,7 @@
 # for the contributors of RaceLang, not the toolchain that race will give its users.
 
 # uv, from its official image; Dependabot updates both images of this file.
-FROM ghcr.io/astral-sh/uv:0.13.10 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.12 AS uv
 
 FROM mcr.microsoft.com/devcontainers/base:3.0.14-ubuntu26.04
 
