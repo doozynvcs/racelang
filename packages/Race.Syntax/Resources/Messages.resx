@@ -238,6 +238,10 @@
     <value>A lambda starts with `lambda`: `lambda x =&gt; x * 2`.</value>
     <comment>lambda-keyword</comment>
   </data>
+  <data name="CommaInLambdaBlock" xml:space="preserve">
+    <value>The comma after a lambda's block starts the next line: put it under the block.</value>
+    <comment>comma-in-lambda-block</comment>
+  </data>
   <data name="PropertyArrow" xml:space="preserve">
     <value>A property takes its value with `is`: `total: int is price * quantity`.</value>
     <comment>property-arrow</comment>

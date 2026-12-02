@@ -18,7 +18,9 @@ internal sealed partial class Parser
                 elements.Add(Eat());
             else if (StartsElement(CurrentKind) && index > start)
             {
-                Report(DiagnosticCatalog.MissingComma, new TextSpan(PreviousEnd(), 0), MessageId.MissingComma);
+                // After a lambda's block, the comma starts the next line (decision 0059).
+                var comma = tokens[index - 1].Kind == DedentToken ? CurrentSpan.Start : PreviousEnd();
+                Report(DiagnosticCatalog.MissingComma, new TextSpan(comma, 0), MessageId.MissingComma);
                 elements.Add(Missing(CommaToken));
             }
             else
@@ -46,7 +48,8 @@ internal sealed partial class Parser
                 or MinusToken
                 or TildeToken
                 or NotKeyword
-                or FnKeyword;
+                or FnKeyword
+                or LambdaKeyword;
 
     // Elements separated by commas, up to the end of the line: `lock a, b`.
     GreenNode? ParseSeparatedOnLine(Func<GreenNode> parseElement)

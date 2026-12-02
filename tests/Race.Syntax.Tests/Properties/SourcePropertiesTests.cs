@@ -8,7 +8,8 @@ namespace Race.Syntax.Tests;
 /// Properties that hold for any source, checked on the golden examples, the broken files of tests/errors, and
 /// variations of them made from a fixed seed, so that every run checks the same texts. Reading never throws and
 /// always gives back the source; every error can be shown in every language; formatting gives a source without errors
-/// that formatting leaves alone, with the same tokens; and the spaces of a source do not change its canonical form.
+/// that formatting leaves alone, with the same tokens and comments; and the spaces of a source do not change its
+/// canonical form.
 /// </summary>
 public sealed class SourcePropertiesTests
 {
@@ -109,7 +110,16 @@ public sealed class SourcePropertiesTests
         Assert.Empty(again.Diagnostics.Select(diagnostic => $"{diagnostic.Code} at {diagnostic.Span.Start}"));
         Assert.Equal(formatted, Formatter.Format(again));
         Assert.Equal(Significant(tree), Significant(again));
+        Assert.Equal(Comments(tree), Comments(again));
     }
+
+    // The comments, doc comments aside: the formatter aligns their tags.
+    static IEnumerable<string> Comments(SyntaxTree tree) =>
+        tree
+            .Root.DescendantTokens()
+            .SelectMany(token => token.Green.LeadingTrivia.Concat(token.Green.TrailingTrivia))
+            .Where(trivia => trivia.Kind == SyntaxKind.CommentTrivia)
+            .Select(trivia => trivia.Text.TrimEnd());
 
     // The tokens the formatter keeps: all but line breaks, indentation, and the comma before a closing bracket, which
     // it adds or removes with the line breaks of a list; spec 3.5 orders the modifiers of a declaration.

@@ -1,0 +1,18 @@
+// A comma forgotten after a lambda's block: the next line is still inside the bracket.
+private fn main()
+    f(
+        lambda x =>
+            return x
+        1
+    )
+    f(
+        lambda x =>
+            return x
+        lambda y =>
+            return y
+    )
+    f(
+        lambda x =>
+            return x
+        b: 1,
+    )

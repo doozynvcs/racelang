@@ -39,7 +39,8 @@ public sealed partial class Formatter
     Formatter(GreenNode root)
     {
         // The tokens that start a line in the source. Layout tokens have no text and start nothing. What follows a block
-        // starts a line because the block ends there, which says nothing of the author's choice.
+        // starts a line because the block ends there, which says nothing of the author's choice. A comma with a comment
+        // above it counts: a list on one line drops its last comma, and the comment would go with it.
         GreenToken? before = null;
         var afterBlock = false;
         foreach (var token in Tokens(root))
@@ -50,7 +51,7 @@ public sealed partial class Formatter
                 continue;
             }
             if (
-                !afterBlock
+                (!afterBlock || token.Kind == CommaToken && HasComment(token))
                 && (
                     before is null
                     || before.TrailingTrivia is [.., { Kind: EndOfLineTrivia }]
