@@ -418,6 +418,12 @@ P2.
 ## Left to the builder
 
 - The exact Rust of a class hierarchy (trait and embedded struct, `Box<dyn ...>` with `Send` and `Sync` in tasks), of
-  `cloneof` on such a value, and of the trace of errors.
+  `cloneof` on such a value, and of the trace of errors: written in [spec 17](../spec/race-v0.md#17-lowering-to-rust),
+  rules 32 to 43, each shape compiled and run. They correct this page on five points. Through a parent class, a field
+  and an inherited method cost an indirect call too, not only a `virtual` method (3.2). A `virtual` method has no type
+  parameter of its own (3.2). A `public` class with nothing to override and no child cannot be stored as its parent by
+  another package (3.2). A `fail` starts the trace, as the example of section 5 prints, and each `try` adds to it. A
+  subclass without an `init` is built from its parent's fields, then its own, or from its own alone when the parent has
+  an `init` (3.3).
 - The layout rule that reopens indentation after `=>` inside brackets, and how the formatter writes it.
 - The detection of the loops over indexes that read text, and the wording of each cost.
