@@ -144,6 +144,7 @@ public sealed class ParserTests
     [InlineData("cloneof copyof x", "(Unary cloneof (Unary copyof (Name x)))")]
     [InlineData("-original x", "(Unary - (Unary original (Name x)))")]
     [InlineData("original (x)", "(Unary original (Parenthesized ( (Name x) )))")]
+    [InlineData("cloneof (/re/)", "(Unary cloneof (Parenthesized ( (Literal /re/) )))")]
     [InlineData("original [0]", "(Unary original (List [ (Literal 0) ]))")]
     public void Copy_words_bind_like_a_sign(string source, string tree) => Assert.Equal(tree, Expression(source));
 
@@ -164,6 +165,30 @@ public sealed class ParserTests
         var tree = Parse(source);
         Assert.Empty(tree.Diagnostics);
         Assert.Contains(part, Show(tree.Root.Green));
+    }
+
+    // A copy word before a value that cannot be copied is the one error of a sign there, never a keyword-as-name error
+    // followed by the rest of the line. A word before `-`, `/` or `not in` is a name, read before the operator.
+    [Theory]
+    [InlineData("private fn f()\n    return @ try load()\n", "expected-expression")]
+    [InlineData("private fn f()\n    f(@ try load())\n", "expected-expression")]
+    [InlineData("private fn f()\n    f(@ lambda y => y)\n", "expected-expression")]
+    [InlineData("private fn f()\n    x is @ not done\n", "expected-expression")]
+    [InlineData("private fn f()\n    x is @ fail e\n", "expected-expression")]
+    [InlineData("private fn f()\n    x is @ match y\n", "expected-expression")]
+    [InlineData("private fn f()\n    x is @ not in xs\n", "reserved-word")]
+    [InlineData("private fn f()\n    x is @ if a else b\n", "reserved-word")]
+    [InlineData("private fn f()\n    x is @ - 1\n", "reserved-word")]
+    [InlineData("private fn f()\n    x is count - @ - total\n", "reserved-word")]
+    [InlineData("private fn f()\n    x is @ / 2\n", "reserved-word")]
+    public void A_copy_word_without_a_value_gives_one_error(string source, string slug)
+    {
+        foreach (var word in (string[])["copyof", "cloneof", "original"])
+        {
+            var tree = Parse(source.Replace("@", word, StringComparison.Ordinal) + "private const Y is 2\n");
+            Assert.Equal(slug, Assert.Single(tree.Diagnostics).Slug);
+            Assert.Contains(tree.Root.Declarations, declaration => declaration is ConstDeclarationSyntax { Name.Text: "Y" });
+        }
     }
 
     // Decision 0061: `else return`, `else break` and `else continue` leave the function or the loop when there is no value.
@@ -597,7 +622,22 @@ public sealed class ParserTests
     [InlineData("lambda-keyword", "private fn f()\n    g(@ => 3)\n")]
     public void A_habit_stays_one_error_with_a_keyword_for_a_name(string slug, string source)
     {
-        foreach (var word in (string[])["extends", "abstract", "virtual", "override", "sealed", "protected", "partial", "base"])
+        foreach (
+            var word in (string[])
+                [
+                    "extends",
+                    "abstract",
+                    "virtual",
+                    "override",
+                    "sealed",
+                    "protected",
+                    "partial",
+                    "base",
+                    "copyof",
+                    "cloneof",
+                    "original",
+                ]
+        )
         {
             var tree = Parse(source.Replace("@", word, StringComparison.Ordinal) + "private const Y is 2\n");
             Assert.Equal([slug], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
