@@ -27,3 +27,18 @@ private fn main()
                 return order.total
      )
       |> sum()
+  f(lambda x =>
+        return x
+  // A comment before a last comma stays.
+  , )
+  f(lambda x =>
+        return x
+        // A comment in the block before a last comma stays.
+  , )
+  g({"a": lambda x =>
+     return x
+  // A comment in a map stays.
+  ,})
+  f(lambda x =>
+     return x
+     , 2)

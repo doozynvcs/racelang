@@ -1,0 +1,15 @@
+// A Python and JavaScript habit: the comma at the end of the block, instead of the start of the next line.
+private fn main()
+    xs is [
+        lambda x =>
+            return x,
+        lambda y =>
+            return y,
+    ]
+    f(lambda x =>
+        return x,
+    1)
+    f(lambda x =>
+        if x > 0
+            return x, // the comma ends two blocks
+    )

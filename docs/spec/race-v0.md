@@ -235,8 +235,9 @@ private fn main()        PRIVATE FN IDENT ( ) NEWLINE
 - There is no `\` line continuation. Use parentheses.
 - Inside brackets, a line that ends with the `=>` of a lambda is the header of a block (7.9, decision
   [0059](../decisions/0059-lambda-blocks.md)), whose lines follow 3.3. They are deeper than the line of the `=>`. The
-  block ends, with a `NEWLINE` and its `DEDENT`s, at the first line that is not, or at the bracket that closes the one
-  around the lambda. Joining then resumes: the line after the block starts with that closing bracket or with a comma.
+  block ends, with a `NEWLINE` and its `DEDENT`s, at the first line that is not, at a line that starts with a comma, or
+  at the bracket that closes the one around the lambda. Joining then resumes: the line after the block starts with that
+  closing bracket or with a comma. A comma never ends the last line of the block.
 
 ```race
 restock is items.values
@@ -276,7 +277,7 @@ f(lambda x =>            IDENT ( LAMBDA IDENT => NEWLINE
   at the end of a line keeps the spaces before it.
 - A lambda's block is indented one level deeper than the line of its `=>`. Its closing bracket starts the next line, at
   the indentation of the line that opened it; a comma after the block starts the next line at that of the `=>`. Alone,
-  the lines of the block do not make the list around it one of several lines.
+  the lines of the block do not make the list around it one of several lines; a comment above its comma does.
 - Modifiers in this order: visibility, `static`, then one of `readonly`, `lazy`, `shared`, `atomic`.
 - One space around binary operators, pipes, `=`, `is` and `=>`; none inside brackets; `name: Type` with no
   space before `:`; no spaces around `:` in `use` paths and slices.

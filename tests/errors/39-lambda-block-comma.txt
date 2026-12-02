@@ -1,0 +1,23 @@
+error[comma-in-lambda-block]: The comma after a lambda's block starts the next line: put it under the block.
+ --> 39-lambda-block-comma.race:5:21  4204
+  |
+5 |             return x,
+  |                     ^
+
+error[comma-in-lambda-block]: The comma after a lambda's block starts the next line: put it under the block.
+ --> 39-lambda-block-comma.race:7:21  4204
+  |
+7 |             return y,
+  |                     ^
+
+error[comma-in-lambda-block]: The comma after a lambda's block starts the next line: put it under the block.
+  --> 39-lambda-block-comma.race:10:17  4204
+   |
+10 |         return x,
+   |                 ^
+
+error[comma-in-lambda-block]: The comma after a lambda's block starts the next line: put it under the block.
+  --> 39-lambda-block-comma.race:14:21  4204
+   |
+14 |             return x, // the comma ends two blocks
+   |                     ^

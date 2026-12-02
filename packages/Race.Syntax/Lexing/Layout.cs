@@ -62,7 +62,7 @@ internal static class Layout
                 for (; brackets is [.., var last] && last.Line == brokenTextLine; brackets.RemoveAt(brackets.Count - 1))
                     Add(Closer(last.Token.Kind));
 
-                var indentation = token.LeadingTrivia is [.., { Kind: WhitespaceTrivia } whitespace] ? whitespace.Text : "";
+                var indentation = Indentation(token);
                 var width = indentation.Length;
                 if (indentation.Contains('\t'))
                     Report(DiagnosticCatalog.TabIndentation, start - width, width, MessageId.TabIndentation);
@@ -73,6 +73,7 @@ internal static class Layout
                 var startsBlock =
                     brackets.Count > Outside()
                     && tokens[i - 1].Kind == FatArrowToken
+                    && token.Kind != CommaToken
                     && !IsCloser(token.Kind)
                     && (width > blockBase || width >= indents.Peek() && !HasComma(tokens, i));
 
@@ -84,18 +85,19 @@ internal static class Layout
                 )
                     CloseBrackets(Outside());
 
-                // A block ends at the first line that is no deeper than the line of its "=>". Only a comma goes on inside
-                // the bracket around it: any other line shows that it was never closed. A closing bracket ends the block
-                // below, wherever it stands.
+                // A block ends at the first line that is no deeper than the line of its "=>", or that starts with a comma.
+                // The line goes on inside the bracket around the block, unless it is no deeper than the line that opened
+                // it and has no comma: the bracket was never closed. A closing bracket ends the block below, wherever it
+                // stands.
                 while (
                     blocks.TryPeek(out var block)
                     && brackets.Count == block.Brackets
                     && !IsCloser(token.Kind)
-                    && width <= block.Base
+                    && (width <= block.Base || token.Kind == CommaToken)
                 )
                 {
                     EndBlock();
-                    if (token.Kind != CommaToken)
+                    if (token.Kind != CommaToken && width <= brackets[Outside()].LineIndentation)
                         CloseBrackets(Outside());
                 }
 
@@ -150,6 +152,11 @@ internal static class Layout
 
             if (EndsBlock(token.Kind))
                 EndBlock();
+            else if (IsCommaAfterBlock(i))
+            {
+                Report(DiagnosticCatalog.CommaInLambdaBlock, start, token.Text.Length, MessageId.CommaInLambdaBlock);
+                EndBlock();
+            }
             output.Add(token);
             lineOpen = true;
             previousEnd = start + token.Text.Length;
@@ -177,6 +184,18 @@ internal static class Layout
 
         // A bracket that closes the one around the innermost lambda's block.
         bool EndsBlock(SyntaxKind kind) => IsCloser(kind) && blocks.Count > 0 && brackets.Count == Outside();
+
+        // A comma at the end of a lambda's block, before what leaves the block: no statement ends with a comma, so it
+        // separates what the bracket holds. It belongs at the start of the next line.
+        bool IsCommaAfterBlock(int i) =>
+            tokens[i].Kind == CommaToken
+            && blocks.TryPeek(out var block)
+            && brackets.Count == block.Brackets
+            && (
+                tokens[i + 1].Kind == EndOfFileToken
+                || StartsLine(tokens[i], tokens[i + 1])
+                    && (IsCloser(tokens[i + 1].Kind) || Indentation(tokens[i + 1]).Length <= block.Base)
+            );
 
         // Ends the innermost lambda's block, with the brackets left open in it. The line around it goes on.
         void EndBlock()
@@ -227,6 +246,10 @@ internal static class Layout
     static bool StartsLine(GreenToken previous, GreenToken token) =>
         previous.TrailingTrivia is [.., { Kind: EndOfLineTrivia }]
         || token.LeadingTrivia.Any(trivia => trivia.Kind == EndOfLineTrivia);
+
+    // The spaces before a token that starts a line.
+    static string Indentation(GreenToken token) =>
+        token.LeadingTrivia is [.., { Kind: WhitespaceTrivia } whitespace] ? whitespace.Text : "";
 
     static bool IsCloser(SyntaxKind kind) => kind is CloseParenToken or CloseBracketToken or CloseBraceToken;
 

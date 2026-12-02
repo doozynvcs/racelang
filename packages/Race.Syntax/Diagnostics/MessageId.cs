@@ -157,6 +157,9 @@ public enum MessageId
     /// <summary><c>lambda-keyword</c></summary>
     LambdaKeyword,
 
+    /// <summary><c>comma-in-lambda-block</c></summary>
+    CommaInLambdaBlock,
+
     /// <summary><c>property-arrow</c></summary>
     PropertyArrow,
 

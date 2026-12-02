@@ -13,7 +13,7 @@ digit for its phase.
 | `1` | The command line | P1 | 7 |
 | `2` | Files and projects | P1 | 2 |
 | `3` | Lexical structure and layout | P1 | 25 |
-| `4` | Syntax | P1 | 35 |
+| `4` | Syntax | P1 | 36 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Names, scopes, modules and visibility | P2 | 0 |
 | `7` | Types and inference | P2 | 1 |
@@ -769,6 +769,34 @@ Right:
 ```race
 if 0 <= x and x < 10
     pass
+```
+
+#### `comma-in-lambda-block`
+
+Code: `4204`. Severity: error. Status: implemented (P1).
+
+A statement never ends with a `,`, so the comma that follows a lambda's block starts the line after it, under the block.
+Race ends the block at the misplaced comma to read on.
+
+Wrong:
+
+```race
+steps is [
+    lambda x =>
+        return x,
+    lambda y => y,
+]
+```
+
+Right:
+
+```race
+steps is [
+    lambda x =>
+        return x
+    ,
+    lambda y => y,
+]
 ```
 
 ### 43 Declarations and types

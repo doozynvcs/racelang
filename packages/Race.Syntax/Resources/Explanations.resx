@@ -318,6 +318,10 @@
     <value>Race does not chain comparisons: `0 &lt;= x &lt; 10` would compare a `bool` with `10`. Join two comparisons with `and`.</value>
     <comment>the explanation of chained-comparison: what happened, why, how to fix it</comment>
   </data>
+  <data name="comma-in-lambda-block" xml:space="preserve">
+    <value>A statement never ends with a `,`, so the comma that follows a lambda's block starts the line after it, under the block. Race ends the block at the misplaced comma to read on.</value>
+    <comment>the explanation of comma-in-lambda-block: what happened, why, how to fix it</comment>
+  </data>
   <data name="expected-declaration" xml:space="preserve">
     <value>A file holds `module` and `use` lines, then declarations: functions, types, constants. Statements belong inside a function.</value>
     <comment>the explanation of expected-declaration: what happened, why, how to fix it</comment>

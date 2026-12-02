@@ -244,6 +244,10 @@ public sealed class LayoutTests
     [InlineData("r is xs\n    |> map(lambda x =>\n        return x\n    )\n    |> sum()\n", "")]
     // Indentation means nothing inside a bracket of the block, as anywhere (spec 3.4).
     [InlineData("f(lambda x =>\n    return g(\n1)\n)\n", "")]
+    // A line that starts with a comma ends the block at any indentation.
+    [InlineData("f(\n    lambda x =>\n        return x\n        ,\n    2)\n", "")]
+    // A line deeper than the line that opened the bracket is still inside it: the parser asks for the comma.
+    [InlineData("f(\n    lambda x =>\n        return x\n    1\n)\n", "")]
     // Any other line shows that the bracket was never closed: each bracket left open gives one error.
     [InlineData("f(lambda x =>\n    return x\ng(1)\n", "unclosed-bracket")]
     [InlineData("f(lambda x =>\n    return x\n", "unclosed-bracket")]
@@ -251,6 +255,28 @@ public sealed class LayoutTests
     [InlineData("f(lambda x =>\n    g(x\n    return x\n)\n", "unclosed-bracket")]
     [InlineData("f(lambda x =>\n    g(lambda y =>\n        return y\nh(1)\n", "unclosed-bracket unclosed-bracket")]
     public void Joining_resumes_after_the_block_of_a_lambda(string source, string codes) =>
+        Assert.Equal(codes, string.Join(' ', Codes(source)));
+
+    // A comma that ends the last line of a block ends the block, with one error, and separates as if it stood below.
+    [Theory]
+    [InlineData("f(lambda x =>\n    return x,\n1)\n")]
+    [InlineData("f(lambda x =>\n    return x, // why\n\n    // and how\n1)\n")]
+    public void A_comma_at_the_end_of_a_block_is_read_after_it(string source)
+    {
+        Assert.Equal(["comma-in-lambda-block"], Codes(source));
+        Assert.Equal(Kinds("f(lambda x =>\n    return x\n, 1)\n"), Kinds(source));
+    }
+
+    [Theory]
+    [InlineData("f(lambda x =>\n    return g(x,\n1)\n)\n", "")]
+    [InlineData("f(lambda x =>\n    return x,\n    1)\n", "")]
+    [InlineData("f(lambda x =>\n    if x\n        return 1,\n)\n", "comma-in-lambda-block")]
+    [InlineData(
+        "f(lambda x =>\n    g(lambda y =>\n        return y,\n    ),\n)\n",
+        "comma-in-lambda-block comma-in-lambda-block"
+    )]
+    [InlineData("f(lambda x =>\n    return x,", "comma-in-lambda-block unclosed-bracket")]
+    public void Only_a_comma_before_the_end_of_its_block_is_reported(string source, string codes) =>
         Assert.Equal(codes, string.Join(' ', Codes(source)));
 
     [Fact]

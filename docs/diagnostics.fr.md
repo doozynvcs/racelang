@@ -13,7 +13,7 @@ signale pas encore. Une catégorie sans entrée garde son chiffre pour sa phase.
 | `1` | La ligne de commande | P1 | 7 |
 | `2` | Fichiers et projets | P1 | 2 |
 | `3` | Structure lexicale et mise en page | P1 | 25 |
-| `4` | Syntaxe | P1 | 35 |
+| `4` | Syntaxe | P1 | 36 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Noms, portées, modules et visibilité | P2 | 0 |
 | `7` | Types et inférence | P2 | 1 |
@@ -774,6 +774,34 @@ Juste :
 ```race
 if 0 <= x and x < 10
     pass
+```
+
+#### `comma-in-lambda-block`
+
+Code : `4204`. Gravité : erreur. Statut : implémenté (P1).
+
+Une instruction ne finit jamais par une `,` : la virgule qui suit le bloc d'une lambda commence donc la ligne d'après,
+sous le bloc. Race termine le bloc à la virgule mal placée pour continuer.
+
+Faux :
+
+```race
+steps is [
+    lambda x =>
+        return x,
+    lambda y => y,
+]
+```
+
+Juste :
+
+```race
+steps is [
+    lambda x =>
+        return x
+    ,
+    lambda y => y,
+]
 ```
 
 ### 43 Déclarations et types

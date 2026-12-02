@@ -288,6 +288,16 @@ public static class DiagnosticCatalog
     public static DiagnosticDescriptor ChainedComparison { get; } =
         Reported(Expressions, 0x03, "chained-comparison", "if 0 <= x < 10\n    pass", "if 0 <= x and x < 10\n    pass");
 
+    /// <summary><c>comma-in-lambda-block</c> (decision 0059)</summary>
+    public static DiagnosticDescriptor CommaInLambdaBlock { get; } =
+        Reported(
+            Expressions,
+            0x04,
+            "comma-in-lambda-block",
+            "steps is [\n    lambda x =>\n        return x,\n    lambda y => y,\n]",
+            "steps is [\n    lambda x =>\n        return x\n    ,\n    lambda y => y,\n]"
+        );
+
     // Declarations and types
 
     /// <summary><c>expected-declaration</c></summary>
@@ -574,6 +584,7 @@ public static class DiagnosticCatalog
             ExpectedExpression,
             ConditionalWithoutElse,
             ChainedComparison,
+            CommaInLambdaBlock,
             ExpectedDeclaration,
             MissingVisibility,
             CodeOutsideFunction,
