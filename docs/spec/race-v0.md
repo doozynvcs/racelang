@@ -420,14 +420,14 @@ Built-in types are lowercase keywords.
 | `T?` | optional value | `Option<T>` |
 | `T ! E` | value or error | `Result<T, E>` |
 | `fn(A, B): R` | function value | `impl Fn(A, B) -> R` |
-| `Error` | any error | `Box<dyn std::error::Error>` |
-| `IoError` | file or OS error | `std::io::Error` |
-| `PyError` | Python exception | `PyErr` |
+| `Error` | any error | `Failure` (owned), `&dyn ErrorClass` (lent) (17, rule 42), as for every error class |
+| `IoError` | file or OS error | the same; it holds a `std::io::Error` |
+| `PyError` | Python exception | the same; it holds a `PyErr` |
 | `PyObject` | any Python object | `Bound<'py, PyAny>` |
 | `Instant`, `Duration` | from `std.time` | `std::time::Instant`, `std::time::Duration` |
 | `Iterator<T>` | a sequence computed on demand, read once (6.8) | the generator's struct (17, rule 29), `impl Iterator<Item = T>` (parameter), `Box<dyn Iterator<Item = T>>` (stored) |
 | an interface used as a type | any object whose type implements it | `&dyn I` (parameter), `Box<dyn I>` (stored) |
-| a parent class used as a type | any object of the class or of a subclass (12.2) | `&dyn CClass` (lent), `Box<dyn CClass>` (owned) (17, rule 37); an error class is `&dyn ErrorClass` and `Failure` (17, rule 42) |
+| a parent class used as a type | any object of the class or of a subclass (12.2) | `&dyn CClass` (lent), `Box<dyn CClass>` (owned) (17, rule 37) |
 
 There is no `List<T>` type: `T[]` is the list, as in C#. Suffixes combine from left to right: `int[][]` is a list of
 lists, `(float, float, int)[]` a list of tuples, `text[]?` an optional list.
@@ -1016,8 +1016,9 @@ Members come in any order.
 A member takes its value with `is`, as a variable does, and the parser reads one shape for a field and a property
 alike (decision 0058). The initializer decides which it is: when it reads an instance member (a field, a property, a
 method or `self`), the member is a computed property, evaluated at each read and never assigned; otherwise it is a
-stored field with a default, evaluated once when the value is built. `lazy` computes once, on the first read, then
-keeps the value. A property's value is an expression or a `match` expression. A property cannot have parameters: use
+stored field with a default, evaluated once when the value is built. An `override` property is never a field: it is
+evaluated at each read, also when its initializer reads no member. `lazy` computes once, on the first read, then keeps
+the value. A property's value is an expression or a `match` expression. A property cannot have parameters: use
 a method. `=>` is left to lambdas and `match` arms; `total: int => e` gives `property-arrow`.
 
 A computation that needs statements, or a property that is written, has accessors: an indented block under the field
@@ -1194,13 +1195,14 @@ public sealed class Dog extends Animal implements Pet
 - A class `extends` one class; `extends` comes before `implements`. The members of the parent are members of the
   subclass, and `private` ones stay visible inside the parent only.
 - Where an object of a class is expected, an object of a subclass is accepted: `pets: Animal[] is [rex, tom]` (12.2).
-- A class is open unless it is `sealed`. An `abstract` class is never built.
-- A subclass is built in one of three ways. With an `init`, by that `init`. With neither an `init` nor a field of its
-  own, like its parent: `class ConfigError extends Error` with `pass` is built by `ConfigError("bad file")`. With fields
-  of its own and no `init`, from its fields, inherited ones first. In that last case, a parent that has an `init` is
-  built by it without arguments; when that `init` needs one, the subclass needs an `init` too, and P2 says so: one way
-  of building would otherwise hide inside another. An inherited field without an `init` counts as a field of the parent:
-  `Dog(name: "Rex")`.
+- A class is open unless it is `sealed`; another package extends it once packages exist (P11). An `abstract` class is
+  never built.
+- A subclass with an `init` is built by it. One with neither an `init` nor a field of its own is built like its parent,
+  through as many levels as that holds for: `class ConfigError extends Error` with `pass` gives
+  `ConfigError("bad file")`. One with fields of its own and no `init` is built from its fields, after those it inherits
+  when no class above has an `init`: `Cat(name: "Tom", lives: 9)`. When one does, the nearest is called without
+  arguments, as `Error`, whose constructor is `init(message: text is "")`. If it needs an argument, P2 refuses the
+  subclass and says to write an `init`: one way of building would otherwise hide inside another.
 - A subclass is never more visible than its parent.
 - The `init` of a class that can have subclasses reaches no `virtual` or `abstract` member and does not pass `self` on:
   the subclass is not built yet. An error cannot be duplicated with `cloneof`, since its cause may not allow it.
@@ -1297,9 +1299,10 @@ A class object has exactly one owner: a variable, a field, or a collection eleme
 - Passing `a` to a parameter that only uses it lends the object for the duration of the call; `a` stays usable.
 - A class object can be changed through any name that owns or borrows it, even a variable without `mut`: the name
   refers to the object.
-- An object used through its own class costs nothing more. Stored through a parent class, as in
-  `pets: Animal[] is [rex, tom]`, it is boxed. Each member reached through a parent class, a field as well as a method,
-  is one indirect call. Both are reported costs (12.3).
+- An object used through its own class costs nothing more, except one indirect call for a generic method or a generator
+  that reaches a `virtual` member. Stored through a parent class, as in `pets: Animal[] is [rex, tom]`, it is boxed.
+  Each member reached through a parent class, a field as well as a method, is one indirect call. All are reported costs
+  (12.3).
 
 ### 12.3 What the compiler emits
 
@@ -1590,37 +1593,38 @@ and 41 to 46, until errors become classes.
    lines (racedoc.md, section 7), then the needed `use` lines, one path per line, sorted. `//` comments are not
    copied, except inside doc examples: source maps link the two files. Doc comments are compiled to rustdoc on their
    item. Blank lines between statements are kept. The `module` line emits nothing in a single-file program.
-2. Items keep their source order. A type is followed by its `impl` block; by its `impl fmt::Debug` and `impl Fields` (4)
-   or, for an error, its `impl fmt::Display` (41); by its trait (33), the `impl dyn` block and the
-   `impl Clone for Box<dyn ...>` of that trait; by one `impl` per trait, those of its parents with the topmost first,
-   its own, then its interfaces, inherited ones first; and by the macro of `race-std` (33, 41). A `partial` class is one
-   struct and one `impl` block per part. A static member becomes a module `static TYPE_MEMBER` placed before its type.
-   `static lazy` is a `LazyLock<T>`; `static readonly` is a `T` when Rust can compute it at compile time, else a
-   `LazyLock<T>`; `static atomic` is an `AtomicI64` (or the matching size); `static shared` is a `RwLock<T>` (15),
-   inside a `LazyLock` when its first value cannot be computed at compile time. `static init` is a
-   `static TYPE: LazyLock<TypeStatics>`: the struct `TypeStatics`, placed before it, holds the fields it sets, read as
-   `TYPE.field`. Each `init` and static function of the type starts with `LazyLock::force(&TYPE);`, and a type that is
-   built from its fields gets a `new` with all of them, which starts in the same way. A `static class` is a module:
-   `Units.to_km(x)` is `units::to_km(x)`. Its items are `pub`, also in a program, its statics have no prefix
-   (`static CALLS`), and its `use` lines come first in it, with `use super::Name;` for what it uses of the file.
+2. Items keep their source order. A type is followed by its `impl` block; by its written `impl fmt::Debug` (4) or, for
+   an error, its `impl fmt::Display` (41); by its trait (33), the `impl dyn` block and the `impl Clone for Box<dyn ...>`
+   of that trait; by one `impl` per trait, those of its parents with the topmost first, its own, then its interfaces,
+   inherited ones first; and, for an error, by `race_std::error_class!` (41). A `partial` class is one struct and one
+   `impl` block per part. A static member becomes a module `static TYPE_MEMBER` placed before its type. `static lazy` is
+   a `LazyLock<T>`; `static readonly` is a `T` when Rust can compute it at compile time, else a `LazyLock<T>`;
+   `static atomic` is an `AtomicI64` (or the matching size); `static shared` is a `RwLock<T>` (15), inside a `LazyLock`
+   when its first value cannot be computed at compile time. With a `static init`, the static members are instead the
+   fields of a struct `TypeStatics`, placed before its type with `static TYPE: LazyLock<TypeStatics>`, and read as
+   `TYPE.member`. Each `init` and static function of the type starts with `LazyLock::force(&TYPE);`, and such a type
+   that is built from its fields gets a `new` with all of them, which starts in the same way. A child does the same,
+   with the statics of its nearest parent that has a `static init`; its own static members, if any, are in a
+   `TypeStatics` too, whose closure forces the parent's first. A `static class` is a module: `Units.to_km(x)` is
+   `units::to_km(x)`. Its items are `pub`, also in a program, its statics have no prefix (`static CALLS`), and its `use`
+   lines come first in it, with `use super::Name;` for what it uses of the file.
 3. Program or library. A file without `public` items is a program: everything goes to `src/main.rs` and no `pub` is
    emitted. A file with `public` items is a library, because Rust runs doctests only on libraries and a doctest sees
    only `pub` items: everything goes to `src/lib.rs`, `public` is `pub`, `internal` is `pub(crate)`, `private` emits
-   nothing, and `protected` is `#[doc(hidden)] pub` when the class is open (33), else `pub(crate)`; the field `base`
-   (33) has the visibility of a `protected` one. Its `fn main()`, if any, becomes `#[doc(hidden)] pub fn __race_main()`
-   in `src/lib.rs`, and `src/main.rs` only calls it (and prints the error of a fallible `main`, as in rule 7).
+   nothing, and `protected` is `pub(crate)`, and the field `base` (33) is `#[doc(hidden)] pub` when the class and its
+   parent are `public`. Its `fn main()`, if any, becomes `#[doc(hidden)] pub fn __race_main()` in `src/lib.rs`, and
+   `src/main.rs` only calls it (and prints the error of a fallible `main`, as in rule 7).
 4. Structs, records and enums derive `Debug`, `Clone` when every field can be duplicated, `PartialEq` when every field
    has `==` (5.8), plus `Copy` when every field is `Copy`, plus `Eq, Hash` when the type is a `Map` key or a `Set`
    element. Classes derive `Debug`, plus `Clone` when every field can be duplicated. A field cannot be when it is
-   `shared` or `atomic`, an error, an object of a class with a trait but without `clone_animal` (37), or a type that
-   holds one of these. A class without a parent, a child or a trait (33) is that and nothing more. A class with a parent
-   has a written `impl fmt::Debug` instead, which prints it as one object (7.12):
-   `let mut out = f.debug_struct("Dog");`, `self.base.fields(&mut out);`, then its own fields. `fields` is the method of
-   `race_std::Fields`, which a class that can have children implements, so that a child prints fields that it cannot
-   see. Generic parameters get the bounds the body needs (`T: Clone`), and `'static` too in a class with a trait. An
-   interface, or the trait of a class, gets the supertraits `Send + Sync` when a parallel construct uses it, when an
-   error holds such an object, and when the class is open. A `public` type with non-public fields that all have defaults
-   also derives `Default` when each default is its type's default value (`{}`, `0`, `""`...), else gets an
+   `shared` or `atomic`, a function, an error, an object of a class with a trait but without `clone_animal` (37), or a
+   type that holds one of these. A class without a parent or a child is that and nothing more, also when it is `public`.
+   A class with a parent has a written `impl fmt::Debug` instead, with the inherited fields first (`&self.base.name`),
+   so that it prints as one object (7.12); an error class derives nothing (41). A field that is a function is a
+   `Box<dyn Fn(A) -> R>`, and its type has a written `Debug` that shows it as `fn`. Generic parameters get the bounds
+   the body needs (`T: Clone`). An interface, or the trait of a class, gets the supertraits `Send + Sync` when a
+   parallel construct uses it and when an error holds such an object. A `public` type with non-public fields that all
+   have defaults also derives `Default` when each default is its type's default value (`{}`, `0`, `""`...), else gets an
    `impl Default` with the written values; `Type()` outside the package is `Type::default()`.
 5. A variant with fields becomes a struct-like variant; positional patterns become `Variant { field: binding }` and
    `Variant { .. }` for `_`. A variant written without its enum name gets it back (`Category::Goods`).
@@ -1629,7 +1633,8 @@ and 41 to 46, until errors become classes.
    `race_std::report` and exits with code 1. `report` prints to standard error `error: ` and the message, an
    indented line `at place` for each place of the trace, then each cause after `caused by: `, with its own trace.
 8. A function that calls Python, directly or not, takes a `py: Python<'_>` parameter, and its result is that of rule 42.
-   A Python call is a `PyResult`, and `try` on it is `.at(place)?` after each call of the expression. `main` becomes
+   A Python call is a `PyResult`, and `try` on it is `.at(place)?` after each call of the expression; an import is
+   `py.import("numpy").at("use numpy (main.race:4)")?`, with the place of the `use` line. `main` becomes
    `fn __race_main(py: Python<'_>) -> Result<(), Failure>`, called inside `Python::attach` by a `fn main()` that gives
    the error to `race_std::report`, which adds the Python traceback (45), and exits with code 1 on failure. Module
    functions are `call_method0`, `call_method1` or `call_method` (with `into_py_dict` for named arguments), submodules
@@ -1642,11 +1647,9 @@ and 41 to 46, until errors become classes.
     block is `fn set_name(&mut self, value: T)`: `x.name = v` is `x.set_name(v)`, `x.name += v` is
     `x.set_name(x.name() + v)`. Construction becomes a struct literal with every field, defaults filled in, or a call of
     `new` for a type with an `init` (32) or a `static init` (2). A subclass (10.8) that is built like its parent is a
-    literal around the parent: `PetError { base: Error::new(message, None) }`, or
-    `Dog::new(name, breed).map(|base| Stray { base })` when the `init` of the parent can fail. One with fields of its
-    own and no `init` is a literal with the parent in `base`: a literal of its fields, or its `new` with the defaults of
-    the `init`. A parent from another package that has no `init` and a field the child cannot see is `Animal::default()`
-    when each of its fields has a default; otherwise the child is an error (P2: the parent needs an `init`).
+    literal around it: `PetError { base: Error::new(message) }`, or `Dog::new(name, breed).map(|base| Stray { base })`
+    when the `init` can fail. One built from its fields is a literal with the parent in `base`: a literal of its fields,
+    or its `new` with the defaults.
 11. A final `return value` becomes the tail expression `value`. Other returns stay `return`. `fail e` is
     `return Err(...)` with the error and its place (43). `return try e` is `e.at(place)`, and `return x else fail e` is
     `x.map_err(|_| e)`, or `x.ok_or_else(|| e)` for an optional, both without `?`. On an optional, `return try x` is
@@ -1726,56 +1729,49 @@ and 41 to 46, until errors become classes.
     `base: Animal::new(name)`. Statements before the last assignment stay before the literal. A field assigned in a
     branch or more than once is first a `let` named after it, or `self_name` when a parameter has its name. Statements
     after the last assignment work on the built value, `let mut puppy = Puppy { ... };`. An `init` with `! E` gives
-    `Result<Type, Failure>`. `readonly` and `private set` emit nothing: Race checks them. The `init` of a class that can
-    have children reaches no `virtual` or `abstract` member and does not pass `self` on as a whole (P2 reports it).
+    `Result<Type, Failure>`. `readonly` and `private set` emit nothing: Race checks them. The `init` of a class that has
+    children reaches no `virtual` or `abstract` member and does not pass `self` on as a whole (P2 reports it).
 33. Inheritance. The struct of a class holds a first field `base` with its parent's struct, then its own fields: an
     object of any class is one struct, without a box. Every class has its struct, also an `abstract` one and one without
-    a field. A class is *open* when another package can extend it: it is `public`, not `sealed`, and not limited to
-    `private` and `internal` constructors. A class has a trait, `AnimalClass`, when it has a child, or when it is open
-    and has a `virtual` or `abstract` member, inherited ones included. An open class without a trait, such as a `public`
-    class with nothing to override and no child, is lent by a child of another package as `&child.base`, and never
-    stored as its parent (P2). Each class that can be built, and that has a trait or whose parent has one, ends with the
-    traits it answers for, its interfaces included: `race_std::object!(Dog: dyn AnimalClass, dyn DogClass, dyn Pet);`
-    (`impl [T: ...] Shelf<T>: ...` for a generic one). A type that a generated name would repeat makes it end with `_`;
-    a generated call whose name another member of the object also has is written with its full path,
-    `AnimalClass::animal(&pet)`.
-34. The trait of a class extends the trait of its parent (`race_std::Object` without one, `race_std::ErrorClass` for an
-    error) and the interfaces that the class implements.
+    a field. A class with a child has a trait too, `AnimalClass`, `public` when the class is; a class without one has
+    none. All the classes of a hierarchy are in one package: extending a class from another package comes with packages
+    (P11). A generated type name that the package already uses ends with `_`. A call is written with its full path,
+    `AnimalClass::greet(&rex)`, wherever the object has two methods of that name: in two traits, or in a trait and in
+    its struct.
+34. The trait of a class extends the trait of its parent (`fmt::Debug` without one, `race_std::ErrorClass` for an error)
+    and the interfaces that the class implements.
     - `fn animal(&self) -> &Animal` and `fn animal_mut(&mut self) -> &mut Animal` lead to the fields, and
       `as_animal(&self) -> &dyn AnimalClass` and `as_animal_mut` give `self` as a whole. Each class writes them.
     - An `abstract` member is a required method, and a `virtual` one a default method. When a child calls
       `base.speak()`, the body is in a second method, `animal_speak`, and that call is `self.animal_speak()`.
     - A method that reaches a `virtual` or `abstract` member, directly or through other methods of `self`, or that
-      passes `self` on as a whole, is a default method too. With a type parameter, it is in `impl dyn AnimalClass`, and
-      an object of its own class calls it as `rex.as_animal().convert(f)`. A generator (29) among them holds
+      passes `self` on as a whole, is a default method too. With a type parameter, it is in `impl dyn AnimalClass + '_`,
+      and an object of its own class calls it as `rex.as_animal().convert(f)`. A generator (29) among them holds
       `self.as_animal()`. The other methods stay in `impl Animal`.
     - Each class that can be built has one `impl` of each of its traits, where an `override` is a method. When the class
       has children, the body of the override is in `dog_speak`, a method of its own trait: the class, and each child
       that does not override it again, call `self.dog_speak()`.
-    - Only the members that the package uses are emitted, and no empty trait that nothing names. For an open class,
-      every member is.
+    - Only the members that the package uses, its doc examples included, are emitted, and no empty trait that nothing
+      names.
+    - A generic class has a generic trait, `ShelfClass<T>`, and `T` is `'static` where an object is boxed. When a class
+      of the hierarchy holds a Python object, its struct and the traits take its lifetime, and so do the boxes:
+      `PyModel<'py>`, `trait ModelClass<'py>`, `Box<dyn ModelClass<'py> + 'py>`.
 35. Signatures. A `virtual` or `abstract` method and all its overrides have one Rust signature, and so do a method of an
-    interface and all its versions. `self` and each parameter take what the strongest body of the package needs (12.3):
-    `&mut` when one changes it, the value when one stores it, else lent. Another package may add a version when the
-    class is open or the interface is `public` in a library. A method without a result then takes `&mut self`, since it
-    is there to change something; the rest stays what the bodies of its own package need. A version of another package
-    that needs more is an error (P2): "`eat` of `Animal` only reads `food`: copy it with `cloneof` to keep it". A
-    function parameter is `&dyn Fn(A) -> R`, an `Iterator<T>` result is `Box<dyn Iterator<Item = T> + '_>`, and such a
-    method has no type parameter of its own, since a Rust trait object allows none (P2).
-36. Fields through a trait. In a method of a trait, and through a variable of a parent class, each access to a field is
-    a call that takes the whole object.
-    - A statement that changes one field is `pet.animal_mut().energy += 5;`. One that uses several fields, or a run of
-      such statements, and that calls no method of a trait, starts with `let shop = self.shop_mut();` and works on the
-      struct, where the fields are apart as usual.
-    - In any other statement that changes the object, what it reads from the object comes first, in a `let` named after
-      the parameter it goes to, or `value`: `let amount = pet.animal().energy;`, then `pet.animal_mut().feed(amount);`.
-    - A `for` over a list or an array of the object, when the body calls a method of a trait and changes the object,
-      goes by index: `for i in 0..self.shop().items.len()`. The element is the place `self.shop().items[i]`, read into a
-      `let` when it is small.
-    - What is left is an error (P2): a value that is lent from a field and is not small (an element, a text, a `lock`, a
-      `for` over a `Map`, a `Set` or a text), and that is still in use when the object changes. "`name` is still in use
-      when `total` changes. Through `Shop`, the object counts as one piece: copy `name` first with `cloneof`." The same
-      lines are accepted in a class without children, where only a change of the same field is refused.
+    interface and all its versions. `self` and each parameter take what the strongest body needs (12.3): `&mut` when one
+    changes it, the value when one stores it, else lent. A function parameter is `&dyn Fn(A) -> R`, an `Iterator<T>`
+    result is `Box<dyn Iterator<Item = T> + '_>`, and such a method has no type parameter of its own, since a Rust trait
+    object allows none (P2).
+36. Arguments that read the object. Through a trait, each use of a field takes the whole object. So where a call, an
+    assignment or a compound assignment changes an object through a trait, and an argument or an operand reads the same
+    object, it becomes a block, in place: `pet.feed(tire(pet), pet.energy)` is
+    `{ let __arg0 = tire(pet); let __arg1 = pet.animal().energy; pet.animal_mut().feed(__arg0, __arg1) }`. Every
+    argument gets a name, in order, after the calls and the indexes that lead to the object; for an assignment, the
+    right side does. Nothing else is rewritten. What Rust still refuses is an error (P2), in a class with children only:
+    - a `for` over a field, when the object changes in its body: "`items` is in use by this `for` when `total` changes.
+      `Shop` has subclasses, so its object counts as one piece here: loop over `cloneof items`, or collect the values
+      first.";
+    - a value that is lent from a field and is still in use when the object changes: "`name` is part of `pet`, which
+      changes while `name` is in use: copy it first with `cloneof`.".
 37. Use. An object used through its own class is its struct, and its members are called directly: `rex.speak()`,
     `rex.base.feed(5)`. A variable without a written type, and given objects of one class only, is such a struct. A
     class with a trait, written as a type, is `&dyn AnimalClass` or `&mut dyn AnimalClass` for an object that is lent,
@@ -1787,44 +1783,49 @@ and 41 to 46, until errors become classes.
     lent object as for a box: each class writes it as `Box::new(self.clone())`. It is emitted when the package
     duplicates an `Animal` through its class, or a type that holds one, with `cloneof` or a copy of the compiler;
     `impl Clone for Box<dyn AnimalClass>` comes with it, so that a list and a class that hold one have `Clone`. A class
-    of the hierarchy that cannot be duplicated is then an error (P2), in another package too. `original rex` is
-    `&mut rex`, or `rex` itself when it is not used again, boxed where it is stored through its parent.
-38. Type patterns. `x is d: Dog` asks the object, so it finds every child, in any package:
-    `race_std::cast_ref::<dyn DogClass>(x)` for a class with a trait, `cast_ref::<dyn Pet>(x)` for an interface,
-    `cast_ref::<Cat>(x)` for another class. An object that is changed takes `cast_mut`. One that is moved is tested with
-    `is::<dyn DogClass>(&*x)`, then `cast_box::<dyn DogClass>(x)`, and `*cast_box::<Cat>(x)` is the object itself. A
-    `match` on type patterns is a chain of `if let`, with guards in let chains. The trait of an interface that a pattern
-    narrows from, or that is `public` in a library, extends `race_std::Object`, and each type that implements it has its
-    `race_std::object!`.
+    of the hierarchy that cannot be duplicated is then an error (P2). `original rex` is `&mut rex`, or `rex` itself when
+    it is not used again, boxed where it is stored through its parent.
+38. Type patterns. `x is d: Dog` is `x.as_dog()`, a method of the trait of `x`: its class, its parent or its interface.
+    It gives `None`, and `Dog` and its children override it with `Some(self)`. It is there only for the classes and the
+    interfaces that some pattern names. Its type is `Option<&dyn DogClass>` for a class with a trait, `Option<&Cat>` for
+    another class, `Option<&dyn Pet>` for an interface. An object that is changed takes `as_dog_mut`. One that is moved
+    is first tested: `if x.as_dog().is_some()`, then `x.into_dog().unwrap()`, from
+    `fn into_dog(self: Box<Self>) -> Option<Box<dyn DogClass>>`; `*x.into_cat().unwrap()` is the object itself. A
+    `match` on type patterns is a chain of `if let`, with guards in let chains. An error has patterns of its own (45).
 39. Interfaces. A property is `fn name(&self) -> T`, with `set` also `fn set_name(&mut self, value: T)`. A small value
-    is given by value. Another is lent (`&str`, `&[T]`, `&T`) when every type that provides it stores it and no other
-    package can implement the interface; otherwise it is an owned value, and a type that stores it gives a copy, a
-    reported cost. A `virtual` property follows the same rule. `interface Pet extends Named` is `trait Pet: Named`. A
-    member of a class that provides a member of an interface is declared by the trait of the interface alone, and the
-    body of a `virtual` one is `animal_greet` (34). Each class that can be built implements every interface of its own
-    and of its parents, with the override, `self.animal_greet()`, a call of the method of the struct, or the field.
+    is given by value. Another is lent (`&str`, `&[T]`, `&T`) when every type that provides it stores it; otherwise it
+    is an owned value, and a type that stores it gives a copy, a reported cost. A `virtual` property follows the same
+    rule. `interface Pet extends Named` is `trait Pet: Named`. Each class that can be built implements every interface
+    of its own and of its parents: a member is a call of the class's own, `AnimalClass::greet(self)`, a method of the
+    struct, or the field.
 40. `extend text` is a trait `TextExtension` and its `impl` for `str`; a list is `[i64]`, or `Vec<i64>` when a member
     changes its length. A member is called by its full path, `TextExtension::find(s, 'b')`, since Rust has methods of
     its own on these types. `extend int[] implements Summed` is `impl Summed for [i64]`, and for `Vec<i64>` an `impl`
     that calls it, through which a list is used as a `Summed`. The type or the interface is of the package, as Rust
     requires (P2). On a value without inheritance, `copyof x` is `x`, `cloneof x` is `x.clone()` (`.to_string()` or
     `.to_vec()` on a lent text or list), and `original x` is `&mut x`, or `x` when it is not used again.
-41. Error classes. `race-std` is the Rust side of the Race library, a small crate on which a crate with a parent class,
-    a type pattern or an error depends, and no other. A program and its packages share one version of it, and a Race
-    library that Rust code uses needs it on crates.io. An error class is a struct (33) whose innermost `base` is
-    `race_std::Error`, the class `Error`, with `init(message: text is "", source: Error? is none)`. `message` is the
-    `impl fmt::Display` of the class, also an `abstract` one: `write!` for a text, `f.write_str` of a method of the
-    struct for any other override, the parent's `Display` when the parent overrides it, and
-    `f.write_str(self.base.message_or("PetError"))` when no class does: without a message, an error prints the name of
-    its class. A message that reaches a `virtual` member is a method `stock_error_message` of the trait. `e.message` is
+41. Error classes. `race-std` is the Rust side of the Race library: a small crate on which a crate with errors depends,
+    and no other. A program and its packages share one version of it, and a Race library that Rust code uses needs it on
+    crates.io. An error class is a struct (33) whose innermost `base` is `race_std::Error`, the class `Error`. `message`
+    is the `impl fmt::Display` of the class, also an `abstract` one: `write!` for a text, `f.write_str` of a method of
+    the struct for any other override, the parent's `Display` when the parent overrides it, and
+    `f.write_str(self.message_or("PetError"))` when no class does: without a message, an error prints the name of its
+    class. A message that reaches a `virtual` member is a method `stock_error_message` of the trait. `e.message` is
     `e.to_string()`, `{e}` in a text, and `base.message` is `self.base`. `race_std::error_class!(BadNumber);` writes the
-    rest, and replaces `object!`: `error_class!(OutOfStock: dyn StockErrorClass)` with the traits and interfaces. An
-    error crosses tasks, so every part of it is `Send + Sync`: a `PyObject` or an `Iterator` in one is an error (P2).
+    rest, with the traits and the interfaces of the class when it has some:
+    `error_class!(OutOfStock: dyn StockErrorClass);`, and
+    `error_class!(impl [T: fmt::Debug + Send + Sync + 'static] Bad<T>);` for a generic one. An error prints as its
+    message inside a list too. It crosses tasks, so every part of it is `Send + Sync`: a `PyObject` or an `Iterator` in
+    one is an error (P2).
 42. The type of an error. `T ! E` is `Result<T, race_std::Failure>` for every `E`: one box, two words wide, for an error
-    of any class. Race knows `E`, and Rust does not. Written as a type, every error class, `Error` included, is
-    `Failure` for an error that is owned and `&dyn ErrorClass` for one that is lent. An error that was just built is its
-    struct: it is lent as `&bad`, owned as `Failure::from(bad)`, and a `Failure` is lent as `&*e`. Nothing converts a
-    child into its parent.
+    of any class. Written as a type, every error class, `Error` included, is `Failure` for an error that is owned and
+    `&dyn ErrorClass` for one that is lent. An error that was just built is its struct: it is lent as `&bad`, owned as
+    `Failure::from(bad)`, and a `Failure` is lent as `&*e`. Nothing converts a child into its parent. Race knows `E`,
+    and Rust does not: a Rust user of a Race library reads the `# Errors` of its documentation and tests
+    `failure.is::<OutOfStock>()`, or, on a `Box<dyn std::error::Error>`,
+    `error.downcast_ref::<Failure>().is_some_and(|failure| failure.is::<OutOfStock>())`; the documentation of `Failure`
+    says so. A result of `std` or of Python that is neither passed on by `try` nor replaced by `else` is followed by
+    `.map_err(Failure::from)`.
 43. `fail`, `try` and the trace. A place is a constant text, the function and the line where `try` or `fail` is written:
     `"take (shop.race:14)"`, `"Order.apply (orders/order.race:31)"`. The file is its path from the source folder of its
     package. The function is `Order.apply` for a method, a property or a static function, `Dog.init` for a constructor,
@@ -1832,31 +1833,34 @@ and 41 to 46, until errors become classes.
     adds it to the trace of the error; on a success it does nothing. `fail X(...)` is
     `return Err(Failure::from(X::new(...)).at(place))`, `fail "message"` builds an `Error`, and `fail e` on an error
     that was caught is `return Err(e.at(place))`. `try` is `.at(place)?`. `e.trace` is `e.trace()`, a `&[&'static str]`;
-    `e.source` is `e.caused_by()`, an `Option<&dyn ErrorClass>`.
+    `e.source` is `e.caused_by()`, an `Option<&dyn ErrorClass>`; both on an error just built too.
 44. `public static fn from(error: ParseError): ConfigError` is `fn from_parse_error(error: &dyn ErrorClass) -> Failure`,
-    in the `impl` of `ConfigError`. `try` on a result whose error is a `ParseError`, in a function declared
-    `! ConfigError`, is `.convert(ConfigError::from_parse_error).at(place)?`, and `e as ConfigError` is
-    `e.convert(...)`: the new error starts its own trace and keeps the first one as its `source`. A `from` that stores
-    the error itself is an error (P2), since `source` has it. Code sets `source` by building:
-    `ConfigError("bad file", source: e)`. `x else fail X(...)` drops the error that it replaces.
+    in the `impl` of `ConfigError`, named after the type of its parameter, with its module when two types share a name:
+    `from_json_parse_error`. `try` on a result whose error is a `ParseError`, in a function declared `! ConfigError`, is
+    `.convert(ConfigError::from_parse_error).at(place)?`, and `e as ConfigError` is `e.convert(...)`: the new error
+    starts its own trace and keeps the first one as its `source`, which nothing else sets. A `from` that stores the
+    error itself is an error (P2), since `source` has it. `x else fail X(...)` drops the error that it replaces.
 45. Patterns of results. `ok` is `Ok(_)`, `err e` is `Err(e)`, and `err e: BadNumber` is
     `Err(e) if e.is::<BadNumber>()`, at any level and in any package: each error answers for its class and its parents.
-    `e` stays what it was, so it can be read, lent or failed again. A field is `e.get::<BadNumber>().key`, changed with
-    `get_mut`, and an inherited one names the class that declares it: `e.get::<StockError>().sku`. A `virtual` member is
-    `e.view::<dyn StockErrorClass>().code()`, and an interface is tested with `race_std::is::<dyn Named>(&*e)`.
-    `error is c: ConfigError` on a lent error is the same `is`, and `c` is `error`. `IoError` and `PyError` are classes
-    of `race-std` (`PyError` with its feature `python`) that hold the `std::io::Error` and the `PyErr`. The first
-    `.at(place)` makes one; a result that is handled in place, and whose error is used, is first
-    `.map_err(Failure::from)`. `report` prints the Python traceback after the trace of a `PyError`.
+    The last arm of a complete `match` is `Err(e)`, also when it is `err e: E` with the declared error. `e` stays what
+    it was, so it can be read, lent or failed again. A field is `e.get::<BadNumber>().key`, changed with `get_mut`, and
+    an inherited one names the class that declares it: `e.get::<StockError>().sku`. A `virtual` member is
+    `e.view::<dyn StockErrorClass>().code()`, or `view_mut` for one that changes the error. An interface is tested with
+    `e.is::<dyn Retry>()`, and an error kept as one is `e.into_view::<dyn Retry>()`. An arm that moves something out of
+    `e` opens it there: `pets.push(e.by)` is `pets.push(e.open::<Bitten>().by)`, with a `let e = e.open::<Bitten>();`
+    before it when more is read after; from then on, `e` has only the fields that `Bitten` declares, and using it as a
+    whole is `use-after-move`. `error is c: ConfigError` on a lent error is the same `is`, and `c` is `error`. `IoError`
+    and `PyError` are classes of `race-std` (`PyError` with its feature `python`) that hold the `std::io::Error` and the
+    `PyErr`. `report` prints the Python traceback after the trace of a `PyError`.
 46. Doctests. `@fails OutOfStock` names an error class, and its line in `# Errors` links to it. `fails(OutOfStock)`
     gives a hidden closure `(|| -> Result<(), race_std::Failure> { ... })()` and
     `assert!(result.is_err_and(|error| error.is::<OutOfStock>()));`. A `try` in an example is `?` alone, and the last
     hidden line stays `Ok::<(), Box<dyn std::error::Error>>(())`.
 
-A case of each of rules 2, 4, 7, 8, 10, 11 and 32 to 46 was compiled and run, not every combination of them. Not proven
-at all: the errors marked P2, which are not written yet (P2); a generated name that takes `_`, and the place of an
-extension (P3); an interface that is `public` in a library, a copy through a parent class of another package, and
-`race-std` on crates.io, whose name and versions come with packages (P11).
+A case of each of rules 2 to 4, 7, 8, 10, 11 and 32 to 46 was compiled and run, not every combination of them. Not
+proven at all: the errors marked P2, and a package of several files (P2); a generated name that takes `_`, the place of
+an extension, and two `from` whose types share a name (P3); a Python object as the type argument of a class with
+children (P5); an error of a Rust crate other than `std` (P8); `race-std` on crates.io, its name and its versions (P11).
 
 Rules 41 to 45 at work, on the errors of example 07:
 
@@ -1896,20 +1900,18 @@ private fn main() ! Error
 ```
 
 ```rust
-#[derive(Debug)]
 struct ConfigError {
     base: Error,
 }
 
 impl fmt::Display for ConfigError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.base.message_or("ConfigError"))
+        f.write_str(self.message_or("ConfigError"))
     }
 }
 
 race_std::error_class!(ConfigError);
 
-#[derive(Debug)]
 struct BadNumber {
     base: ConfigError,
     key: String,
@@ -1928,7 +1930,7 @@ fn int_setting(pairs: &HashMap<String, String>, key: &str) -> Result<i64, Failur
     if !pairs.contains_key(key) {
         return Err(Failure::from(MissingKey {
             base: ConfigError {
-                base: Error::default(),
+                base: Error::new(String::new()),
             },
             key: key.to_string(),
         })
@@ -1937,7 +1939,7 @@ fn int_setting(pairs: &HashMap<String, String>, key: &str) -> Result<i64, Failur
     pairs[key].parse::<i64>().map_err(|_| {
         Failure::from(BadNumber {
             base: ConfigError {
-                base: Error::default(),
+                base: Error::new(String::new()),
             },
             key: key.to_string(),
             value: pairs[key].clone(),
