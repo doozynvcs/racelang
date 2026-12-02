@@ -1793,11 +1793,13 @@ and 41 to 46, until errors become classes.
     - A lambda, and an argument that is lent, have no name: they are written in the call. `train(pet, pet.energy)` is
       `{ let __arg0: i64 = pet.animal().energy; train(pet.as_mut(), __arg0); }`. A temporary that an argument is lent
       from has one: `read_name().trim()` gives `let __arg0: String = read_name();`, and `__arg0.trim()` in the call.
-    - Nothing else is rewritten. What Rust still refuses is an error (P2), in a class with children only. A `for` over a
+    - Nothing else is rewritten. What Rust still refuses is an error (P2). In a class with children: a `for` over a
       field, when the object changes in its body: "`lines` is in use by this `for` when `total` changes. `Order` has
       subclasses, so its object counts as one piece here: loop over positions with `range(lines.length)`, or over
-      `cloneof lines` if you only read.". A value that is lent from a field and is still in use when the object changes:
-      "`name` is part of `pet`, which changes while `name` is in use: copy it first with `cloneof`.".
+      `cloneof lines` if you only read."; a value that is lent from a field and is still in use when the object changes:
+      "`name` is part of `pet`, which changes while `name` is in use: copy it first with `cloneof`.". In a class without
+      children, the fields are apart: only a change of the same field is refused, and a loop that changes its elements
+      and calls a method of `self`, with the same advice.
 37. Use. An object used through its own class is its struct, and its members are called directly: `rex.speak()`,
     `rex.base.feed(5)`. A variable without a written type, and given objects of one class only, is such a struct. A
     class with a trait, written as a type, is `&dyn AnimalClass` or `&mut dyn AnimalClass` for an object that is lent,
