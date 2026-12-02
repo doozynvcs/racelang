@@ -10,12 +10,13 @@ internal static class SourceFiles
     public const string Extension = ".race";
 
     // Every file, hidden or not, in every folder the user may read: names that start with a dot are skipped below, the
-    // same way on every system.
+    // same way on every system. `.race` matches in any case, on Linux too, as a file named on the command line does.
     static readonly EnumerationOptions Search = new()
     {
         RecurseSubdirectories = true,
         IgnoreInaccessible = true,
         AttributesToSkip = 0,
+        MatchCasing = MatchCasing.CaseInsensitive,
     };
 
     /// <summary>

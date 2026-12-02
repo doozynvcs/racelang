@@ -1,3 +1,4 @@
+using System.Runtime.Versioning;
 using Race.Syntax;
 using Xunit;
 
@@ -19,6 +20,40 @@ public sealed class FmtCommandTests : RaceRunner
         (code, output, _) = Race("fmt", "--check", Folder);
         Assert.Equal(ExitCode.Success, code);
         Assert.Contains("ok: 1 file already formatted", output);
+    }
+
+    [Fact]
+    public void A_folder_gives_race_files_in_any_case()
+    {
+        var file = Write("UPPER.RACE", "private fn  main\n    pass\n");
+        Assert.Equal(ExitCode.Success, Race("fmt", Folder).Code);
+        Assert.Equal("private fn main\n    pass\n", File.ReadAllText(file));
+    }
+
+    [Fact]
+    public void The_rewrite_leaves_other_files_alone()
+    {
+        var file = Write("main.race", "private fn  main\n    pass\n");
+        var neighbor = Write("main.race.fmt.tmp", "a file of the user\n");
+        Assert.Equal(ExitCode.Success, Race("fmt", file).Code);
+        Assert.Equal("a file of the user\n", File.ReadAllText(neighbor));
+        Assert.Equal(2, Directory.GetFiles(Folder).Length);
+    }
+
+    [Fact]
+    [UnsupportedOSPlatform("windows")]
+    public void A_link_is_formatted_through_and_permissions_are_kept()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Links and file modes need Unix: Windows asks for rights to link.");
+        var file = Write("real.race", "private fn  main\n    pass\n");
+        File.SetUnixFileMode(file, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        var link = Path.Combine(Folder, "link.race");
+        File.CreateSymbolicLink(link, file);
+
+        Assert.Equal(ExitCode.Success, Race("fmt", link).Code);
+        Assert.Equal("private fn main\n    pass\n", File.ReadAllText(file));
+        Assert.NotNull(new FileInfo(link).LinkTarget);
+        Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(file));
     }
 
     [Fact]
