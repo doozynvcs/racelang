@@ -107,8 +107,9 @@ public class Dog extends Animal
   holds for: `class ConfigError extends Error` with `pass`, then `ConfigError("bad file")`. One with fields of its own
   and no `init` is built from its fields, after those it inherits when no class above has an `init`. When one does, the
   nearest is called without arguments; if it needs one, the subclass must write an `init`.
-- `static init` runs before the first use of the type or of any of its subclasses. It cannot build its own class, or a
-  subclass, or call their static functions: each waits for it to end. `public static readonly instance: Registry is
+- `static init` runs before the first use of the type or of any of its subclasses. It cannot use its class or a subclass
+  in any way, even through another function or another class: the use would wait for it to end. Only its own static
+  members that are not `lazy`, by their bare name, are allowed. `public static readonly instance: Registry is
   Registry(3)` is the way to write a single instance.
 - `static fn new` disappears: each type has one way to be built.
 - In an `init` only, a parameter may take a field's name: the bare name is the parameter, `self.breed` the field.
@@ -256,7 +257,7 @@ private fn main() ! Error
   `match` handles every error, so it ends with `err e =>`.
 - `try` converts: a subclass passes where its parent is expected; an unrelated type converts through
   `public static fn from(error: ParseError): ConfigError`, the mechanism `as` already uses (spec 5.4), and `source`
-  keeps the original.
+  keeps the original, unless `from` gives a cause of its own.
 - Each `try` that passes an error on adds its `.race` line to the trace: in Rust, a pointer to a constant, added only
   on the error path. An error that reaches the end of `main` prints:
 
@@ -442,10 +443,14 @@ P2.
     (5). It cannot be duplicated with `cloneof`, since its cause may not allow it, and it can always cross tasks, so it
     holds no Python object;
   - a `fail` starts the trace, as the example of section 5 prints, and each `try` adds to it, `! PyError` included;
-  - a `static init` that uses its own class is refused, since it would wait for itself (3.3); C# allows it;
+  - a `static init` that uses its class or a subclass in any way is refused, since it would wait for itself (3.3); C#
+    allows it. So are a static or `lazy` value that needs itself, and one that runs a `||>` or a `parallel for` when
+    tasks use it;
+  - a line cannot change a value that it is still using, as in `put(title, rename(title))` or `tokens[advance()]`: give
+    the call a name on the line before (4);
   - a type pattern names a generic class only where the type of the value gives its arguments (7);
   - a Race library that Rust code uses needs the crate `race-std`, which holds the class `Error`, published beside it.
-- Extending a class from another package (P11). What two reviews found that it must settle: which methods may change the
+- Extending a class from another package (P11). What the reviews found that it must settle: which methods may change the
   object when an override elsewhere is unknown, and what such an override may do with its parameters; how a subclass
   prints and is built when its parent has `private` fields; a class without a `virtual` member, which cannot be stored
   as its parent; `cloneof` through a parent, which every subclass must then allow; a type pattern on a class that the

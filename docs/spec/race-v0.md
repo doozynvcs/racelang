@@ -552,6 +552,8 @@ items[name].stock -= quantity
   function may modify (12.3).
 - Compound operators: `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>=`.
 - A tuple of targets receives a tuple: `(a, b) = (b, a)`.
+- The right side is evaluated first, then the indexes and the keys of the target, on lists and maps alike, as in
+  Python: in `x[next()] = next()`, the second call runs first. A compound assignment does the same.
 
 ### 6.4 `if`
 
@@ -1018,7 +1020,8 @@ alike (decision 0058). The initializer decides which it is: when it reads an ins
 method or `self`), the member is a computed property, evaluated at each read and never assigned; otherwise it is a
 stored field with a default, evaluated once when the value is built. An `override` property is never a field: it is
 evaluated at each read, also when its initializer reads no member. `lazy` computes once, on the first read, then keeps
-the value. A property's value is an expression or a `match` expression. A property cannot have parameters: use
+the value. The value of a `lazy` or static member cannot need itself (P2 reports it).
+A property's value is an expression or a `match` expression. A property cannot have parameters: use
 a method. `=>` is left to lambdas and `match` arms; `total: int => e` gives `property-arrow`.
 
 A computation that needs statements, or a property that is written, has accessors: an indented block under the field
@@ -1096,11 +1099,11 @@ An `init` builds the value (decision 0064). It states its visibility like every 
 does) and has no result type: `Type(...)` calls it, and a type without one is built from its fields. In a subclass,
 `base.init(...)` is its first statement. A `readonly` field is assigned only in an `init`, with `self.name = value`. In
 an `init` only, a parameter may take a field's name: the bare name is the parameter and `self.name` the field.
-`static init` runs once, before the first use of the type, takes no visibility and no parentheses. It reaches no
-constructor, static function or `static lazy` member of its class or of its subclasses, directly or through other
-functions: each of them waits for it to end (P2 reports it). A static function
-that is not a constructor stays `static fn`: there is no `static fn new`. `init` is a name everywhere else: a field,
-a variable, a parameter or `base.init(name)`.
+`static init` runs once, before the first use of the type, takes no visibility and no parentheses. It cannot use its
+class or a subclass in any way, even through another function or another class: the use would wait for it to end (P2
+reports it). Only its own static members that are not `lazy`, by their bare name, are allowed. A static function that is
+not a constructor stays `static fn`: there is no `static fn new`. `init` is a name everywhere else: a field, a variable,
+a parameter or `base.init(name)`.
 
 ```race
 private class RingBuffer<T>
@@ -1281,7 +1284,7 @@ Ignoring the result of a fallible call is a compile error.
 An error class extends `Error`, whose constructor is `init(message: text is "", source: Error? is none)`. `source` is
 the cause of the error, which `main` prints after `caused by:`. It is given by hand,
 `ConfigError("bad file", source: e)` or `base.init(message, source: e)` in an `init`, or by the conversion with `from`
-that a `try` makes.
+that a `try` makes: the cause is then the error that was converted, unless `from` gives a cause of its own.
 
 ## 12. Values and memory
 
@@ -1315,7 +1318,8 @@ A class object has exactly one owner: a variable, a field, or a collection eleme
 ### 12.3 What the compiler emits
 
 - The compiler implements a copy as a Rust move when the original is not used afterwards, and as a borrow (`&`,
-  `&mut`) when nothing is changed through it. Only when neither works does it make a real copy (`clone`).
+  `&mut`) when nothing is changed through it. Only when neither works does it make a real copy (`clone`). In one line
+  that changes what it is still using, it makes no copy: that is an error (17, rule 36).
 - No hidden cost: every real copy, every `Box` the compiler adds and every indirect call through a parent class is
   reported by `race check --costs` and shown greyed out in the editor (P2, P6).
 - There is no null, no garbage collector and no dangling reference.
@@ -1426,7 +1430,8 @@ private class AlarmLog
 - Writing it is allowed only inside `lock name`, which waits until no other task reads or writes it.
 - `lock a, b` locks several values, always in the order of their declaration, whatever order they are written in:
   two tasks can never wait for each other forever (deadlock).
-- Calling a function that may block (a lock, a Python call) while holding a lock is a warning.
+- Calling a function that may block (a lock, a Python call, a static value that takes a lock when it is computed)
+  while holding a lock is a warning.
 
 ### 13.5 `atomic`
 
@@ -1614,13 +1619,24 @@ and 41 to 46, until errors become classes.
    with `LazyLock::force(&TYPE);`, and such a type that is built from its fields gets a `new` with all of them, which
    starts in the same way. A child does the same, with the statics of its nearest parent that has a `static init`; its
    own static members, if any, are in a `TypeStatics` too, whose closure forces the parent's first, as the `LazyLock` of
-   a `static lazy` member does. P2 refuses a `static init` that reaches a constructor, a static function or a
-   `static lazy` member of its class or of a child, directly or through other functions, since it would wait for itself;
-   the initializers of the fields of `TypeStatics` count as part of it: "`static init` of `Registry` builds a
-   `Registry`, which waits for it to end: write `public static readonly instance: Registry is Registry(3)` without a
-   `static init`, or `static lazy` beside one.". A `static class` is a module: `Units.to_km(x)` is `units::to_km(x)`.
-   Its items are `pub`, also in a program, its statics have no prefix (`static CALLS`), and its `use` lines come first
-   in it, with `use super::Name;` for what it uses of the file.
+   a `static lazy` member does. A `static class` is a module: `Units.to_km(x)` is `units::to_km(x)`. Its items are
+   `pub`, also in a program, its statics have no prefix (`static CALLS`), and its `use` lines come first in it, with
+   `use super::Name;` for what it uses of the file. A program hangs when a value waits for itself, so P2 refuses:
+   - A `static init` that uses its class or a child, in any way. To use a class is to build an object, to call a static
+     function, or to read or change a static member; a `const` does not count. P2 looks through functions, every version
+     of a `virtual` or interface method, initializers, and the `static init` of other classes. One use is allowed: its
+     own static members, except the `static lazy` ones, by their bare name in its own body. The initializers of the
+     fields of `TypeStatics` are part of that body. The errors: "`static init` of `Registry` builds a `Registry`, which
+     waits for it to end: write `public static readonly instance: Registry is Registry(3)` without a `static init`, or
+     `static lazy` beside one."; "`static init` of `Registry` reads `Registry.limit` in `compute`, which waits for it to
+     end: pass `limit` to `compute`, or make `table` a `static lazy` member.".
+   - A function value that P2 cannot follow, in a `static init` or in a function that it calls: "`static init` of `Crc`
+     calls `maker`, which Race cannot follow: call a function by its name, or a lambda.".
+   - A static member whose value needs itself, or a `lazy` property whose value needs itself on the same object:
+     "`Registry.instance` needs its own value, in the `init` of `Registry`.".
+   - A `||>` or a `parallel for` that such a value runs, when tasks use the value. A thread that waits for the `||>` may
+     start one of these tasks, which waits for the value: "the value of `table` runs `||>`, and tasks use `table`, so
+     they may wait for each other: use `|>`.".
 3. Program or library. A file without `public` items is a program: everything goes to `src/main.rs` and no `pub` is
    emitted. A file with `public` items is a library, because Rust runs doctests only on libraries and a doctest sees
    only `pub` items: everything goes to `src/lib.rs`, `public` is `pub`, `internal` is `pub(crate)`, `private` emits
@@ -1659,11 +1675,12 @@ and 41 to 46, until errors become classes.
 10. Members reached by their bare name become `self.name`, an inherited field `self.base.name` (one `base` per level,
     33); properties become methods without parameters, and reading one is a call (`invoice.subtotal_cents()`). A `set`
     block is `fn set_name(&mut self, value: T)`: `x.name = v` is `x.set_name(v)`, `x.name += v` is
-    `x.set_name(x.name() + v)`. Construction becomes a struct literal with every field, defaults filled in, or a call of
-    `new` for a type with an `init` (32) or a `static init` (2). A subclass (10.8) that is built like its parent is a
-    literal around it: `PetError { base: Error::new(message, source) }`, or
-    `Dog::new(name, breed).map(|base| Stray { base })` when the `init` can fail. One built from its fields is a literal
-    with the parent in `base`: a literal of its fields, or its `new` with the defaults.
+    `x.set_name(x.name() + v)`, or a block where the order shows or `x` holds a call (36). Construction becomes a struct
+    literal with every field, defaults filled in, or a call of `new` for a type with an `init` (32) or a `static init`
+    (2). A subclass (10.8) that is built like its parent is a literal around it:
+    `PetError { base: Error::new(message, source) }`, or `Dog::new(name, breed).map(|base| Stray { base })` when the
+    `init` can fail. One built from its fields is a literal with the parent in `base`: a literal of its fields, or its
+    `new` with the defaults.
 11. A final `return value` becomes the tail expression `value`. Other returns stay `return`. `fail e` is
     `return Err(...)` with the error and its place (43). `return try e` is `e.at(place)`, and `return x else fail e` is
     `x.map_err(|_| e)`, or `x.ok_or_else(|| e)` for an optional, both without `?`. On an optional, `return try x` is
@@ -1689,14 +1706,17 @@ and 41 to 46, until errors become classes.
     the body modifies the elements, the loop is `for x in xs.iter_mut()`.
 17. `range(a, b)` is `a..b`, `range(n)` is `0..n`, `range(a, b, s)` is `(a..b).step_by(s as usize)`. A `range`
     pattern is `a..b`. A slice `xs[a:b]` is `&xs[a..b]`.
-18. Map: reading `m[k]` is `m[&k]`; `m[k] = v` is `insert`; an update is `*m.entry(k).or_default() op= v`,
-    `m.entry(k).or_default().method(...)`, or `m.get_mut(&k).unwrap()` when `V` has no default.
-19. `a else b` is `unwrap_or(b)`, `unwrap_or_default()` when `b` is the type's default value, `map_or` when the types
-    need adapting. `a else fail e` is `let Some(x) = a else { return Err(e) };` or `.ok_or_else(|| e)?` for an optional,
-    `.map_err(|_| e)?` for a result, where `e` carries its place (43). `int.parse(s)` is `s.parse::<i64>()`, followed by
-    `.ok()` only when an `Option` is really needed; patterns `some v` on it become `Ok(v)`. `x is some v` becomes
-    `if let` or `while let`; `and`-joined conditions become let chains. `try e` is `.at(place)?` on each fallible call
-    of `e` (43), and `?` alone on an optional.
+18. Map: reading `m[k]` is `m[&k]`; `m[k] = v` is `m.insert(k, v)`, or a block with `v` first where the order shows
+    (36): `m[next()] = next()` is `{ let __arg0: i64 = next(); m.insert(next(), __arg0); }`. An update is
+    `*m.entry(k).or_default() op= v`, `m.entry(k).or_default().method(...)`, or `m.get_mut(&k).unwrap()` when `V` has
+    no default.
+19. `a else b` is `unwrap_or(b)`, `unwrap_or_else(|| b)` when `b` calls something, `unwrap_or_default()` when `b` is the
+    type's default value, `map_or` when the types need adapting. `a else fail e` is
+    `let Some(x) = a else { return Err(e) };` or `.ok_or_else(|| e)?` for an optional, `.map_err(|_| e)?` for a result,
+    where `e` carries its place (43). `int.parse(s)` is `s.parse::<i64>()`, followed by `.ok()` only when an `Option` is
+    really needed; patterns `some v` on it become `Ok(v)`. `x is some v` becomes `if let` or `while let`; `and`-joined
+    conditions become let chains. `try e` is `.at(place)?` on each fallible call of `e` (43), and `?` alone on an
+    optional.
 20. `for x in optional_list else []` is `for x in optional_list.into_iter().flatten()`.
 21. `a if c else b` is `if c { a } else { b }`; a conditional in the `else` value becomes `else if`. `a xor b` is
     `a ^ b` on `bool`.
@@ -1712,7 +1732,7 @@ and 41 to 46, until errors become classes.
     `Decimal::from(n)`. The crate then depends on `rust_decimal` and `rust_decimal_macros`.
 25. `print` becomes `println!`, `eprint` `eprintln!`. Identifiers are inlined (`{total}`), other expressions are
     positional (`{}`). Values print with `{}` for integers, `decimal`, `bool`, `char`, `text` and errors (which print
-    their message), and `{:?}` otherwise, unless a spec is given.
+    their message), and `{:?}` otherwise, unless a spec is given. The holes of a text are arguments that are lent (36).
 26. Text literals stay `&'static str` until a `String` is needed, then use `.to_string()`. `text` constants are
     `&str`.
 27. Race identifiers that are Rust keywords are emitted as raw identifiers (`r#match`).
@@ -1727,8 +1747,9 @@ and 41 to 46, until errors become classes.
     list and copying a slice with `.to_vec()`. The head of a loop goes to the state after the loop when its
     condition is false, with the comparison inverted (`<` becomes `>=`); `while true` has no test. A state that
     ends without a `yield` stores the next state. A `for` over a `range` or a list that contains a `yield` keeps
-    its counter in a field: set before the loop, tested at its head, increased at the end of its body. Other
-    locals stay `let` in their state. The state after the end of the body has no arm: `_ => return None`.
+    its counter in a field: set before the loop, tested at its head, increased at the end of its body. The
+    end of its `range` is a field too when it is a call, so that it is read once. Other locals stay `let` in their
+    state. The state after the end of the body has no arm: `_ => return None`.
 30. A type that implements `Iterable<T>` gets `impl IntoIterator for &Type`, which calls `iter()`: `for x in value`
     is `for x in &value`, and a pipeline on the value starts with `value.iter()`.
 31. A regular expression literal is a `static` `LazyLock<Regex>` of the `regex` crate, compiled on first use: named
@@ -1741,8 +1762,9 @@ and 41 to 46, until errors become classes.
     assignments to fields become one struct literal, with every field in declaration order and the defaults filled in; a
     parameter with the field's name gives the short form (`capacity`), and `base.init(name)` the field
     `base: Animal::new(name)`. Statements before the last assignment stay before the literal. A field assigned in a
-    branch or more than once is first a `let` named after it, or `self_name` when a parameter has its name. Statements
-    after the last assignment work on the built value, `let mut puppy = Puppy { ... };`. An `init` with `! E` gives
+    branch, more than once, or where the order shows (36), as `self.start = n` before `n += 5`, is first a `let` named
+    after it, or `self_name` when a parameter has its name. Statements after the last assignment work on the built
+    value, `let mut puppy = Puppy { ... };`. An `init` with `! E` gives
     `Result<Type, Failure>`. `readonly` and `private set` emit nothing: Race checks them. The `init` of a class that has
     children reaches no `virtual` or `abstract` member and does not pass `self` on as a whole (P2 reports it).
 33. Inheritance. The struct of a class holds a first field `base` with its parent's struct, then its own fields: an
@@ -1775,31 +1797,54 @@ and 41 to 46, until errors become classes.
     changes it, the value when one stores it, else lent. A function parameter is `&dyn Fn(A) -> R`, an `Iterator<T>`
     result is `Box<dyn Iterator<Item = T> + '_>`, and such a method has no type parameter of its own, since a Rust trait
     object allows none (P2).
-36. Arguments that touch the object. Through a trait, each use of a field takes the whole object. So a call, an
-    assignment or a compound assignment that changes an object becomes a block, in place, when one of its arguments, its
-    right side or its indexes reads that object through a trait, or changes it: `pet.feed(tire(pet), pet.energy)` is
+36. Lines that use what they change. Rust refuses a line that reads a value after lending it to be changed. Through a
+    trait, changing one field lends the whole object. Without a trait, an argument, or the list of an element, is lent
+    before the arguments after it are read. Such a line becomes a block, in place. So does a line that changes the
+    object it is on, when an argument, the right side or an index changes that object too.
+    `pet.feed(tire(pet), pet.energy)` is
     `{ let __arg0: i64 = tire(pet); let __arg1: i64 = pet.animal().energy; pet.animal_mut().feed(__arg0, __arg1); }`,
-    without the last `;` where its value is used. On an object of its own class, arguments that only read it need no
-    block.
+    without the last `;` where its value is used. So are, without a trait, `train(rex, rex.energy)`,
+    `dogs[0].eat(dogs[1].energy)`, `xs[xs.length - 1] = 3` and `tokens.push(advance())`. Without a trait, a method
+    called on a variable or a field needs no block for arguments that only read it: `rex.feed(rex.energy)`,
+    `xs.push(xs.length)`.
     - The order is that of Race, the written order, as in Python: the calls and the indexes that lead to the object,
-      then the arguments. For an assignment, the right side comes before the indexes, as in Python, and for a compound
-      one too, as Rust does on numbers without a block: `items[next] = item * scale()` is
+      then the arguments. An index that leads to what a call changes is checked in its place, before the arguments:
+      `_ = &pets[__arg0 as usize];`. A missing key of a map is inserted by the call itself, after the arguments. For an
+      assignment, the right side comes first, then the indexes, on lists and maps alike, as in Python, and for a
+      compound one too, as Rust does on numbers without a block: `items[next] = item * scale()` is
       `{ let __arg0: i64 = item * self.scale();` then `let __arg1: i64 = self.ring().next;` then
       `self.ring_mut().items[__arg1 as usize] = __arg0; }`.
-      A call whose named arguments are not in the order of the parameters, one of them being a call, becomes such a
-      block too, and so does a `+=` on a text whose index is a call: a plain line then evaluates in the same order.
+    - Where Rust has another order and it shows, the line is a block too: an assignment to a map (18) or through a `set`
+      (10); a compound assignment on a text, a decimal or a list; named arguments that are not in the order of the
+      parameters; the default of a field, which comes after the arguments. The order shows when one part may change
+      something or fail, and another may do so too, may stop the program, or uses what the first one changes.
     - Each name has the type of its parameter or of what is assigned (`__arg0: Vec<Box<dyn AnimalClass>>`), except an
-      `Iterator`, whose type Rust finds.
-    - A lambda, and an argument that is lent, have no name: they are written in the call. `train(pet, pet.energy)` is
-      `{ let __arg0: i64 = pet.animal().energy; train(pet.as_mut(), __arg0); }`. A temporary that an argument is lent
-      from has one: `read_name().trim()` gives `let __arg0: String = read_name();`, and `__arg0.trim()` in the call.
+      `Iterator` or a function value, whose type Rust finds.
+    - An argument that is lent to be read has a name too, a reference: `table.put(names[next()], next(), table.count)`
+      starts with `let __arg0: &str = &names[next() as usize];`. A temporary that it is lent from has its own:
+      `read_name().trim()` is `let __arg0: String = read_name();` then `let __arg1: &str = __arg0.trim();`.
+    - What the call changes, a lambda, and a function given by its name have no name: they are written in the call.
+      `train(pet, pet.energy)` is `{ let __arg0: i64 = pet.animal().energy; train(pet.as_mut(), __arg0); }`. The calls
+      and the indexes inside what the call changes have names.
+    - A line cannot change a value that it is still using, in a block or not (P2): "`rename` changes `title` while this
+      line uses it: give `rename(title)` a name on the line before, or pass `cloneof title`."; "`advance` changes `self`
+      while this line uses `tokens`: give `advance()` a name on the line before.". Only an argument or a hole of a text
+      that is only read gets the `cloneof`. What is refused:
+      - An argument that changes what an earlier one is lent from: `put(title, rename(title))`. The holes of a text are
+        arguments. Rust does not refuse them all: `println!("{title} {}", rename(&mut title))` reads `title` last.
+      - An index that changes the list or the map that it reads: `tokens[advance()]`.
+      - An argument that changes what the call is on, when the call only reads it: `lookup(advance())`.
+      - An argument that changes the list or the map that holds what the call is on: `pets[0].feed(sort(pets))`. It may
+        change another element: `pets[0].feed(tire(pets[1]))`.
     - Nothing else is rewritten. What Rust still refuses is an error (P2). In a class with children: a `for` over a
       field, when the object changes in its body: "`lines` is in use by this `for` when `total` changes. `Order` has
       subclasses, so its object counts as one piece here: loop over positions with `range(lines.length)`, or over
       `cloneof lines` if you only read."; a value that is lent from a field and is still in use when the object changes:
       "`name` is part of `pet`, which changes while `name` is in use: copy it first with `cloneof`.". In a class without
-      children, the fields are apart: only a change of the same field is refused, and a loop that changes its elements
-      and calls a method of `self`, with the same advice.
+      children, the fields are apart. What is refused is a change of the same field, a loop that changes its elements
+      and calls a method of `self`, and a method that changes `self` while a field is in use, by a `for`, a lent value
+      or an index. The advice is the same: "`items` is in use by this `for` when `add` changes `self`: loop over
+      positions with `range(items.length)`, or over `cloneof items` if you only read.".
 37. Use. An object used through its own class is its struct, and its members are called directly: `rex.speak()`,
     `rex.base.feed(5)`. A variable without a written type, and given objects of one class only, is such a struct. A
     class with a trait, written as a type, is `&dyn AnimalClass` or `&mut dyn AnimalClass` for an object that is lent,
@@ -1818,7 +1863,8 @@ and 41 to 46, until errors become classes.
     interfaces that some pattern names. Its type is `Option<&dyn DogClass>` for a class with a trait, `Option<&Cat>` for
     another class, `Option<&dyn Pet>` for an interface. An object that is changed takes `as_dog_mut`. One that is moved
     is first tested: `if x.as_dog().is_some()`, then `x.into_dog().unwrap()`, from
-    `fn into_dog(self: Box<Self>) -> Option<Box<dyn DogClass>>`; `*x.into_cat().unwrap()` is the object itself. A
+    `fn into_dog(self: Box<Self>) -> Option<Box<dyn DogClass>>`; `*x.into_cat().unwrap()` is the object itself. An `x`
+    that is a call has a name first, `let __arg0: Box<dyn Pet> = take(pets);`, so that it runs once. A
     `match` on type patterns is a chain of `if let`, with guards in let chains. A pattern names a generic class where
     the type of `x` gives its arguments: from a `Shelf<int>` to a `NamedShelf<int>`. Elsewhere it is an error (P2): "a
     `Labeled` does not know the `T` of its `Shelf<T>`: give `Labeled` a member for what you need, or a class that
@@ -1872,7 +1918,7 @@ and 41 to 46, until errors become classes.
     starts its own trace and keeps the first one as its `source`, unless `from` gave it another. Code gives a cause by
     hand as an `Option<Failure>`: `ConfigError("bad file", source: e)` is
     `ConfigError { base: Error::new("bad file".to_string(), Some(e)) }`. A `from` that stores the error that it converts
-    is an error (P2), since `source` has it. `x else fail X(...)` drops the error that it replaces.
+    is an error (P2): "`source` is set for you: leave it out.". `x else fail X(...)` drops the error that it replaces.
 45. Patterns of results. `ok` is `Ok(_)`, `err e` is `Err(e)`, and `err e: BadNumber` is
     `Err(e) if e.is::<BadNumber>()`, at any level and in any package: each error answers for its class and its parents.
     The last arm of a complete `match` is `Err(e)`, also when it is `err e: E` with the declared error. `e` stays what
@@ -1890,10 +1936,11 @@ and 41 to 46, until errors become classes.
     `assert!(result.is_err_and(|error| error.is::<OutOfStock>()));`. A `try` in an example is `?` alone, and the last
     hidden line stays `Ok::<(), Box<dyn std::error::Error>>(())`.
 
-A case of each of rules 2 to 4, 7, 8, 10, 11 and 32 to 46 was compiled and run, not every combination of them. Not
-proven at all: the errors marked P2, and a package of several files (P2); a generated name that takes `_`, the place of
-an extension, and two `from` whose types share a name (P3); a Python object as the type argument of a class with
-children (P5); an error of a Rust crate other than `std` (P8); `race-std` on crates.io, its name and its versions (P11).
+A case of each of rules 2 to 4, 7, 8, 10, 11, 18, 19, 25, 29 and 32 to 46 was compiled and run, not every combination
+of them. Not proven at all: the errors marked P2, and a package of several files (P2); a generated name that takes `_`,
+the place of an extension, and two `from` whose types share a name (P3); a Python object as the type argument of a class
+with children (P5); an error of a Rust crate other than `std` (P8); `race-std` on crates.io, its name and its versions
+(P11).
 
 Rules 41 to 45 at work, on the errors of example 07:
 
