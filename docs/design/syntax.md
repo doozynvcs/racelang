@@ -447,8 +447,9 @@ P2.
     allows it. So are a static or `lazy` value that needs itself, and one that runs a `||>` or a `parallel for` when
     tasks use it;
   - an index or an argument may change the object, but not the very thing that the line reads: `tokens[advance()]` is
-    accepted when `advance` does not change `tokens`; `name.replace("a", rename())` and `put(title, rename(title))` are
-    refused when `rename` changes the text (4);
+    accepted when `advance` does not change `tokens`, and `print("{name} rolls {roll()}")` when `roll` does not change
+    `name`; `name.replace("a", rename())` and `put(title, rename(title))` are refused when `rename` changes the text
+    (4);
   - a type pattern names a generic class only where the type of the value gives its arguments (7);
   - a Race library that Rust code uses needs the crate `race-std`, which holds the class `Error`, published beside it.
 - Extending a class from another package (P11). What the reviews found that it must settle: which methods may change the
