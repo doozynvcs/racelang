@@ -1,6 +1,7 @@
 # 0043. `is` gives every name its value; `a if c else b`; `xor`
 
-Date: 2026-11-30. Status: accepted (P1). Supersedes the `=` of constants, aliases and defaults in
+Date: 2026-11-30. Status: accepted (P1); amended by [0058](0058-properties-with-is.md) (a property takes its value with
+`is`). Supersedes the `=` of constants, aliases and defaults in
 [0018](0018-def-and-const.md) and the conditional `if c then a else b` of [0022](0022-errors-fail-try-else.md); amends
 [0005](0005-word-operators-and-literals.md).
 

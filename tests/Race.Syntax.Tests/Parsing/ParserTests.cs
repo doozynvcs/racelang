@@ -227,7 +227,7 @@ public sealed class ParserTests
             public record Product implements Display
                 public name: text
                 public price: decimal is 0
-                public label: text => "{name}"
+                public label: text is "{name}"
 
             public enum StockError
                 NotFound(name: text)
@@ -256,7 +256,7 @@ public sealed class ParserTests
         );
         var product = (TypeDeclarationSyntax)tree.Root.Declarations[3];
         Assert.Equal(
-            [SyntaxKind.FieldDeclaration, SyntaxKind.FieldDeclaration, SyntaxKind.PropertyDeclaration],
+            [SyntaxKind.FieldDeclaration, SyntaxKind.FieldDeclaration, SyntaxKind.FieldDeclaration],
             product.Body.Members.Select(member => member.Kind)
         );
         Assert.Equal("public", Assert.Single(product.Modifiers).Text);

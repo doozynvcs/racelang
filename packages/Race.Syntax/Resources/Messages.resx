@@ -238,6 +238,10 @@
     <value>A lambda starts with `lambda`: `lambda x =&gt; x * 2`.</value>
     <comment>lambda-keyword</comment>
   </data>
+  <data name="PropertyArrow" xml:space="preserve">
+    <value>A property takes its value with `is`: `total: int is price * quantity`.</value>
+    <comment>property-arrow</comment>
+  </data>
   <data name="UseWordOperator" xml:space="preserve">
     <value>Race writes `{word}`, not `{symbol}`.</value>
     <comment>use-and, use-or: word, symbol</comment>

@@ -93,7 +93,6 @@ public sealed partial class Formatter
                 or FunctionDeclaration
                 or TypeDeclaration
                 or FieldDeclaration
-                or PropertyDeclaration
                 or EnumVariant
                 or PassMember
                 or IncompleteMember;

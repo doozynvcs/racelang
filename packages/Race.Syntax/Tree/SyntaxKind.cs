@@ -502,9 +502,6 @@ public enum SyntaxKind : ushort
     /// <summary>The node <see cref="FieldDeclarationSyntax"/>.</summary>
     FieldDeclaration,
 
-    /// <summary>The node <see cref="PropertyDeclarationSyntax"/>.</summary>
-    PropertyDeclaration,
-
     /// <summary>The node <see cref="EnumVariantSyntax"/>.</summary>
     EnumVariant,
 

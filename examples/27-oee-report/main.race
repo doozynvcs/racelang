@@ -11,14 +11,14 @@ private record Machine
     public units: int
     public defects: int
 
-    public availability: float => uptime_hours / planned_hours
+    public availability: float is uptime_hours / planned_hours
 
-    public performance: float => units as float / (uptime_hours * ideal_units_per_hour)
+    public performance: float is units as float / (uptime_hours * ideal_units_per_hour)
 
-    public quality: float => (units - defects) as float / units as float
+    public quality: float is (units - defects) as float / units as float
 
     /// Overall Equipment Effectiveness.
-    public oee: float => availability * performance * quality
+    public oee: float is availability * performance * quality
 
 private fn rating(oee: float): text
     return "world class" if oee >= 0.85 else "acceptable" if oee >= 0.60 else "needs attention"

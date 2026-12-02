@@ -13,7 +13,7 @@ digit for its phase.
 | `1` | The command line | P1 | 7 |
 | `2` | Files and projects | P1 | 2 |
 | `3` | Lexical structure and layout | P1 | 25 |
-| `4` | Syntax | P1 | 34 |
+| `4` | Syntax | P1 | 35 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Names, scopes, modules and visibility | P2 | 0 |
 | `7` | Types and inference | P2 | 1 |
@@ -909,6 +909,26 @@ Right:
 
 ```race
 use std.fs
+```
+
+#### `property-arrow`
+
+Code: `4308`. Severity: error. Status: implemented (P1).
+
+A member takes its value with `is`, as a variable does: `total: int is price * quantity`. The same line is a stored
+field when the value reads no member of the type, and a computed property, evaluated at each read, when it does. `=>` is
+left to lambdas and `match` arms.
+
+Wrong:
+
+```race
+public total: int => price * quantity
+```
+
+Right:
+
+```race
+public total: int is price * quantity
 ```
 
 ### 44 Statements and patterns

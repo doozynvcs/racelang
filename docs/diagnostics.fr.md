@@ -13,7 +13,7 @@ signale pas encore. Une catégorie sans entrée garde son chiffre pour sa phase.
 | `1` | La ligne de commande | P1 | 7 |
 | `2` | Fichiers et projets | P1 | 2 |
 | `3` | Structure lexicale et mise en page | P1 | 25 |
-| `4` | Syntaxe | P1 | 34 |
+| `4` | Syntaxe | P1 | 35 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Noms, portées, modules et visibilité | P2 | 0 |
 | `7` | Types et inférence | P2 | 1 |
@@ -916,6 +916,26 @@ Juste :
 
 ```race
 use std.fs
+```
+
+#### `property-arrow`
+
+Code : `4308`. Gravité : erreur. Statut : implémenté (P1).
+
+Un membre prend sa valeur avec `is`, comme une variable : `total: int is price * quantity`. La même ligne est un champ
+stocké quand la valeur ne lit aucun membre du type, et une propriété calculée, évaluée à chaque lecture, quand elle en
+lit un. `=>` est réservé aux lambdas et aux branches de `match`.
+
+Faux :
+
+```race
+public total: int => price * quantity
+```
+
+Juste :
+
+```race
+public total: int is price * quantity
 ```
 
 ### 44 Instructions et motifs

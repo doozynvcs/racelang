@@ -157,6 +157,9 @@ public enum MessageId
     /// <summary><c>lambda-keyword</c></summary>
     LambdaKeyword,
 
+    /// <summary><c>property-arrow</c></summary>
+    PropertyArrow,
+
     /// <summary><c>conditional-without-else</c></summary>
     ConditionalWithoutElse,
 

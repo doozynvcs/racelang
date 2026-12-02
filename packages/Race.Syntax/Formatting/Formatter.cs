@@ -166,7 +166,8 @@ public sealed partial class Formatter
     }
 
     // Declarations at the top of a file or in a type (spec 3.5): one blank line between them, none between two
-    // `use` lines, fields, variants, required methods or one-line constants written without a doc comment.
+    // `use` lines, variants, required methods or one-line constants written without a doc comment. Between two fields
+    // the author's blank line stays.
     void WriteDeclarations(GreenNode? list, bool top)
     {
         GreenNode? before = null;
@@ -175,7 +176,10 @@ public sealed partial class Formatter
             var declaration = (GreenNode)Element(list, i);
             nextBlankLines =
                 before is null ? BlankLines.None
-                : Compact(before) is { } kind && Compact(declaration) == kind ? BlankLines.None
+                : Compact(before) is { } kind && Compact(declaration) == kind
+                    // A field may be a computed property (decision 0058): the author's single blank line stays.
+                    ? kind == FieldDeclaration ? BlankLines.Keep
+                        : BlankLines.None
                 : BlankLines.One;
             Write(declaration, top ? CompilationUnit : MemberBlock);
             before = declaration;

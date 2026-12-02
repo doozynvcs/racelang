@@ -427,6 +427,10 @@
     <value>Toute lambda commence par `lambda`, si bien qu'une `(` n'est jamais une devinette : `lambda x =&gt; x * 2`, `lambda a, b =&gt; a + b`. Les paramètres n'ont pas de parenthèses, chacun prend un type facultatif, `lambda item: Item =&gt; item.sku`, et `=&gt;` termine la liste et commence la valeur.</value>
     <comment>the explanation of lambda-keyword: what happened, why, how to fix it</comment>
   </data>
+  <data name="property-arrow" xml:space="preserve">
+    <value>Un membre prend sa valeur avec `is`, comme une variable : `total: int is price * quantity`. La même ligne est un champ stocké quand la valeur ne lit aucun membre du type, et une propriété calculée, évaluée à chaque lecture, quand elle en lit un. `=&gt;` est réservé aux lambdas et aux branches de `match`.</value>
+    <comment>the explanation of property-arrow: what happened, why, how to fix it</comment>
+  </data>
   <data name="invalid-cast" xml:space="preserve">
     <value>`as` convertit entre nombres, d'un caractère vers un entier et d'un `u8` vers un caractère, d'un texte vers ses octets (`u8[]`) ou ses caractères (`char[]`), de toute valeur vers `text`, vers un type qui déclare `from` pour le type de la valeur, et d'une interface vers un type qui l'implémente, en optionnel. Aucune autre paire n'a de conversion, car `as` n'échoue jamais : `"42" as int` lirait un nombre dans un texte, ce qui peut échouer ; écrivez `int.parse("42")`.</value>
     <comment>the explanation of invalid-cast: what happened, why, how to fix it</comment>

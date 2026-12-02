@@ -6,6 +6,17 @@ use std.fs
 public record Product
     public name: text
     public price: decimal is 0
+    public quantity: int is 1
+    public total: int is price * quantity
+    public lazy table: u16[256] is build()
+
+private enum Gate
+    Open
+    Shut(reason: text)
+
+    public is_open: bool is match self
+        Open => true
+        Shut(_) => false
 
 public const LIMIT is 10
 public type Id is int

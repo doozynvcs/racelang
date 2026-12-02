@@ -9,7 +9,7 @@ private struct Sale
     public units: int
     public unit_price: float
 
-    public revenue: float => units as float * unit_price
+    public revenue: float is units as float * unit_price
 
 private fn parse_sale(line: text): Sale?
     fields is line.split(',')

@@ -12,9 +12,9 @@ private struct LineItem
     public unit_price_cents: int
     public quantity: int is 1
 
-    public total_cents: int => unit_price_cents * quantity
+    public total_cents: int is unit_price_cents * quantity
 
-    public vat_percent: int => match category
+    public vat_percent: int is match category
         Goods | Service => 20
         Shipping => 0
 
@@ -26,10 +26,10 @@ private class Invoice
     public fn add(item: LineItem)
         items.push(item)
 
-    public subtotal_cents: int => items |> sum(lambda item => item.total_cents)
+    public subtotal_cents: int is items |> sum(lambda item => item.total_cents)
 
     // Rounded to the nearest cent, line by line
-    public vat_cents: int => items |> sum(lambda item => (item.total_cents * item.vat_percent + 50) / 100)
+    public vat_cents: int is items |> sum(lambda item => (item.total_cents * item.vat_percent + 50) / 100)
 
 private fn money(cents: int): text
     return "{cents / 100}.{cents % 100:02}"

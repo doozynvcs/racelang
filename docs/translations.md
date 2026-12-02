@@ -9,5 +9,5 @@ explains how to translate Race.
 | File | en | fr |
 |---|---:|---:|
 | `apps/Race.Cli/Resources/Strings.resx` | 62/62 | 62/62 |
-| `packages/Race.Syntax/Resources/Explanations.resx` | 123/123 | 123/123 |
-| `packages/Race.Syntax/Resources/Messages.resx` | 82/82 | 82/82 |
+| `packages/Race.Syntax/Resources/Explanations.resx` | 124/124 | 124/124 |
+| `packages/Race.Syntax/Resources/Messages.resx` | 83/83 | 83/83 |

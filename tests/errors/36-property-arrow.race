@@ -1,0 +1,5 @@
+// A property written with `=>`: `is` gives a member its value.
+private record Order
+    public price: int
+    public quantity: int
+    public total: int => price * quantity

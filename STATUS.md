@@ -2,6 +2,13 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-02 (syntax v1: properties with `is`)
+
+- Works: `public total: int is price * quantity`, `public lazy table: u16[256] is build()`, `is match self` (decision
+  0058); one member shape, `FieldDeclaration`; `total: int => e` gives `property-arrow` once and still a whole tree.
+- Blocks: nothing. The formatter keeps the author's blank line between two fields, since a field may be a property.
+- Next: the next decision of `docs/design/syntax.md`, one commit each (the block lambda is Task 5).
+
 ## 2026-12-02 (syntax v1: `lambda`)
 
 - Works: `lambda x => e`, `lambda a, b => e`, `lambda item: Item => e` (decision 0057); `x => e` gives `lambda-keyword`

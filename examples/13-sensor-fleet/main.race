@@ -66,7 +66,7 @@ private class AlarmLog
                 lock tags
                     tags.push(sensor.tag())
 
-    public summary: text => "{tags.length} alarm(s) on {checked} sensors: {tags |> sorted() |> join(", ")}"
+    public summary: text is "{tags.length} alarm(s) on {checked} sensors: {tags |> sorted() |> join(", ")}"
 
 private fn status_line(sensor: Sensor, limits: Map<text, (float, float)>): text
     (low, high) is limits[sensor.unit()]
