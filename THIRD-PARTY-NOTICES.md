@@ -4,13 +4,15 @@ The `race` binary is built with Native AOT: it holds the .NET runtime and these 
 Each comes with its license below; RaceLang itself is under the MIT or the Apache 2.0 license (`LICENSE-MIT`,
 `LICENSE-APACHE`). On Linux, `race` uses the ICU library of the system, which it does not ship.
 
-| Component | Version | License | Source |
-|-----------|---------|---------|--------|
-| .NET runtime and libraries | 10.0 | MIT | <https://github.com/dotnet/runtime> |
-| System.CommandLine | 3.0.0 | MIT | <https://github.com/dotnet/command-line-api> |
-| Spectre.Console, Spectre.Console.Ansi | 0.57.2 | MIT | <https://github.com/spectreconsole/spectre.console> |
-| MessageFormat | 8.0.0 | MIT | <https://github.com/jeffijoe/messageformat.net> |
-| Unicode CLDR plural rules, inside MessageFormat | 48.1 | Unicode License V3 | <https://cldr.unicode.org> |
+| Component | License | Source |
+|-----------|---------|--------|
+| .NET runtime and libraries | MIT | <https://github.com/dotnet/runtime> |
+| System.CommandLine | MIT | <https://github.com/dotnet/command-line-api> |
+| Spectre.Console, Spectre.Console.Ansi | MIT | <https://github.com/spectreconsole/spectre.console> |
+| MessageFormat | MIT | <https://github.com/jeffijoe/messageformat.net> |
+| Unicode CLDR plural rules, inside MessageFormat | Unicode License V3 | <https://cldr.unicode.org> |
+
+Their versions are those of `global.json` and `Directory.Packages.props`, which every release builds with.
 
 The .NET runtime includes parts of other projects, listed with their licenses in
 <https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT>.
