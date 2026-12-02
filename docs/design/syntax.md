@@ -107,7 +107,9 @@ public class Dog extends Animal
   holds for: `class ConfigError extends Error` with `pass`, then `ConfigError("bad file")`. One with fields of its own
   and no `init` is built from its fields, after those it inherits when no class above has an `init`. When one does, the
   nearest is called without arguments; if it needs one, the subclass must write an `init`.
-- `static init` runs before the first use of the type or of any of its subclasses.
+- `static init` runs before the first use of the type or of any of its subclasses. It cannot build its own class, or a
+  subclass, or call their static functions: each waits for it to end. `public static readonly instance: Registry is
+  Registry(3)` is the way to write a single instance.
 - `static fn new` disappears: each type has one way to be built.
 - In an `init` only, a parameter may take a field's name: the bare name is the parameter, `self.breed` the field.
   Elsewhere a local or parameter still cannot take a member's name.
@@ -243,8 +245,10 @@ private fn main() ! Error
 ```
 
 - An error is a class that extends `Error`, a class of the library with `message`, `source` (the cause, as C#'s
-  `InnerException`) and `trace`. Enums are no longer error types: one way to write an error, the one Python and C#
-  developers know. It allocates when the error happens, never when everything goes well.
+  `InnerException`) and `trace`. Its constructor is `init(message: text is "", source: Error? is none)`:
+  `ConfigError("bad file", source: e)` gives the cause by hand, as Python's `raise ... from`. Enums are no longer error
+  types: one way to write an error, the one Python and C# developers know. It allocates when the error happens, never
+  when everything goes well.
 - `fail X(...)` builds the error and leaves the function; `fail "text"` works in a function declared `! Error`;
   `x else fail E` replaces an absence or an error.
 - `ok =>` takes no name when the value is not used. `err e` always names the error, typed as the declared error type;
@@ -438,12 +442,14 @@ P2.
     (5). It cannot be duplicated with `cloneof`, since its cause may not allow it, and it can always cross tasks, so it
     holds no Python object;
   - a `fail` starts the trace, as the example of section 5 prints, and each `try` adds to it, `! PyError` included;
-    `source` is set by a conversion with `from`, and by nothing else;
+  - a `static init` that uses its own class is refused, since it would wait for itself (3.3); C# allows it;
+  - a type pattern names a generic class only where the type of the value gives its arguments (7);
   - a Race library that Rust code uses needs the crate `race-std`, which holds the class `Error`, published beside it.
 - Extending a class from another package (P11). What two reviews found that it must settle: which methods may change the
   object when an override elsewhere is unknown, and what such an override may do with its parameters; how a subclass
   prints and is built when its parent has `private` fields; a class without a `virtual` member, which cannot be stored
   as its parent; `cloneof` through a parent, which every subclass must then allow; a type pattern on a class that the
-  parent's package does not know; whether such objects can always cross tasks; what `protected` becomes.
+  parent's package does not know; whether such objects can always cross tasks; what `protected` becomes; an interface
+  that another package implements, or narrows with a type pattern.
 - The layout rule that reopens indentation after `=>` inside brackets, and how the formatter writes it.
 - The detection of the loops over indexes that read text, and the wording of each cost.
