@@ -175,9 +175,10 @@ jobs:
           } >> notes.md
           cat notes.md
 
+      # Named files only: dist/ also holds the artifacts of the checks job, such as the coverage of ci.yml.
       - name: Tag and publish
         run: |
           prerelease=()
           if [ "$PRERELEASE" = "true" ]; then prerelease=(--prerelease); fi
-          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "RaceLang $VERSION" --notes-file notes.md \
-            "${prerelease[@]}"
+          gh release create "$TAG" dist/race-* dist/SHA256SUMS --target "$GITHUB_SHA" --title "RaceLang $VERSION" \
+            --notes-file notes.md "${prerelease[@]}"
