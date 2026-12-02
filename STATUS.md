@@ -4,7 +4,7 @@ Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
 ## 2026-12-02 (syntax v1: the Rust of classes and errors)
 
-- Works: spec 17 says what inheritance, `init`, errors and traces become in Rust (rules 32 to 46), corrected after two
+- Works: spec 17 says what inheritance, `init`, errors and traces become in Rust (rules 32 to 46), corrected after
   reviews; it names what crates proved and what they did not. Examples and compiler are unchanged.
 - Blocks: the maintainer approves the rules, the crate `race-std` and the 14 examples whose Rust changes.
 - Next: errors are classes (decision 0067), once approved.
