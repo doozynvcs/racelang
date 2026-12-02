@@ -20,9 +20,13 @@ field's value, an element, a lambda's body, `for x in cloneof xs`, a text hole.
 
 They bind exactly like a sign (`-x`, `~x`): `cloneof a + b` is `(cloneof a) + b`, `cloneof x as T` is
 `(cloneof x) as T`, `cloneof xs |> map(f)` is `cloneof (xs |> map(f))` and `cloneof x ** 2` is `cloneof (x ** 2)`.
-`.copy()` goes: `cloneof` takes its role. A word used as a name gives one `reserved-word` that says it is a keyword,
-also where no value can follow: `print(original)`, `x is original`, `original.name`. `original (x)` and `original [0]`
-are the word before a value. `race fmt` writes one space after the word, also before a parenthesis.
+A word goes before a name, a literal, a text, `(`, `[`, `{`, `~`, a built-in type, `self`, `base`, another of the three
+words, or `async`, `await`, `spawn` and `unsafe`; before `-` or a regular expression it is a name (`/` divides after
+it), so `cloneof (/re/)` and `copyof (-x)` take parentheses; before `try`, `fail`, `lambda`, `match` or `not` (not
+`not in`) it gives one `expected-expression`, as a sign does. `.copy()` goes: `cloneof` takes its role. A word used as
+a name gives one `reserved-word` that says it is a keyword, also where no value can follow: `print(original)`,
+`x is original`, `original.name`. `original (x)` and `original [0]` are the word before a value. `race fmt` writes one
+space after the word, also before a parenthesis.
 
 **Left to P2.** What a small value is (numbers, `bool`, `char`, and tuples, fixed arrays, structs, records and enums
 made only of those; a class never is), the error of `copyof` on another type, and that `original x` blocks the use of

@@ -131,14 +131,15 @@ Escapes: `\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'`, `\u{XXXX}`. Literal braces ar
 that changes the direction of the text (U+202A to U+202E, U+2066 to U+2069) is written as an escape, `\u{202E}`, never
 as itself (decision 0041).
 
-A regular expression literal (decision 0044) starts with a `/` where a value is expected: after `is`, `=`, `(`,
-`[`, `,`, an operator or a keyword such as `return`. After a value (a name, a literal, `)`, `]`), `/` divides, as in
-JavaScript: `x / 2 / y` divides twice, `split(/\s+/)` passes a pattern. `//` always starts a comment, so a pattern is
-never empty. Inside, `\/` is a `/`, and a `/` inside a class, `[/]`, needs no escape. The letters right after the
-closing `/` are flags, each at most once: `i` ignores case, `m` makes `^` and `$` match at each line, `s` lets `.`
-match a line break, `x` allows spaces and `#` comments. There is no `g`: the method says how many matches
-(`find`, `find_all`). The pattern follows the syntax of Rust's `regex` crate and is checked at compile time; it has
-no look-around and no back-reference, so a match always runs in time linear in the text (no ReDoS).
+A regular expression literal (decision 0044) starts with a `/` where a value is expected: after `is`, `=`, `(`, `[`,
+`,`, an operator or a keyword such as `return`. After a value (a name, a literal, `)`, `]`) or after `copyof`,
+`cloneof` and `original`, `/` divides, as in JavaScript (write `cloneof (/re/)`): `x / 2 / y` divides twice,
+`split(/\s+/)` passes a pattern. `//` always starts a comment, so a pattern is never empty. Inside, `\/` is a `/`, and
+a `/` inside a class, `[/]`, needs no escape. The letters right after the closing `/` are flags, each at most once: `i`
+ignores case, `m` makes `^` and `$` match at each line, `s` lets `.` match a line break, `x` allows spaces and `#`
+comments. There is no `g`: the method says how many matches (`find`, `find_all`). The pattern follows the syntax of
+Rust's `regex` crate and is checked at compile time; it has no look-around and no back-reference, so a match always
+runs in time linear in the text (no ReDoS).
 
 Lists `[1, 2]`, maps `{"a": 1}` and tuples `(1, "a")` are expressions (section 7).
 
@@ -1341,8 +1342,14 @@ keep(cloneof items)
   the object is moved.
 - A parameter's declaration stays inferred from the function's body (12.3): the words are written by the caller, never
   in a signature.
-- The words are prefix operators of level 16 (7.1): `cloneof a + b` is `(cloneof a) + b`. A word that stands where a
-  name goes, as in `original is 3`, or where no value follows, as in `print(original)`, is the error `reserved-word`.
+- The words are prefix operators of level 16 (7.1): `cloneof a + b` is `(cloneof a) + b`. A word may stand before a
+  name, a literal, a text, `(`, `[`, `{`, `~`, a built-in type, `self`, `base`, another of the three words, or `async`,
+  `await`, `spawn` and `unsafe`. Before `-` it is a name (`original - 1` subtracts from a name, so it is the error
+  `reserved-word`): write `copyof (-x)`. Before a regular expression it is a name too, since `/` divides after it:
+  write `cloneof (/re/)`. Before `try`, `fail`, `lambda`, `match` or `not` it is one `expected-expression`, as a sign
+  is: parenthesize the larger expression.
+- A word that stands where a name goes, as in `original is 3`, or where no value follows, as in `print(original)`, is
+  the error `reserved-word`.
 - `.copy()` does not exist: `cloneof` takes its role.
 
 ## 13. Concurrency

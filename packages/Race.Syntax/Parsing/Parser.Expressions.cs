@@ -205,19 +205,35 @@ internal sealed partial class Parser
 
     // `copyof`, `cloneof` and `original` bind like a sign (decision 0066): `cloneof xs |> map(f)` is `cloneof (xs |> map(f))`.
     // Where no value follows, the word stands for a name and ExpectName says it is a keyword: `print(original)`.
-    GreenNode ParseUnary() =>
-        CurrentKind is MinusToken or TildeToken
-        || CurrentKind is CopyofKeyword or CloneofKeyword or OriginalKeyword && StartsOperand(Peek(1))
-            ? GreenFactory.UnaryExpression(Eat(), ParseUnary())
-            : ParsePower();
+    GreenNode ParseUnary()
+    {
+        if (CurrentKind is MinusToken or TildeToken)
+            return GreenFactory.UnaryExpression(Eat(), ParseUnary());
+        if (CurrentKind is not (CopyofKeyword or CloneofKeyword or OriginalKeyword))
+            return ParsePower();
+        if (StartsOperand())
+            return GreenFactory.UnaryExpression(Eat(), ParseUnary());
+        // A word that starts a larger expression, `cloneof try f()`: one error, and the rest of the line is still read.
+        if (
+            Peek(1) is TryKeyword or LambdaKeyword or FailKeyword or MatchKeyword
+            || Peek(1) == NotKeyword && Peek(2) != InKeyword
+        )
+        {
+            var word = Eat();
+            Report(DiagnosticCatalog.ExpectedExpression, CurrentSpan, MessageId.ExpectedExpression, Describe("found", Current));
+            return GreenFactory.UnaryExpression(word, ParseExpression());
+        }
+        return ParsePower();
+    }
 
-    static bool StartsOperand(SyntaxKind kind) =>
-        kind
+    // What a copy word may stand before: a value. Not `-`, which is the binary sign after the word as a name, and not a
+    // regex, since `/` divides after the word (decision 0066): write `cloneof (/re/)`.
+    bool StartsOperand() =>
+        Peek(1)
             is IdentifierToken
                 or IntLiteralToken
                 or FloatLiteralToken
                 or CharLiteralToken
-                or RegexLiteralToken
                 or StringStartToken
                 or TrueKeyword
                 or FalseKeyword
@@ -227,7 +243,6 @@ internal sealed partial class Parser
                 or OpenParenToken
                 or OpenBracketToken
                 or OpenBraceToken
-                or MinusToken
                 or TildeToken
                 or CopyofKeyword
                 or CloneofKeyword
@@ -236,7 +251,8 @@ internal sealed partial class Parser
                 or AwaitKeyword
                 or SpawnKeyword
                 or UnsafeKeyword
-        || SyntaxFacts.IsPredefinedType(kind);
+        || Peek(1) == NotKeyword && Peek(2) != InKeyword
+        || SyntaxFacts.IsPredefinedType(Peek(1));
 
     // `**` is right-associative and binds tighter than a sign on its left: -x ** 2 is -(x ** 2).
     GreenNode ParsePower()
