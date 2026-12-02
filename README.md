@@ -1,6 +1,11 @@
 <div align="center">
 
-# RaceLang
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/logo/racelang-logo-dark.svg">
+    <img alt="RaceLang" src="branding/logo/racelang-logo.svg" width="360">
+  </picture>
+</p>
 
 > **The simplicity of Python. The speed and safety of Rust. Their libraries in one language.**
 
@@ -326,6 +331,7 @@ just --list                         # every command; `just ci` runs what CI runs
 | [packages/Race.Syntax.Generator/](packages/Race.Syntax.Generator/) | Source generator of the syntax tree classes |
 | [tests/](tests/) | The tests, each family with its command ([tests/README.md](tests/README.md)) |
 | [eng/](eng/) | Build scripts (the version of the next release, the check of commit messages, the check of a binary) and the pinned command-line tools |
+| [branding/](branding/README.md) | The logos, icons and colors of RaceLang, and the rules for using them |
 | [Justfile](Justfile) | Project commands: `just --list`; `just ci` runs what CI runs |
 | [.devcontainer/](.devcontainer/) | The development environment, with every tool at its pinned version |
 | [AGENTS.md](AGENTS.md) | How to work on the repository, for people and AI agents |

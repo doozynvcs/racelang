@@ -27,6 +27,9 @@ gh api -X PUT repos/doozynvcs/racelang/actions/permissions/workflow \
 gh workflow run labels.yml
 ```
 
+The image of the link cards has no command: in Settings > General > Social preview, upload
+[racelang-social.png](../branding/social/racelang-social.png) (GitHub does not take the SVG).
+
 ## Rulesets
 
 Two rulesets, kept as files in [.github/rulesets/](../.github/rulesets/) and applied with the API:
