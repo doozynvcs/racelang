@@ -48,6 +48,7 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0057](0057-lambda-keyword.md) | Every lambda starts with `lambda` | amended by 0059 |
 | [0058](0058-properties-with-is.md) | A member takes its value with `is`, a property included | accepted |
 | [0059](0059-lambda-blocks.md) | A lambda that ends its line takes a block | accepted |
+| [0060](0060-chained-comparisons.md) | Comparisons chain when they go one way | accepted |
 
 ## Documentation comments
 

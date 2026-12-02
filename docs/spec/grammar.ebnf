@@ -142,8 +142,10 @@ or_expr         = xor_expr { "or" xor_expr } ;
 xor_expr        = and_expr { "xor" and_expr } ;
 and_expr        = not_expr { "and" not_expr } ;
 not_expr        = "not" not_expr | comparison ;
-comparison      = fallback [ comp_op fallback | "is" [ "not" ] pattern ] ;
+comparison      = fallback { comp_op fallback } | fallback "is" [ "not" ] pattern ;
 comp_op         = "==" | "!=" | "<" | "<=" | ">" | ">=" | "in" | "not" "in" ;
+(* A chain goes one way: "<" with "<=", or ">" with ">=" (decision 0060). Any other second operator *)
+(* is the error comparison-chain-direction; the grammar accepts it and the parser reports it.       *)
 fallback        = bit_or [ "else" ( fail_expr | fallback ) ] ;  (* x else y, x else fail e *)
 bit_or          = bit_xor { "|" bit_xor } ;
 bit_xor         = bit_and { "^" bit_and } ;

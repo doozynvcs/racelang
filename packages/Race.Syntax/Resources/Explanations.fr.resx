@@ -312,8 +312,12 @@
     <comment>the explanation of conditional-without-else: what happened, why, how to fix it</comment>
   </data>
   <data name="chained-comparison" xml:space="preserve">
-    <value>Race n'enchaîne pas les comparaisons : `0 &lt;= x &lt; 10` comparerait un `bool` à `10`. Reliez deux comparaisons par `and`.</value>
+    <value>Plus signalé depuis la décision 0060 : `0 &lt;= x &lt; 10` est une chaîne, lue comme `0 &lt;= x and x &lt; 10`, avec `x` évalué une seule fois. Une chaîne qui va dans les deux sens est `comparison-chain-direction`.</value>
     <comment>the explanation of chained-comparison: what happened, why, how to fix it</comment>
+  </data>
+  <data name="comparison-chain-direction" xml:space="preserve">
+    <value>Une chaîne de comparaisons va dans un seul sens : `&lt;` avec `&lt;=`, ou `&gt;` avec `&gt;=`, comme dans `0 &lt;= x &lt; 10`. `low &lt; x &gt; high`, `a == b == c` et `a &lt; b in xs` n'ont pas de telle lecture, et Race n'en devine pas une. Reliez les comparaisons par `and` : `low &lt; x and x &gt; high`.</value>
+    <comment>the explanation of comparison-chain-direction: what happened, why, how to fix it</comment>
   </data>
   <data name="comma-in-lambda-block" xml:space="preserve">
     <value>Une instruction ne finit jamais par une `,` : la virgule qui suit le bloc d'une lambda commence donc la ligne d'après, sous le bloc. Race termine le bloc à la virgule mal placée pour continuer.</value>

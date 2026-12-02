@@ -315,8 +315,12 @@
     <comment>the explanation of conditional-without-else: what happened, why, how to fix it</comment>
   </data>
   <data name="chained-comparison" xml:space="preserve">
-    <value>Race does not chain comparisons: `0 &lt;= x &lt; 10` would compare a `bool` with `10`. Join two comparisons with `and`.</value>
+    <value>No longer reported since decision 0060: `0 &lt;= x &lt; 10` is a chain, read as `0 &lt;= x and x &lt; 10`, with `x` evaluated once. A chain that goes both ways is `comparison-chain-direction`.</value>
     <comment>the explanation of chained-comparison: what happened, why, how to fix it</comment>
+  </data>
+  <data name="comparison-chain-direction" xml:space="preserve">
+    <value>A chain of comparisons goes one way: `&lt;` with `&lt;=`, or `&gt;` with `&gt;=`, as in `0 &lt;= x &lt; 10`. `low &lt; x &gt; high`, `a == b == c` and `a &lt; b in xs` have no such reading, and Race does not guess one. Join the comparisons with `and`: `low &lt; x and x &gt; high`.</value>
+    <comment>the explanation of comparison-chain-direction: what happened, why, how to fix it</comment>
   </data>
   <data name="comma-in-lambda-block" xml:space="preserve">
     <value>A statement never ends with a `,`, so the comma that follows a lambda's block starts the line after it, under the block. Race ends the block at the misplaced comma to read on.</value>

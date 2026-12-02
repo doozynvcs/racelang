@@ -686,6 +686,10 @@ Consequences worth knowing:
 ### 7.3 Comparison and logic
 
 - Operands of a comparison have the same type. Text compares by code points.
+- Comparisons chain when they go one way (decision [0060](../decisions/0060-chained-comparisons.md)): `0 <= x < 10` is
+  `0 <= x and x < 10`, and the middle operand is evaluated once. `<` and `<=` chain together, `>` and `>=` together, of
+  any length; a chain stops at parentheses, so `(a < b) < c` compares a `bool`. `a < b > c`, `a == b == c`, and a
+  comparison followed by `in` (`a < b in xs`) are errors that suggest the matching `and`.
 - `and`, `or`, `not` take `bool` and short-circuit. `a xor b` takes two `bool` and is `true` when exactly one is; it
   evaluates both. `xor` binds between `or` and `and`, as `^` between `|` and `&`; on integers, write `^`.
 - Logic is written in words, comparison and arithmetic in symbols. `&&`, `||` and `!` are errors that suggest the

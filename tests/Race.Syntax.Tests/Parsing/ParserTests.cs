@@ -123,6 +123,36 @@ public sealed class ParserTests
         Assert.IsType<OrPatternSyntax>(match.Arms[1].Pattern);
     }
 
+    // Decision 0060: comparisons chain in one direction, left-nested, and parentheses end a chain.
+    [Theory]
+    [InlineData("0 <= x < 10", "(Binary (Binary (Literal 0) <= (Name x)) < (Literal 10))")]
+    [InlineData("a < b <= c < d", "(Binary (Binary (Binary (Name a) < (Name b)) <= (Name c)) < (Name d))")]
+    [InlineData("a > b >= c", "(Binary (Binary (Name a) > (Name b)) >= (Name c))")]
+    public void Comparisons_chain_in_one_direction(string source, string tree) => Assert.Equal(tree, Expression(source));
+
+    [Fact]
+    public void Parentheses_end_a_chain() =>
+        Assert.Equal("(Binary (Parenthesized ( (Binary (Name a) < (Name b)) )) < (Name c))", Expression("(a < b) < c"));
+
+    // Only `<` with `<=`, and `>` with `>=`, chain: any other second comparison is one error, however long the chain,
+    // and `in` is never read over the comparison, as Python would read `a < b and b in xs`.
+    [Theory]
+    [InlineData("low < x > high", "write `low < x and x > high`.")]
+    [InlineData("a == b == c", "write `a == b and b == c`.")]
+    [InlineData("a != b == c", "write `a != b and b == c`.")]
+    [InlineData("a < b in xs", "write `a < b and b in xs`.")]
+    [InlineData("a < b not in xs", "write `a < b and b not in xs`.")]
+    [InlineData("a in xs < b", "write `a in xs and xs < b`.")]
+    [InlineData("a < b > c < d", "write `a < b and b > c`.")]
+    [InlineData("a < b <= c > d", "write `a < b <= c and c > d`.")]
+    public void Only_ordering_operators_chain(string source, string fix)
+    {
+        var tree = Parse($"private const X is {source}\n");
+        var diagnostic = Assert.Single(tree.Diagnostics);
+        Assert.Equal("comparison-chain-direction", diagnostic.Slug);
+        Assert.Contains(fix, diagnostic.GetMessage());
+    }
+
     // Spec 6.1: a name or a tuple of names followed by `is` declares a variable; `=` assigns; inside an expression,
     // `is` tests a pattern.
     [Theory]

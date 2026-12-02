@@ -1,6 +1,6 @@
-// A Python habit: chained comparisons.
-private fn in_range(x: int): bool
-    return 0 <= x < 10
+// A chain of comparisons goes one way: `<` with `<=`, `>` with `>=`.
+private fn between(low: int, x: int, high: int): bool
+    return low < x > high
 
 private fn main()
-    print(in_range(5))
+    print(between(1, 5, 3))

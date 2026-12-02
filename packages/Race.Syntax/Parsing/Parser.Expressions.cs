@@ -87,37 +87,49 @@ internal sealed partial class Parser
         return CurrentKind == NotKeyword ? GreenFactory.UnaryExpression(Eat(), ParseNot()) : ParseComparison();
     }
 
-    // A single comparison or `is` test: they do not chain.
+    // A comparison, a chain of them (decision 0060) or an `is` test. `<` with `<=` and `>` with `>=` chain, left-nested;
+    // any other second comparison is one error, however long the rest, and the tree stays whole.
     GreenNode ParseComparison()
     {
         var left = ParseFallback();
         if (CurrentKind == IsKeyword)
             return GreenFactory.IsExpression(left, Eat(), Accept(NotKeyword), ParsePattern());
-        if (CurrentKind == NotKeyword && Peek(1) == InKeyword)
-            return GreenFactory.BinaryExpression(left, Eat(), Eat(), ParseFallback());
-        if (!AtComparison())
-            return left;
-        var op = Eat();
-        var right = ParseFallback();
-        var comparison = GreenFactory.BinaryExpression(left, null, op, right);
-        if (!AtComparison())
-            return comparison;
-        // A Python habit: `0 <= x < 10`.
-        var span = CurrentSpan;
-        var second = Eat();
-        var last = ParseFallback();
-        Report(
-            DiagnosticCatalog.ChainedComparison,
-            span,
-            MessageId.ChainedComparison,
-            ("left", Text(left)),
-            ("op", op.Text),
-            ("middle", Text(right)),
-            ("next", second.Text),
-            ("right", Text(last))
-        );
-        return GreenFactory.BinaryExpression(comparison, null, second, last);
+        SyntaxKind? previous = null;
+        var reported = false;
+        var middle = "";
+        while (CurrentKind == NotKeyword && Peek(1) == InKeyword || AtComparison())
+        {
+            var span = CurrentSpan;
+            var not = CurrentKind == NotKeyword ? Eat() : null;
+            var op = Eat();
+            var right = ParseFallback();
+            if (
+                previous is { } before
+                && !reported
+                && !(Ascending(before) && Ascending(op.Kind) || Descending(before) && Descending(op.Kind))
+            )
+            {
+                reported = true;
+                Report(
+                    DiagnosticCatalog.ComparisonChainDirection,
+                    span,
+                    MessageId.ComparisonChainDirection,
+                    ("chain", Text(left)),
+                    ("middle", middle),
+                    ("next", not is null ? op.Text : $"not {op.Text}"),
+                    ("right", Text(right))
+                );
+            }
+            previous = op.Kind;
+            middle = Text(right);
+            left = GreenFactory.BinaryExpression(left, not, op, right);
+        }
+        return left;
     }
+
+    static bool Ascending(SyntaxKind kind) => kind is LessThanToken or LessThanEqualsToken;
+
+    static bool Descending(SyntaxKind kind) => kind is GreaterThanToken or GreaterThanEqualsToken;
 
     bool AtComparison() =>
         CurrentKind

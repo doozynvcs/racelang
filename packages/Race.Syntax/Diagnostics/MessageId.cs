@@ -184,8 +184,8 @@ public enum MessageId
     /// <summary><c>use-not</c></summary>
     UseNot,
 
-    /// <summary><c>chained-comparison</c></summary>
-    ChainedComparison,
+    /// <summary><c>comparison-chain-direction</c></summary>
+    ComparisonChainDirection,
 
     /// <summary><c>named-argument-equals</c></summary>
     NamedArgumentEquals,
