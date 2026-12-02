@@ -91,6 +91,7 @@ public sealed partial class Formatter
             is ConstDeclaration
                 or TypeAliasDeclaration
                 or FunctionDeclaration
+                or InitDeclaration
                 or TypeDeclaration
                 or ExtendDeclaration
                 or FieldDeclaration

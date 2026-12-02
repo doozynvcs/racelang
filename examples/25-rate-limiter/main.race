@@ -1,4 +1,4 @@
-//! API rate limiting with token buckets: one bucket per client, time-based refill, a static
+//! API rate limiting with token buckets: one bucket per client, time-based refill, a
 //! constructor and named arguments.
 
 private class TokenBucket
@@ -7,8 +7,11 @@ private class TokenBucket
     private tokens: float
     private last_refill: float          // seconds
 
-    public static fn new(capacity: float, refill_per_second: float): TokenBucket
-        return TokenBucket(capacity, refill_per_second, tokens: capacity, last_refill: 0.0)
+    public init(capacity: float, refill_per_second: float)
+        self.capacity = capacity
+        self.refill_per_second = refill_per_second
+        tokens = capacity
+        last_refill = 0.0
 
     public fn try_acquire(now: float, cost: float is 1.0): bool
         refilled is tokens + (now - last_refill) * refill_per_second
@@ -36,7 +39,7 @@ private fn main()
     mut rejected: Map<text, int> is {}
     for (now, client, cost) in requests
         if client not in buckets
-            buckets[client] = TokenBucket.new(capacity: 4.0, refill_per_second: 2.0)
+            buckets[client] = TokenBucket(capacity: 4.0, refill_per_second: 2.0)
         if buckets[client].try_acquire(now, cost: cost)
             print("t={now:.2}s {client:<12} cost {cost:.0}  allowed")
         else

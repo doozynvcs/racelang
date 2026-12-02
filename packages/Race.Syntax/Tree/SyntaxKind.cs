@@ -484,6 +484,9 @@ public enum SyntaxKind : ushort
     /// <summary>The node <see cref="FunctionDeclarationSyntax"/>.</summary>
     FunctionDeclaration,
 
+    /// <summary>The node <see cref="InitDeclarationSyntax"/>.</summary>
+    InitDeclaration,
+
     /// <summary>The node <see cref="ReturnClauseSyntax"/>.</summary>
     ReturnClause,
 

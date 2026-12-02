@@ -326,6 +326,14 @@
     <value>`extends` comes before `implements`: `class Dog extends Animal implements Pet`.</value>
     <comment>unexpected-token</comment>
   </data>
+  <data name="StaticInitParentheses" xml:space="preserve">
+    <value>`static init` runs once and takes no parentheses: write `static init`.</value>
+    <comment>unexpected-token</comment>
+  </data>
+  <data name="InitResult" xml:space="preserve">
+    <value>`init` builds its own type and has no result: remove it, as in `public init(name: text)`.</value>
+    <comment>unexpected-token</comment>
+  </data>
   <data name="PhraseEndOfLine" xml:space="preserve">
     <value>the end of the line</value>
     <comment>phrase</comment>

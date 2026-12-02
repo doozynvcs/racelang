@@ -490,7 +490,7 @@ Functions, types and interfaces take type parameters with optional interface bou
 `class RingBuffer<T>`.
 
 Generic arguments appear only in type positions (annotations, signatures, fields), never in expressions. Write
-`window: RingBuffer<float> is RingBuffer.new(5)`, not `RingBuffer<float>.new(5)`. This keeps `<` unambiguous.
+`window: RingBuffer<float> is RingBuffer(5)`, not `RingBuffer<float>(5)`. This keeps `<` unambiguous.
 
 ### 5.8 Equality and ordering
 
@@ -823,13 +823,13 @@ totals is orders |> map(lambda order =>
 
 - Positional arguments come first, then named ones: `connect(host, port: 9000)`. Named arguments must follow the
   parameter names.
-- Methods: `value.method(args)`. Static functions are called on the type: `TokenBucket.new(4.0, 2.0)`,
-  `int.parse(s)`.
+- Methods: `value.method(args)`. Static functions are called on the type: `int.parse(s)`.
 - A struct, record or class is built by calling its name, with arguments by position (field order) then by name:
-  `Point(1.0, 2.0)`, `LineItem("Servo", Category.Goods, unit_price_cents: 4_990)`. Fields with a default value can be
-  left out. Outside the type, `private` fields cannot be given, so a type with a `private` field without default needs
-  a static constructor. Outside the package (in another package or a doc example), a type with non-public fields is
-  built either as `Type()` when every field has a default, or through a static constructor.
+  `Point(1.0, 2.0)`, `LineItem("Servo", Category.Goods, unit_price_cents: 4_990)`. A type with an `init` is built
+  with the arguments of the `init`: `RingBuffer(5)`. Fields with a default value can be left out. Outside the type,
+  `private` fields cannot be given, so a type with a `private` field without default needs an `init` (10.4). Outside
+  the package (in another package or a doc example), a type with non-public fields is built either as `Type()` when
+  every field has a default, or through an `init`.
 - An enum value is `Enum.Variant` or `Enum.Variant(fields...)`. Where the expected type is already the enum (an
   argument, a field, an annotated variable, an assignment, a `return`, a `fail`), the enum name can be left out:
   `return Done(id: id)`, `fail NotFound(name)`.
@@ -997,7 +997,9 @@ Members come in any order.
 | `virtual` method or property | `public virtual fn speak(): text` | a subclass may override it (10.8) |
 | `abstract` method | `public abstract fn area(): float` | no body: each subclass overrides it (10.8) |
 | `override` method or property | `public override fn speak(): text` | replaces the parent's `virtual` or `abstract` member (10.8) |
-| static function | `public static fn new(capacity: int): RingBuffer<T>` | called on the type: `RingBuffer.new(5)` |
+| constructor | `public init(capacity: int)` | builds a value: `RingBuffer(5)` (10.4) |
+| `static init` | `static init` | runs once, before the first use of the type (10.4) |
+| static function | `public static fn parse(text: text): Money ! ParseError` | called on the type: `Money.parse(s)` |
 | static `lazy` property | `private static lazy table: u16[256] is build_table()` | computed once for the whole program, on first use |
 | constant | `public const MAX is 10` | `RingBuffer.MAX` |
 | `shared`, `atomic` fields | see section 13 | written by many tasks at the same time |
@@ -1052,6 +1054,27 @@ private class Pid
         error is setpoint - measured
         integral += error * dt
         return kp * error + integral
+```
+
+An `init` builds the value (decision 0064). It states its visibility like every member, may fail (`! E`, as a function
+does) and has no result type: `Type(...)` calls it, and a type without one is built from its fields. In a subclass,
+`base.init(...)` is its first statement. A `readonly` field is assigned only in an `init`, with `self.name = value`. In
+an `init` only, a parameter may take a field's name: the bare name is the parameter and `self.name` the field.
+`static init` runs once, before the first use of the type, takes no visibility and no parentheses. A static function
+that is not a constructor stays `static fn`: there is no `static fn new`. `init` is a name everywhere else: a field,
+a variable, a parameter or `base.init(name)`.
+
+```race
+private class RingBuffer<T>
+    public items: T[] is []
+    private readonly capacity: int
+    private next: int is 0
+
+    public init(capacity: int)
+        self.capacity = capacity
+
+private fn main()
+    window: RingBuffer<float> is RingBuffer(5)
 ```
 
 Inside a type, members are reached by their bare name: `integral += error * dt`, `value()`. `self` is the current
