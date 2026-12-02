@@ -13,7 +13,7 @@ signale pas encore. Une catégorie sans entrée garde son chiffre pour sa phase.
 | `1` | La ligne de commande | P1 | 7 |
 | `2` | Fichiers et projets | P1 | 2 |
 | `3` | Structure lexicale et mise en page | P1 | 25 |
-| `4` | Syntaxe | P1 | 38 |
+| `4` | Syntaxe | P1 | 39 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Noms, portées, modules et visibilité | P2 | 0 |
 | `7` | Types et inférence | P2 | 1 |
@@ -975,6 +975,35 @@ Juste :
 
 ```race
 public total: int is price * quantity
+```
+
+#### `set-without-get`
+
+Code : `4309`. Gravité : erreur. Statut : implémenté (P1).
+
+Une propriété avec un bloc `set` a aussi un bloc `get` : une valeur qu'on écrit sans jamais la lire ne rend rien.
+Écrivez `public fahrenheit: float`, puis `get` avec le calcul et `set(value)` avec l'affectation. Un champ dont on veut
+seulement restreindre l'écriture prend un `private set` seul, sans bloc. `get` et `set` ne se lisent que sous la ligne
+d'un champ ; partout ailleurs ce sont des noms ordinaires.
+
+Faux :
+
+```race
+public class C
+    public x: int
+        set(value)
+            pass
+```
+
+Juste :
+
+```race
+public class C
+    public x: int
+        get
+            return 1
+        set(value)
+            pass
 ```
 
 ### 44 Instructions et motifs

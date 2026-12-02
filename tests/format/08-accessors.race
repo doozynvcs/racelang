@@ -1,0 +1,25 @@
+public class Thermostat
+    private celsius:float is 20.0
+    public   fahrenheit:float
+        // the reading
+        get   // after get
+            return celsius*1.8+32.0
+
+        set( value )
+            celsius=(value-32.0)/1.8
+        // the end of the block
+    public count:int is 0
+        private   set
+    public kelvin:float is celsius+273.15
+    public label:text
+        set(v)
+            pass
+        get
+            return "label"
+public interface Named
+    name:text
+        set
+    title:text
+        get
+            return "none"
+    id:int

@@ -1,0 +1,11 @@
+// A `set` block without a `get` block: a property that is written and never read has no value to give back.
+public class Thermostat
+    private celsius: float is 20.0
+
+    public fahrenheit: float
+        set(value)
+            celsius = (value - 32.0) / 1.8
+
+    public kelvin: float is celsius + 273.15
+        set(value)
+            celsius = value - 273.15

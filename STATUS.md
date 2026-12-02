@@ -2,6 +2,13 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-02 (syntax v1: get and set)
+
+- Works: `get` and `set(value)` blocks and a bare `private set` under a field line, in classes and interfaces
+  (decision 0065); `set-without-get`; `get` and `set` stay names everywhere else (`map.get(key)`, `set is Set()`).
+- Blocks: nothing. An `is` value with a `get`, two `get` or two `set`, and the modifiers of an accessor are for P2.
+- Next: the next decision of `docs/design/syntax.md`, one commit each.
+
 ## 2026-12-02 (syntax v1: constructors)
 
 - Works: `init(...)` with `! E`, `base.init(...)`, `static init`, and `RingBuffer(5)` in place of `static fn new`

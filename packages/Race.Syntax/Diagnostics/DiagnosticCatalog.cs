@@ -354,6 +354,16 @@ public static class DiagnosticCatalog
             "public total: int is price * quantity"
         );
 
+    /// <summary><c>set-without-get</c> (decision 0065)</summary>
+    public static DiagnosticDescriptor SetWithoutGet { get; } =
+        Reported(
+            Declarations,
+            0x09,
+            "set-without-get",
+            "public class C\n    public x: int\n        set(value)\n            pass",
+            "public class C\n    public x: int\n        get\n            return 1\n        set(value)\n            pass"
+        );
+
     // Statements and patterns
 
     /// <summary><c>expected-pattern</c></summary>
@@ -636,6 +646,7 @@ public static class DiagnosticCatalog
             ResultArrow,
             LambdaKeyword,
             PropertyArrow,
+            SetWithoutGet,
             InvalidCast,
             MissingDoc,
             MisplacedDoc,

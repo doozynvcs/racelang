@@ -65,7 +65,11 @@ member          = visibility [ "static" ] [ overriding ] [ modifier ] ( field | 
 overriding      = "virtual" | [ "sealed" ] "override" ;          (* a method or a property of a class *)
 init_decl       = "init" param_list [ "!" value_type ] block ;   (* the constructor: race-v0.md 10.4, note 6 *)
 modifier        = "readonly" | "lazy" | "shared" | "atomic" ;   (* a field or a property *)
-field           = IDENT ":" type ( "is" value | NEWLINE ) ;     (* a value that reads the instance is a property *)
+field           = IDENT ":" type ( "is" value | NEWLINE ) [ accessors ] ;   (* a value that reads the instance is a property *)
+accessors       = INDENT accessor { accessor } DEDENT ;          (* race-v0.md 10.1; `get` and `set` are names elsewhere *)
+accessor        = { visibility } "get" block                     (* a block, except in an interface *)
+                | "set" "(" IDENT ")" block                      (* the value is named, without a type *)
+                | { visibility } "set" NEWLINE ;                 (* `private set`; `set` in an interface *)
 
 enum_decl       = "enum" type_head INDENT variant { variant } { member } DEDENT ;
 variant         = IDENT [ "(" variant_field { "," variant_field } [ "," ] ")" ] NEWLINE ;

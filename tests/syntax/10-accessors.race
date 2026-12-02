@@ -1,0 +1,40 @@
+// Accessors (decision 0065): `get` and `set(value)` blocks, and `private set`, under a field line.
+public class Thermostat
+    private celsius: float is 20.0
+
+    public fahrenheit: float
+        get
+            return celsius * 1.8 + 32.0
+        set(value)
+            celsius = (value - 32.0) / 1.8
+
+    public count: int is 0
+        private set
+
+    public kelvin: float is celsius + 273.15
+
+    public label: text
+        set(label)
+            // the value is named by its author
+            pass
+        get
+            return "label"
+
+    public get: int
+    public set: int is 3
+
+public interface Named
+    name: text
+        set
+    title: text
+        get
+            return "none"
+    id: int
+
+private fn main()
+    set is Set()
+    set.add(1)
+    names is Map()
+    names.get("a")
+    names.set("a", 1)
+    f(get: 1, set: 2)

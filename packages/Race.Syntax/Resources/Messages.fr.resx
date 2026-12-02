@@ -334,6 +334,34 @@
     <value>`init` construit son propre type et n'a pas de résultat : supprimez-le, comme dans `public init(name: text)`.</value>
     <comment>unexpected-token</comment>
   </data>
+  <data name="ExpectedAccessor" xml:space="preserve">
+    <value>Seuls `get` et `set` vont sous une propriété : supprimez cette ligne, ou indentez-la sous le `get` ou le `set` auquel elle appartient.</value>
+    <comment>unexpected-token</comment>
+  </data>
+  <data name="SetParameter" xml:space="preserve">
+    <value>`set` nomme sa valeur avec un seul nom, sans type : écrivez `set(value)`.</value>
+    <comment>unexpected-token</comment>
+  </data>
+  <data name="SetWithoutValue" xml:space="preserve">
+    <value>Un bloc `set` nomme sa valeur : écrivez `set(value)`.</value>
+    <comment>unexpected-token</comment>
+  </data>
+  <data name="GetParentheses" xml:space="preserve">
+    <value>`get` n'a pas de parenthèses : écrivez `get`.</value>
+    <comment>unexpected-token</comment>
+  </data>
+  <data name="AccessorArrow" xml:space="preserve">
+    <value>`{keyword}` prend un bloc indenté, pas `=>` : écrivez `{keyword}` et indentez ses lignes.</value>
+    <comment>unexpected-token: keyword</comment>
+  </data>
+  <data name="GetWithoutBlock" xml:space="preserve">
+    <value>Hors d'une interface, `get` a un bloc : indentez dessous les lignes qui calculent la valeur.</value>
+    <comment>expected-block</comment>
+  </data>
+  <data name="SetWithoutGet" xml:space="preserve">
+    <value>Une propriété avec `set` a aussi un `get`, ou est un champ avec `private set`.</value>
+    <comment>set-without-get</comment>
+  </data>
   <data name="PhraseEndOfLine" xml:space="preserve">
     <value>la fin de la ligne</value>
     <comment>phrase</comment>

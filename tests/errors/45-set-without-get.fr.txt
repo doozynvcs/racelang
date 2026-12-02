@@ -1,0 +1,11 @@
+erreur[set-without-get] : Une propriété avec `set` a aussi un `get`, ou est un champ avec `private set`.
+ --> 45-set-without-get.race:6:9  4309
+  |
+6 |         set(value)
+  |         ^^^
+
+erreur[set-without-get] : Une propriété avec `set` a aussi un `get`, ou est un champ avec `private set`.
+  --> 45-set-without-get.race:10:9  4309
+   |
+10 |         set(value)
+   |         ^^^

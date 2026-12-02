@@ -46,13 +46,14 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0055](0055-result-after-colon.md) | The result type follows `:`, parentheses are always written | accepted |
 | [0056](0056-imports-with-dots.md) | Imports use `.` only | accepted |
 | [0057](0057-lambda-keyword.md) | Every lambda starts with `lambda` | amended by 0059 |
-| [0058](0058-properties-with-is.md) | A member takes its value with `is`, a property included | accepted |
+| [0058](0058-properties-with-is.md) | A member takes its value with `is`, a property included | amended by 0065 |
 | [0059](0059-lambda-blocks.md) | A lambda that ends its line takes a block | accepted |
 | [0060](0060-chained-comparisons.md) | Comparisons chain when they go one way | accepted |
 | [0061](0061-else-return.md) | A fallback can leave: `else return`, `else break`, `else continue` | accepted |
 | [0062](0062-type-and-field-patterns.md) | Patterns of types and fields, and `ok` without a name | accepted |
-| [0063](0063-inheritance.md) | Classes inherit, interfaces extend interfaces, and `extend` adds to a type | amended by 0064 |
+| [0063](0063-inheritance.md) | Classes inherit, interfaces extend interfaces, and `extend` adds to a type | amended by 0064, 0065 |
 | [0064](0064-constructors.md) | A type is built by `init`, and `static init` runs once | accepted |
+| [0065](0065-get-and-set.md) | A property computes with `get` and `set(value)` blocks | accepted |
 
 ## Documentation comments
 

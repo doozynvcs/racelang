@@ -274,7 +274,8 @@ f(lambda x =>            IDENT ( LAMBDA IDENT => NEWLINE
 - Order at the top of a file: `module` line, `//!` module doc, `use` lines, then items. One blank line between these
   groups and between top-level items and members. No blank line between two `use` lines, two enum variants,
   two methods without a body (required or `abstract`) or two one-line `const` items, when neither has a doc comment.
-  Between two fields (a field may be a computed property) the author's single blank line is kept. Inside a function
+  Between two fields (a field may be a computed property) the author's single blank line is kept. A property with
+  accessors has one blank line around it, as a function has, and none between its accessors. Inside a function
   and a `match`, single blank lines are kept, except at the start of a block.
 - Line breaks inside brackets and before a chain line (`.`, `|>`, `||>`, `|*>`) are the author's, and kept. A line
   inside a bracket is indented one level deeper than the line of the bracket, and its closing bracket goes back to
@@ -993,6 +994,8 @@ Members come in any order.
 | field | `public name: T [is default]` | stored in each value; the default is evaluated once, when the value is built |
 | `readonly` field | `private readonly capacity: int` | set when the value is built, never changed after |
 | property | `public total: int is expression` | computed on each read, read without parentheses |
+| property with accessors | `public fahrenheit: float`, then `get` and `set(value)` blocks | computed by statements, and written (below) |
+| `private set` | `public count: int is 0`, then `private set` | read wherever the field is visible, written only inside the type |
 | `lazy` property | `public lazy index: Map<text, int> is build()` | computed on the first read, then stored |
 | method | `public fn push(item: T)` | called on a value: `buffer.push(x)` |
 | `virtual` method or property | `public virtual fn speak(): text` | a subclass may override it (10.8) |
@@ -1011,6 +1014,32 @@ method or `self`), the member is a computed property, evaluated at each read and
 stored field with a default, evaluated once when the value is built. `lazy` computes once, on the first read, then
 keeps the value. A property's value is an expression or a `match` expression. A property cannot have parameters: use
 a method. `=>` is left to lambdas and `match` arms; `total: int => e` gives `property-arrow`.
+
+A computation that needs statements, or a property that is written, has accessors: an indented block under the field
+line (decision 0065).
+
+```race
+public class Thermostat
+    private celsius: float is 20.0
+
+    public fahrenheit: float
+        get
+            return celsius * 1.8 + 32.0
+        set(value)
+            celsius = (value - 32.0) / 1.8
+
+    public count: int is 0
+        private set
+```
+
+- `get` has a block that returns the value. `set(value)` has a block, and its author names the value, with no type.
+  A property with a `set` block also has a `get` block: `set-without-get`. `get` and `set` come in either order.
+- A bare `set` line has no block: `private set` makes a field readable wherever it is visible and written only
+  inside the type. Outside an interface, `get` has a block.
+- `get` and `set` are accessors only in that block. Elsewhere they are names: `map.get(key)`, `set is Set()`, a
+  field, a method, a parameter or a named argument called `get` or `set`.
+- Left to P2: an `is` value together with a `get` block, two `get` or two `set`, modifiers other than a visibility on
+  an accessor, `lazy` with accessors.
 
 ### 10.2 `struct`
 
@@ -1120,7 +1149,8 @@ private class Thermocouple implements Sensor
 
 - An interface lists properties (`name: Type`, no value), method signatures (no body) and default methods (with a
   body). Its members have no visibility keyword: they are as visible as the interface.
-- A property of an interface is read only. A type provides it with a field or a property of that name and type.
+- A property of an interface is read only, unless a bare `set` line under it makes it writable; a `get` block under it
+  is a default. A type provides it with a field or a property of that name and type.
 - `interface Pet extends Named, Fed`: a type that implements `Pet` also implements `Named` and `Fed`.
 - `implements I1, I2` declares that a struct, record, class or enum implements the interfaces. It must provide every
   property, and every method without a default, with the interface's visibility or more.

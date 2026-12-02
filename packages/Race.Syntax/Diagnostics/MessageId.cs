@@ -244,6 +244,27 @@ public enum MessageId
     /// <summary><c>unexpected-token</c></summary>
     InitResult,
 
+    /// <summary><c>unexpected-token</c></summary>
+    ExpectedAccessor,
+
+    /// <summary><c>unexpected-token</c></summary>
+    SetParameter,
+
+    /// <summary><c>unexpected-token</c></summary>
+    SetWithoutValue,
+
+    /// <summary><c>unexpected-token</c></summary>
+    GetParentheses,
+
+    /// <summary><c>unexpected-token</c></summary>
+    AccessorArrow,
+
+    /// <summary><c>expected-block</c></summary>
+    GetWithoutBlock,
+
+    /// <summary><c>set-without-get</c></summary>
+    SetWithoutGet,
+
     /// <summary>A phrase inserted in other messages: “the end of the line”.</summary>
     PhraseEndOfLine,
 

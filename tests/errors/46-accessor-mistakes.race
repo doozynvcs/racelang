@@ -1,0 +1,42 @@
+// The habits of C# and Python in `get` and `set`: one error each, and the properties are still read.
+public class Habits
+    public a: int
+        get
+            return 1
+        set
+            pass
+
+    public b: int
+        get => 1
+
+    public c: int
+        get { return 1 }
+
+    public d: int
+        get()
+            return 1
+
+    public e: int
+        get:
+            return 1
+
+    public f: int
+        get
+            return 1
+        set(value):
+            pass
+
+    public g: int
+        get
+            return 1
+        set(value: int)
+            pass
+
+    public h: int
+        get
+            return 1
+        set(a, b)
+            pass
+
+    public i: int
+        get

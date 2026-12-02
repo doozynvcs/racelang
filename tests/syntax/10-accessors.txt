@@ -1,0 +1,331 @@
+CompilationUnit
+  TypeDeclaration
+    PublicKeyword public
+    ClassKeyword class
+    IdentifierToken Thermostat
+    MemberBlock
+      NewLineToken
+      IndentToken
+      FieldDeclaration
+        PrivateKeyword private
+        IdentifierToken celsius
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            FloatKeyword float
+        DefaultValueClause
+          IsKeyword is
+          LiteralExpression
+            FloatLiteralToken 20.0
+        NewLineToken
+      FieldDeclaration
+        PublicKeyword public
+        IdentifierToken fahrenheit
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            FloatKeyword float
+        NewLineToken
+        AccessorBlock
+          IndentToken
+          AccessorDeclaration
+            IdentifierToken get
+            Block
+              NewLineToken
+              IndentToken
+              ReturnStatement
+                ReturnKeyword return
+                BinaryExpression
+                  BinaryExpression
+                    NameExpression
+                      IdentifierToken celsius
+                    StarToken *
+                    LiteralExpression
+                      FloatLiteralToken 1.8
+                  PlusToken +
+                  LiteralExpression
+                    FloatLiteralToken 32.0
+                NewLineToken
+              DedentToken
+          AccessorDeclaration
+            IdentifierToken set
+            ParameterList
+              OpenParenToken (
+              Parameter
+                IdentifierToken value
+              CloseParenToken )
+            Block
+              NewLineToken
+              IndentToken
+              AssignmentStatement
+                NameExpression
+                  IdentifierToken celsius
+                EqualsToken =
+                BinaryExpression
+                  ParenthesizedExpression
+                    OpenParenToken (
+                    BinaryExpression
+                      NameExpression
+                        IdentifierToken value
+                      MinusToken -
+                      LiteralExpression
+                        FloatLiteralToken 32.0
+                    CloseParenToken )
+                  SlashToken /
+                  LiteralExpression
+                    FloatLiteralToken 1.8
+                NewLineToken
+              DedentToken
+          DedentToken
+      FieldDeclaration
+        PublicKeyword public
+        IdentifierToken count
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            IntKeyword int
+        DefaultValueClause
+          IsKeyword is
+          LiteralExpression
+            IntLiteralToken 0
+        NewLineToken
+        AccessorBlock
+          IndentToken
+          AccessorDeclaration
+            PrivateKeyword private
+            IdentifierToken set
+            NewLineToken
+          DedentToken
+      FieldDeclaration
+        PublicKeyword public
+        IdentifierToken kelvin
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            FloatKeyword float
+        DefaultValueClause
+          IsKeyword is
+          BinaryExpression
+            NameExpression
+              IdentifierToken celsius
+            PlusToken +
+            LiteralExpression
+              FloatLiteralToken 273.15
+        NewLineToken
+      FieldDeclaration
+        PublicKeyword public
+        IdentifierToken label
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            TextKeyword text
+        NewLineToken
+        AccessorBlock
+          IndentToken
+          AccessorDeclaration
+            IdentifierToken set
+            ParameterList
+              OpenParenToken (
+              Parameter
+                IdentifierToken label
+              CloseParenToken )
+            Block
+              NewLineToken
+              IndentToken
+              SimpleStatement
+                PassKeyword pass
+                NewLineToken
+              DedentToken
+          AccessorDeclaration
+            IdentifierToken get
+            Block
+              NewLineToken
+              IndentToken
+              ReturnStatement
+                ReturnKeyword return
+                TextExpression
+                  StringStartToken "
+                  TextPart
+                    StringTextToken label
+                  StringEndToken "
+                NewLineToken
+              DedentToken
+          DedentToken
+      FieldDeclaration
+        PublicKeyword public
+        IdentifierToken get
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            IntKeyword int
+        NewLineToken
+      FieldDeclaration
+        PublicKeyword public
+        IdentifierToken set
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            IntKeyword int
+        DefaultValueClause
+          IsKeyword is
+          LiteralExpression
+            IntLiteralToken 3
+        NewLineToken
+      DedentToken
+  TypeDeclaration
+    PublicKeyword public
+    InterfaceKeyword interface
+    IdentifierToken Named
+    MemberBlock
+      NewLineToken
+      IndentToken
+      FieldDeclaration
+        IdentifierToken name
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            TextKeyword text
+        NewLineToken
+        AccessorBlock
+          IndentToken
+          AccessorDeclaration
+            IdentifierToken set
+            NewLineToken
+          DedentToken
+      FieldDeclaration
+        IdentifierToken title
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            TextKeyword text
+        NewLineToken
+        AccessorBlock
+          IndentToken
+          AccessorDeclaration
+            IdentifierToken get
+            Block
+              NewLineToken
+              IndentToken
+              ReturnStatement
+                ReturnKeyword return
+                TextExpression
+                  StringStartToken "
+                  TextPart
+                    StringTextToken none
+                  StringEndToken "
+                NewLineToken
+              DedentToken
+          DedentToken
+      FieldDeclaration
+        IdentifierToken id
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            IntKeyword int
+        NewLineToken
+      DedentToken
+  FunctionDeclaration
+    PrivateKeyword private
+    FnKeyword fn
+    IdentifierToken main
+    ParameterList
+      OpenParenToken (
+      CloseParenToken )
+    Block
+      NewLineToken
+      IndentToken
+      VariableStatement
+        NamePattern
+          IdentifierToken set
+        IsKeyword is
+        CallExpression
+          NameExpression
+            IdentifierToken Set
+          ArgumentList
+            OpenParenToken (
+            CloseParenToken )
+        NewLineToken
+      ExpressionStatement
+        CallExpression
+          MemberAccessExpression
+            NameExpression
+              IdentifierToken set
+            DotToken .
+            IdentifierToken add
+          ArgumentList
+            OpenParenToken (
+            Argument
+              LiteralExpression
+                IntLiteralToken 1
+            CloseParenToken )
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken names
+        IsKeyword is
+        CallExpression
+          NameExpression
+            IdentifierToken Map
+          ArgumentList
+            OpenParenToken (
+            CloseParenToken )
+        NewLineToken
+      ExpressionStatement
+        CallExpression
+          MemberAccessExpression
+            NameExpression
+              IdentifierToken names
+            DotToken .
+            IdentifierToken get
+          ArgumentList
+            OpenParenToken (
+            Argument
+              TextExpression
+                StringStartToken "
+                TextPart
+                  StringTextToken a
+                StringEndToken "
+            CloseParenToken )
+        NewLineToken
+      ExpressionStatement
+        CallExpression
+          MemberAccessExpression
+            NameExpression
+              IdentifierToken names
+            DotToken .
+            IdentifierToken set
+          ArgumentList
+            OpenParenToken (
+            Argument
+              TextExpression
+                StringStartToken "
+                TextPart
+                  StringTextToken a
+                StringEndToken "
+            CommaToken ,
+            Argument
+              LiteralExpression
+                IntLiteralToken 1
+            CloseParenToken )
+        NewLineToken
+      ExpressionStatement
+        CallExpression
+          NameExpression
+            IdentifierToken f
+          ArgumentList
+            OpenParenToken (
+            Argument
+              IdentifierToken get
+              ColonToken :
+              LiteralExpression
+                IntLiteralToken 1
+            CommaToken ,
+            Argument
+              IdentifierToken set
+              ColonToken :
+              LiteralExpression
+                IntLiteralToken 2
+            CloseParenToken )
+        NewLineToken
+      DedentToken
+  EndOfFileToken
