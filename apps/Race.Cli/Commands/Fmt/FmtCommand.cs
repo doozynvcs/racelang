@@ -114,14 +114,18 @@ internal static class FmtCommand
     static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
     // The new text goes to a file beside the old one, which then replaces it in one step: a crash or a full disk
-    // never leaves a half-written source.
+    // never leaves a half-written source. A symbolic link is formatted through, so the link stays a link; the
+    // temporary name is random, so no file of the user is overwritten; the permissions of the file are kept.
     static void Replace(string path, string text)
     {
-        var temporary = path + ".fmt.tmp";
+        var target = File.ResolveLinkTarget(path, returnFinalTarget: true)?.FullName ?? path;
+        var temporary = $"{target}.{Path.GetRandomFileName()}.tmp";
         try
         {
             File.WriteAllText(temporary, text);
-            File.Move(temporary, path, overwrite: true);
+            if (!OperatingSystem.IsWindows())
+                File.SetUnixFileMode(temporary, File.GetUnixFileMode(target));
+            File.Move(temporary, target, overwrite: true);
         }
         finally
         {
