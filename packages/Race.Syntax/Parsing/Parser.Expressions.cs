@@ -141,16 +141,33 @@ internal sealed partial class Parser
                 or InKeyword
         || CurrentKind == GreaterThanToken && !AtJoined(GreaterThanEqualsToken);
 
-    // `x else y` and `x else fail e`, right-associative.
+    // `x else y`, `x else fail e` and `x else return`, `break` or `continue` (decision 0061), right-associative.
     GreenNode ParseFallback()
     {
         var left = ParseLeftAssociative(ParseBitXor, kind => kind == BarToken && !AtDoubled(BarToken));
         if (CurrentKind != ElseKeyword || elseEndsExpression)
             return left;
         var elseKeyword = Eat();
-        var right = CurrentKind == FailKeyword ? GreenFactory.FailExpression(Eat(), ParseExpression()) : ParseFallback();
+        var right = CurrentKind switch
+        {
+            FailKeyword => GreenFactory.FailExpression(Eat(), ParseExpression()),
+            ReturnKeyword => GreenFactory.JumpExpression(Eat(), AtJumpEnd() ? null : ParseExpression()),
+            BreakKeyword or ContinueKeyword => GreenFactory.JumpExpression(Eat(), null),
+            _ => ParseFallback(),
+        };
         return GreenFactory.BinaryExpression(left, null, elseKeyword, right);
     }
+
+    // `return` carries a value unless the expression ends right after it.
+    bool AtJumpEnd() =>
+        CurrentKind
+            is NewLineToken
+                or DedentToken
+                or EndOfFileToken
+                or CommaToken
+                or CloseParenToken
+                or CloseBracketToken
+                or CloseBraceToken;
 
     GreenNode ParseBitXor() => ParseLeftAssociative(ParseBitAnd, kind => kind == CaretToken);
 

@@ -180,4 +180,91 @@ CompilationUnit
               NewLineToken
             DedentToken
       DedentToken
+  FunctionDeclaration
+    PrivateKeyword private
+    FnKeyword fn
+    IdentifierToken jumps
+    ParameterList
+      OpenParenToken (
+      CloseParenToken )
+    Block
+      NewLineToken
+      IndentToken
+      VariableStatement
+        NamePattern
+          IdentifierToken config
+        IsKeyword is
+        BinaryExpression
+          CallExpression
+            NameExpression
+              IdentifierToken load
+            ArgumentList
+              OpenParenToken (
+              Argument
+                NameExpression
+                  IdentifierToken path
+              CloseParenToken )
+          ElseKeyword else
+          JumpExpression
+            ReturnKeyword return
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken total
+        IsKeyword is
+        BinaryExpression
+          CallExpression
+            NameExpression
+              IdentifierToken read
+            ArgumentList
+              OpenParenToken (
+              CloseParenToken )
+          ElseKeyword else
+          JumpExpression
+            ReturnKeyword return
+            LiteralExpression
+              IntLiteralToken 0
+        NewLineToken
+      WhileStatement
+        WhileKeyword while
+        LiteralExpression
+          TrueKeyword true
+        Block
+          NewLineToken
+          IndentToken
+          VariableStatement
+            NamePattern
+              IdentifierToken line
+            IsKeyword is
+            BinaryExpression
+              CallExpression
+                NameExpression
+                  IdentifierToken next
+                ArgumentList
+                  OpenParenToken (
+                  CloseParenToken )
+              ElseKeyword else
+              JumpExpression
+                BreakKeyword break
+            NewLineToken
+          VariableStatement
+            NamePattern
+              IdentifierToken n
+            IsKeyword is
+            BinaryExpression
+              CallExpression
+                NameExpression
+                  IdentifierToken parse
+                ArgumentList
+                  OpenParenToken (
+                  Argument
+                    NameExpression
+                      IdentifierToken line
+                  CloseParenToken )
+              ElseKeyword else
+              JumpExpression
+                ContinueKeyword continue
+            NewLineToken
+          DedentToken
+      DedentToken
   EndOfFileToken

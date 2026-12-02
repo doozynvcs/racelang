@@ -146,7 +146,8 @@ comparison      = fallback { comp_op fallback } | fallback "is" [ "not" ] patter
 comp_op         = "==" | "!=" | "<" | "<=" | ">" | ">=" | "in" | "not" "in" ;
 (* A chain goes one way: "<" with "<=", or ">" with ">=" (decision 0060). Any other second operator *)
 (* is the error comparison-chain-direction; the grammar accepts it and the parser reports it.       *)
-fallback        = bit_or [ "else" ( fail_expr | fallback ) ] ;  (* x else y, x else fail e *)
+fallback        = bit_or [ "else" ( fail_expr | jump | fallback ) ] ;  (* x else y, x else fail e *)
+jump            = "return" [ expr ] | "break" | "continue" ;  (* only here (decision 0061): x else return 0 *)
 bit_or          = bit_xor { "|" bit_xor } ;
 bit_xor         = bit_and { "^" bit_and } ;
 bit_and         = shift { "&" shift } ;

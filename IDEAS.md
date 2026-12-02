@@ -12,7 +12,7 @@ of a phase.
 | `race fmt --check=maybe` reads `maybe` as a path that does not exist: say that `--check` takes no value | P4 |
 | Optional chaining `user?.address?.city` | P2 |
 | Automatic conversion between error enums (Rust `From`) | P2 |
-| Struct patterns `Point(x, 0.0)`, and `is not` with bindings | P2 |
+| Struct patterns `Point(x, 0.0)` | P2 |
 | Character indexing for text (`content.char_at(i)`) | P2 |
 | `partial` types split across files | P2 |
 | Properties in interfaces (`fn` signatures only today) | P2 |

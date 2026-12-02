@@ -2,7 +2,8 @@
 
 Date: 2026-11-27. Status: accepted (P0); amended by [0022](0022-errors-fail-try-else.md): patterns are `some x` and
 `none`, parsing is `int.parse`; and by [0034](0034-variables-with-is.md): at the start of a statement, `name is value`
-declares a variable.
+declares a variable; and by [0061](0061-else-return.md): `x else return` leaves instead of `is not` with
+bindings.
 
 **Decision.** `T?` is `Option<T>`; a `T` converts implicitly to `T?`. `value is Pattern` tests a pattern. Inside an
 `if` or `while` condition, alone or joined with `and`, its bindings are visible in the block; this lowers to

@@ -14,3 +14,10 @@ private fn main()
         wait()
     else
         stop()
+
+private fn jumps()
+    config is load(path) else return
+    total is read() else return 0
+    while true
+        line is next() else break
+        n is parse(line) else continue

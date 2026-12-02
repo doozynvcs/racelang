@@ -2,6 +2,13 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-02 (syntax v1: else return)
+
+- Works: `x else return`, `else return value`, `else break` and `else continue` parse (decision 0061, amends 0008) as
+  a `JumpExpression` after a fallback `else`; anywhere else these words keep their one error.
+- Blocks: nothing. Declaring the name only when `x` holds a value is for the checker of P2.
+- Next: the next decision of `docs/design/syntax.md`, one commit each.
+
 ## 2026-12-02 (syntax v1: chained comparisons)
 
 - Works: `0 <= x < 10` and `a < b <= c < d` chain, left-nested (decision 0060); `<` with `<=` and `>` with `>=` only;

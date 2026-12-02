@@ -130,6 +130,32 @@ public sealed class ParserTests
     [InlineData("a > b >= c", "(Binary (Binary (Name a) > (Name b)) >= (Name c))")]
     public void Comparisons_chain_in_one_direction(string source, string tree) => Assert.Equal(tree, Expression(source));
 
+    // Decision 0061: `else return`, `else break` and `else continue` leave the function or the loop when there is no value.
+    [Theory]
+    [InlineData("x else return", "(Binary (Name x) else (Jump return))")]
+    [InlineData("x else return 0", "(Binary (Name x) else (Jump return (Literal 0)))")]
+    [InlineData("x else break", "(Binary (Name x) else (Jump break))")]
+    [InlineData("x else continue", "(Binary (Name x) else (Jump continue))")]
+    [InlineData(
+        "f(x else return, 1)",
+        "(Call (Name f) (ArgumentList ( (Argument (Binary (Name x) else (Jump return))) , (Argument (Literal 1)) )))"
+    )]
+    [InlineData("x else y else return 1", "(Binary (Name x) else (Binary (Name y) else (Jump return (Literal 1))))")]
+    public void A_fallback_can_leave(string source, string tree) => Assert.Equal(tree, Expression(source));
+
+    // Anywhere but after a fallback `else`, these words are still errors: one for one mistake, never an exception.
+    [Theory]
+    [InlineData("x is return 5")]
+    [InlineData("a is b if c else return")]
+    [InlineData("a if c else return")]
+    [InlineData("f(return)")]
+    [InlineData("x else break 1")]
+    public void A_jump_outside_a_fallback_is_one_error(string source)
+    {
+        var tree = Parse($"private fn f()\n    y is {source}\n");
+        Assert.Single(tree.Diagnostics);
+    }
+
     [Fact]
     public void Parentheses_end_a_chain() =>
         Assert.Equal("(Binary (Parenthesized ( (Binary (Name a) < (Name b)) )) < (Name c))", Expression("(a < b) < c"));
