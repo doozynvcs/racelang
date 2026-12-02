@@ -103,10 +103,11 @@ public class Dog extends Animal
 - A `readonly` field is assigned only in `init`.
 - `static init` runs once, before the first use of the type.
 - A type without `init` is built from its fields: `Point(1.0, 2.0)`, `Point(x: 1.0, y: 2.0)`.
-- A subclass with neither an `init` nor a field of its own is built like its parent: `class ConfigError extends Error`
-  with `pass`, then `ConfigError("bad file")`. A subclass with fields of its own and no `init` is built from its fields,
-  inherited ones first; a parent's `init` is then called without arguments, and when it needs one, the subclass needs an
-  `init` too.
+- A subclass with neither an `init` nor a field of its own is built like its parent, through as many levels as that
+  holds for: `class ConfigError extends Error` with `pass`, then `ConfigError("bad file")`. One with fields of its own
+  and no `init` is built from its fields, after those it inherits when no class above has an `init`. When one does, the
+  nearest is called without arguments; if it needs one, the subclass must write an `init`.
+- `static init` runs before the first use of the type or of any of its subclasses.
 - `static fn new` disappears: each type has one way to be built.
 - In an `init` only, a parameter may take a field's name: the bare name is the parameter, `self.breed` the field.
   Elsewhere a local or parameter still cannot take a member's name.
@@ -131,10 +132,11 @@ public class Thermostat
 ```
 
 - `is` gives a member its value, as it gives a variable its value. When the expression reads an instance member (a
-  field, a property, a method or `self`), the member is a computed property, evaluated at each read and never
-  assigned. Otherwise it is a stored field with a default value, evaluated once when the value is built. A C# field
-  initializer cannot read the instance either (CS0236), so the two never mix. Assigning a computed property is an
-  error that suggests a `set` block.
+  field, a property, a method or `self`), the member is a computed property, evaluated at each read and never assigned.
+  Otherwise it is a stored field with a default value, evaluated once when the value is built. A C# field initializer
+  cannot read the instance either (CS0236), so the two never mix. An `override` property is never a field: it is
+  evaluated at each read, also when its expression reads no member. Assigning a computed property is an error that
+  suggests a `set` block.
 - `lazy` computes once, on the first read, then keeps the value.
 - A `get` block replaces the short form when the computation needs statements. A `set(value)` block names its value
   explicitly. A property with `set` alone does not exist.
@@ -425,21 +427,23 @@ P2.
   `cloneof` on such a value, and of the trace of errors: written in [spec 17](../spec/race-v0.md#17-lowering-to-rust),
   rules 32 to 46, which say what was compiled and run. They change this page on these points, each an error of P2 where
   it refuses code:
-  - through a parent class, a field and an inherited method cost an indirect call too, not only a `virtual` method
-    (3.2);
-  - through a parent class, and in a method that reaches a `virtual` member, the object counts as one piece: a text or
-    an element lent from one field cannot stay in use while another field changes (3.2);
-  - a `virtual` method has no type parameter of its own, and one signature for all its versions: in a class that another
-    package may extend, a method without a result may change the object, and the others are what their own package needs
-    (3.2);
-  - a `public` class with nothing to override and no child can be extended by another package, but the child cannot be
-    stored as its parent (3.2); a class is never more visible than its parent;
+  - through a parent class, a field and an inherited method cost an indirect call too, not only a `virtual` method; and
+    so does a generic method or a generator that reaches a `virtual` member, on an object of its own class (3.2);
+  - through a parent class, and in a method that reaches a `virtual` member, the object counts as one piece: a `for`
+    over one of its fields cannot change another, and a text or an element lent from it cannot stay in use while it
+    changes (3.2);
+  - a `virtual` method has no type parameter of its own (3.2); a class is never more visible than its parent;
   - an `init` reaches no `virtual` member and does not pass `self` on, since the subclass is not built yet (3.3);
   - an error is one box in Rust, the same type for every class: Race knows which errors a function gives, Rust does not
-    (5). An error cannot be duplicated with `cloneof`, since its cause may not allow it;
-  - an error, and an object of a class that another package may extend, can always cross tasks (`Send` and `Sync`), not
-    only inside them: so neither holds a Python object;
+    (5). It cannot be duplicated with `cloneof`, since its cause may not allow it, and it can always cross tasks, so it
+    holds no Python object;
   - a `fail` starts the trace, as the example of section 5 prints, and each `try` adds to it, `! PyError` included;
+    `source` is set by a conversion with `from`, and by nothing else;
   - a Race library that Rust code uses needs the crate `race-std`, which holds the class `Error`, published beside it.
+- Extending a class from another package (P11). What two reviews found that it must settle: which methods may change the
+  object when an override elsewhere is unknown, and what such an override may do with its parameters; how a subclass
+  prints and is built when its parent has `private` fields; a class without a `virtual` member, which cannot be stored
+  as its parent; `cloneof` through a parent, which every subclass must then allow; a type pattern on a class that the
+  parent's package does not know; whether such objects can always cross tasks; what `protected` becomes.
 - The layout rule that reopens indentation after `=>` inside brackets, and how the formatter writes it.
 - The detection of the loops over indexes that read text, and the wording of each cost.
