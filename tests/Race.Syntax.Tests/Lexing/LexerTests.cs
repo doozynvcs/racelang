@@ -20,11 +20,12 @@ public sealed class LexerTests
 
     static string[] Codes(string source) => [.. Lex(source).Diagnostics.Select(diagnostic => diagnostic.Slug)];
 
-    // Spec 2.3: the 55 keywords, the 19 built-in type names and the 4 words reserved for later phases.
+    // Spec 2.3: the 58 keywords, the 19 built-in type names and the 4 words reserved for later phases.
     const string ReservedWords = """
-        abstract and as assert atomic base break class const continue else enum extends fail false fn for if implements
-        in interface internal is lambda lazy lock match module mut none not or override parallel partial pass private
-        protected public readonly record return sealed self shared static struct true try type use virtual while xor yield
+        abstract and as assert atomic base break class cloneof const continue copyof else enum extends fail false fn for if
+        implements in interface internal is lambda lazy lock match module mut none not or original override parallel
+        partial pass private protected public readonly record return sealed self shared static struct true try type use
+        virtual while xor yield
         int float decimal bool char text never i8 i16 i32 i64 i128 u8 u16 u32 u64 u128 f32 f64
         async await spawn unsafe
         """;
@@ -33,7 +34,7 @@ public sealed class LexerTests
     public void The_reserved_words_of_the_spec_are_the_keywords()
     {
         var words = ReservedWords.Split([' ', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries);
-        Assert.Equal(78, words.Length);
+        Assert.Equal(81, words.Length);
         Assert.All(words, word => Assert.EndsWith("Keyword", SyntaxFacts.GetKeywordKind(word).ToString()));
         Assert.Equal(
             words.Length,

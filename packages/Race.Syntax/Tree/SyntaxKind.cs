@@ -237,11 +237,17 @@ public enum SyntaxKind : ushort
     /// <summary>The keyword <c>class</c>.</summary>
     ClassKeyword,
 
+    /// <summary>The keyword <c>cloneof</c>.</summary>
+    CloneofKeyword,
+
     /// <summary>The keyword <c>const</c>.</summary>
     ConstKeyword,
 
     /// <summary>The keyword <c>continue</c>.</summary>
     ContinueKeyword,
+
+    /// <summary>The keyword <c>copyof</c>.</summary>
+    CopyofKeyword,
 
     /// <summary>The keyword <c>else</c>.</summary>
     ElseKeyword,
@@ -308,6 +314,9 @@ public enum SyntaxKind : ushort
 
     /// <summary>The keyword <c>or</c>.</summary>
     OrKeyword,
+
+    /// <summary>The keyword <c>original</c>.</summary>
+    OriginalKeyword,
 
     /// <summary>The keyword <c>override</c>.</summary>
     OverrideKeyword,

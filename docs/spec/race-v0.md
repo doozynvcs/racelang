@@ -83,16 +83,17 @@ that start with `__` are reserved for generated code.
 
 ### 2.3 Keywords
 
-Reserved keywords, never usable as identifiers (55):
+Reserved keywords, never usable as identifiers (58):
 
 ```text
 abstract   and        as         assert     atomic     base       break      class
-const      continue   else       enum       extends    fail       false      fn
-for        if         implements in         interface  internal   is         lambda
-lazy       lock       match      module     mut        none       not        or
-override   parallel   partial    pass       private    protected  public     readonly
-record     return     sealed     self       shared     static     struct     true
-try        type       use        virtual    while      xor        yield
+cloneof    const      continue   copyof     else       enum       extends    fail
+false      fn         for        if         implements in         interface  internal
+is         lambda     lazy       lock       match      module     mut        none
+not        or         original   override   parallel   partial    pass       private
+protected  public     readonly   record     return     sealed     self       shared
+static     struct     true       try        type       use        virtual    while
+xor        yield
 ```
 
 The names of the built-in types (5.1) are reserved too (19): `int`, `float`, `decimal`, `bool`, `char`, `text`,
@@ -666,7 +667,7 @@ From lowest to highest:
 | 4 | `xor` | left |
 | 5 | `and` | left |
 | 6 | `not` | prefix |
-| 7 | `==` `!=` `<` `<=` `>` `>=` `in` `not in` `is` `is not` | none: `a < b < c` is an error |
+| 7 | `==` `!=` `<` `<=` `>` `>=` `in` `not in` `is` `is not` | left, and a chain that goes one way is read as one (7.3): `0 <= x < 10` |
 | 8 | `else` (fallback) | right |
 | 9 | `\|` | left |
 | 10 | `^` | left |
@@ -675,7 +676,7 @@ From lowest to highest:
 | 13 | `+` `-` | left |
 | 14 | `*` `/` `%` | left |
 | 15 | `as` (5.4) | left |
-| 16 | `-` `~` | prefix |
+| 16 | `-` `~` `copyof` `cloneof` `original` (12.4) | prefix |
 | 17 | `**` | right; `-x ** 2` is `-(x ** 2)` |
 | 18 | call `f()`, index `x[i]`, slice `x[a:b]`, member `x.name`, pipes `\|>` `\|\|>` `\|*>` | postfix |
 
@@ -684,6 +685,8 @@ Consequences worth knowing:
 - `crc & 1 != 0` is `(crc & 1) != 0`, as in Python.
 - `xs |> sum() / n` is `(xs |> sum()) / n`: a pipe binds like a method call.
 - `count else 0 == 0` is `(count else 0) == 0`, but `count else 0 + 1` is `count else (0 + 1)`: add parentheses.
+- `cloneof xs |> map(f)` is `cloneof (xs |> map(f))`: the pipe is a postfix operator (level 18), so the word covers the
+  whole pipeline. Write `(cloneof xs) |> map(f)` to duplicate only `xs`.
 - `try a.b() else c` is `try (a.b() else c)`: `try` covers everything to its right.
 
 ### 7.2 Arithmetic
@@ -967,7 +970,7 @@ mut losses is range(CHUNKS) ||> flat_map(lambda chunk => simulate(portfolio, chu
 |------|-----------|-------------|---------|------|
 | `struct` | plain data: fields that may change | none | a value: assignment copies | `struct`, derives `Clone, PartialEq` |
 | `record` | data that never changes after creation | none | a value; every field is `readonly` | `struct`, derives `Clone, PartialEq` |
-| `class` | an object with an identity and a lifecycle | one parent class; open unless `sealed` | one owner; `.copy()` duplicates | `struct`, derives `Clone` when possible |
+| `class` | an object with an identity and a lifecycle | one parent class; open unless `sealed` | one owner; `cloneof` duplicates | `struct`, derives `Clone` when possible |
 | `static class` | static members only, never built | none | — | a module |
 | `enum` | one of several variants, each with its own fields | none | a value | `enum` |
 | `interface` | members that several types provide | extends other interfaces | — | `trait` |
@@ -1161,8 +1164,8 @@ private class Thermocouple implements Sensor
 ### 10.7 Built-in behavior
 
 Every struct, record, class and enum can be printed (7.12). Structs, records and enums can be compared with `==`
-and copied. Classes have `.copy()` when all their fields can be copied (not `shared` or `atomic`). These are generated,
-not written.
+and copied. Classes can be duplicated with `cloneof` (12.4) when all their fields can be (not `shared` or `atomic`).
+These are generated, not written.
 
 ### 10.8 Inheritance
 
@@ -1280,7 +1283,7 @@ or `Arc` is ever written.
 A class object has exactly one owner: a variable, a field, or a collection element.
 
 - `b is a`, passing `a` to a parameter that stores it, or returning it, moves the object. Using `a` afterwards is an
-  error (`use-after-move`) that suggests `a.copy()`.
+  error (`use-after-move`) that suggests `cloneof a`.
 - Passing `a` to a parameter that only uses it lends the object for the duration of the call; `a` stays usable.
 - A class object can be changed through any name that owns or borrows it, even a variable without `mut`: the name
   refers to the object.
@@ -1308,6 +1311,39 @@ How parameters are passed (the first matching row wins):
 
 The same rules decide how a method receives `self`: `&mut self`, `self` for small values, else `&self`. A method that
 only writes `shared` or `atomic` fields receives `&self`.
+
+### 12.4 Saying what happens: `copyof`, `cloneof`, `original`
+
+Without a word, the compiler chooses (12.3). Three prefix words say what must happen (decision
+[0066](../decisions/0066-copy-words.md)); they go before any value: an assignment, an argument, a named argument, a
+`return`, a field's value, a list or map element, the body of a lambda, the collection of a `for`, a text hole.
+
+| Written | Meaning | Rust | Cost |
+|---------|---------|------|------|
+| nothing | the compiler chooses | move, `&`, `&mut`, a copy or `clone` | a copy that allocates is reported |
+| `copyof x` | a bitwise copy of a small value | `Copy` | free; on another type, an error that suggests `cloneof` |
+| `cloneof x` | a full duplicate, of any type that allows it | `.clone()` | may allocate, reported |
+| `original x` | `x` itself, never a copy | a move or `&mut` | none |
+
+```race
+b is a
+c is copyof point
+mut d is original grid
+fill(original grid)
+keep(cloneof items)
+```
+
+- A small value is what Rust copies without allocating: numbers, `bool`, `char`, and tuples, fixed arrays, structs,
+  records and enums made only of those. A class is never a small value: `copyof` on a class object is an error, as is
+  `copyof` on a `text` or a list; both suggest `cloneof` (checked in P2).
+- `original x`: while the new name is in use, `x` cannot be used (Rust's borrowing rule, said in Race terms). After
+  the last use of the new name, `x` is usable again, with the changes made through it. When `x` is never used again,
+  the object is moved.
+- A parameter's declaration stays inferred from the function's body (12.3): the words are written by the caller, never
+  in a signature.
+- The words are prefix operators of level 16 (7.1): `cloneof a + b` is `(cloneof a) + b`. A word that stands where a
+  name goes, as in `original is 3`, or where no value follows, as in `print(original)`, is the error `reserved-word`.
+- `.copy()` does not exist: `cloneof` takes its role.
 
 ## 13. Concurrency
 

@@ -211,7 +211,7 @@ internal sealed partial class Parser
     static bool StartsType(SyntaxKind kind) =>
         kind is IdentifierToken or OpenParenToken or FnKeyword
         || SyntaxFacts.IsPredefinedType(kind)
-        || SyntaxFacts.IsInheritanceKeyword(kind);
+        || SyntaxFacts.IsFormerName(kind);
 
     // A statement or a declaration ends with its line: what is left on it is reported once and skipped.
     GreenToken ExpectNewLine()

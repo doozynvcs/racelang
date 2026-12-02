@@ -170,7 +170,8 @@ shift           = additive { ( "<<" | ">>" ) additive } ;
 additive        = multiplicative { ( "+" | "-" ) multiplicative } ;
 multiplicative  = cast { ( "*" | "/" | "%" ) cast } ;
 cast            = unary { "as" type } ;                         (* n as float, byte as u16: race-v0.md 5.4 *)
-unary           = ( "-" | "~" ) unary | power ;
+unary           = ( "-" | "~" | "copyof" | "cloneof" | "original" ) unary | power ;  (* decision 0066 *)
+(* A copyof, cloneof or original with no value after it is a name: the error reserved-word. *)
 power           = postfix [ "**" unary ] ;                      (* right-associative; -x ** 2 is -(x ** 2) *)
 
 postfix         = primary { call_suffix | index_suffix | member_suffix | pipe_suffix } ;

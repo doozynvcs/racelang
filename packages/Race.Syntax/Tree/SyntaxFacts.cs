@@ -79,8 +79,8 @@ public static class SyntaxFacts
     /// </summary>
     internal static bool IsKeyword(SyntaxKind kind) => kind is >= AbstractKeyword and <= UnsafeKeyword;
 
-    /// <summary>The words that decision 0063 made keywords: earlier Race read them as names.</summary>
-    internal static bool IsInheritanceKeyword(SyntaxKind kind) =>
+    /// <summary>The words that decisions 0063 and 0066 made keywords: earlier Race read them as names.</summary>
+    internal static bool IsFormerName(SyntaxKind kind) =>
         kind
             is ExtendsKeyword
                 or AbstractKeyword
@@ -89,7 +89,10 @@ public static class SyntaxFacts
                 or SealedKeyword
                 or ProtectedKeyword
                 or PartialKeyword
-                or BaseKeyword;
+                or BaseKeyword
+                or CopyofKeyword
+                or CloneofKeyword
+                or OriginalKeyword;
 
     /// <summary>The built-in type names, from <c>int</c> to <c>f64</c>, which are contiguous in SyntaxKind.</summary>
     public static bool IsPredefinedType(SyntaxKind kind) => kind is >= IntKeyword and <= F64Keyword;

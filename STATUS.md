@@ -2,6 +2,13 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-02 (syntax v1: copy words)
+
+- Works: `copyof`, `cloneof` and `original` before any value, binding like a sign (decision 0066); `.copy()` is gone;
+  a word used as a name gives one `reserved-word`.
+- Blocks: nothing. Which types are small, the error of `copyof` on another type and the borrow of `original` are P2's.
+- Next: the next decision of `docs/design/syntax.md`, one commit each.
+
 ## 2026-12-02 (syntax v1: get and set)
 
 - Works: `get` and `set(value)` blocks and a bare `private set` under a field line, in classes and interfaces

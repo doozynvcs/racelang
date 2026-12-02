@@ -10,7 +10,7 @@ internal sealed partial class Lexer
     bool AtValueStart() =>
         tokens.Count == 0
         || !SyntaxFacts.IsPredefinedType(tokens[^1].Kind)
-            && !SyntaxFacts.IsInheritanceKeyword(tokens[^1].Kind)
+            && !SyntaxFacts.IsFormerName(tokens[^1].Kind)
             && tokens[^1].Kind
                 is not (
                     IdentifierToken
