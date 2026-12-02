@@ -101,3 +101,4 @@ The name, the license, the releases, the work on GitHub and the documents.
 | [0039](0039-product-name-racelang.md) | The product is RaceLang, the language is Race | accepted |
 | [0050](0050-github-workflow.md) | Trunk-based work on GitHub, hardened workflows, attested releases | accepted |
 | [0051](0051-documentation.md) | Documents by reader, a glossary, three documents in French | accepted |
+| [0054](0054-syntax-before-p2.md) | The syntax takes its final form before P2 | accepted |

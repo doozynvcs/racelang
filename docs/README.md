@@ -39,6 +39,7 @@ the [glossary](glossary.md). Documents marked (fr) also exist in French, beside 
 | [roadmap.md](roadmap.md) | Vision, technical approach, phases P0 to P13, milestones, rules, risks |
 | [design/interop.md](design/interop.md) | One interop backend per language (Python, Rust, Lua; C, C++ and assembly as an idea), and the foreign files of a project |
 | [design/toolchain.md](design/toolchain.md) | The tools Race provides to compile a program, pinned and checked; linkers, licenses, security fixes |
+| [design/syntax.md](design/syntax.md) | The final syntax, settled theme by theme before P2, and how it is applied |
 | [decisions/](decisions/) | Why each choice was made and what was rejected, by domain |
 | [STATUS.md](../STATUS.md), [IDEAS.md](../IDEAS.md) | Where the work is, and the ideas parked for later phases |
 | [CHANGELOG.md](../CHANGELOG.md) | What changed in each release |

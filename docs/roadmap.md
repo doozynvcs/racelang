@@ -1,10 +1,10 @@
 # Roadmap
 
 For anyone who wants to know where Race is going: the vision, the phases and their finish lines, the rules that
-keep the project on track, and the risks. Updated 2026-12-02, when P1 closed: P0 and P1 are done, P2 (semantic
-analysis) has started. What this page proposes beyond the decisions already taken says so, with the decision
-that would settle it. The original plan, in French, from when the project was still called Oxy, is
-[background/roadmap-2026-11-27.pdf](background/roadmap-2026-11-27.pdf); this page replaces it.
+keep the project on track, and the risks. Updated 2026-12-02, when P1 closed: P0 and P1 are done, and before P2
+(semantic analysis) the syntax takes its final form (decision 0054). What this page proposes beyond the decisions
+already taken says so, with the decision that would settle it. The original plan, in French, from when the project was
+still called Oxy, is [background/roadmap-2026-11-27.pdf](background/roadmap-2026-11-27.pdf); this page replaces it.
 
 ## Vision
 
@@ -134,6 +134,11 @@ Decided at the end of P1 (decisions 0052 and 0053, [design/interop.md](design/in
 [design/toolchain.md](design/toolchain.md)): one interop backend per language, Lua after the stable release, and a
 toolchain that Race provides: Rust in P4, uv and CPython in P5, an offline bundle in P12. Calling C, C++ and assembly
 waits in [IDEAS.md](../IDEAS.md).
+
+Decided when P1 closed (decision 0054, [design/syntax.md](design/syntax.md)): before P2, the syntax takes its final
+form, applied one decision at a time; new examples in `samples/` then replace `examples/`, and a TextMate grammar colors
+Race on GitHub, in editors and in the errors of `race`. Rule 6 allows it: P2 builds on the syntax tree, so changing the
+syntax after it would rewrite the analysis too.
 
 ### Where P1 ends
 
