@@ -1,8 +1,8 @@
 # Roadmap
 
 For anyone who wants to know where Race is going: the vision, the phases and their finish lines, the rules that
-keep the project on track, and the risks. Updated 2026-12-01, at the end of P1 and its hardening: P0 and P1 are done,
-P2 (semantic analysis) is next. What this page proposes beyond the decisions already taken says so, with the decision
+keep the project on track, and the risks. Updated 2026-12-02, when P1 closed: P0 and P1 are done, P2 (semantic
+analysis) has started. What this page proposes beyond the decisions already taken says so, with the decision
 that would settle it. The original plan, in French, from when the project was still called Oxy, is
 [background/roadmap-2026-11-27.pdf](background/roadmap-2026-11-27.pdf); this page replaces it.
 
@@ -138,12 +138,11 @@ waits in [IDEAS.md](../IDEAS.md).
 ### Where P1 ends
 
 P1 delivered what its row promises, and more: every message has a name, a code and an explanation in two languages,
-the syntax took its final P1 form, and 735 tests check it. Three things are left before P2
-starts, by rule 1 and the hardening:
+the syntax took its final P1 form, and 735 tests check it. It closed on 2026-12-02, by rule 1 and the hardening:
 
-1. merge the hardening into `main`, CI green on the three systems;
-2. publish the first release, `just release alpha` (no release has run yet);
-3. record the demo of P1: a broken file, its errors in English and French, then `race fmt` on the 35 examples.
+1. the hardening merged into `main`, CI green on the three systems;
+2. the first release, `2026.12.0-alpha.1`, published its Native AOT binaries;
+3. the demo of P1 recorded: a broken file, its errors in English and French, then `race fmt` on the 35 examples.
 
 ### P2 as defined today
 

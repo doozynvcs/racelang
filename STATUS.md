@@ -2,6 +2,14 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-02 (P1 closed)
+
+- Works: the hardening is on `main`, CI green on the three systems. The first release, `2026.12.0-alpha.1`, published
+  five Native AOT archives, their checksums and attestations; the release now publishes only those files, after the
+  first one also shipped two coverage reports. `CHANGELOG.md` names it, and the demo of P1 is recorded.
+- Blocks: nothing for P2; the settings and rulesets of `docs/maintaining.md` are not applied on GitHub yet.
+- Next: P2, semantic analysis, starting with the ideas of `IDEAS.md` marked P2 (rule 2).
+
 ## 2026-12-02 (P1 hardening: final check)
 
 - Works: the whole branch reviewed; `race fmt` keeps symbolic links, permissions and other files, and finds `.race`
