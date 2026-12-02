@@ -21,7 +21,10 @@ internal sealed partial class Parser
             var size = CurrentKind switch
             {
                 IntLiteralToken => GreenFactory.LiteralType(Eat()),
-                IdentifierToken => GreenFactory.NamedType(ParsePath(), null),
+                var kind when kind == IdentifierToken || SyntaxFacts.IsInheritanceKeyword(kind) => GreenFactory.NamedType(
+                    ParsePath(),
+                    null
+                ),
                 _ => null,
             };
             type = GreenFactory.ArrayType(type, open, size, Expect(CloseBracketToken));
@@ -35,7 +38,7 @@ internal sealed partial class Parser
             return GreenFactory.PredefinedType(Eat());
         switch (CurrentKind)
         {
-            case IdentifierToken:
+            case var kind when kind == IdentifierToken || SyntaxFacts.IsInheritanceKeyword(kind):
                 return ParseNamedType();
             case OpenParenToken:
                 return GreenFactory.TupleType(

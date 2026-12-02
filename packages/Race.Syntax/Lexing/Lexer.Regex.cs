@@ -6,10 +6,11 @@ namespace Race.Syntax;
 internal sealed partial class Lexer
 {
     // A `/` where a value is expected starts a regular expression; after a value, it divides, as in JavaScript. A
-    // built-in type ends a value too: `n as float / 2`.
+    // built-in type ends a value too: `n as float / 2`, and so does a keyword that the parser reads as a name.
     bool AtValueStart() =>
         tokens.Count == 0
         || !SyntaxFacts.IsPredefinedType(tokens[^1].Kind)
+            && !SyntaxFacts.IsInheritanceKeyword(tokens[^1].Kind)
             && tokens[^1].Kind
                 is not (
                     IdentifierToken
@@ -25,7 +26,6 @@ internal sealed partial class Lexer
                     or FalseKeyword
                     or NoneKeyword
                     or SelfKeyword
-                    or BaseKeyword
                 );
 
     SyntaxKind LexRegex()

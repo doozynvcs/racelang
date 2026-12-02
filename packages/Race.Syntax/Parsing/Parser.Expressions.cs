@@ -326,7 +326,7 @@ internal sealed partial class Parser
 
     GreenNode ParseArgument()
     {
-        if (!(CurrentKind == IdentifierToken || AtKeywordName()) || Peek(1) is not (ColonToken or EqualsToken))
+        if (!AtName() || Peek(1) is not (ColonToken or EqualsToken))
             return GreenFactory.Argument(null, null, ParseExpression());
         var name = ExpectName();
         if (CurrentKind == ColonToken)
@@ -372,13 +372,7 @@ internal sealed partial class Parser
                 );
             case AsyncKeyword or AwaitKeyword or SpawnKeyword or UnsafeKeyword:
             // A modifier before a name is no value: `protected x: int` in a function.
-            case ExtendsKeyword
-            or AbstractKeyword
-            or VirtualKeyword
-            or OverrideKeyword
-            or SealedKeyword
-            or ProtectedKeyword
-            or PartialKeyword when Peek(1) != IdentifierToken:
+            case var kind when SyntaxFacts.IsInheritanceKeyword(kind) && Peek(1) != IdentifierToken:
                 return GreenFactory.NameExpression(ExpectName());
             default:
                 Report(
@@ -448,10 +442,10 @@ internal sealed partial class Parser
     {
         var keyword = Eat();
         // A Python habit: `lambda w: w.length`, a value after `:` and no `=>` on the line.
-        if (CurrentKind == IdentifierToken && Peek(1) == ColonToken && !FatArrowFollows())
+        if (AtName() && Peek(1) == ColonToken && !FatArrowFollows())
         {
             Report(DiagnosticCatalog.PythonLambda, CurrentSpan, MessageId.PythonLambda, ("parameter", Current.Text));
-            var parameter = GreenFactory.Parameter(Eat(), null, null);
+            var parameter = GreenFactory.Parameter(ExpectName(), null, null);
             Skip();
             return GreenFactory.LambdaExpression(keyword, List([parameter])!, Missing(FatArrowToken), ParseExpression(), null);
         }
@@ -550,7 +544,7 @@ internal sealed partial class Parser
 
     // Earlier Race: `x =>` and `(...) =>` started a lambda.
     bool AtOldLambda() =>
-        CurrentKind == IdentifierToken
+        AtName()
             ? Peek(1) == FatArrowToken
             : CurrentKind == OpenParenToken && ClosingBracket(index) is { } close && TokenAt(close + 1).Kind == FatArrowToken;
 }
