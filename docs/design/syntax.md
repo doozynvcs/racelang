@@ -103,6 +103,10 @@ public class Dog extends Animal
 - A `readonly` field is assigned only in `init`.
 - `static init` runs once, before the first use of the type.
 - A type without `init` is built from its fields: `Point(1.0, 2.0)`, `Point(x: 1.0, y: 2.0)`.
+- A subclass with neither an `init` nor a field of its own is built like its parent: `class ConfigError extends Error`
+  with `pass`, then `ConfigError("bad file")`. A subclass with fields of its own and no `init` is built from its fields,
+  inherited ones first; a parent's `init` is then called without arguments, and when it needs one, the subclass needs an
+  `init` too.
 - `static fn new` disappears: each type has one way to be built.
 - In an `init` only, a parameter may take a field's name: the bare name is the parameter, `self.breed` the field.
   Elsewhere a local or parameter still cannot take a member's name.
@@ -419,11 +423,23 @@ P2.
 
 - The exact Rust of a class hierarchy (trait and embedded struct, `Box<dyn ...>` with `Send` and `Sync` in tasks), of
   `cloneof` on such a value, and of the trace of errors: written in [spec 17](../spec/race-v0.md#17-lowering-to-rust),
-  rules 32 to 43, each shape compiled and run. They correct this page on five points. Through a parent class, a field
-  and an inherited method cost an indirect call too, not only a `virtual` method (3.2). A `virtual` method has no type
-  parameter of its own (3.2). A `public` class with nothing to override and no child cannot be stored as its parent by
-  another package (3.2). A `fail` starts the trace, as the example of section 5 prints, and each `try` adds to it. A
-  subclass without an `init` is built from its parent's fields, then its own, or from its own alone when the parent has
-  an `init` (3.3).
+  rules 32 to 46, which say what was compiled and run. They change this page on these points, each an error of P2 where
+  it refuses code:
+  - through a parent class, a field and an inherited method cost an indirect call too, not only a `virtual` method
+    (3.2);
+  - through a parent class, and in a method that reaches a `virtual` member, the object counts as one piece: a text or
+    an element lent from one field cannot stay in use while another field changes (3.2);
+  - a `virtual` method has no type parameter of its own, and one signature for all its versions: in a class that another
+    package may extend, a method without a result may change the object, and the others are what their own package needs
+    (3.2);
+  - a `public` class with nothing to override and no child can be extended by another package, but the child cannot be
+    stored as its parent (3.2); a class is never more visible than its parent;
+  - an `init` reaches no `virtual` member and does not pass `self` on, since the subclass is not built yet (3.3);
+  - an error is one box in Rust, the same type for every class: Race knows which errors a function gives, Rust does not
+    (5). An error cannot be duplicated with `cloneof`, since its cause may not allow it;
+  - an error, and an object of a class that another package may extend, can always cross tasks (`Send` and `Sync`), not
+    only inside them: so neither holds a Python object;
+  - a `fail` starts the trace, as the example of section 5 prints, and each `try` adds to it, `! PyError` included;
+  - a Race library that Rust code uses needs the crate `race-std`, which holds the class `Error`, published beside it.
 - The layout rule that reopens indentation after `=>` inside brackets, and how the formatter writes it.
 - The detection of the loops over indexes that read text, and the wording of each cost.
