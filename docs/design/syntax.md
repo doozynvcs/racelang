@@ -446,8 +446,8 @@ P2.
   - a `static init` that uses its class or a subclass in any way is refused, since it would wait for itself (3.3); C#
     allows it. So are a static or `lazy` value that needs itself, and one that runs a `||>` or a `parallel for` when
     tasks use it;
-  - a line cannot change a value that it is still using, as in `put(title, rename(title))` or `tokens[advance()]`: give
-    the call a name on the line before (4);
+  - a line cannot change a value that it has already read and still uses, as in `put(title, rename(title))`: give the
+    call a name on the line before (4). `tokens[advance()]` is accepted: the index is computed first;
   - a type pattern names a generic class only where the type of the value gives its arguments (7);
   - a Race library that Rust code uses needs the crate `race-std`, which holds the class `Error`, published beside it.
 - Extending a class from another package (P11). What the reviews found that it must settle: which methods may change the

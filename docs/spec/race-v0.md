@@ -554,6 +554,11 @@ items[name].stock -= quantity
 - A tuple of targets receives a tuple: `(a, b) = (b, a)`.
 - The right side is evaluated first, then the indexes and the keys of the target, on lists and maps alike, as in
   Python: in `x[next()] = next()`, the second call runs first. A compound assignment does the same.
+- An index or an argument is computed before the thing it is used on. Two values of one line are computed from left to
+  right.
+  - `tokens[advance()]` runs `advance()`, then reads `tokens`. `name_of(next_id())` runs `next_id()`, then `name_of`.
+  - A line cannot change a value that it has already read and still uses (P2): `put(title, rename(title))` and
+    `print("{title} {rename(title)}")` are errors. So is `pets[0].feed(sort(pets))`, which would feed another pet.
 
 ### 6.4 `if`
 
@@ -1819,6 +1824,25 @@ and 41 to 46, until errors become classes.
       compound one too, as Rust does on numbers without a block: `items[next] = item * scale()` is
       `{ let __arg0: i64 = item * self.scale();` then `let __arg1: i64 = self.ring().next;` then
       `self.ring_mut().items[__arg1 as usize] = __arg0; }`.
+    - A place is a variable, a field, a property or an element. It is read after its indexes are computed. What a method
+      is called on is read after the arguments are computed. When one of them may change what is read, the line is a
+      block too, even where Rust would take the plain line: `tokens[advance()]` is
+      `{ let __arg0: i64 = self.advance(); self.tokens[__arg0 as usize] }`, and `name_of(next_id())` is
+      `{ let __arg0: i64 = self.next_id(); self.name_of(__arg0) }`. Otherwise the line stays plain:
+      `current[index(x - 1, y)]`. Python finds the list before the index, which shows only when the index assigns
+      another list.
+      - The block holds the place and the field or the method that is read on it: `m[next_key()]`, `xs[start():stop()]`,
+        `tokens[advance()].text`, `tokens[advance()].name()`. `next_key() in m` is such a block too.
+      - Each index and each argument has a name, in the written order. An index out of range stops the program at its
+        own place: an index that other calls follow is checked before them. `grid[row()][column()]` is
+        `{ let __arg0: i64 = self.row(); _ = &self.grid[__arg0 as usize]; let __arg1: i64 = self.column();` then
+        `self.grid[__arg0 as usize][__arg1 as usize] }`.
+      - A value that is kept ends with `.clone()` when Rust cannot copy it. One that is lent starts with `&`, and is
+        lent from `tokens`, not from the block: `show(tokens[advance()])` is
+        `show({ let __arg0: i64 = self.advance(); &self.tokens[__arg0 as usize] })`. When `tokens` is `shared`, its lock
+        must last as long as the call, so the block is around it:
+        `{ let __arg0: i64 = self.advance(); show(&self.tokens.read().unwrap()[__arg0 as usize]) }`.
+      - The block is in parentheses when it starts a line of Rust and an operator or an `as` follows it.
     - Where Rust has another order and it shows, the line is a block too: an assignment to a map (18) or through a `set`
       (10); a compound assignment on a text, a decimal or a list; named arguments that are not in the order of the
       parameters; the default of a field, which comes after the arguments. The order shows when one part may change
@@ -1831,25 +1855,26 @@ and 41 to 46, until errors become classes.
     - What the call changes, a lambda, and a function given by its name have no name: they are written in the call.
       `train(pet, pet.energy)` is `{ let __arg0: i64 = pet.animal().energy; train(pet.as_mut(), __arg0); }`. The calls
       and the indexes inside what the call changes have names.
-    - A line cannot change a value that it is still using, in a block or not (P2): "`rename` changes `title` while this
-      line uses it: give `rename(title)` a name on the line before (the call then runs first), or pass
-      `cloneof title`."; "`advance` changes `self` while this line uses `tokens`: give `advance()` a name on the line
-      before.". Only an argument or a hole of a text that is only read gets the `cloneof`. What is refused:
+    - A line cannot change a value that it has already read and still uses, in a block or not (P2): "`rename` changes
+      `title` while this line uses it: give `rename(title)` a name on the line before (the call then runs first), or
+      pass `cloneof title`.". The `cloneof` is proposed only when the line does not change that value itself. What is
+      refused:
       - An argument that changes what an earlier one is lent from: `put(title, rename(title))`. The holes of a text are
         arguments. Rust does not refuse them all: `println!("{title} {}", rename(&mut title))` reads `title` last.
-      - An index that changes the list or the map that it reads: `tokens[advance()]`.
-      - An argument that changes what the call is on, when the call only reads it: `lookup(advance())`.
-      - An argument that changes the list or the map that holds what the call is on: `pets[0].feed(sort(pets))`. It may
-        change another element: `pets[0].feed(tire(pets[1]))`.
+      - The right side of an operator that changes what the left side is lent from: `name == rename()`, or `xs + more()`
+        on lists. But `+` on texts copies the left text first, so `name + rename()` is accepted:
+        `self.name.clone() + &self.rename()`.
+      - An argument that changes the list or the map that holds what the call is on: `pets[0].feed(sort(pets))` would
+        feed another pet. It may change another element: `pets[0].feed(tire(pets[1]))`.
     - Nothing else is rewritten. What Rust still refuses is an error (P2). In a class with children: a `for` over a
       field, when the object changes in its body: "`lines` is in use by this `for` when `total` changes. `Order` has
       subclasses, so its object counts as one piece here: loop over positions with `range(lines.length)`, or over
       `cloneof lines` if you only read."; a value that is lent from a field and is still in use when the object changes:
       "`name` is part of `pet`, which changes while `name` is in use: copy it first with `cloneof`.". In a class without
       children, the fields are apart. What is refused is a change of the same field, a loop that changes its elements
-      and calls a method of `self`, and a method that changes `self` while a field is in use, by a `for`, a lent value
-      or an index. The advice is the same: "`items` is in use by this `for` when `add` changes `self`: loop over
-      positions with `range(items.length)`, or over `cloneof items` if you only read.".
+      and calls a method of `self`, and a method that changes `self` while a field is in use, by a `for` or a lent
+      value. The advice is the same: "`items` is in use by this `for` when `add` changes `self`: loop over positions
+      with `range(items.length)`, or over `cloneof items` if you only read.".
 37. Use. An object used through its own class is its struct, and its members are called directly: `rex.speak()`,
     `rex.base.feed(5)`. A variable without a written type, and given objects of one class only, is such a struct. A
     class with a trait, written as a type, is `&dyn AnimalClass` or `&mut dyn AnimalClass` for an object that is lent,
@@ -1872,7 +1897,8 @@ and 41 to 46, until errors become classes.
     that is a call runs in its place, once each time that the test is evaluated. In a condition, also in a `while` or
     after an `and`, it stays where it is: `while let Some(d) = take(pets).as_dog()`, with `as_dog_mut` when `d` is
     changed, or `into_dog` when `d` is moved. A `match` gives it a name first, in a block in its place:
-    `{ let __arg0: Box<dyn Pet> = take(pets); ... }`. A `match` on type patterns is a chain of `if let`, with guards in
+    `{ let __arg0: Box<dyn Pet> = take(pets); ... }`. For an element, such as `tokens[advance()]`, only the index has
+    a name (36). A `match` on type patterns is a chain of `if let`, with guards in
     let chains. A pattern names a generic class where the type of `x` gives its arguments: from a `Shelf<int>` to a
     `NamedShelf<int>`. Elsewhere it is an error (P2): "a `Labeled` does not know the `T` of its `Shelf<T>`: give
     `Labeled` a member for what you need, or a class that extends `Shelf<int>`". An error has patterns of its own (45).
@@ -1943,11 +1969,11 @@ and 41 to 46, until errors become classes.
     `assert!(result.is_err_and(|error| error.is::<OutOfStock>()));`. A `try` in an example is `?` alone, and the last
     hidden line stays `Ok::<(), Box<dyn std::error::Error>>(())`.
 
-A case of each of rules 2 to 4, 7, 8, 10, 11, 18, 19, 25, 29 and 32 to 46 was compiled and run, not every combination
-of them. Not proven at all: the errors marked P2, and a package of several files (P2); a generated name that takes `_`,
-the place of an extension, and two `from` whose types share a name (P3); a Python object as the type argument of a class
-with children (P5); an error of a Rust crate other than `std` (P8); `race-std` on crates.io, its name and its versions
-(P11).
+A case of each of rules 2 to 4, 7, 8, 10, 11, 16 to 19, 22, 25, 29 and 32 to 46 was compiled and run, not every
+combination of them. Not proven at all: the errors marked P2, and a package of several files (P2); a generated name that
+takes `_`, the place of an extension, and two `from` whose types share a name (P3); a Python object as the type argument
+of a class with children (P5); an error of a Rust crate other than `std` (P8); `race-std` on crates.io, its name and its
+versions (P11).
 
 Rules 41 to 45 at work, on the errors of example 07:
 
