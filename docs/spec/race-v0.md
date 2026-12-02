@@ -1629,7 +1629,8 @@ and 41 to 46, until errors become classes.
      fields of `TypeStatics` are part of that body. The errors: "`static init` of `Registry` builds a `Registry`, which
      waits for it to end: write `public static readonly instance: Registry is Registry(3)` without a `static init`, or
      `static lazy` beside one."; "`static init` of `Registry` reads `Registry.limit` in `compute`, which waits for it to
-     end: pass `limit` to `compute`, or make `table` a `static lazy` member.".
+     end: pass `limit` to `compute`, or make `table` a `static lazy` member."; "`static init` of `Registry` calls
+     `Registry.build`, which waits for it to end: make it a function outside the class.".
    - A function value that P2 cannot follow, in a `static init` or in a function that it calls: "`static init` of `Crc`
      calls `maker`, which Race cannot follow: call a function by its name, or a lambda.".
    - A static member whose value needs itself, or a `lazy` property whose value needs itself on the same object:
@@ -1683,8 +1684,8 @@ and 41 to 46, until errors become classes.
     `new` with the defaults.
 11. A final `return value` becomes the tail expression `value`. Other returns stay `return`. `fail e` is
     `return Err(...)` with the error and its place (43). `return try e` is `e.at(place)`, and `return x else fail e` is
-    `x.map_err(|_| e)`, or `x.ok_or_else(|| e)` for an optional, both without `?`. On an optional, `return try x` is
-    `x`.
+    `x.map_err(|_| e)`, or `x.ok_or_else(|| e)` for an optional, both without `?` (the `match` of 19 when `e` holds a
+    `try`). On an optional, `return try x` is `x`.
 12. `int` indexes are cast `as usize`. A local variable used only as an index or a bound compared with `length` (like
     `for i in range(xs.length)`, or `cutoff is (...) as int` used only to index) is emitted as `usize`, without casts.
     `.length` becomes `len()`, cast `as i64` only where an `int` is required. A cast before `<` or `<<` is
@@ -1710,13 +1711,17 @@ and 41 to 46, until errors become classes.
     (36): `m[next()] = next()` is `{ let __arg0: i64 = next(); m.insert(next(), __arg0); }`. An update is
     `*m.entry(k).or_default() op= v`, `m.entry(k).or_default().method(...)`, or `m.get_mut(&k).unwrap()` when `V` has
     no default.
-19. `a else b` is `unwrap_or(b)`, `unwrap_or_else(|| b)` when `b` calls something, `unwrap_or_default()` when `b` is the
-    type's default value, `map_or` when the types need adapting. `a else fail e` is
-    `let Some(x) = a else { return Err(e) };` or `.ok_or_else(|| e)?` for an optional, `.map_err(|_| e)?` for a result,
-    where `e` carries its place (43). `int.parse(s)` is `s.parse::<i64>()`, followed by `.ok()` only when an `Option` is
-    really needed; patterns `some v` on it become `Ok(v)`. `x is some v` becomes `if let` or `while let`; `and`-joined
-    conditions become let chains. `try e` is `.at(place)?` on each fallible call of `e` (43), and `?` alone on an
-    optional.
+19. `int.parse(s)` is `s.parse::<i64>()`, followed by `.ok()` only when an `Option` is really needed; patterns `some v`
+    on it become `Ok(v)`. `x is some v` becomes `if let` or `while let`; `and`-joined conditions become let chains.
+    `try e` is `.at(place)?` on each fallible call of `e` (43), and `?` alone on an optional. `a else b` depends on `b`:
+    - A value: `unwrap_or(b)`, `unwrap_or_default()` when `b` is the type's default value, `map_or` when the types need
+      adapting. When `b` calls something: `unwrap_or_else(|| b)`, or `|_| b` on a result, and `map_or_else`.
+    - A value that holds a `try`, a `fail`, a `return`, a `break` or a `continue`, which cannot leave a closure:
+      `match a { Some(x) => x, None => b }`, or `Ok(x)` and `Err(_)` on a result.
+    - `return`, `break` or `continue`: the same `match`, or, for a declaration, `let Some(x) = a else { return };`, with
+      `Ok(x)` on a result, and with `a` in parentheses when it ends with `}`.
+    - `fail e`: `let Some(x) = a else { return Err(e) };` or `.ok_or_else(|| e)?` for an optional, `.map_err(|_| e)?`
+      for a result, where `e` carries its place (43). When `e` holds a `try`, the `let` or the `match` above.
 20. `for x in optional_list else []` is `for x in optional_list.into_iter().flatten()`.
 21. `a if c else b` is `if c { a } else { b }`; a conditional in the `else` value becomes `else if`. `a xor b` is
     `a ^ b` on `bool`.
@@ -1827,9 +1832,9 @@ and 41 to 46, until errors become classes.
       `train(pet, pet.energy)` is `{ let __arg0: i64 = pet.animal().energy; train(pet.as_mut(), __arg0); }`. The calls
       and the indexes inside what the call changes have names.
     - A line cannot change a value that it is still using, in a block or not (P2): "`rename` changes `title` while this
-      line uses it: give `rename(title)` a name on the line before, or pass `cloneof title`."; "`advance` changes `self`
-      while this line uses `tokens`: give `advance()` a name on the line before.". Only an argument or a hole of a text
-      that is only read gets the `cloneof`. What is refused:
+      line uses it: give `rename(title)` a name on the line before (the call then runs first), or pass
+      `cloneof title`."; "`advance` changes `self` while this line uses `tokens`: give `advance()` a name on the line
+      before.". Only an argument or a hole of a text that is only read gets the `cloneof`. What is refused:
       - An argument that changes what an earlier one is lent from: `put(title, rename(title))`. The holes of a text are
         arguments. Rust does not refuse them all: `println!("{title} {}", rename(&mut title))` reads `title` last.
       - An index that changes the list or the map that it reads: `tokens[advance()]`.
@@ -1864,11 +1869,13 @@ and 41 to 46, until errors become classes.
     another class, `Option<&dyn Pet>` for an interface. An object that is changed takes `as_dog_mut`. One that is moved
     is first tested: `if x.as_dog().is_some()`, then `x.into_dog().unwrap()`, from
     `fn into_dog(self: Box<Self>) -> Option<Box<dyn DogClass>>`; `*x.into_cat().unwrap()` is the object itself. An `x`
-    that is a call has a name first, `let __arg0: Box<dyn Pet> = take(pets);`, so that it runs once. A
-    `match` on type patterns is a chain of `if let`, with guards in let chains. A pattern names a generic class where
-    the type of `x` gives its arguments: from a `Shelf<int>` to a `NamedShelf<int>`. Elsewhere it is an error (P2): "a
-    `Labeled` does not know the `T` of its `Shelf<T>`: give `Labeled` a member for what you need, or a class that
-    extends `Shelf<int>`". An error has patterns of its own (45).
+    that is a call runs in its place, once each time that the test is evaluated. In a condition, also in a `while` or
+    after an `and`, it stays where it is: `while let Some(d) = take(pets).as_dog()`, with `as_dog_mut` when `d` is
+    changed, or `into_dog` when `d` is moved. A `match` gives it a name first, in a block in its place:
+    `{ let __arg0: Box<dyn Pet> = take(pets); ... }`. A `match` on type patterns is a chain of `if let`, with guards in
+    let chains. A pattern names a generic class where the type of `x` gives its arguments: from a `Shelf<int>` to a
+    `NamedShelf<int>`. Elsewhere it is an error (P2): "a `Labeled` does not know the `T` of its `Shelf<T>`: give
+    `Labeled` a member for what you need, or a class that extends `Shelf<int>`". An error has patterns of its own (45).
 39. Interfaces. A property is `fn name(&self) -> T`, with `set` also `fn set_name(&mut self, value: T)`. A small value
     is given by value. Another is lent (`&str`, `&[T]`, `&T`) when every type that provides it stores it; otherwise it
     is an owned value, and a type that stores it gives a copy, a reported cost. A `virtual` property follows the same
