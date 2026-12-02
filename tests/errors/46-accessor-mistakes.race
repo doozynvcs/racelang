@@ -38,5 +38,14 @@ public class Habits
         set(a, b)
             pass
 
+    public j: int
+        get -> int
+            return 1
+
+    public k: int
+        get => match y
+            1 => 2
+            _ => 3
+
     public i: int
         get

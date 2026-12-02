@@ -355,7 +355,7 @@
     <comment>unexpected-token: keyword</comment>
   </data>
   <data name="GetWithoutBlock" xml:space="preserve">
-    <value>Outside an interface, `get` has a block: indent the lines that compute the value under it.</value>
+    <value>`get` has a block: indent the lines that compute the value under it. A property without `get` is read already.</value>
     <comment>expected-block</comment>
   </data>
   <data name="SetWithoutGet" xml:space="preserve">

@@ -67,9 +67,9 @@ init_decl       = "init" param_list [ "!" value_type ] block ;   (* the construc
 modifier        = "readonly" | "lazy" | "shared" | "atomic" ;   (* a field or a property *)
 field           = IDENT ":" type ( "is" value | NEWLINE ) [ accessors ] ;   (* a value that reads the instance is a property *)
 accessors       = INDENT accessor { accessor } DEDENT ;          (* race-v0.md 10.1; `get` and `set` are names elsewhere *)
-accessor        = { visibility } "get" block                     (* a block, except in an interface *)
-                | "set" "(" IDENT ")" block                      (* the value is named, without a type *)
-                | { visibility } "set" NEWLINE ;                 (* `private set`; `set` in an interface *)
+accessor        = [ visibility ] "get" block                     (* always a block, in an interface too *)
+                | "set" "(" IDENT [ "," ] ")" block              (* the value is named, without a type *)
+                | [ visibility ] "set" NEWLINE ;                 (* `private set`; `set` in an interface *)
 
 enum_decl       = "enum" type_head INDENT variant { variant } { member } DEDENT ;
 variant         = IDENT [ "(" variant_field { "," variant_field } [ "," ] ")" ] NEWLINE ;
@@ -77,7 +77,7 @@ variant_field   = IDENT ":" type ;
 
 interface_decl  = "interface" IDENT [ generic_params ] [ "extends" named_type { "," named_type } ] NEWLINE
                   INDENT interface_member { interface_member } DEDENT ;
-interface_member = IDENT ":" type NEWLINE                        (* property *)
+interface_member = IDENT ":" type ( NEWLINE | NEWLINE INDENT accessor { accessor } DEDENT )   (* property: `set`, `get` *)
                  | fn_signature NEWLINE                          (* required method *)
                  | fn_decl ;                                     (* default method *)
 
