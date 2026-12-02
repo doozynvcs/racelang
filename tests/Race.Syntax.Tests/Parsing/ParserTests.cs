@@ -131,6 +131,41 @@ public sealed class ParserTests
     [InlineData("a > b >= c", "(Binary (Binary (Name a) > (Name b)) >= (Name c))")]
     public void Comparisons_chain_in_one_direction(string source, string tree) => Assert.Equal(tree, Expression(source));
 
+    // Decision 0066: `copyof`, `cloneof` and `original` bind like a sign, so the pipe and `**` stay inside.
+    [Theory]
+    [InlineData("cloneof a + b", "(Binary (Unary cloneof (Name a)) + (Name b))")]
+    [InlineData("copyof a * b", "(Binary (Unary copyof (Name a)) * (Name b))")]
+    [InlineData("cloneof x as u8", "(Cast (Unary cloneof (Name x)) as (PredefinedType u8))")]
+    [InlineData(
+        "cloneof xs |> map(f)",
+        "(Unary cloneof (Pipe (Name xs) |> (Call (Name map) (ArgumentList ( (Argument (Name f)) )))))"
+    )]
+    [InlineData("cloneof x ** 2", "(Unary cloneof (Binary (Name x) ** (Literal 2)))")]
+    [InlineData("cloneof copyof x", "(Unary cloneof (Unary copyof (Name x)))")]
+    [InlineData("-original x", "(Unary - (Unary original (Name x)))")]
+    [InlineData("original (x)", "(Unary original (Parenthesized ( (Name x) )))")]
+    [InlineData("original [0]", "(Unary original (List [ (Literal 0) ]))")]
+    public void Copy_words_bind_like_a_sign(string source, string tree) => Assert.Equal(tree, Expression(source));
+
+    // They go before any value: an argument, a named argument, a return, a field's value, an element, a lambda's body,
+    // a loop's collection and a text hole.
+    [Theory]
+    [InlineData("private fn f()\n    fill(original grid)\n", "(Argument (Unary original (Name grid)))")]
+    [InlineData("private fn f()\n    keep(items: cloneof items)\n", "(Argument items : (Unary cloneof (Name items)))")]
+    [InlineData("private fn f()\n    return copyof p\n", "return (Unary copyof (Name p))")]
+    [InlineData("private fn f()\n    y is [cloneof a, copyof b]\n", "[ (Unary cloneof (Name a)) , (Unary copyof (Name b)) ]")]
+    [InlineData("private fn f()\n    y is {cloneof k: copyof v}\n", "(Unary cloneof (Name k)) : (Unary copyof (Name v))")]
+    [InlineData("private fn f()\n    g(lambda x => cloneof x)\n", "=> (Unary cloneof (Name x))")]
+    [InlineData("private fn f()\n    for x in cloneof xs\n        pass\n", "in (Unary cloneof (Name xs))")]
+    [InlineData("private fn f()\n    t is \"{cloneof a}\"\n", "(Unary cloneof (Name a))")]
+    [InlineData("private class C\n    private x: int is cloneof y\n", "(Unary cloneof (Name y))")]
+    public void Copy_words_read_before_any_value(string source, string part)
+    {
+        var tree = Parse(source);
+        Assert.Empty(tree.Diagnostics);
+        Assert.Contains(part, Show(tree.Root.Green));
+    }
+
     // Decision 0061: `else return`, `else break` and `else continue` leave the function or the loop when there is no value.
     [Theory]
     [InlineData("x else return", "(Binary (Name x) else (Jump return))")]
@@ -448,7 +483,20 @@ public sealed class ParserTests
     // older keywords at the start of a statement.
     public static TheoryData<string, string> KeywordNames()
     {
-        string[] words = ["extends", "abstract", "virtual", "override", "sealed", "protected", "partial", "base"];
+        string[] words =
+        [
+            "extends",
+            "abstract",
+            "virtual",
+            "override",
+            "sealed",
+            "protected",
+            "partial",
+            "base",
+            "copyof",
+            "cloneof",
+            "original",
+        ];
         string[] places =
         [
             "private fn f()\n    @ is 3\n",
@@ -506,6 +554,9 @@ public sealed class ParserTests
             "private fn f()\n    return @\n",
             "private fn f()\n    @ = 3\n",
             "private fn f()\n    @.push(1)\n",
+            "private fn f()\n    f(@, 1)\n",
+            "private fn f()\n    x is @\n",
+            "private fn f()\n    @.name\n",
             "private fn f()\n    ratio is @ / total\n",
             "private fn f()\n    x is (@ / 2) + y\n",
         ];

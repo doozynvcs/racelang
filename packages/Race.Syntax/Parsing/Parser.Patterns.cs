@@ -104,7 +104,7 @@ internal sealed partial class Parser
         AtKeywordName(offset)
         && (
             declaringNames
-            || SyntaxFacts.IsInheritanceKeyword(Peek(offset))
+            || SyntaxFacts.IsFormerName(Peek(offset))
                 && (
                     Peek(offset + 1)
                     is FatArrowToken

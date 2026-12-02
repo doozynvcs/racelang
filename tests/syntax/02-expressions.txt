@@ -237,5 +237,50 @@ CompilationUnit
             PredefinedType
               FloatKeyword float
         NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken j
+        IsKeyword is
+        UnaryExpression
+          CloneofKeyword cloneof
+          PipeExpression
+            NameExpression
+              IdentifierToken items
+            PipeToken |>
+            CallExpression
+              NameExpression
+                IdentifierToken sorted
+              ArgumentList
+                OpenParenToken (
+                CloseParenToken )
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken k
+        IsKeyword is
+        BinaryExpression
+          UnaryExpression
+            CopyofKeyword copyof
+            NameExpression
+              IdentifierToken point
+          PlusToken +
+          UnaryExpression
+            OriginalKeyword original
+            NameExpression
+              IdentifierToken grid
+        NewLineToken
+      ExpressionStatement
+        CallExpression
+          NameExpression
+            IdentifierToken fill
+          ArgumentList
+            OpenParenToken (
+            Argument
+              UnaryExpression
+                OriginalKeyword original
+                NameExpression
+                  IdentifierToken grid
+            CloseParenToken )
+        NewLineToken
       DedentToken
   EndOfFileToken

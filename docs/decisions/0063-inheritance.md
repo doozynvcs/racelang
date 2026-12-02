@@ -1,7 +1,8 @@
 # 0063. Classes inherit, interfaces extend interfaces, and `extend` adds to a type
 
-Date: 2026-12-02. Status: accepted (before P2), amended by [0064](0064-constructors.md) and [0065](0065-get-and-set.md). Supersedes [0021](0021-struct-record-class-interface.md); amends
-[0020](0020-mandatory-visibility.md), which rejected `protected`, `sealed` and `partial`.
+Date: 2026-12-02. Status: accepted (before P2), amended by [0064](0064-constructors.md),
+[0065](0065-get-and-set.md) and [0066](0066-copy-words.md). Supersedes
+[0021](0021-struct-record-class-interface.md); amends [0020](0020-mandatory-visibility.md), which rejected `protected`, `sealed` and `partial`.
 
 **Context.** [Syntax v1](../design/syntax.md) (sections 3.1, 3.2, 3.5 and 3.6, decision
 [0054](0054-syntax-before-p2.md)) takes the types and their members from C#. Decision 0021 had no inheritance, since

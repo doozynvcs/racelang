@@ -38,6 +38,8 @@ public sealed class FormatterTests
         "protected static abstract sealed virtual override partial readonly lazy shared atomic x: int\n"
     )]
     [InlineData("private fn main()\r\n    pass\r\n", "private fn main()\n    pass\n")]
+    [InlineData("private const X is cloneof(a + b)\n", "private const X is cloneof (a + b)\n")]
+    [InlineData("private const X is  copyof   a  +  original  b\n", "private const X is copyof a + original b\n")]
     public void Spaces_inside_a_line(string source, string expected) => Assert.Equal(expected, Format(source));
 
     [Fact]

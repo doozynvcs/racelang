@@ -91,7 +91,7 @@ public enum StockError
 ///
 /// @example good Copying it instead
 /// ```race
-/// backup is shop.copy()
+/// backup is cloneof shop
 /// print(shop.total_value)
 /// ```
 /// ```output

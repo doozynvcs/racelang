@@ -9,3 +9,6 @@ private fn main()
     f3 is zip(xs, lambda a, b => a + b, c)
     g is item is some name
     h is count as float / total as float
+    j is cloneof items |> sorted()
+    k is copyof point + original grid
+    fill(original grid)

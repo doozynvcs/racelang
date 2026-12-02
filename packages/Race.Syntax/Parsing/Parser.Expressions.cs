@@ -203,8 +203,40 @@ internal sealed partial class Parser
         return value;
     }
 
+    // `copyof`, `cloneof` and `original` bind like a sign (decision 0066): `cloneof xs |> map(f)` is `cloneof (xs |> map(f))`.
+    // Where no value follows, the word stands for a name and ExpectName says it is a keyword: `print(original)`.
     GreenNode ParseUnary() =>
-        CurrentKind is MinusToken or TildeToken ? GreenFactory.UnaryExpression(Eat(), ParseUnary()) : ParsePower();
+        CurrentKind is MinusToken or TildeToken
+        || CurrentKind is CopyofKeyword or CloneofKeyword or OriginalKeyword && StartsOperand(Peek(1))
+            ? GreenFactory.UnaryExpression(Eat(), ParseUnary())
+            : ParsePower();
+
+    static bool StartsOperand(SyntaxKind kind) =>
+        kind
+            is IdentifierToken
+                or IntLiteralToken
+                or FloatLiteralToken
+                or CharLiteralToken
+                or RegexLiteralToken
+                or StringStartToken
+                or TrueKeyword
+                or FalseKeyword
+                or NoneKeyword
+                or SelfKeyword
+                or BaseKeyword
+                or OpenParenToken
+                or OpenBracketToken
+                or OpenBraceToken
+                or MinusToken
+                or TildeToken
+                or CopyofKeyword
+                or CloneofKeyword
+                or OriginalKeyword
+                or AsyncKeyword
+                or AwaitKeyword
+                or SpawnKeyword
+                or UnsafeKeyword
+        || SyntaxFacts.IsPredefinedType(kind);
 
     // `**` is right-associative and binds tighter than a sign on its left: -x ** 2 is -(x ** 2).
     GreenNode ParsePower()
@@ -372,7 +404,7 @@ internal sealed partial class Parser
                 );
             case AsyncKeyword or AwaitKeyword or SpawnKeyword or UnsafeKeyword:
             // A modifier before a name is no value: `protected x: int` in a function.
-            case var kind when SyntaxFacts.IsInheritanceKeyword(kind) && Peek(1) != IdentifierToken:
+            case var kind when SyntaxFacts.IsFormerName(kind) && Peek(1) != IdentifierToken:
                 return GreenFactory.NameExpression(ExpectName());
             default:
                 Report(

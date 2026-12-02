@@ -1593,7 +1593,7 @@ peut échouer ; écrivez `int.parse("42")`.
 
 Code : `9101`. Gravité : erreur. Statut : prévu (P2).
 
-Un objet de classe est utilisé après être passé à un autre propriétaire (spec 12.2) ; `.copy()` en garde une copie.
+Un objet de classe est utilisé après être passé à un autre propriétaire (spec 12.2) ; `cloneof a` en garde une copie.
 
 ## F Bugs de race
 

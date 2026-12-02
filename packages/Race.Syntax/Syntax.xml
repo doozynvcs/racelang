@@ -645,8 +645,13 @@
     </Node>
 
     <Node Name="UnaryExpression" Base="Expression">
-        <Comment>`-x`, `~bits`, `not done`</Comment>
-        <Field Name="Operator" Type="Token" Kinds="MinusToken TildeToken NotKeyword" />
+        <Comment>`-x`, `~bits`, `not done`, and the words of memory before a value: `copyof point`, `cloneof items`,
+      `original grid` (decision 0066). They bind like a sign.</Comment>
+        <Field
+            Name="Operator"
+            Type="Token"
+            Kinds="MinusToken TildeToken NotKeyword CopyofKeyword CloneofKeyword OriginalKeyword"
+        />
         <Field Name="Operand" Type="Expression" />
     </Node>
 
