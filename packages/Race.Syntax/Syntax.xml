@@ -605,6 +605,8 @@
     <Node Name="BinaryExpression" Base="Expression">
         <Comment>
       `a + b`, `a and b`, `a xor b`, `x in xs`, `x not in xs` (NotKeyword then `in`), and the fallback `a else b`.
+      A chain of comparisons, `0 &lt;= x &lt; 10`, is left-nested: the left operand is a comparison without parentheses
+      (decision 0060).
     </Comment>
         <Field Name="Left" Type="Expression" />
         <Field Name="NotKeyword" Type="Token" Kinds="NotKeyword" Optional="true" />

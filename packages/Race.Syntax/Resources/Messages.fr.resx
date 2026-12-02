@@ -254,9 +254,9 @@
     <value>Race écrit `not x`, pas `!x`.</value>
     <comment>use-not</comment>
   </data>
-  <data name="ChainedComparison" xml:space="preserve">
-    <value>Race n'enchaîne pas les comparaisons : écrivez `{left} {op} {middle} and {middle} {next} {right}`.</value>
-    <comment>chained-comparison: left, op, middle, next, right</comment>
+  <data name="ComparisonChainDirection" xml:space="preserve">
+    <value>Une chaîne de comparaisons va dans un seul sens : écrivez `{chain} and {middle} {next} {right}`.</value>
+    <comment>comparison-chain-direction: the chain so far, its last operand, the operator that breaks it, its right operand</comment>
   </data>
   <data name="NamedArgumentEquals" xml:space="preserve">
     <value>Race nomme un argument avec `:`, pas `=` : écrivez `{name}: ...`.</value>

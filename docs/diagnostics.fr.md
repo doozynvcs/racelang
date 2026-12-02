@@ -13,7 +13,7 @@ signale pas encore. Une catégorie sans entrée garde son chiffre pour sa phase.
 | `1` | La ligne de commande | P1 | 7 |
 | `2` | Fichiers et projets | P1 | 2 |
 | `3` | Structure lexicale et mise en page | P1 | 25 |
-| `4` | Syntaxe | P1 | 36 |
+| `4` | Syntaxe | P1 | 37 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Noms, portées, modules et visibilité | P2 | 0 |
 | `7` | Types et inférence | P2 | 1 |
@@ -758,23 +758,10 @@ size is 2 if big else 1
 
 #### `chained-comparison`
 
-Code : `4203`. Gravité : erreur. Statut : implémenté (P1).
+Code : `4203`. Gravité : erreur. Statut : retiré en 2026.12.0-alpha.2 (P1).
 
-Race n'enchaîne pas les comparaisons : `0 <= x < 10` comparerait un `bool` à `10`. Reliez deux comparaisons par `and`.
-
-Faux :
-
-```race
-if 0 <= x < 10
-    pass
-```
-
-Juste :
-
-```race
-if 0 <= x and x < 10
-    pass
-```
+Plus signalé depuis la décision 0060 : `0 <= x < 10` est une chaîne, lue comme `0 <= x and x < 10`, avec `x` évalué une
+seule fois. Une chaîne qui va dans les deux sens est `comparison-chain-direction`.
 
 #### `comma-in-lambda-block`
 
@@ -802,6 +789,28 @@ steps is [
     ,
     lambda y => y,
 ]
+```
+
+#### `comparison-chain-direction`
+
+Code : `4205`. Gravité : erreur. Statut : implémenté (P1).
+
+Une chaîne de comparaisons va dans un seul sens : `<` avec `<=`, ou `>` avec `>=`, comme dans `0 <= x < 10`. `low < x >
+high`, `a == b == c` et `a < b in xs` n'ont pas de telle lecture, et Race n'en devine pas une. Reliez les comparaisons
+par `and` : `low < x and x > high`.
+
+Faux :
+
+```race
+if low < x > high
+    pass
+```
+
+Juste :
+
+```race
+if low < x and x > high
+    pass
 ```
 
 ### 43 Déclarations et types

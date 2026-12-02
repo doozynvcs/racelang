@@ -11,7 +11,6 @@ of a phase.
 | `SyntaxNode.Span` walks the tokens of its node at each call: cache it if the analysis of P2 measures it slow | P2 |
 | `race fmt --check=maybe` reads `maybe` as a path that does not exist: say that `--check` takes no value | P4 |
 | Optional chaining `user?.address?.city` | P2 |
-| Chained comparisons `0 <= x < 10` | P2 |
 | Automatic conversion between error enums (Rust `From`) | P2 |
 | Struct patterns `Point(x, 0.0)`, and `is not` with bindings | P2 |
 | Character indexing for text (`content.char_at(i)`) | P2 |

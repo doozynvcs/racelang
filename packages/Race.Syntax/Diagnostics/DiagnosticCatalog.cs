@@ -284,9 +284,9 @@ public static class DiagnosticCatalog
     public static DiagnosticDescriptor ConditionalWithoutElse { get; } =
         Reported(Expressions, 0x02, "conditional-without-else", "size is 2 if big", "size is 2 if big else 1");
 
-    /// <summary><c>chained-comparison</c></summary>
+    /// <summary><c>chained-comparison</c>: chains are allowed since decision 0060, in one direction.</summary>
     public static DiagnosticDescriptor ChainedComparison { get; } =
-        Reported(Expressions, 0x03, "chained-comparison", "if 0 <= x < 10\n    pass", "if 0 <= x and x < 10\n    pass");
+        Removed(Expressions, 0x03, "chained-comparison", "2026.12.0-alpha.2");
 
     /// <summary><c>comma-in-lambda-block</c> (decision 0059)</summary>
     public static DiagnosticDescriptor CommaInLambdaBlock { get; } =
@@ -296,6 +296,16 @@ public static class DiagnosticCatalog
             "comma-in-lambda-block",
             "steps is [\n    lambda x =>\n        return x,\n    lambda y => y,\n]",
             "steps is [\n    lambda x =>\n        return x\n    ,\n    lambda y => y,\n]"
+        );
+
+    /// <summary><c>comparison-chain-direction</c> (decision 0060)</summary>
+    public static DiagnosticDescriptor ComparisonChainDirection { get; } =
+        Reported(
+            Expressions,
+            0x05,
+            "comparison-chain-direction",
+            "if low < x > high\n    pass",
+            "if low < x and x > high\n    pass"
         );
 
     // Declarations and types
@@ -585,6 +595,7 @@ public static class DiagnosticCatalog
             ConditionalWithoutElse,
             ChainedComparison,
             CommaInLambdaBlock,
+            ComparisonChainDirection,
             ExpectedDeclaration,
             MissingVisibility,
             CodeOutsideFunction,
@@ -658,6 +669,9 @@ public static class DiagnosticCatalog
         string? wrong = null,
         string? right = null
     ) => new(subcategory, number, slug, DiagnosticSeverity.Error, "P1", DiagnosticStatus.Implemented, wrong, right);
+
+    static DiagnosticDescriptor Removed(DiagnosticSubcategory subcategory, int number, string slug, string removedIn) =>
+        new(subcategory, number, slug, DiagnosticSeverity.Error, "P1", DiagnosticStatus.Removed, RemovedIn: removedIn);
 
     static DiagnosticDescriptor Planned(
         DiagnosticSubcategory subcategory,

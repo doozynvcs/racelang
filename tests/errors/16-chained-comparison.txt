@@ -1,5 +1,5 @@
-error[chained-comparison]: Race does not chain comparisons: write `0 <= x and x < 10`.
- --> 16-chained-comparison.race:3:19  4203
+error[comparison-chain-direction]: A chain of comparisons goes one way: write `low < x and x > high`.
+ --> 16-chained-comparison.race:3:20  4205
   |
-3 |     return 0 <= x < 10
-  |                   ^
+3 |     return low < x > high
+  |                    ^

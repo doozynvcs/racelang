@@ -2,6 +2,13 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-02 (syntax v1: chained comparisons)
+
+- Works: `0 <= x < 10` and `a < b <= c < d` chain, left-nested (decision 0060); `<` with `<=` and `>` with `>=` only;
+  any other second comparison, `in` included, gives one `comparison-chain-direction`; `chained-comparison` is removed.
+- Blocks: nothing. The meaning of a chain (`b` evaluated once) is for the checker and the emitter of P2 and P3.
+- Next: the next decision of `docs/design/syntax.md`, one commit each.
+
 ## 2026-12-02 (syntax v1: lambdas with a block)
 
 - Works: inside brackets, a `=>` that ends its line takes a block (decision 0059); joining resumes after it; a bracket

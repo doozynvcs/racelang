@@ -13,7 +13,7 @@ digit for its phase.
 | `1` | The command line | P1 | 7 |
 | `2` | Files and projects | P1 | 2 |
 | `3` | Lexical structure and layout | P1 | 25 |
-| `4` | Syntax | P1 | 36 |
+| `4` | Syntax | P1 | 37 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Names, scopes, modules and visibility | P2 | 0 |
 | `7` | Types and inference | P2 | 1 |
@@ -753,23 +753,10 @@ size is 2 if big else 1
 
 #### `chained-comparison`
 
-Code: `4203`. Severity: error. Status: implemented (P1).
+Code: `4203`. Severity: error. Status: removed in 2026.12.0-alpha.2 (P1).
 
-Race does not chain comparisons: `0 <= x < 10` would compare a `bool` with `10`. Join two comparisons with `and`.
-
-Wrong:
-
-```race
-if 0 <= x < 10
-    pass
-```
-
-Right:
-
-```race
-if 0 <= x and x < 10
-    pass
-```
+No longer reported since decision 0060: `0 <= x < 10` is a chain, read as `0 <= x and x < 10`, with `x` evaluated once.
+A chain that goes both ways is `comparison-chain-direction`.
 
 #### `comma-in-lambda-block`
 
@@ -797,6 +784,28 @@ steps is [
     ,
     lambda y => y,
 ]
+```
+
+#### `comparison-chain-direction`
+
+Code: `4205`. Severity: error. Status: implemented (P1).
+
+A chain of comparisons goes one way: `<` with `<=`, or `>` with `>=`, as in `0 <= x < 10`. `low < x > high`, `a == b ==
+c` and `a < b in xs` have no such reading, and Race does not guess one. Join the comparisons with `and`: `low < x and x
+> high`.
+
+Wrong:
+
+```race
+if low < x > high
+    pass
+```
+
+Right:
+
+```race
+if low < x and x > high
+    pass
 ```
 
 ### 43 Declarations and types
