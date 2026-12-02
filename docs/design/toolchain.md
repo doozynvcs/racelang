@@ -2,7 +2,7 @@
 
 For contributors who will build `race build`, and for anyone who wants to know what a machine needs to compile a Race
 program: how a release of Race will provide its tools, pin them and keep them safe. A proposal of the end of P1,
-decision [0053](../decisions/0053-embedded-toolchain.md), proposed; nothing here is implemented.
+decision [0053](../decisions/0053-embedded-toolchain.md); nothing here is implemented.
 
 ## Today and tomorrow
 
@@ -15,9 +15,9 @@ ICU library of the system ([THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md
 | A linker, and the C runtime of the platform | linking it | P3, P4 |
 | uv and CPython 3.15t | `use python` | P5 |
 | A nightly rustdoc | the API of crates (`use rust`) | P8 |
-| A C compiler | the Lua that mlua builds from source, Python packages without wheels | after Stable |
+| A C compiler | the Lua that mlua builds from source, Python packages without wheels, the idea of C, C++ and assembly | after Stable |
 
-## The rule: never the `PATH` (proposed)
+## The rule: never the `PATH`
 
 `race` runs only the tools its manifest names, installed under `~/.race/toolchains/`; it never takes `cargo`, `rustc` or
 `python` from the `PATH`, so a program builds the same on every machine. An override is explicit: an environment
@@ -25,7 +25,7 @@ variable or a key of `race.toml` names a folder, and `race` says in its output t
 The names are settled in P4. During P3, before the manifest exists, the tests use the rustup toolchain of the
 repository, as the golden examples do today.
 
-## Locking (proposed)
+## Locking
 
 - **One manifest per version of Race**, compiled into `race`: each tool, its version, and for each platform the URL of
   its archive and its SHA-256. The release workflow writes it from the files that already pin the versions (decision
@@ -56,7 +56,7 @@ MB:
   project needs, checks it, and installs it under `~/.race/toolchains/`, shared by every project and every version of
   Race that pins the same tools. Python comes only for a project that uses it. Afterwards, everything works offline.
 
-Proposed: downloads on demand, from P4, and in P12 an offline bundle, the same archives and the manifest in one file,
+Decided: downloads on demand, from P4, and in P12 an offline bundle, the same archives and the manifest in one file,
 for machines without a network.
 
 ## Reproducible builds
@@ -72,7 +72,7 @@ rustc does not link alone. Since Rust 1.90, `x86_64-unknown-linux-gnu` links wit
 ([announcement](https://blog.rust-lang.org/2025/09/18/Rust-1.90.0/)), but on Unix the C compiler stays "the linker" that
 rustc calls, as a driver ([codegen options](https://doc.rust-lang.org/rustc/codegen-options/index.html)).
 
-| Platform | What linking needs | Can Race ship it? | Proposed |
+| Platform | What linking needs | Can Race ship it? | Choice |
 |----------|--------------------|-------------------|----------|
 | Linux x64 and Arm (`*-linux-gnu`) | A C compiler as driver, and the C runtime of glibc | Yes: Zig (MIT) compiles and links C for a chosen target, and [cargo-zigbuild](https://github.com/rust-cross/cargo-zigbuild) (MIT) drives cargo with it, for a glibc version chosen per target, or musl | Zig, downloaded with the toolchain, targeting an old glibc so that a program runs on older distributions. `*-linux-musl` gives static binaries, but Python packages are built for glibc. To check in P3: PyO3 and the libpython of python-build-standalone linked through Zig |
 | Windows x64 and Arm (`*-windows-msvc`) | `link.exe` or `lld-link`, the MSVC C runtime and the import libraries of the Windows SDK | No: none of them is on Microsoft's list of [distributable code](https://learn.microsoft.com/visualstudio/releases/2022/redistribution), and the Build Tools require a license to a Visual Studio edition ([rustup](https://rust-lang.github.io/rustup/installation/windows-msvc.html)) | The MSVC targets, Tier 1 and those of python-build-standalone; the user installs the Build Tools once, and `race` finds them and says how when they are missing. To evaluate in P3: `*-windows-gnullvm` (Tier 2 with host tools) with [llvm-mingw](https://github.com/mstorsjo/llvm-mingw), whose parts are open source (ISC, LLVM's Apache 2.0 with exceptions, mingw-w64 under the ZPL 2.1), and which Race could ship; Zig does not help here, since cargo-zigbuild supports Linux and macOS targets only |
@@ -102,7 +102,6 @@ shared libpython that PyO3 embeds, and the license texts of the stripped archive
 | Zig | MIT (Expat) | [LICENSE](https://github.com/ziglang/zig/blob/master/LICENSE) |
 | llvm-mingw | ISC for its scripts; its toolchain under LLVM's Apache 2.0 with exceptions, mingw-w64 under the ZPL 2.1 | [LICENSE.txt](https://github.com/mstorsjo/llvm-mingw/blob/master/LICENSE.txt) |
 | Lua, Luau, LuaJIT, mlua | MIT | [Lua](https://www.lua.org/license.html), [Luau](https://github.com/luau-lang/luau), [LuaJIT](https://github.com/LuaJIT/LuaJIT/blob/v2.1/COPYRIGHT), [mlua](https://github.com/mlua-rs/mlua) |
-| Bun | MIT, with JavaScriptCore and WebKit linked statically under the LGPL 2 | [Bun licensing](https://bun.com/docs/project/licensing) |
 
 Downloaded from their publishers, these tools are not redistributed by Race; the offline bundle of P12 redistributes
 them, and ships their notices, written from the manifest like [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md) for

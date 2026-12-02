@@ -22,7 +22,7 @@ digit for its phase.
 | `A` | Concurrency | P2 | 0 |
 | `B` | Style, conventions and formatting | P2 | 0 |
 | `C` | Rust: generation, rustc and cargo, the embedded toolchain, running programs | P3 | 0 |
-| `D` | Interop with Python, Rust, Lua and JavaScript | P5 | 0 |
+| `D` | Interop with Python, Rust, Lua and other languages | P5 | 0 |
 | `F` | Bugs in race | P1 | 1 |
 
 ## 1 The command line

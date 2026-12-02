@@ -27,6 +27,7 @@ of a phase.
 | Breakpoints and variables in `.race` files: a debug adapter that maps them onto the generated Rust through the source maps (asked by an outside review) | P6 |
 | A default language for the output read by AI tools (MCP server, JSON diagnostics), separate from the user's | P7 |
 | `@alias` tag for search aliases in the docs (rustdoc `#[doc(alias)]`) | P11 |
+| Calling code in C, C++ and assembly from a project, as `use python` and `use rust` do: `use c`, `use cpp`, `use asm`, built by the `cc` crate, typed from headers with bindgen or cxx, unsafe in Rust (decision 0052, [design/interop.md](docs/design/interop.md#c-c-and-assembly-idea)) | after P10 (layer 3) |
 | Pipelines distributed over several machines, as NeuraLang planned | after the stable release |
 | List comprehensions `[x * 2 for x in xs if x > 0]`, if the alpha's testers ask for them | after the alpha |
 | More languages for the messages, from what users ask; a right-to-left one would check the right alignment for real | after the alpha |

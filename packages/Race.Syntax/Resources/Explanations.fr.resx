@@ -144,7 +144,7 @@
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
   <data name="category-interop" xml:space="preserve">
-    <value>Interopérabilité avec Python, Rust, Lua et JavaScript</value>
+    <value>Interopérabilité avec Python, Rust, Lua et d'autres langages</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
   <data name="category-bugs" xml:space="preserve">

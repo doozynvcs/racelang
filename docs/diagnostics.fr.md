@@ -22,7 +22,7 @@ signale pas encore. Une catégorie sans entrée garde son chiffre pour sa phase.
 | `A` | Concurrence | P2 | 0 |
 | `B` | Style, conventions et formatage | P2 | 0 |
 | `C` | Rust : génération, rustc et cargo, toolchain embarquée, exécution des programmes | P3 | 0 |
-| `D` | Interopérabilité avec Python, Rust, Lua et JavaScript | P5 | 0 |
+| `D` | Interopérabilité avec Python, Rust, Lua et d'autres langages | P5 | 0 |
 | `F` | Bugs de race | P1 | 1 |
 
 ## 1 La ligne de commande

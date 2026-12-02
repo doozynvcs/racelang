@@ -1,6 +1,6 @@
 # 0053. Race provides its toolchain: pinned, downloaded on demand, never taken from the `PATH`
 
-Date: 2026-12-01. Status: proposed (P1).
+Date: 2026-12-01. Status: accepted (P1).
 
 **Context.** `race` runs alone, but compiling a program needs rustc, cargo, a linker and, with Python, CPython. The
 roadmap says Race drives cargo and uv and shares runtimes in `~/.race/`, but not who installs Rust, nor which linker
