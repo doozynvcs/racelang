@@ -13,7 +13,7 @@ signale pas encore. Une catégorie sans entrée garde son chiffre pour sa phase.
 | `1` | La ligne de commande | P1 | 7 |
 | `2` | Fichiers et projets | P1 | 2 |
 | `3` | Structure lexicale et mise en page | P1 | 25 |
-| `4` | Syntaxe | P1 | 30 |
+| `4` | Syntaxe | P1 | 32 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Noms, portées, modules et visibilité | P2 | 0 |
 | `7` | Types et inférence | P2 | 1 |
@@ -806,14 +806,14 @@ défaut : le choix est fait, jamais supposé.
 Faux :
 
 ```race
-fn main
+fn main()
     pass
 ```
 
 Juste :
 
 ```race
-private fn main
+private fn main()
     pass
 ```
 
@@ -821,7 +821,7 @@ private fn main
 
 Code : `4303`. Gravité : erreur. Statut : implémenté (P1).
 
-Les instructions s'exécutent dans une fonction. Un programme commence par `private fn main`, qui contient les
+Les instructions s'exécutent dans une fonction. Un programme commence par `private fn main()`, qui contient les
 instructions à exécuter.
 
 Faux :
@@ -833,7 +833,7 @@ print(1)
 Juste :
 
 ```race
-private fn main
+private fn main()
     print(1)
 ```
 
@@ -846,14 +846,14 @@ Un type est attendu ici, après un `:` ou dans une signature : `int`, `text`, `P
 Faux :
 
 ```race
-private fn square(x: ) -> int
+private fn square(x: ): int
     return x * x
 ```
 
 Juste :
 
 ```race
-private fn square(x: int) -> int
+private fn square(x: int): int
     return x * x
 ```
 
@@ -874,6 +874,27 @@ Juste :
 
 ```race
 spawned is 1
+```
+
+#### `function-parentheses`
+
+Code : `4306`. Gravité : erreur. Statut : implémenté (P1).
+
+Une fonction liste toujours ses paramètres entre parenthèses, même quand elle n'en a aucun : `fn main()`. Sans elles,
+`fn tag: text` dans une interface se lirait comme une propriété `tag: text`.
+
+Faux :
+
+```race
+private fn main
+    pass
+```
+
+Juste :
+
+```race
+private fn main()
+    pass
 ```
 
 ### 44 Instructions et motifs
@@ -1258,6 +1279,28 @@ Juste :
 
 ```race
 ratio is done as float / 2.0
+```
+
+#### `result-arrow`
+
+Code : `4511`. Gravité : erreur. Statut : implémenté (P1).
+
+Le type du résultat d'une fonction suit un `:`, comme le type d'une variable, d'un champ ou d'un paramètre : `fn
+total(): int`. Le `->` de Rust n'a pas de sens en Race, et un type de fonction s'écrit de la même façon : `fn(int):
+bool`.
+
+Faux :
+
+```race
+private fn total() -> int
+    return 3
+```
+
+Juste :
+
+```race
+private fn total(): int
+    return 3
 ```
 
 ## 5 RaceDoc

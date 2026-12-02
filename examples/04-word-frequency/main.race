@@ -4,7 +4,7 @@ use std:fs
 
 private const TOP is 8
 
-private fn count_words(content: text) -> Map<text, int>
+private fn count_words(content: text): Map<text, int>
     mut counts: Map<text, int> is {}
     for raw in content.split_whitespace()
         word is raw.trim_matches(c => not c.is_alphabetic()).to_lowercase()
@@ -12,7 +12,7 @@ private fn count_words(content: text) -> Map<text, int>
             counts[word] += 1               // a new word starts at 0
     return counts
 
-private fn main ! Error
+private fn main() ! Error
     content is try fs.read_text("speech.txt")
     counts is count_words(content)
 

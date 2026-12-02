@@ -10,7 +10,7 @@ private class Pid
     public output_min: float is 0.0
     public output_max: float is 100.0
 
-    public fn update(setpoint: float, measured: float, dt: float) -> float
+    public fn update(setpoint: float, measured: float, dt: float): float
         error is setpoint - measured
         derivative is (error - previous_error) / dt
         previous_error = error
@@ -31,7 +31,7 @@ private class Tank
         out is outflow * level.sqrt()
         level = max(level + (inflow - out) / area * dt, 0.0)
 
-private fn main
+private fn main()
     pid is Pid(kp: 40.0, ki: 2.0, kd: 5.0)
     tank is Tank(level: 0.5, area: 2.0, outflow: 0.02)
     setpoint is 2.0

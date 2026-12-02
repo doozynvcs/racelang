@@ -2,7 +2,7 @@
 
 [English](cli.md) · Français
 
-<!-- Translates cli.md at sha256 b8f6654b88ed: when the English changes, translate the change, then write its new
+<!-- Translates cli.md at sha256 7979d4348ce7: when the English changes, translate the change, then write its new
 sha256, which the test TranslatedDocumentsTests gives. -->
 
 Pour les personnes qui lancent `race` : ses commandes, ses options, la langue de ses messages et ses codes de sortie.
@@ -65,8 +65,8 @@ que les utilisateurs de Race rencontrent aussi, utilisent 0, 1 et 101.
 Un programme Race s'exécute sous la forme du Rust que Race génère. Les [exemples de référence](../examples/) fixent
 ce qu'il fait :
 
-- `private fn main` se termine : code `0`.
-- `private fn main ! Error` échoue : l'erreur est écrite sur la sortie d'erreur sous la forme `error: <erreur>`, et le
+- `private fn main()` se termine : code `0`.
+- `private fn main() ! Error` échoue : l'erreur est écrite sur la sortie d'erreur sous la forme `error: <erreur>`, et le
   code est `1` (spec 4.5, règle 7 de la spec 17).
 - Un appel Python échoue et son `PyError` atteint la fin de `main` : la trace Python est affichée, et le code est `1`
   (spec 14, règle 8 de la spec 17).

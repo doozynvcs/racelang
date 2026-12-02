@@ -1,6 +1,6 @@
 // A Python habit: chained comparisons.
-private fn in_range(x: int) -> bool
+private fn in_range(x: int): bool
     return 0 <= x < 10
 
-private fn main
+private fn main()
     print(in_range(5))

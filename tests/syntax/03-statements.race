@@ -1,4 +1,4 @@
-private fn main
+private fn main()
     mut total is 0
     for (i, x) in xs |> enumerate()
         total += i * x

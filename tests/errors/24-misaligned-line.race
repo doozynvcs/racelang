@@ -1,5 +1,5 @@
 // A line that lines up with no enclosing block: it stays in the nearest one.
-private fn main
+private fn main()
     if true
         print("yes")
       print("done")

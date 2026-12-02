@@ -1,8 +1,8 @@
 // A match arm needs `=>` before its value.
-private fn name(n: int) -> text
+private fn name(n: int): text
     return match n
         0 "zero"
         _ => "many"
 
-private fn main
+private fn main()
     print(name(0))

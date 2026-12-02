@@ -40,7 +40,7 @@ public sealed class ParserTests
 
     static StatementSyntax Statement(string source)
     {
-        var tree = Parse($"private fn f\n    {source.Replace("\n", "\n    ")}\n");
+        var tree = Parse($"private fn f()\n    {source.Replace("\n", "\n    ")}\n");
         Assert.Empty(tree.Diagnostics);
         var function = Assert.IsType<FunctionDeclarationSyntax>(Assert.Single(tree.Root.Declarations));
         return Assert.Single(function.Body!.Statements);
@@ -157,14 +157,39 @@ public sealed class ParserTests
     [InlineData("mut total = 0", "declare-with-is", "write `mut total is ...`")]
     [InlineData("let mut count = 0", "let-and-var", "write `mut count is ...`.")]
     [InlineData("var step = 2", "let-and-var", "write `step is ...`, or `mut step is ...`")]
-    [InlineData("def greet(name):\n    pass", "python-def", "write `private fn greet`")]
+    [InlineData("def greet(name):\n    pass", "python-def", "write `private fn greet()`")]
     [InlineData("ratio is float(done) / 2.0", "convert-with-as", "write `done as float`")]
     [InlineData("low is u8(crc & 0xFF)", "convert-with-as", "write `(crc & 0xFF) as u8`")]
     public void Declaration_habits_of_other_languages(string source, string code, string fix)
     {
-        var diagnostic = Assert.Single(Parse($"private fn f\n    {source.Replace("\n", "\n    ")}\n").Diagnostics);
+        var diagnostic = Assert.Single(Parse($"private fn f()\n    {source.Replace("\n", "\n    ")}\n").Diagnostics);
         Assert.Equal(code, diagnostic.Slug);
         Assert.Contains(fix, diagnostic.GetMessage());
+    }
+
+    // Decision 0055: the result follows `:` and the parentheses are always written; each old form gives one error.
+    [Theory]
+    [InlineData("private fn total() -> int\n    return 3\n", "result-arrow")]
+    [InlineData("private fn total() -> int ! E\n    return 3\n", "result-arrow")]
+    [InlineData("private const F: fn(int) -> bool is 0\n", "result-arrow")]
+    [InlineData("private fn main\n    pass\n", "function-parentheses")]
+    [InlineData("private fn main ! E\n    pass\n", "function-parentheses")]
+    [InlineData("private fn main():\n    pass\n", "header-colon")]
+    public void Old_function_forms_give_one_error_and_a_whole_tree(string source, string code)
+    {
+        var tree = Parse(source);
+        Assert.Equal(code, Assert.Single(tree.Diagnostics).Slug);
+        Assert.Equal(source, tree.Root.ToFullString());
+    }
+
+    [Fact]
+    public void A_function_result_follows_a_colon()
+    {
+        var tree = Parse("public interface Tagged\n    fn tag(): text\n    fn on(f: fn(int, text): bool)\n");
+        Assert.Empty(tree.Diagnostics);
+        var members = ((TypeDeclarationSyntax)tree.Root.Declarations[0]).Body.Members;
+        Assert.Equal(":", ((FunctionDeclarationSyntax)members[0]).ReturnType!.ColonToken.Text);
+        Assert.Null(((FunctionDeclarationSyntax)members[1]).ReturnType);
     }
 
     [Fact]
@@ -212,9 +237,9 @@ public sealed class ParserTests
                 Empty
 
             public interface Shelf<T: Display + Clone>
-                fn take(name: text) -> T ! StockError
+                fn take(name: text): T ! StockError
 
-            private fn main
+            private fn main()
                 pass
 
             """
@@ -246,13 +271,13 @@ public sealed class ParserTests
     [Fact]
     public void Types()
     {
-        var tree = Parse("private const X: Map<text, (int, u8[256])?>[] ! fn(int) -> text is 0\n");
+        var tree = Parse("private const X: Map<text, (int, u8[256])?>[] ! fn(int): text is 0\n");
         Assert.Empty(tree.Diagnostics);
         var type = ((ConstDeclarationSyntax)tree.Root.Declarations[0]).Type!.Type;
         Assert.Equal(
             "(ResultType (ArrayType (NamedType (Path Map) (TypeArgumentList < (PredefinedType text) , "
                 + "(OptionalType (TupleType ( (PredefinedType int) , (ArrayType (PredefinedType u8) [ (LiteralType 256) ]) )) ?) >)) [ ]) ! "
-                + "(FunctionType fn ( (PredefinedType int) ) (ReturnClause -> (PredefinedType text))))",
+                + "(FunctionType fn ( (PredefinedType int) ) (ReturnClause : (PredefinedType text))))",
             Show(type.Green)
         );
     }
@@ -261,7 +286,7 @@ public sealed class ParserTests
     [Fact]
     public void A_bad_character_gives_one_error()
     {
-        var diagnostic = Assert.Single(SyntaxTree.Parse("private fn main\n    $ x is 1\n").Diagnostics);
+        var diagnostic = Assert.Single(SyntaxTree.Parse("private fn main()\n    $ x is 1\n").Diagnostics);
         Assert.Equal("unexpected-character", diagnostic.Slug);
     }
 
@@ -271,7 +296,7 @@ public sealed class ParserTests
     [InlineData("private const X is 1 2\nprivate const Y is 2\n", "unexpected-token")]
     [InlineData("print(1)\nprivate const Y is 2\n", "code-outside-function")]
     [InlineData("1 + 2\nprivate const Y is 2\n", "expected-declaration")]
-    [InlineData("private fn f\nprivate const Y is 2\n", "expected-block")]
+    [InlineData("private fn f()\nprivate const Y is 2\n", "expected-block")]
     [InlineData("private const X is f(1\nprivate const Y is 2\n", "unclosed-bracket")]
     [InlineData("private const spawn is 1\nprivate const Y is 2\n", "reserved-word")]
     [InlineData("private const X = 1\nprivate const Y is 2\n", "expected-token")]
@@ -287,7 +312,7 @@ public sealed class ParserTests
     [Fact]
     public void Unexpected_indentation_keeps_the_indented_lines()
     {
-        var tree = Parse("private fn f\n    pass\n        pass\n    pass\n");
+        var tree = Parse("private fn f()\n    pass\n        pass\n    pass\n");
         Assert.Equal(["unexpected-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
         var function = (FunctionDeclarationSyntax)tree.Root.Declarations[0];
         Assert.Equal(3, function.Body!.Statements.Count);
@@ -299,7 +324,7 @@ public sealed class ParserTests
     [InlineData("match\n")]
     [InlineData("private const X is \"{\n")]
     [InlineData("private struct S\n    x:\n")]
-    [InlineData("private fn f\n    (a, is 1\n")]
+    [InlineData("private fn f()\n    (a, is 1\n")]
     [InlineData("    \n  x\n")]
     [InlineData("| ||> |*> => -> ! ?\n")]
     public void Broken_sources_still_give_back_their_text(string source) => Parse(source);

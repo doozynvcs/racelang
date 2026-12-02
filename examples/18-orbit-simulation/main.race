@@ -10,13 +10,13 @@ private record Vec3
     public y: float
     public z: float
 
-    public fn add(other: Vec3) -> Vec3
+    public fn add(other: Vec3): Vec3
         return Vec3(x + other.x, y + other.y, z + other.z)
 
-    public fn sub(other: Vec3) -> Vec3
+    public fn sub(other: Vec3): Vec3
         return Vec3(x - other.x, y - other.y, z - other.z)
 
-    public fn scale(k: float) -> Vec3
+    public fn scale(k: float): Vec3
         return Vec3(x * k, y * k, z * k)
 
     public length: float => (x * x + y * y + z * z).sqrt()
@@ -27,7 +27,7 @@ private struct Body
     public position: Vec3           // AU
     public velocity: Vec3           // AU per year
 
-private fn energy(bodies: Body[]) -> float
+private fn energy(bodies: Body[]): float
     mut total is 0.0
     for (i, a) in bodies |> enumerate()
         total += 0.5 * a.mass * a.velocity.length ** 2
@@ -48,7 +48,7 @@ private fn advance(bodies: Body[], dt: float)
     for body in bodies
         body.position = body.position.add(body.velocity.scale(dt))
 
-private fn main
+private fn main()
     origin is Vec3(0.0, 0.0, 0.0)
     mut bodies is [
         Body("Sun", 1.0, origin, origin),

@@ -29,7 +29,7 @@ public sealed class SyntaxTree
     /// </returns>
     /// <example>
     /// <code>
-    /// var tree = SyntaxTree.Parse("private fn main\n    print(1)\n");
+    /// var tree = SyntaxTree.Parse("private fn main()\n    print(1)\n");
     /// var function = (FunctionDeclarationSyntax)tree.Root.Declarations[0];
     /// Console.WriteLine(function.Name.Text); // main
     /// </code>

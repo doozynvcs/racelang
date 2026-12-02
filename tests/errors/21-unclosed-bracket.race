@@ -1,5 +1,5 @@
 // A bracket left open: the next statement shows where it should have been closed.
-private fn main
+private fn main()
     total is sum([1, 2, 3]
     average is total / 3
     print(average)

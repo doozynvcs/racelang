@@ -57,9 +57,9 @@ public sealed partial class OutputTests : RaceRunner
     [MemberData(nameof(Cultures))]
     public void Fmt_report(string language)
     {
-        Write("ok.race", "private fn main\n    pass\n");
-        Write("messy.race", "private fn  main\n    print( 1 )\n");
-        Write("broken.race", "private fn main\n    total: int = 0\n");
+        Write("ok.race", "private fn main()\n    pass\n");
+        Write("messy.race", "private fn  main( )\n    print( 1 )\n");
+        Write("broken.race", "private fn main()\n    total: int = 0\n");
         Snapshot($"fmt-report.{language}", language, ["fmt", "--check", Folder], ["fmt", Folder], ["fmt", Folder]);
     }
 

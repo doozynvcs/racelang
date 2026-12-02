@@ -13,7 +13,7 @@ digit for its phase.
 | `1` | The command line | P1 | 7 |
 | `2` | Files and projects | P1 | 2 |
 | `3` | Lexical structure and layout | P1 | 25 |
-| `4` | Syntax | P1 | 30 |
+| `4` | Syntax | P1 | 32 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Names, scopes, modules and visibility | P2 | 0 |
 | `7` | Types and inference | P2 | 1 |
@@ -801,14 +801,14 @@ choice is made, never assumed.
 Wrong:
 
 ```race
-fn main
+fn main()
     pass
 ```
 
 Right:
 
 ```race
-private fn main
+private fn main()
     pass
 ```
 
@@ -816,7 +816,7 @@ private fn main
 
 Code: `4303`. Severity: error. Status: implemented (P1).
 
-Statements run inside a function. A program starts with `private fn main`, which holds the statements to run.
+Statements run inside a function. A program starts with `private fn main()`, which holds the statements to run.
 
 Wrong:
 
@@ -827,7 +827,7 @@ print(1)
 Right:
 
 ```race
-private fn main
+private fn main()
     print(1)
 ```
 
@@ -840,14 +840,14 @@ A type is needed here, after a `:` or in a signature: `int`, `text`, `Product`, 
 Wrong:
 
 ```race
-private fn square(x: ) -> int
+private fn square(x: ): int
     return x * x
 ```
 
 Right:
 
 ```race
-private fn square(x: int) -> int
+private fn square(x: int): int
     return x * x
 ```
 
@@ -868,6 +868,27 @@ Right:
 
 ```race
 spawned is 1
+```
+
+#### `function-parentheses`
+
+Code: `4306`. Severity: error. Status: implemented (P1).
+
+A function always lists its parameters in parentheses, even when it has none: `fn main()`. Without them, `fn tag: text`
+in an interface would read as a property `tag: text`.
+
+Wrong:
+
+```race
+private fn main
+    pass
+```
+
+Right:
+
+```race
+private fn main()
+    pass
 ```
 
 ### 44 Statements and patterns
@@ -1251,6 +1272,27 @@ Right:
 
 ```race
 ratio is done as float / 2.0
+```
+
+#### `result-arrow`
+
+Code: `4511`. Severity: error. Status: implemented (P1).
+
+A function's result type follows a `:`, as the type of a variable, a field or a parameter does: `fn total(): int`. The
+`->` of Rust has no meaning in Race, and a function type is written the same way: `fn(int): bool`.
+
+Wrong:
+
+```race
+private fn total() -> int
+    return 3
+```
+
+Right:
+
+```race
+private fn total(): int
+    return 3
 ```
 
 ## 5 RaceDoc

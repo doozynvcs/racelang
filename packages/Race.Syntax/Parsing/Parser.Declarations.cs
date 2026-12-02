@@ -232,13 +232,18 @@ internal sealed partial class Parser
     void ReportPythonDef() =>
         Report(DiagnosticCatalog.PythonDef, CurrentSpan, MessageId.PythonDef, ("name", TokenAt(index + 1).Text));
 
-    // The start of a declaration, to show it with its visibility: `fn main`, `static lazy table`, `debug:`.
+    // The start of a declaration, to show it with its visibility: `fn main()`, `static lazy table`, `debug:`.
     string Head(List<GreenElement> modifiers)
     {
         var words = modifiers.Select(modifier => ((GreenToken)modifier).Text).Append(Current.Text);
         if (Peek(1) == IdentifierToken)
             words = words.Append(TokenAt(index + 1).Text);
-        return string.Join(" ", words) + (Peek(1) == ColonToken ? ": ..." : "");
+        return string.Join(" ", words)
+            + (
+                CurrentKind == FnKeyword ? "()"
+                : Peek(1) == ColonToken ? ": ..."
+                : ""
+            );
     }
 
     GreenNode ParseFunction(GreenNode? modifiers)
@@ -246,8 +251,8 @@ internal sealed partial class Parser
         var fn = Eat();
         var name = ExpectName();
         var generics = ParseGenericParameters();
-        var parameters = CurrentKind == OpenParenToken ? ParseParameterList() : null;
-        var returnType = CurrentKind == ArrowToken ? GreenFactory.ReturnClause(Eat(), ParseValueType()) : null;
+        var parameters = ParseFunctionParameters();
+        var returnType = ParseReturnClause(ParseValueType);
         var errorType = CurrentKind == BangToken ? GreenFactory.ErrorClause(Eat(), ParseValueType()) : null;
         // A body is an indented block; a required interface method ends with its line.
         var body = !inInterface || CurrentKind == NewLineToken && Peek(1) == IndentToken ? ParseBlock() : null;
@@ -263,6 +268,28 @@ internal sealed partial class Parser
             body,
             newLine
         );
+    }
+
+    // Parentheses are always written (decision 0055): a missing list is reported, then read as an empty one.
+    GreenNode ParseFunctionParameters()
+    {
+        if (CurrentKind == OpenParenToken)
+            return ParseParameterList();
+        Report(DiagnosticCatalog.FunctionParentheses, new TextSpan(PreviousEnd(), 0), MessageId.FunctionParentheses);
+        return GreenFactory.ParameterList(Missing(OpenParenToken), List([]), Missing(CloseParenToken));
+    }
+
+    // `: Product`, the result of a function or of a function type. A Rust `->` is reported once, then read as the `:`.
+    GreenNode? ParseReturnClause(Func<GreenNode> parseType)
+    {
+        // `fn main():` at the end of a line is the header colon of a block, not a result.
+        if (CurrentKind == ColonToken && Peek(1) != NewLineToken)
+            return GreenFactory.ReturnClause(Eat(), parseType());
+        if (CurrentKind != ArrowToken)
+            return null;
+        Report(DiagnosticCatalog.ResultArrow, CurrentSpan, MessageId.ResultArrow);
+        Skip();
+        return GreenFactory.ReturnClause(Missing(ColonToken), parseType());
     }
 
     GreenNode ParseFieldOrProperty(GreenNode? modifiers)

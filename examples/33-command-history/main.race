@@ -11,12 +11,12 @@ private class History implements Iterable<text>
         entries.push(command)
 
     /// The commands, the most recent first.
-    public fn iter -> Iterator<text>
+    public fn iter(): Iterator<text>
         for i in range(entries.length)
             index is entries.length - 1 - i
             yield entries[index]
 
-private fn main
+private fn main()
     history is History(capacity: 3)
     for command in ["ls", "cd src", "git status", "git diff", "git commit"]
         history.add(command)

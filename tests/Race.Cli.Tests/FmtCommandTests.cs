@@ -9,10 +9,10 @@ public sealed class FmtCommandTests : RaceRunner
     [Fact]
     public void Fmt_rewrites_a_file_in_place_then_check_passes()
     {
-        var file = Write("main.race", "private fn  main\n  print( 1 )\n");
+        var file = Write("main.race", "private fn  main( )\n  print( 1 )\n");
         var (code, output, _) = Race("fmt", Folder);
         Assert.Equal(ExitCode.Success, code);
-        Assert.Equal("private fn main\n    print(1)\n", File.ReadAllText(file));
+        Assert.Equal("private fn main()\n    print(1)\n", File.ReadAllText(file));
         Assert.Equal([file], Directory.GetFiles(Folder)); // the temporary file of the rewrite is gone
         Assert.Contains("formatted      " + file, output);
         Assert.Contains("1 file formatted", output);
@@ -25,15 +25,15 @@ public sealed class FmtCommandTests : RaceRunner
     [Fact]
     public void A_folder_gives_race_files_in_any_case()
     {
-        var file = Write("UPPER.RACE", "private fn  main\n    pass\n");
+        var file = Write("UPPER.RACE", "private fn  main( )\n    pass\n");
         Assert.Equal(ExitCode.Success, Race("fmt", Folder).Code);
-        Assert.Equal("private fn main\n    pass\n", File.ReadAllText(file));
+        Assert.Equal("private fn main()\n    pass\n", File.ReadAllText(file));
     }
 
     [Fact]
     public void The_rewrite_leaves_other_files_alone()
     {
-        var file = Write("main.race", "private fn  main\n    pass\n");
+        var file = Write("main.race", "private fn  main( )\n    pass\n");
         var neighbor = Write("main.race.fmt.tmp", "a file of the user\n");
         Assert.Equal(ExitCode.Success, Race("fmt", file).Code);
         Assert.Equal("a file of the user\n", File.ReadAllText(neighbor));
@@ -45,13 +45,13 @@ public sealed class FmtCommandTests : RaceRunner
     public void A_link_is_formatted_through_and_permissions_are_kept()
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "Links and file modes need Unix: Windows asks for rights to link.");
-        var file = Write("real.race", "private fn  main\n    pass\n");
+        var file = Write("real.race", "private fn  main( )\n    pass\n");
         File.SetUnixFileMode(file, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         var link = Path.Combine(Folder, "link.race");
         File.CreateSymbolicLink(link, file);
 
         Assert.Equal(ExitCode.Success, Race("fmt", link).Code);
-        Assert.Equal("private fn main\n    pass\n", File.ReadAllText(file));
+        Assert.Equal("private fn main()\n    pass\n", File.ReadAllText(file));
         Assert.NotNull(new FileInfo(link).LinkTarget);
         Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(file));
     }
@@ -59,19 +59,19 @@ public sealed class FmtCommandTests : RaceRunner
     [Fact]
     public void Check_reports_a_file_that_is_not_formatted_and_changes_nothing()
     {
-        var file = Write("main.race", "private fn  main\n    pass\n");
+        var file = Write("main.race", "private fn  main( )\n    pass\n");
         var (code, output, _) = Race("fmt", "--check", file);
         Assert.Equal(ExitCode.Failure, code);
         Assert.Contains("not formatted  " + file, output);
         Assert.Contains("Run race fmt to format it.", output);
-        Assert.Equal("private fn  main\n    pass\n", File.ReadAllText(file));
+        Assert.Equal("private fn  main( )\n    pass\n", File.ReadAllText(file));
     }
 
     // The command line prints exactly the layout that tests/errors freezes.
     [Fact]
     public void A_file_with_errors_prints_them_and_is_left_alone()
     {
-        const string source = "private fn main\n    x: int = 1\n";
+        const string source = "private fn main()\n    x: int = 1\n";
         var file = Write("main.race", source);
         var (code, output, error) = Race("fmt", file);
         Assert.Equal(ExitCode.Failure, code);
@@ -121,7 +121,7 @@ public sealed class FmtCommandTests : RaceRunner
     public void A_file_that_is_not_utf8_is_refused_and_keeps_its_bytes()
     {
         var file = Path.Combine(Folder, "latin1.race");
-        byte[] bytes = [.. "private fn  main\n    print(\""u8, 0xE9, (byte)'t', 0xE9, .. "\")\n"u8];
+        byte[] bytes = [.. "private fn  main( )\n    print(\""u8, 0xE9, (byte)'t', 0xE9, .. "\")\n"u8];
         File.WriteAllBytes(file, bytes);
         var (code, output, error) = Race("fmt", file);
         Assert.Equal(ExitCode.Failure, code);
@@ -139,9 +139,9 @@ public sealed class FmtCommandTests : RaceRunner
     public void A_utf8_file_with_a_byte_order_mark_is_formatted()
     {
         var file = Path.Combine(Folder, "bom.race");
-        File.WriteAllBytes(file, [0xEF, 0xBB, 0xBF, .. "private fn  main\n    pass\n"u8]);
+        File.WriteAllBytes(file, [0xEF, 0xBB, 0xBF, .. "private fn  main( )\n    pass\n"u8]);
         var (code, _, _) = Race("fmt", file);
         Assert.Equal(ExitCode.Success, code);
-        Assert.Equal("private fn main\n    pass\n"u8.ToArray(), File.ReadAllBytes(file));
+        Assert.Equal("private fn main()\n    pass\n"u8.ToArray(), File.ReadAllBytes(file));
     }
 }

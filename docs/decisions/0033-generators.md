@@ -1,6 +1,7 @@
 # 0033. Generators: `yield`, `Iterator<T>` and `Iterable<T>`
 
-Date: 2026-11-29. Status: accepted (P1). Amends [0011](0011-collections.md).
+Date: 2026-11-29. Status: accepted (P1); amended by [0055](0055-result-after-colon.md) (the result is written after `:`).
+Amends [0011](0011-collections.md).
 
 **Context.** Python and C# developers write generators to produce a sequence one value at a time: endless series,
 batches, walks through their own collections. 0011 kept lazy iterators out of layer 1 to avoid `iter()` and

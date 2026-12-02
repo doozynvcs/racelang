@@ -24,7 +24,7 @@ public sealed record DocComment(
     /// <returns>The comment read into its parts; null when no <c>///</c> line is just above the member.</returns>
     /// <example>
     /// <code>
-    /// var root = SyntaxTree.Parse("/// Says hello.\nprivate fn greet\n    pass\n").Root;
+    /// var root = SyntaxTree.Parse("/// Says hello.\nprivate fn greet()\n    pass\n").Root;
     /// var doc = DocComment.Of((MemberSyntax)root.Declarations[0]);
     /// Console.WriteLine(doc?.Summary); // Says hello.
     /// </code>

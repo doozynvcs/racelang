@@ -11,7 +11,7 @@ private record SignUp
     public born: text
 
 /// The fields of `entry` that are not valid.
-private fn problems(entry: SignUp) -> text[]
+private fn problems(entry: SignUp): text[]
     mut found: text[] is []
     if not EMAIL.matches(entry.email)
         found.push("email")
@@ -25,7 +25,7 @@ private fn problems(entry: SignUp) -> text[]
         found.push("born")
     return found
 
-private fn main
+private fn main()
     entries is [
         SignUp(name: "Ada   Lovelace", email: "ada@example.org", phone: "+44 20 7946 0958", born: "1815-12-10"),
         SignUp(name: "Bob", email: "bob@", phone: "12", born: "1990-13-01"),

@@ -1,7 +1,7 @@
 # 0049. Conversions are written `value as Type`
 
-Date: 2026-11-30. Status: accepted (P1). Amends [0019](0019-builtin-types-lowercase.md) (conversions as calls to the
-type, `int(x)`).
+Date: 2026-11-30. Status: accepted (P1); amended by [0055](0055-result-after-colon.md) (the result is written after `:`).
+Amends [0019](0019-builtin-types-lowercase.md) (conversions as calls to the type, `int(x)`).
 
 **Context.** A conversion was a call to the type, `float(n)`, `u8(crc & 0xFF)`, as in Python, or a method,
 `s.to_bytes()`, `s.chars()`. It reads as a function named after a type, and gives no way to convert to a type of the

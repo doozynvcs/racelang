@@ -2,13 +2,13 @@
 //! they are asked for. This one never ends: the code that reads it decides how many values it takes.
 
 /// The Fibonacci numbers: 0, 1, 1, 2, 3, 5...
-private fn fibonacci -> Iterator<int>
+private fn fibonacci(): Iterator<int>
     mut (a, b) is (0, 1)
     while true
         yield a
         (a, b) = (b, a + b)
 
-private fn main
+private fn main()
     print("The first ten Fibonacci numbers: {fibonacci() |> take(10)}")
     print("The first one above a thousand: {fibonacci() |> find(n => n > 1000) else 0}")
 

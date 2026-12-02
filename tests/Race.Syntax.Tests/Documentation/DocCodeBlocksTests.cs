@@ -51,7 +51,8 @@ public sealed partial class DocCodeBlocksTests
         SyntaxTree.Parse(code).Diagnostics.IsEmpty
         || SyntaxTree
             .Parse(
-                "private fn main\n" + string.Concat(code.Split('\n').Select(line => line.Length == 0 ? "\n" : $"    {line}\n"))
+                "private fn main()\n"
+                    + string.Concat(code.Split('\n').Select(line => line.Length == 0 ? "\n" : $"    {line}\n"))
             )
             .Diagnostics.IsEmpty;
 

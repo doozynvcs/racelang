@@ -324,7 +324,7 @@
     <comment>the explanation of missing-visibility: what happened, why, how to fix it</comment>
   </data>
   <data name="code-outside-function" xml:space="preserve">
-    <value>Les instructions s'exécutent dans une fonction. Un programme commence par `private fn main`, qui contient les instructions à exécuter.</value>
+    <value>Les instructions s'exécutent dans une fonction. Un programme commence par `private fn main()`, qui contient les instructions à exécuter.</value>
     <comment>the explanation of code-outside-function: what happened, why, how to fix it</comment>
   </data>
   <data name="expected-type" xml:space="preserve">
@@ -410,6 +410,14 @@
   <data name="convert-with-as" xml:space="preserve">
     <value>Race écrit une conversion `valeur as Type` : `n as float`, `byte as u16`, `price as text` (décision 0049). Entre nombres, elle n'échoue jamais : un entier garde ses bits bas et un flottant est tronqué vers zéro. Lire un nombre dans un texte peut échouer, et a donc sa propre fonction : `int.parse(text)`.</value>
     <comment>the explanation of convert-with-as: what happened, why, how to fix it</comment>
+  </data>
+  <data name="result-arrow" xml:space="preserve">
+    <value>Le type du résultat d'une fonction suit un `:`, comme le type d'une variable, d'un champ ou d'un paramètre : `fn total(): int`. Le `->` de Rust n'a pas de sens en Race, et un type de fonction s'écrit de la même façon : `fn(int): bool`.</value>
+    <comment>the explanation of result-arrow: what happened, why, how to fix it</comment>
+  </data>
+  <data name="function-parentheses" xml:space="preserve">
+    <value>Une fonction liste toujours ses paramètres entre parenthèses, même quand elle n'en a aucun : `fn main()`. Sans elles, `fn tag: text` dans une interface se lirait comme une propriété `tag: text`.</value>
+    <comment>the explanation of function-parentheses: what happened, why, how to fix it</comment>
   </data>
   <data name="invalid-cast" xml:space="preserve">
     <value>`as` convertit entre nombres, d'un caractère vers un entier et d'un `u8` vers un caractère, d'un texte vers ses octets (`u8[]`) ou ses caractères (`char[]`), de toute valeur vers `text`, vers un type qui déclare `from` pour le type de la valeur, et d'une interface vers un type qui l'implémente, en optionnel. Aucune autre paire n'a de conversion, car `as` n'échoue jamais : `"42" as int` lirait un nombre dans un texte, ce qui peut échouer ; écrivez `int.parse("42")`.</value>

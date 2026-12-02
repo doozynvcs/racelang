@@ -11,10 +11,10 @@ private const SCENARIOS_PER_CHUNK is 15_625      // 64 x 15 625 = 1 000 000 scen
 private class Rng
     private state: u64
 
-    public static fn seeded(seed: u64) -> Rng
+    public static fn seeded(seed: u64): Rng
         return Rng(state: seed)
 
-    public fn next_float -> float
+    public fn next_float(): float
         state ^= state >> 12
         state ^= state << 25
         state ^= state >> 27
@@ -22,7 +22,7 @@ private class Rng
         return bits as float / 9_007_199_254_740_992.0        // 2 ** 53
 
     /// Standard normal sample (Box-Muller transform).
-    public fn normal -> float
+    public fn normal(): float
         u1 is max(next_float(), 1e-12)
         u2 is next_float()
         return (-2.0 * u1.ln()).sqrt() * (2.0 * math.PI * u2).cos()
@@ -34,7 +34,7 @@ private record Position
 
 /// Losses of one chunk of scenarios. Each chunk has its own seed, so the result does not depend on
 /// how the chunks are spread over the cores.
-private fn simulate(portfolio: Position[], chunk: int) -> float[]
+private fn simulate(portfolio: Position[], chunk: int): float[]
     rng is Rng.seeded(0x9E3779B97F4A7C15 ^ (chunk + 1) as u64)
     mut losses: float[] is []
     for _ in range(SCENARIOS_PER_CHUNK)
@@ -44,7 +44,7 @@ private fn simulate(portfolio: Position[], chunk: int) -> float[]
         losses.push(-pnl)
     return losses
 
-private fn main
+private fn main()
     portfolio is [
         Position("Equities EU", 4_000_000.0, 0.012),
         Position("Equities US", 3_500_000.0, 0.011),

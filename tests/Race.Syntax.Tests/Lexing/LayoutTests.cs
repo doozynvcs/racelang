@@ -27,6 +27,8 @@ public sealed class LayoutTests
                 PrivateKeyword,
                 FnKeyword,
                 IdentifierToken,
+                OpenParenToken,
+                CloseParenToken,
                 NewLineToken,
                 IndentToken,
                 IdentifierToken,
@@ -48,14 +50,25 @@ public sealed class LayoutTests
                 DedentToken,
                 EndOfFileToken,
             ],
-            Kinds("private fn main\n    x is 1\n    if x > 0\n        print(x)\n")
+            Kinds("private fn main()\n    x is 1\n    if x > 0\n        print(x)\n")
         );
 
     [Fact]
     public void Blank_lines_and_comment_lines_have_no_layout() =>
         Assert.Equal(
-            [FnKeyword, IdentifierToken, NewLineToken, IndentToken, PassKeyword, NewLineToken, DedentToken, EndOfFileToken],
-            Kinds("fn f\n\n        // any indentation\n    pass\n\n// end\n")
+            [
+                FnKeyword,
+                IdentifierToken,
+                OpenParenToken,
+                CloseParenToken,
+                NewLineToken,
+                IndentToken,
+                PassKeyword,
+                NewLineToken,
+                DedentToken,
+                EndOfFileToken,
+            ],
+            Kinds("fn f()\n\n        // any indentation\n    pass\n\n// end\n")
         );
 
     [Fact]

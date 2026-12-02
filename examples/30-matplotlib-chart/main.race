@@ -4,7 +4,7 @@ use python matplotlib.pyplot as plt
 use std:math
 
 /// Unit step response of x'' + 2ζω x' + ω² x = ω², by semi-implicit Euler integration.
-private fn step_response(damping: float, natural_hz: float, seconds: float, dt: float) -> (float[], float[])
+private fn step_response(damping: float, natural_hz: float, seconds: float, dt: float): (float[], float[])
     omega is 2.0 * math.PI * natural_hz
     mut position is 0.0
     mut velocity is 0.0
@@ -20,7 +20,7 @@ private fn step_response(damping: float, natural_hz: float, seconds: float, dt: 
         t += dt
     return (times, values)
 
-private fn main ! PyError
+private fn main() ! PyError
     try plt.figure(figsize: (8, 4))
     for damping in [0.2, 0.5, 1.0]
         (times, values) is step_response(damping, 2.0, 3.0, 0.001)

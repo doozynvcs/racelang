@@ -2,5 +2,5 @@
 import math
 from collections import Counter
 
-private fn main
+private fn main()
     pass

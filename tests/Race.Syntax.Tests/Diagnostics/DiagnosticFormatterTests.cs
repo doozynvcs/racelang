@@ -13,14 +13,14 @@ public sealed class DiagnosticFormatterTests
 {
     static readonly (string Name, string Source)[] Cases =
     [
-        ("CRLF line endings", "private fn main\r\n    x: int = 1\r\n"),
-        ("a tab in the indentation", "private fn main\n\tpass\n"),
-        ("an error at the end of the file", "private fn main\n    print(1"),
+        ("CRLF line endings", "private fn main()\r\n    x: int = 1\r\n"),
+        ("a tab in the indentation", "private fn main()\n\tpass\n"),
+        ("an error at the end of the file", "private fn main()\n    print(1"),
         ("a declaration cut short", "private fn"),
-        ("a span longer than its line", "private fn main\n    x is \"\"\"\n    text\n"),
-        ("characters two columns wide before the error", "private fn main\n    print(\"日本語\" 1)\n"),
-        ("a combining accent before the error", "private fn main\n    print(\"café\" 1)\n"),
-        ("a character that changes the direction of the text", "private fn main\n    x is 1 // \u202Eevil\u202C\n"),
+        ("a span longer than its line", "private fn main()\n    x is \"\"\"\n    text\n"),
+        ("characters two columns wide before the error", "private fn main()\n    print(\"日本語\" 1)\n"),
+        ("a combining accent before the error", "private fn main()\n    print(\"café\" 1)\n"),
+        ("a character that changes the direction of the text", "private fn main()\n    x is 1 // \u202Eevil\u202C\n"),
     ];
 
     [Fact]

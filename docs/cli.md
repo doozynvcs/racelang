@@ -61,8 +61,8 @@ meet too, use 0, 1 and 101.
 
 A Race program runs as the Rust that Race generates. The [golden examples](../examples/) fix what it does:
 
-- `private fn main` ends: code `0`.
-- `private fn main ! Error` fails: the error is printed to standard error as `error: <error>`, and the code is `1`
+- `private fn main()` ends: code `0`.
+- `private fn main() ! Error` fails: the error is printed to standard error as `error: <error>`, and the code is `1`
   (spec 4.5, rule 7 of spec 17).
 - A Python call fails and its `PyError` reaches the end of `main`: the Python traceback is printed, and the code is `1`
   (spec 14, rule 8 of spec 17).

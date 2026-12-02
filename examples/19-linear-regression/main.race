@@ -4,10 +4,10 @@ private record Model
     public slope: float
     public intercept: float
 
-    public fn predict(x: float) -> float
+    public fn predict(x: float): float
         return slope * x + intercept
 
-private fn fit(xs: float[], ys: float[]) -> Model
+private fn fit(xs: float[], ys: float[]): Model
     n is xs.length as float
     mean_x is xs |> sum() / n
     mean_y is ys |> sum() / n
@@ -16,13 +16,13 @@ private fn fit(xs: float[], ys: float[]) -> Model
     slope is covariance / variance
     return Model(slope: slope, intercept: mean_y - slope * mean_x)
 
-private fn r_squared(model: Model, xs: float[], ys: float[]) -> float
+private fn r_squared(model: Model, xs: float[], ys: float[]): float
     mean_y is ys |> sum() / ys.length as float
     residual is xs |> zip(ys) |> sum((x, y) => (y - model.predict(x)) ** 2)
     total is ys |> sum(y => (y - mean_y) ** 2)
     return 1.0 - residual / total
 
-private fn main
+private fn main()
     // Daily energy use of a cold-storage warehouse (kWh) against the outside temperature (°C)
     temperature is [12.0, 15.5, 18.1, 21.4, 24.0, 26.7, 29.3, 31.8, 33.5]
     energy_kwh is [410.0, 452.0, 489.0, 541.0, 577.0, 623.0, 661.0, 702.0, 731.0]

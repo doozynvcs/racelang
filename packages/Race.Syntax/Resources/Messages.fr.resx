@@ -171,15 +171,15 @@
     <comment>python-import: module, name</comment>
   </data>
   <data name="PythonDef" xml:space="preserve">
-    <value>Les fonctions se déclarent avec `fn` et leur visibilité : écrivez `private fn {name}`.</value>
+    <value>Les fonctions se déclarent avec `fn` et leur visibilité : écrivez `private fn {name}()`.</value>
     <comment>python-def: name</comment>
   </data>
   <data name="CodeOutsideFunction" xml:space="preserve">
-    <value>Les instructions vont dans une fonction : déplacez cette ligne dans `private fn main`, qui s'exécute au démarrage du programme.</value>
+    <value>Les instructions vont dans une fonction : déplacez cette ligne dans `private fn main()`, qui s'exécute au démarrage du programme.</value>
     <comment>code-outside-function</comment>
   </data>
   <data name="ExpectedDeclaration" xml:space="preserve">
-    <value>Une déclaration est attendue, trouvé : {found}. Un fichier contient des lignes `use`, puis des déclarations comme `private fn main`, `private const LIMIT is 10` ou `private struct Point`.</value>
+    <value>Une déclaration est attendue, trouvé : {found}. Un fichier contient des lignes `use`, puis des déclarations comme `private fn main()`, `private const LIMIT is 10` ou `private struct Point`.</value>
     <comment>expected-declaration: found</comment>
   </data>
   <data name="ExpectedType" xml:space="preserve">
@@ -221,6 +221,14 @@
   <data name="ConvertWithAs" xml:space="preserve">
     <value>Race convertit une valeur avec `as` : écrivez `{value} as {type}`.</value>
     <comment>convert-with-as: value is the converted value as written, type a built-in type such as float</comment>
+  </data>
+  <data name="ResultArrow" xml:space="preserve">
+    <value>Race écrit le type du résultat après `:` : `fn total(): int`.</value>
+    <comment>result-arrow</comment>
+  </data>
+  <data name="FunctionParentheses" xml:space="preserve">
+    <value>Une fonction liste ses paramètres entre parenthèses, même quand elle n'en a aucun : `fn main()`.</value>
+    <comment>function-parentheses</comment>
   </data>
   <data name="UseWordOperator" xml:space="preserve">
     <value>Race écrit `{word}`, pas `{symbol}`.</value>

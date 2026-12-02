@@ -6,7 +6,7 @@ private class RingBuffer<T>
     private readonly capacity: int
     private next: int is 0
 
-    public static fn new(capacity: int) -> RingBuffer<T>
+    public static fn new(capacity: int): RingBuffer<T>
         return RingBuffer(capacity: capacity)
 
     public fn push(item: T)
@@ -21,15 +21,15 @@ private class RingBuffer<T>
     /// Oldest element first.
     public ordered: T[] => items[next:] + items[:next]
 
-private fn mean(values: float[]) -> float
+private fn mean(values: float[]): float
     return values |> sum() / values.length as float
 
-private fn std_dev(values: float[]) -> float
+private fn std_dev(values: float[]): float
     m is mean(values)
     variance is values |> sum(v => (v - m) ** 2) / values.length as float
     return variance.sqrt()
 
-private fn main
+private fn main()
     readings is [20.1, 20.3, 20.2, 20.4, 20.3, 20.5, 27.9, 20.4, 20.6, 20.5, 20.7, 20.6, 14.2, 20.8, 20.9]
     window: RingBuffer<float> is RingBuffer.new(5)
     for (index, value) in readings |> enumerate()

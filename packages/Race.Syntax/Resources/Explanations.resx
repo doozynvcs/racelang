@@ -327,7 +327,7 @@
     <comment>the explanation of missing-visibility: what happened, why, how to fix it</comment>
   </data>
   <data name="code-outside-function" xml:space="preserve">
-    <value>Statements run inside a function. A program starts with `private fn main`, which holds the statements to run.</value>
+    <value>Statements run inside a function. A program starts with `private fn main()`, which holds the statements to run.</value>
     <comment>the explanation of code-outside-function: what happened, why, how to fix it</comment>
   </data>
   <data name="expected-type" xml:space="preserve">
@@ -413,6 +413,14 @@
   <data name="convert-with-as" xml:space="preserve">
     <value>Race writes a conversion `value as Type`: `n as float`, `byte as u16`, `price as text` (decision 0049). Between numbers it never fails: an integer keeps its low bits and a float is cut toward zero. Reading a number from text can fail, so it has its own function: `int.parse(text)`.</value>
     <comment>the explanation of convert-with-as: what happened, why, how to fix it</comment>
+  </data>
+  <data name="result-arrow" xml:space="preserve">
+    <value>A function's result type follows a `:`, as the type of a variable, a field or a parameter does: `fn total(): int`. The `->` of Rust has no meaning in Race, and a function type is written the same way: `fn(int): bool`.</value>
+    <comment>the explanation of result-arrow: what happened, why, how to fix it</comment>
+  </data>
+  <data name="function-parentheses" xml:space="preserve">
+    <value>A function always lists its parameters in parentheses, even when it has none: `fn main()`. Without them, `fn tag: text` in an interface would read as a property `tag: text`.</value>
+    <comment>the explanation of function-parentheses: what happened, why, how to fix it</comment>
   </data>
   <data name="invalid-cast" xml:space="preserve">
     <value>`as` converts between numbers, from a character to an integer and from a `u8` to a character, from text to its bytes (`u8[]`) or its characters (`char[]`), from any value to `text`, to a type that declares `from` for the type of the value, and from an interface to a type that implements it, as an optional. Any other pair has no conversion, since `as` never fails: `"42" as int` would read a number from text, which can fail; write `int.parse("42")`.</value>

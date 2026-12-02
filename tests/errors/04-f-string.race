@@ -1,4 +1,4 @@
 // A Python habit: the `f` of f-strings.
-private fn main
+private fn main()
     name is "Ada"
     print(f"Hello, {name}!")

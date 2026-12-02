@@ -3,7 +3,7 @@
 
 use std:time
 
-private fn sieve(limit: int) -> int[]
+private fn sieve(limit: int): int[]
     mut is_prime is [true] * (limit + 1)
     is_prime[0] = false
     is_prime[1] = false
@@ -22,7 +22,7 @@ private fn sieve(limit: int) -> int[]
             primes.push(n)
     return primes
 
-private fn main
+private fn main()
     start is time.now()
     primes is sieve(10_000_000)
     elapsed is start.elapsed()

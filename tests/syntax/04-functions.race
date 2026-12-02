@@ -1,0 +1,14 @@
+private fn main()
+    pass
+
+public fn take(name: text, n: int): Product ! StockError
+    pass
+
+private fn save(t: Task[]) ! IoError
+    pass
+
+public interface Tagged
+    fn tag(): text
+
+public struct Button
+    public on_done: fn(int, text): bool

@@ -1,4 +1,4 @@
-private fn  main
+private fn  main( )
     total  is 1+2*  3
     print( total ,"x" )
     xs is [ 1 , 2 , 3 , ]

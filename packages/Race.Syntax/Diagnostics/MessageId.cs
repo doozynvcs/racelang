@@ -160,6 +160,12 @@ public enum MessageId
     /// <summary><c>convert-with-as</c>: value, type</summary>
     ConvertWithAs,
 
+    /// <summary><c>result-arrow</c></summary>
+    ResultArrow,
+
+    /// <summary><c>function-parentheses</c></summary>
+    FunctionParentheses,
+
     /// <summary><c>use-and, use-or</c></summary>
     UseWordOperator,
 

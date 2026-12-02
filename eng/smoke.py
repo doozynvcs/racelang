@@ -73,12 +73,12 @@ def check(race: Path) -> list[str]:
     found += expect("explain", run("--lang", "en", "explain", "declare-with-is"), 0, "declare-with-is")
     with tempfile.TemporaryDirectory() as temporary:
         folder = Path(temporary)
-        (folder / "ok.race").write_text("private fn main\n    pass\n", encoding="utf-8", newline="\n")
+        (folder / "ok.race").write_text("private fn main()\n    pass\n", encoding="utf-8", newline="\n")
         found += expect("fmt --check, canonical", run("--lang", "en", "fmt", "--check", ".", folder=folder), 0)
-        (folder / "messy.race").write_text("private fn  main\n    pass\n", encoding="utf-8", newline="\n")
+        (folder / "messy.race").write_text("private fn  main( )\n    pass\n", encoding="utf-8", newline="\n")
         found += expect("fmt --check, not canonical", run("--lang", "en", "fmt", "--check", ".", folder=folder), 1)
         found += expect("fmt", run("--lang", "en", "fmt", ".", folder=folder), 0)
-        (folder / "broken.race").write_text("private fn main\n    x: int = 1\n", encoding="utf-8", newline="\n")
+        (folder / "broken.race").write_text("private fn main()\n    x: int = 1\n", encoding="utf-8", newline="\n")
         found += expect("fmt, an error", run("--lang", "en", "fmt", ".", folder=folder), 1, "error[declare-with-is]")
     return found
 

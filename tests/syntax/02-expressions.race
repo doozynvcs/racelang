@@ -1,4 +1,4 @@
-private fn main
+private fn main()
     a is 1 + 2 * 3 ** 2
     b is x or y xor z and not w
     c is "big" if n > 2 else "small"

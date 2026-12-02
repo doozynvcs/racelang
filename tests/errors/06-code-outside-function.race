@@ -3,5 +3,5 @@ print("Starting")
 limit is 10
 print(limit)
 
-private fn main
+private fn main()
     print("Running")
