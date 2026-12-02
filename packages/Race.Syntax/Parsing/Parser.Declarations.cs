@@ -466,25 +466,29 @@ internal sealed partial class Parser
             CurrentKind == IndentToken && AtAccessor(index + 1) ? ParseAccessors() : null
         );
 
-    // Modifiers, then `get` or `set`: both stay names elsewhere (`map.get(key)`, `set is Set()`).
+    // Modifiers, then `get` or `set`: both stay names elsewhere (`map.get(key)`, `set is Set()`). A name followed by
+    // `:` and a type is a field (`public get: int`); `get:` at the end of a line is the Python habit of a header colon.
     bool AtAccessor(int at)
     {
         while (IsModifier(TokenAt(at).Kind))
             at++;
-        return TokenAt(at) is { Kind: IdentifierToken, Text: "get" or "set" };
+        return TokenAt(at) is { Kind: IdentifierToken, Text: "get" or "set" }
+            && !(TokenAt(at + 1).Kind == ColonToken && StartsType(TokenAt(at + 2).Kind));
     }
 
-    // `set(value)` with a block and no `get` with a block gives one `set-without-get`, on the `set`, unless the block
-    // already has an error: one mistake, one error. What P2 checks (two `get`, an `is` value with a `get`) is not here.
+    // `set(value)` with a block and no `get` with a block gives one `set-without-get`, on the `set`, unless an accessor
+    // line is broken: one mistake, one error. An error in a body does not hide it. What P2 checks (two `get`, an `is`
+    // value with a `get`) is not here.
     GreenNode ParseAccessors()
     {
-        var errors = diagnostics.Count;
         var hasGet = false;
+        var broken = false;
         TextSpan? setBlock = null;
         var indent = Eat();
         var (accessors, dedent) = ParseItems(() =>
         {
-            var accessor = ParseAccessor(out var keywordSpan);
+            var accessor = ParseAccessor(out var keywordSpan, out var lineBroken);
+            broken |= lineBroken;
             var hasBody = accessor.GetSlot(AccessorDeclarationSyntax.BodySlot) is not null;
             if (hasBody && accessor.GetSlot(AccessorDeclarationSyntax.KeywordSlot) is GreenToken { Text: "get" })
                 hasGet = true;
@@ -492,23 +496,32 @@ internal sealed partial class Parser
                 setBlock ??= keywordSpan;
             return accessor;
         });
-        if (!hasGet && setBlock is { } span && diagnostics.Count == errors)
+        if (!hasGet && setBlock is { } span && !broken)
             Report(DiagnosticCatalog.SetWithoutGet, span, MessageId.SetWithoutGet);
         return GreenFactory.AccessorBlock(indent, accessors, dedent);
     }
 
-    // `get`, `set(value)` and their blocks, or a bare `private set`. The habits of C# and Python are reported once and
-    // read on: `get => x`, `get { }`, `get:`, `get()`, `set(value: int)`.
-    GreenNode ParseAccessor(out TextSpan keywordSpan)
+    // The rest of a line in error, its line break, and the block under it, so that nothing under it is read again.
+    GreenToken SkipLineAndBlock()
     {
+        while (CurrentKind is not (NewLineToken or DedentToken or EndOfFileToken))
+            Skip();
+        var newLine = Expect(NewLineToken);
+        SkipBlock();
+        return newLine;
+    }
+
+    // `get`, `set(value)` and their blocks, or a bare `private set`. The habits of C# and Python are reported once and
+    // read on: `get => x`, `get { }`, `get:`, `get()`, `set(value: int)`. `broken` tells that the line has an error.
+    GreenNode ParseAccessor(out TextSpan keywordSpan, out bool broken)
+    {
+        broken = true;
         // After the first line, anything else in the block is reported once and skipped, with the lines under it.
         if (!AtAccessor(index))
         {
             keywordSpan = CurrentSpan;
             Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.ExpectedAccessor);
-            var skipped = GreenFactory.AccessorDeclaration(null, Missing(IdentifierToken), null, null, SkipRestOfLine());
-            SkipBlock();
-            return skipped;
+            return GreenFactory.AccessorDeclaration(null, Missing(IdentifierToken), null, null, SkipLineAndBlock());
         }
         var modifiers = new List<GreenElement>();
         while (IsModifier(CurrentKind))
@@ -520,7 +533,11 @@ internal sealed partial class Parser
         GreenNode? value = null;
         if (CurrentKind == OpenParenToken)
         {
-            if (!isSet || !(Peek(1) == IdentifierToken && Peek(2) == CloseParenToken))
+            // `set(value)`, with the trailing comma `race fmt` writes when the list spans several lines.
+            var simple =
+                Peek(1) == IdentifierToken
+                && (Peek(2) == CloseParenToken || Peek(2) == CommaToken && Peek(3) == CloseParenToken);
+            if (!isSet || !simple)
                 Report(
                     DiagnosticCatalog.UnexpectedToken,
                     CurrentSpan,
@@ -528,23 +545,34 @@ internal sealed partial class Parser
                 );
             value = ParseParameterList();
         }
-        if (CurrentKind == FatArrowToken)
-        {
-            Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.AccessorArrow, ("keyword", keyword.Text));
-            return GreenFactory.AccessorDeclaration(List(modifiers), keyword, value, null, SkipRestOfLine());
-        }
         var atBlock =
             CurrentKind == NewLineToken && Peek(1) == IndentToken
             || CurrentKind == ColonToken && Peek(1) == NewLineToken
             || CurrentKind == OpenBraceToken;
+        // Anything else after the keyword: one error for the line (none more after a bad `get()`), and its block skipped.
+        if (!atBlock && CurrentKind is not (NewLineToken or EndOfFileToken))
+        {
+            if (diagnostics.Count == errors && CurrentKind == FatArrowToken)
+                Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.AccessorArrow, ("keyword", keyword.Text));
+            else if (diagnostics.Count == errors)
+                Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.LineShouldEnd, Describe("found", Current));
+            return GreenFactory.AccessorDeclaration(List(modifiers), keyword, value, null, SkipLineAndBlock());
+        }
+        broken = diagnostics.Count > errors || CurrentKind is ColonToken or OpenBraceToken;
         if (isSet && value is null && atBlock)
+        {
             Report(DiagnosticCatalog.UnexpectedToken, keywordSpan, MessageId.SetWithoutValue);
+            broken = true;
+        }
         // A `set(value)` without its block gets the one error of every block.
         if (atBlock || value is not null && diagnostics.Count == errors)
             return GreenFactory.AccessorDeclaration(List(modifiers), keyword, value, ParseBlock(), null);
-        // Only an interface declares a `get` without a body: a class computes the value in a block.
-        if (!isSet && !inInterface && diagnostics.Count == errors)
+        // `get` has a block everywhere: a property without `get` is read already.
+        if (!isSet && diagnostics.Count == errors)
+        {
             Report(DiagnosticCatalog.ExpectedBlock, keywordSpan, MessageId.GetWithoutBlock);
+            broken = true;
+        }
         return GreenFactory.AccessorDeclaration(List(modifiers), keyword, value, null, ExpectNewLine());
     }
 

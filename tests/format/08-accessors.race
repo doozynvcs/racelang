@@ -9,13 +9,21 @@ public class Thermostat
             celsius=(value-32.0)/1.8
         // the end of the block
     public count:int is 0
-        private   set
+        private   set   // after set
     public kelvin:float is celsius+273.15
     public label:text
         set(v)
             pass
         get
             return "label"
+    public pressure:float
+        // before set
+        set(
+            value
+        )   // after the value
+            celsius=value
+        get
+            return 1.0
 public interface Named
     name:text
         set

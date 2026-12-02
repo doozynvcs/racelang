@@ -105,6 +105,7 @@ None of these words is a name: where one clearly stands for a name, as in `base 
 Contextual keywords keep their meaning only in one position and stay valid identifiers elsewhere:
 
 - `python` right after `use`.
+- `get` and `set` at the start of a line of the block under a field line (10.1).
 - `extend` at the start of a member, after its modifiers, where a type follows (10.9).
 - `init` at the start of a member, after its modifiers, when `(` follows, or alone on its line after `static` (10.4).
 - `some`, `ok`, `err` and `range` at the start of a pattern (section 9).
@@ -1035,11 +1036,11 @@ public class Thermostat
 - `get` has a block that returns the value. `set(value)` has a block, and its author names the value, with no type.
   A property with a `set` block also has a `get` block: `set-without-get`. `get` and `set` come in either order.
 - A bare `set` line has no block: `private set` makes a field readable wherever it is visible and written only
-  inside the type. Outside an interface, `get` has a block.
+  inside the type. `get` always has a block, in an interface too: `name: text` alone already reads.
 - `get` and `set` are accessors only in that block. Elsewhere they are names: `map.get(key)`, `set is Set()`, a
   field, a method, a parameter or a named argument called `get` or `set`.
 - Left to P2: an `is` value together with a `get` block, two `get` or two `set`, modifiers other than a visibility on
-  an accessor, `lazy` with accessors.
+  an accessor, a `get` block with a bare `private set`, `lazy` with accessors.
 
 ### 10.2 `struct`
 
@@ -1150,7 +1151,7 @@ private class Thermocouple implements Sensor
 - An interface lists properties (`name: Type`, no value), method signatures (no body) and default methods (with a
   body). Its members have no visibility keyword: they are as visible as the interface.
 - A property of an interface is read only, unless a bare `set` line under it makes it writable; a `get` block under it
-  is a default. A type provides it with a field or a property of that name and type.
+  is a default (it has its block, as everywhere). A type provides it with a field or a property of that name and type.
 - `interface Pet extends Named, Fed`: a type that implements `Pet` also implements `Named` and `Fed`.
 - `implements I1, I2` declares that a struct, record, class or enum implements the interfaces. It must provide every
   property, and every method without a default, with the interface's visibility or more.

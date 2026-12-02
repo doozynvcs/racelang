@@ -732,7 +732,7 @@ public sealed class ParserTests
         Assert.Equal(accessors, Show(tree.Root.Green).Contains("AccessorDeclaration"));
     }
 
-    // One error each, and a whole tree with the accessor in it.
+    // One error each, a whole tree with the accessor in it, and the member after the mistake still read.
     [Theory]
     [InlineData("set\n    pass\n", "unexpected-token")]
     [InlineData("get\n", "expected-block")]
@@ -745,12 +745,48 @@ public sealed class ParserTests
     [InlineData("get\n    return 1\nset(a, b)\n    pass\n", "unexpected-token")]
     [InlineData("set(value)\n    pass\n", "set-without-get")]
     [InlineData("get\nset(value)\n    pass\n", "expected-block")]
+    [InlineData("get(): int\n    return 1\n", "unexpected-token")]
+    [InlineData("get -> int\n    return 1\n", "unexpected-token")]
+    [InlineData("get ! E\n    return 1\n", "unexpected-token")]
+    [InlineData("get => match y\n    1 => 2\n    _ => 3\n", "unexpected-token")]
+    [InlineData("get =>\n    return 1\n", "unexpected-token")]
+    [InlineData("get: return 1\n", "unexpected-token")]
+    [InlineData("get\n    return 1\nset value\n    pass\n", "unexpected-token")]
+    [InlineData("get, set\n", "unexpected-token")]
+    [InlineData("get\n    return 1\nset => 1\n", "unexpected-token")]
+    [InlineData("get\n    return 1\npass\n    pass\n", "unexpected-token")]
+    [InlineData("get\n    return 1\nset(\n    value\n)\n    pass\n", "")]
+    [InlineData("get\n    return 1\nset(value,)\n    pass\n", "")]
     public void Accessor_mistakes_give_one_error(string accessors, string code)
     {
         var lines = accessors.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => "        " + line + "\n");
-        var tree = Parse("public class C\n    public x: int\n" + string.Concat(lines));
-        Assert.Equal([code], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+        var tree = Parse("public class C\n    public x: int\n" + string.Concat(lines) + "    public y: int\n");
+        Assert.Equal(code.Length == 0 ? [] : [code], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
         Assert.Contains("AccessorDeclaration", Show(tree.Root.Green));
+        Assert.Contains("(FieldDeclaration public y", Show(tree.Root.Green));
+    }
+
+    // A field line under a field is no accessor, even when it is named `get` or `set`: the error of any stray indentation.
+    [Theory]
+    [InlineData("public z: int")]
+    [InlineData("public get: int")]
+    [InlineData("public set: int")]
+    [InlineData("get: int")]
+    [InlineData("set: int")]
+    public void A_field_line_under_a_field_is_no_accessor(string line)
+    {
+        var tree = Parse("public class C\n    public x: int\n        " + line + "\n    public y: int\n");
+        Assert.Equal(["unexpected-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+        Assert.DoesNotContain("AccessorDeclaration", Show(tree.Root.Green));
+        Assert.Contains("(FieldDeclaration public y", Show(tree.Root.Green));
+    }
+
+    // An error in a body does not hide the missing `get`; one in an accessor line does.
+    [Fact]
+    public void An_error_in_a_set_body_does_not_hide_set_without_get()
+    {
+        var tree = Parse("public class C\n    public x: int\n        set(value)\n            let a = 1\n");
+        Assert.Equal(["let-and-var", "set-without-get"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug).Order());
     }
 
     [Theory]
@@ -762,6 +798,16 @@ public sealed class ParserTests
         var diagnostic = Assert.Single(tree.Diagnostics);
         Assert.Equal("set-without-get", diagnostic.Slug);
         Assert.Equal(3, diagnostic.Span.Length);
+    }
+
+    [Theory]
+    [InlineData("public interface C", "x: int")]
+    [InlineData("public abstract class C", "public x: int")]
+    public void A_get_without_a_block_is_an_error_in_an_interface_and_an_abstract_class_too(string head, string field)
+    {
+        var tree = Parse(head + "\n    " + field + "\n        get\n    " + field.Replace("x", "y") + "\n");
+        Assert.Equal(["expected-block"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+        Assert.Contains("y", Show(tree.Root.Green).Split("(FieldDeclaration").Last());
     }
 
     [Fact]

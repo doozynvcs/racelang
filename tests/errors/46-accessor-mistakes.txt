@@ -46,8 +46,20 @@ error[unexpected-token]: `set` names its value with one name and no type: write 
 38 |         set(a, b)
    |            ^
 
-error[expected-block]: Outside an interface, `get` has a block: indent the lines that compute the value under it.
-  --> 46-accessor-mistakes.race:42:9  3504
+error[unexpected-token]: Unexpected `->`: the line should end here.
+  --> 46-accessor-mistakes.race:42:13  4102
    |
-42 |         get
+42 |         get -> int
+   |             ^^
+
+error[unexpected-token]: `get` takes an indented block, not `=>`: write `get` and indent its lines.
+  --> 46-accessor-mistakes.race:46:13  4102
+   |
+46 |         get => match y
+   |             ^^
+
+error[expected-block]: `get` has a block: indent the lines that compute the value under it. A property without `get` is read already.
+  --> 46-accessor-mistakes.race:51:9  3504
+   |
+51 |         get
    |         ^^^
