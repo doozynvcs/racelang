@@ -734,13 +734,23 @@ while next_node(distance, visited) is some node
 ### 7.6 `else` (fallback)
 
 `a else b`: `a` is a `T?` or a `T ! E`. If `a` holds a value, the result is that value; otherwise `b` is evaluated
-and is the result. `b` can be `fail error` or `panic(message)`.
+and is the result. `b` can be `fail error`, `panic(message)`, or `return`, `break` or `continue` to leave.
 
 ```race
 port is int.parse(content) else 8080
 host is pairs.get("host") else fail MissingKey(key: "host")
 for road in graph.get(node) else []
     visit(road)
+```
+
+After `else`, `return` leaves the function with the value that follows it, if any, `break` leaves the loop and
+`continue` goes to the next turn; the name on the left is declared only when `a` holds a value. In a lambda, `return`
+leaves the lambda. These words are expressions only there: `a if c else return` is an error.
+
+```race
+config is load(path) else return
+total is read() else return 0
+line is next() else break
 ```
 
 ### 7.7 `try` and `fail`

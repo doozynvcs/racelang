@@ -174,6 +174,13 @@ public sealed class FormatterTests
     }
 
     [Fact]
+    public void A_fallback_that_leaves_has_one_space_after_else() =>
+        Assert.Equal(
+            "private fn f()\n    x is g() else return 0\n    y is h() else break\n",
+            Format("private fn f()\n    x is g( ) else  return 0\n    y is h()  else break\n")
+        );
+
+    [Fact]
     public void Multi_line_text_is_kept_as_written()
     {
         const string source = "private fn f(): text\n    return \"\"\"\n        a  {x}\n\n          b\n        \"\"\"\n";

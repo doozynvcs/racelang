@@ -19,7 +19,7 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0005](0005-word-operators-and-literals.md) | `and`/`or`/`not`, `true`/`false`, `None` | amended by 0022, 0043 |
 | [0006](0006-strings-always-interpolated.md) | Every string is interpolated | accepted |
 | [0007](0007-errors-as-values.md) | Errors are values: `T ! E`, `raise`, `?`, `??` | superseded by 0022 |
-| [0008](0008-optionals.md) | Optionals `T?` and the `is` operator | amended by 0022, 0034 |
+| [0008](0008-optionals.md) | Optionals `T?` and the `is` operator | amended by 0022, 0034, 0061 |
 | [0009](0009-value-semantics.md) | Value semantics in layer 1 | amended by 0021 |
 | [0010](0010-numbers.md) | 64-bit integers, no implicit conversion, overflow panics | amended by 0019 |
 | [0011](0011-collections.md) | Eager collection operations, Map update with a default | amended by 0024, 0033 |
@@ -49,6 +49,7 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0058](0058-properties-with-is.md) | A member takes its value with `is`, a property included | accepted |
 | [0059](0059-lambda-blocks.md) | A lambda that ends its line takes a block | accepted |
 | [0060](0060-chained-comparisons.md) | Comparisons chain when they go one way | accepted |
+| [0061](0061-else-return.md) | A fallback can leave: `else return`, `else break`, `else continue` | accepted |
 
 ## Documentation comments
 

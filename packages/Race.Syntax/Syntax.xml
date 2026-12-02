@@ -659,6 +659,12 @@
         <Field Name="Error" Type="Expression" />
     </Node>
 
+    <Node Name="JumpExpression" Base="Expression">
+        <Comment>`return`, `return value`, `break` or `continue`, only after the `else` of a fallback (decision 0061).</Comment>
+        <Field Name="Keyword" Type="Token" Kinds="ReturnKeyword BreakKeyword ContinueKeyword" />
+        <Field Name="Value" Type="Expression" Optional="true" />
+    </Node>
+
     <Node Name="MatchExpression" Base="Expression">
         <Comment>`match` with its indented arms, as a statement or as the value that ends a statement.</Comment>
         <Field Name="MatchKeyword" Type="Token" Kinds="MatchKeyword" />

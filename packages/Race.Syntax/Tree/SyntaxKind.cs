@@ -670,6 +670,9 @@ public enum SyntaxKind : ushort
     /// <summary>The node <see cref="FailExpressionSyntax"/>.</summary>
     FailExpression,
 
+    /// <summary>The node <see cref="JumpExpressionSyntax"/>.</summary>
+    JumpExpression,
+
     /// <summary>The node <see cref="MatchExpressionSyntax"/>.</summary>
     MatchExpression,
 
