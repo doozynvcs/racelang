@@ -1,6 +1,11 @@
 <div align="center">
 
-# RaceLang
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/logo/racelang-logo-dark.svg">
+    <img alt="RaceLang" src="branding/logo/racelang-logo.svg" width="360">
+  </picture>
+</p>
 
 > **La simplicité de Python. La vitesse et la sûreté de Rust. Leurs bibliothèques dans un seul langage.**
 
@@ -8,7 +13,7 @@
 
 </div>
 
-<!-- Translates README.md at sha256 d9de42fb1f5b: when the English changes, translate the change, then write its new
+<!-- Translates README.md at sha256 e0ea51010f00: when the English changes, translate the change, then write its new
 sha256, which the test TranslatedDocumentsTests gives. -->
 
 Race est un langage de programmation qui se compile en Rust. Vous écrivez un code propre et lisible, qui ressemble à du
@@ -347,6 +352,7 @@ just --list                         # toutes les commandes ; `just ci` lance ce 
 | [packages/Race.Syntax.Generator/](packages/Race.Syntax.Generator/) | Générateur de source des classes de l'arbre syntaxique |
 | [tests/](tests/) | Les tests, chaque famille avec sa commande ([tests/README.md](tests/README.md)) |
 | [eng/](eng/) | Scripts de build (la version de la prochaine release, la vérification des messages de commit, la vérification d'un binaire) et les outils en ligne de commande épinglés |
+| [branding/](branding/README.md) | Les logos, icônes et couleurs de RaceLang, et leurs règles d'utilisation |
 | [Justfile](Justfile) | Commandes du projet : `just --list` ; `just ci` lance ce que lance la CI |
 | [.devcontainer/](.devcontainer/) | L'environnement de développement, avec chaque outil à sa version épinglée |
 | [AGENTS.md](AGENTS.md) | Comment travailler sur le dépôt, pour les personnes et les agents d'IA |

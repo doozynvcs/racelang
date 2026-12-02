@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../branding/logo/racelang-logo-dark.svg">
+    <img alt="RaceLang" src="../branding/logo/racelang-logo.svg" width="360">
+  </picture>
+</p>
+
 # Documentation
 
 For every reader of RaceLang: where each document is, by what you want to do. The terms they share are defined in
@@ -43,6 +50,7 @@ the [glossary](glossary.md). Documents marked (fr) also exist in French, beside 
 | [decisions/](decisions/) | Why each choice was made and what was rejected, by domain |
 | [STATUS.md](../STATUS.md), [IDEAS.md](../IDEAS.md) | Where the work is, and the ideas parked for later phases |
 | [CHANGELOG.md](../CHANGELOG.md) | What changed in each release |
+| [branding/](../branding/README.md) | The logos, icons and colors of RaceLang, and the rules for using them |
 | [background/](background/) | Source documents the design started from, and outside reviews (not maintained) |
 
 ## Maintain the repository

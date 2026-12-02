@@ -10,13 +10,15 @@ line-length = 120
 code-blocks = false
 
 [MD033]
-# The README centers its title and folds the answers of its FAQ.
-allowed-elements = ["b", "details", "div", "summary"]
+# Logos are centered and follow the theme of the reader; the README folds the answers of its FAQ.
+allowed-elements = ["b", "details", "div", "img", "p", "picture", "source", "summary"]
 
 [per-file-ignores]
-# The README's title is inside a centered <div>; CLAUDE.md is one line that imports AGENTS.md.
+# These start with the logo; CLAUDE.md is one line that imports AGENTS.md.
 "README.md" = ["MD041"]
 "README.fr.md" = ["MD041"]
+"branding/README.md" = ["MD041"]
+"docs/README.md" = ["MD041"]
 "CLAUDE.md" = ["MD041"]
 # The Contributor Covenant, word for word as its authors publish it.
 "CODE_OF_CONDUCT.md" = ["MD013"]
