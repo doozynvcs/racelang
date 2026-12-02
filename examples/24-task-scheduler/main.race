@@ -15,10 +15,10 @@ private fn plan(tasks: Task[]): text[] ! PlanError
     for task in tasks
         waiting[task.name] = task.needs.length
         for dep in task.needs
-            if not tasks |> any(t => t.name == dep)
+            if not tasks |> any(lambda t => t.name == dep)
                 fail UnknownTask(name: dep)
             dependents[dep].push(task.name)
-    mut ready is tasks |> filter(t => t.needs.is_empty) |> map(t => t.name)
+    mut ready is tasks |> filter(lambda t => t.needs.is_empty) |> map(lambda t => t.name)
     mut order: text[] is []
     while not ready.is_empty
         ready.sort()                                // deterministic order
@@ -29,15 +29,15 @@ private fn plan(tasks: Task[]): text[] ! PlanError
                 ready.push(next)
         order.push(name)
     if order.length != tasks.length
-        fail Cycle(tasks: tasks |> map(t => t.name) |> filter(n => n not in order))
+        fail Cycle(tasks: tasks |> map(lambda t => t.name) |> filter(lambda n => n not in order))
     return order
 
 /// Total time when every task starts as soon as its dependencies finish.
 private fn critical_path(tasks: Task[], order: text[]): int
     mut finish: Map<text, int> is {}
     for name in order
-        if tasks |> find(t => t.name == name) is some task
-            start is task.needs |> map(dep => finish[dep]) |> max() else 0
+        if tasks |> find(lambda t => t.name == name) is some task
+            start is task.needs |> map(lambda dep => finish[dep]) |> max() else 0
             finish[name] = start + task.minutes
     return finish.values |> max() else 0
 
@@ -55,7 +55,7 @@ private fn main()
     match plan(pipeline)
         ok order
             print("Run order: {order |> join(", ")}")
-            print("One worker: {pipeline |> sum(t => t.minutes)} min")
+            print("One worker: {pipeline |> sum(lambda t => t.minutes)} min")
             print("Unlimited workers: {critical_path(pipeline, order)} min")
         err e => print("Cannot plan: {e}")
 

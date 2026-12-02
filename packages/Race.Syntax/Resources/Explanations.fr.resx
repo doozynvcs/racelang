@@ -364,7 +364,7 @@
     <comment>the explanation of python-import: what happened, why, how to fix it</comment>
   </data>
   <data name="python-lambda" xml:space="preserve">
-    <value>Une valeur de fonction s'écrit `x =&gt; expression`, sans `lambda`, et `(a, b) =&gt; a + b` pour plusieurs paramètres.</value>
+    <value>Une valeur de fonction s'écrit `lambda x =&gt; expression`, et `lambda a, b =&gt; a + b` pour plusieurs paramètres. La valeur suit `=&gt;`, pas `:`, et un paramètre typé s'écrit `lambda item: Item =&gt; item.sku`.</value>
     <comment>the explanation of python-lambda: what happened, why, how to fix it</comment>
   </data>
   <data name="f-string" xml:space="preserve">
@@ -422,6 +422,10 @@
   <data name="import-colon" xml:space="preserve">
     <value>Race importe avec `.` et aucun autre séparateur : `use std.fs` importe le module `fs`, utilisé comme `fs.read_text(path)`, et `use std.time.{now, Instant}` importe plusieurs noms. Le dernier segment est ce qui est importé, un module, un type ou une fonction. `:` n'a qu'un sens en Race, « de type », et aucun import ne prend tous les noms d'un module.</value>
     <comment>the explanation of import-colon: what happened, why, how to fix it</comment>
+  </data>
+  <data name="lambda-keyword" xml:space="preserve">
+    <value>Toute lambda commence par `lambda`, si bien qu'une `(` n'est jamais une devinette : `lambda x =&gt; x * 2`, `lambda a, b =&gt; a + b`. Les paramètres n'ont pas de parenthèses, chacun prend un type facultatif, `lambda item: Item =&gt; item.sku`, et `=&gt;` termine la liste et commence la valeur.</value>
+    <comment>the explanation of lambda-keyword: what happened, why, how to fix it</comment>
   </data>
   <data name="invalid-cast" xml:space="preserve">
     <value>`as` convertit entre nombres, d'un caractère vers un entier et d'un `u8` vers un caractère, d'un texte vers ses octets (`u8[]`) ou ses caractères (`char[]`), de toute valeur vers `text`, vers un type qui déclare `from` pour le type de la valeur, et d'une interface vers un type qui l'implémente, en optionnel. Aucune autre paire n'a de conversion, car `as` n'échoue jamais : `"42" as int` lirait un nombre dans un texte, ce qui peut échouer ; écrivez `int.parse("42")`.</value>

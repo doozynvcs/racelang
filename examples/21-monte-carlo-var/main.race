@@ -55,7 +55,7 @@ private fn main()
         print("{position.name:<16} {position.value:>12.0} EUR  vol {position.daily_volatility * 100.0:.1}%")
 
     start is time.now()
-    mut losses is range(CHUNKS) ||> flat_map(chunk => simulate(portfolio, chunk))
+    mut losses is range(CHUNKS) ||> flat_map(lambda chunk => simulate(portfolio, chunk))
     losses.sort()
     cutoff is (losses.length as float * 0.99) as int
     tail is losses[cutoff:]

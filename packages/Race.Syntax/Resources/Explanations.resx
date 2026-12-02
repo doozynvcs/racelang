@@ -367,7 +367,7 @@
     <comment>the explanation of python-import: what happened, why, how to fix it</comment>
   </data>
   <data name="python-lambda" xml:space="preserve">
-    <value>A function value is written `x =&gt; expression`, without `lambda`, and `(a, b) =&gt; a + b` for several parameters.</value>
+    <value>A function value is written `lambda x =&gt; expression`, and `lambda a, b =&gt; a + b` for several parameters. The value follows `=&gt;`, not `:`, and a typed parameter is `lambda item: Item =&gt; item.sku`.</value>
     <comment>the explanation of python-lambda: what happened, why, how to fix it</comment>
   </data>
   <data name="f-string" xml:space="preserve">
@@ -425,6 +425,10 @@
   <data name="import-colon" xml:space="preserve">
     <value>Race imports with `.` and no other separator: `use std.fs` imports the module `fs`, used as `fs.read_text(path)`, and `use std.time.{now, Instant}` imports several names. The last segment is what is imported, a module, a type or a function. `:` keeps one meaning in Race, "of type", and no import takes every name of a module.</value>
     <comment>the explanation of import-colon: what happened, why, how to fix it</comment>
+  </data>
+  <data name="lambda-keyword" xml:space="preserve">
+    <value>Every lambda starts with `lambda`, so that a `(` is never a guess: `lambda x =&gt; x * 2`, `lambda a, b =&gt; a + b`. The parameters have no parentheses, each takes an optional type, `lambda item: Item =&gt; item.sku`, and `=&gt;` ends the list and starts the value.</value>
+    <comment>the explanation of lambda-keyword: what happened, why, how to fix it</comment>
   </data>
   <data name="invalid-cast" xml:space="preserve">
     <value>`as` converts between numbers, from a character to an integer and from a `u8` to a character, from text to its bytes (`u8[]`) or its characters (`char[]`), from any value to `text`, to a type that declares `from` for the type of the value, and from an interface to a type that implements it, as an optional. Any other pair has no conversion, since `as` never fails: `"42" as int` would read a number from text, which can fail; write `int.parse("42")`.</value>

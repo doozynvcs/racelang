@@ -50,10 +50,10 @@ private class OrderBook
     /// Inserts after every order with the same or a better price (time priority).
     private fn rest(order: Order)
         if order.side == Side.Buy
-            position is bids |> count(o => o.price_ticks >= order.price_ticks)
+            position is bids |> count(lambda o => o.price_ticks >= order.price_ticks)
             bids.insert(position, order)
         else
-            position is asks |> count(o => o.price_ticks <= order.price_ticks)
+            position is asks |> count(lambda o => o.price_ticks <= order.price_ticks)
             asks.insert(position, order)
 
 private fn format_price(ticks: int): text

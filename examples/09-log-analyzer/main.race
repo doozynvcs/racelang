@@ -39,15 +39,15 @@ private fn main() ! Error
         if request.millis > 500 and request.path not in slow_paths
             slow_paths.push(request.path)
 
-    errors is requests |> count(r => r.status >= 500)
+    errors is requests |> count(lambda r => r.status >= 500)
     error_rate is errors as float / requests.length as float * 100.0
     print("{requests.length} requests, {errors} server errors ({error_rate:.1}%)")
 
-    kinds is by_kind.items |> sorted_by(entry => entry[0])
+    kinds is by_kind.items |> sorted_by(lambda entry => entry[0])
     for (kind, n) in kinds
         print("  {kind:<13} {n:>3}")
 
-    latencies is requests |> map(r => r.millis) |> sorted()
+    latencies is requests |> map(lambda r => r.millis) |> sorted()
     p50 is percentile(latencies, 0.50)
     p95 is percentile(latencies, 0.95)
     print("Latency p50 {p50} ms, p95 {p95} ms")
@@ -59,6 +59,6 @@ private fn main() ! Error
         print("SLO met")
     print("Slow endpoints: {slow_paths |> join(", ")}")
 
-    top is hits.items |> sorted_by(entry => (-entry[1], entry[0]))
+    top is hits.items |> sorted_by(lambda entry => (-entry[1], entry[0]))
     for (ip, n) in top |> take(3)
         print("  {ip:<15} {n:>3} requests")

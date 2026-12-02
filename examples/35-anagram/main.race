@@ -12,7 +12,7 @@ private fn is_anagram(s: text, t: text): bool
         count[a as int - 'a' as int] += 1
         count[b as int - 'a' as int] -= 1
 
-    return count |> all(x => x == 0)
+    return count |> all(lambda x => x == 0)
 
 private fn main()
     for (s, t) in [("anagram", "nagaram"), ("rat", "car")]

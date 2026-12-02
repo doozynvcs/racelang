@@ -7,7 +7,7 @@ private const TOP is 8
 private fn count_words(content: text): Map<text, int>
     mut counts: Map<text, int> is {}
     for raw in content.split_whitespace()
-        word is raw.trim_matches(c => not c.is_alphabetic()).to_lowercase()
+        word is raw.trim_matches(lambda c => not c.is_alphabetic()).to_lowercase()
         if not word.is_empty
             counts[word] += 1               // a new word starts at 0
     return counts
@@ -17,7 +17,7 @@ private fn main() ! Error
     counts is count_words(content)
 
     // Most frequent first, then alphabetical.
-    ranked is counts.items |> sorted_by(entry => (-entry[1], entry[0]))
+    ranked is counts.items |> sorted_by(lambda entry => (-entry[1], entry[0]))
     print("{counts.length} distinct words, top {TOP}:")
     for (word, n) in ranked |> take(TOP)
         print("{word:<10} {n:>3}")

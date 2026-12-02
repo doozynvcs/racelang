@@ -36,14 +36,14 @@ private fn main() ! Error
 
     parallel
         by_region is revenue_by_region(sales)
-        total is sales |> sum(sale => sale.revenue)
+        total is sales |> sum(lambda sale => sale.revenue)
 
     print("{sales.length} sales, {rejected} rejected line(s)")
-    regions is by_region.items |> sorted_by(entry => entry[0])
+    regions is by_region.items |> sorted_by(lambda entry => entry[0])
     for (region, revenue) in regions
         share is revenue / total * 100.0
         print("{region:<8} {revenue:>10.2} {share:>5.1}%")
     print("TOTAL    {total:>10.2}")
 
-    if sales |> max_by(sale => sale.revenue) is some best
+    if sales |> max_by(lambda sale => sale.revenue) is some best
         print("Best sale: {best.units} x {best.product} in {best.region}")

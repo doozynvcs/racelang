@@ -82,18 +82,15 @@ public sealed class ParserTests
     [InlineData("a else d if c else b", "(Conditional (Binary (Name a) else (Name d)) if (Name c) else (Name b))")]
     [InlineData("a if c else b else d", "(Conditional (Name a) if (Name c) else (Binary (Name b) else (Name d)))")]
     [InlineData(
-        "x => x if x > 0 else -x",
-        "(Lambda x => (Conditional (Name x) if (Binary (Name x) > (Literal 0)) else (Unary - (Name x))))"
+        "lambda x => x if x > 0 else -x",
+        "(Lambda lambda (Parameter x) => (Conditional (Name x) if (Binary (Name x) > (Literal 0)) else (Unary - (Name x))))"
     )]
     [InlineData(
         "try parse(s) else 0",
         "(Try try (Binary (Call (Name parse) (ArgumentList ( (Argument (Name s)) ))) else (Literal 0)))"
     )]
-    [InlineData("item => item.price", "(Lambda item => (MemberAccess (Name item) . price))")]
-    [InlineData(
-        "(a, b) => a + b",
-        "(Lambda (ParameterList ( (Parameter a) , (Parameter b) )) => (Binary (Name a) + (Name b)))"
-    )]
+    [InlineData("lambda item => item.price", "(Lambda lambda (Parameter item) => (MemberAccess (Name item) . price))")]
+    [InlineData("lambda a, b => a + b", "(Lambda lambda (Parameter a) , (Parameter b) => (Binary (Name a) + (Name b)))")]
     [InlineData(
         "xs |> map(f) |> sum()",
         "(Pipe (Pipe (Name xs) |> (Call (Name map) (ArgumentList ( (Argument (Name f)) )))) |> (Call (Name sum) (ArgumentList ( ))))"

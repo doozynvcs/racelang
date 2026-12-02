@@ -83,7 +83,7 @@ private fn main()
     limits is {"°C": (0.0, 350.0), "bar": (1.0, 8.0), "L/min": (10.0, 30.0)}
 
     // One line per sensor, computed on all cores, in the order of the list.
-    lines is sensors ||> map(sensor => status_line(sensor, limits))
+    lines is sensors ||> map(lambda sensor => status_line(sensor, limits))
     for line in lines
         print(line)
 

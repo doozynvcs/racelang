@@ -55,5 +55,5 @@ private fn main()
     ]
     (depots, labels) is kmeans(stops, 3, 20)
     for (c, depot) in depots |> enumerate()
-        served is labels |> count(label => label == c)
+        served is labels |> count(lambda label => label == c)
         print("depot {c}: ({depot.x:.2}, {depot.y:.2}) serves {served} stops")

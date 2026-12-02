@@ -13,7 +13,7 @@ signale pas encore. Une catégorie sans entrée garde son chiffre pour sa phase.
 | `1` | La ligne de commande | P1 | 7 |
 | `2` | Fichiers et projets | P1 | 2 |
 | `3` | Structure lexicale et mise en page | P1 | 25 |
-| `4` | Syntaxe | P1 | 33 |
+| `4` | Syntaxe | P1 | 34 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Noms, portées, modules et visibilité | P2 | 0 |
 | `7` | Types et inférence | P2 | 1 |
@@ -626,14 +626,14 @@ Faux :
 
 ```race
 names is people
-|> map(p => p.name)
+|> map(lambda p => p.name)
 ```
 
 Juste :
 
 ```race
 names is people
-    |> map(p => p.name)
+    |> map(lambda p => p.name)
 ```
 
 #### `unclosed-bracket`
@@ -1064,7 +1064,8 @@ use python pandas as pd
 
 Code : `4505`. Gravité : erreur. Statut : implémenté (P1).
 
-Une valeur de fonction s'écrit `x => expression`, sans `lambda`, et `(a, b) => a + b` pour plusieurs paramètres.
+Une valeur de fonction s'écrit `lambda x => expression`, et `lambda a, b => a + b` pour plusieurs paramètres. La valeur
+suit `=>`, pas `:`, et un paramètre typé s'écrit `lambda item: Item => item.sku`.
 
 Faux :
 
@@ -1075,7 +1076,7 @@ xs |> map(lambda x: x * 2)
 Juste :
 
 ```race
-xs |> map(x => x * 2)
+xs |> map(lambda x => x * 2)
 ```
 
 #### `f-string`
@@ -1322,6 +1323,26 @@ Juste :
 ```race
 private fn total(): int
     return 3
+```
+
+#### `lambda-keyword`
+
+Code : `4512`. Gravité : erreur. Statut : implémenté (P1).
+
+Toute lambda commence par `lambda`, si bien qu'une `(` n'est jamais une devinette : `lambda x => x * 2`, `lambda a, b =>
+a + b`. Les paramètres n'ont pas de parenthèses, chacun prend un type facultatif, `lambda item: Item => item.sku`, et
+`=>` termine la liste et commence la valeur.
+
+Faux :
+
+```race
+xs |> map(x => x * 2)
+```
+
+Juste :
+
+```race
+xs |> map(lambda x => x * 2)
 ```
 
 ## 5 RaceDoc

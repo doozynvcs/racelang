@@ -130,8 +130,7 @@ guard           = or_expr ;
 
 expr            = lambda | fail_expr | try_expr | conditional ;
 
-lambda          = lambda_params "=>" expr ;
-lambda_params   = IDENT | "(" [ lambda_param { "," lambda_param } ] ")" ;
+lambda          = "lambda" lambda_param { "," lambda_param } "=>" expr ;  (* in the parameters, ":" starts a type *)
 lambda_param    = IDENT [ ":" type ] ;
 fail_expr       = "fail" expr ;
 try_expr        = "try" expr ;
@@ -190,8 +189,6 @@ single_pattern  = "_" | "none"
 literal_pattern = [ "-" ] ( INT | FLOAT ) | CHAR | STRING | "true" | "false" ;
 
 (* ---------------------------------------------------------------- disambiguation notes *)
-(* 1. A "(" that starts an expression begins a lambda when its matching ")" is followed by "=>".     *)
-(*    An IDENT directly followed by "=>" is a lambda, except where a pattern is expected.            *)
 (* 2. "else" has two roles. After the condition of a conditional, the first "else" at the same     *)
 (*    nesting level is the conditional's: `a if c else b` never reads `c else b` as a fallback. Write *)
 (*    `a if (c else d) else b` for a fallback inside a condition. Everywhere else, "else" inside an   *)

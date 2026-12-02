@@ -165,7 +165,7 @@ public class Inventory
     ///     shop.add(Product("Item {i}", price: 1.00, stock: 1))
     /// assert shop.total_value == 10_149.70
     /// ```
-    public total_value: decimal => items.values |> sum(p => p.price * p.stock)
+    public total_value: decimal => items.values |> sum(lambda p => p.price * p.stock)
 
 private fn main()
     shop is Inventory()

@@ -175,7 +175,7 @@
     </Node>
 
     <Node Name="ParameterList">
-        <Comment>`(name: text, quantity: int is 1)`, also the fields of an enum variant and the parameters of a lambda.</Comment>
+        <Comment>`(name: text, quantity: int is 1)`, also the fields of an enum variant.</Comment>
         <Field Name="OpenParen" Type="Token" Kinds="OpenParenToken" />
         <Field Name="Parameters" Type="Parameter" List="separated" />
         <Field Name="CloseParen" Type="Token" Kinds="CloseParenToken" />
@@ -641,9 +641,9 @@
     </Node>
 
     <Node Name="LambdaExpression" Base="Expression">
-        <Comment>`item => item.price`, `(a, b) => a + b`: one bare parameter or a parameter list.</Comment>
-        <Field Name="Parameter" Type="Token" Kinds="IdentifierToken" Optional="true" />
-        <Field Name="Parameters" Type="ParameterList" Optional="true" />
+        <Comment>`lambda item => item.price`, `lambda a, b => a + b`: parameters without parentheses, each with an optional type.</Comment>
+        <Field Name="LambdaKeyword" Type="Token" Kinds="LambdaKeyword" />
+        <Field Name="Parameters" Type="Parameter" List="separated" />
         <Field Name="FatArrowToken" Type="Token" Kinds="FatArrowToken" />
         <Field Name="Body" Type="Expression" />
     </Node>

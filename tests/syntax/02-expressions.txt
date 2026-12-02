@@ -117,7 +117,9 @@ CompilationUnit
                 OpenParenToken (
                 Argument
                   LambdaExpression
-                    IdentifierToken x
+                    LambdaKeyword lambda
+                    Parameter
+                      IdentifierToken x
                     FatArrowToken =>
                     BinaryExpression
                       BinaryExpression
@@ -137,6 +139,71 @@ CompilationUnit
             ArgumentList
               OpenParenToken (
               CloseParenToken )
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken f2
+        IsKeyword is
+        PipeExpression
+          NameExpression
+            IdentifierToken items
+          PipeToken |>
+          CallExpression
+            NameExpression
+              IdentifierToken sorted_by
+            ArgumentList
+              OpenParenToken (
+              Argument
+                LambdaExpression
+                  LambdaKeyword lambda
+                  Parameter
+                    IdentifierToken item
+                    TypeAnnotation
+                      ColonToken :
+                      NamedType
+                        Path
+                          IdentifierToken Item
+                  FatArrowToken =>
+                  MemberAccessExpression
+                    NameExpression
+                      IdentifierToken item
+                    DotToken .
+                    IdentifierToken sku
+              CloseParenToken )
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken f3
+        IsKeyword is
+        CallExpression
+          NameExpression
+            IdentifierToken zip
+          ArgumentList
+            OpenParenToken (
+            Argument
+              NameExpression
+                IdentifierToken xs
+            CommaToken ,
+            Argument
+              LambdaExpression
+                LambdaKeyword lambda
+                Parameter
+                  IdentifierToken a
+                CommaToken ,
+                Parameter
+                  IdentifierToken b
+                FatArrowToken =>
+                BinaryExpression
+                  NameExpression
+                    IdentifierToken a
+                  PlusToken +
+                  NameExpression
+                    IdentifierToken b
+            CommaToken ,
+            Argument
+              NameExpression
+                IdentifierToken c
+            CloseParenToken )
         NewLineToken
       VariableStatement
         NamePattern

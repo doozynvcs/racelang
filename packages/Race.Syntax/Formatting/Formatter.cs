@@ -64,16 +64,16 @@ public sealed partial class Formatter
         if (!tree.Diagnostics.IsEmpty)
             return null;
         var formatter = new Formatter(tree.Root.Green);
-        formatter.Write(tree.Root.Green, None, None);
+        formatter.Write(tree.Root.Green, None);
         var text = formatter.output.ToString().TrimEnd('\n');
         return text.Length == 0 ? "" : text + "\n";
     }
 
-    void Write(GreenElement element, SyntaxKind owner, SyntaxKind ownerParent)
+    void Write(GreenElement element, SyntaxKind owner)
     {
         if (element is GreenToken token)
         {
-            WriteToken(token, RoleOf(token, owner, ownerParent));
+            WriteToken(token, RoleOf(token, owner));
             return;
         }
         var node = (GreenNode)element;
@@ -82,18 +82,18 @@ public sealed partial class Formatter
             case List:
                 for (var i = 0; i < node.SlotCount; i++)
                     if (node.GetSlot(i) is { } child)
-                        Write(child, owner, ownerParent);
+                        Write(child, owner);
                 return;
             // The `!` below read tokens that Syntax.xml requires: a green node always has them, empty when missing.
             case CompilationUnit:
                 WriteDeclarations(node.GetSlot(CompilationUnitSyntax.DeclarationsSlot) as GreenNode, top: true);
-                Write(node.GetSlot(CompilationUnitSyntax.EndOfFileSlot)!, node.Kind, owner);
+                Write(node.GetSlot(CompilationUnitSyntax.EndOfFileSlot)!, node.Kind);
                 return;
             case MemberBlock:
-                Write(node.GetSlot(MemberBlockSyntax.NewLineSlot)!, node.Kind, owner);
-                Write(node.GetSlot(MemberBlockSyntax.IndentSlot)!, node.Kind, owner);
+                Write(node.GetSlot(MemberBlockSyntax.NewLineSlot)!, node.Kind);
+                Write(node.GetSlot(MemberBlockSyntax.IndentSlot)!, node.Kind);
                 WriteDeclarations(node.GetSlot(MemberBlockSyntax.MembersSlot) as GreenNode, top: false);
-                Write(node.GetSlot(MemberBlockSyntax.DedentSlot)!, node.Kind, owner);
+                Write(node.GetSlot(MemberBlockSyntax.DedentSlot)!, node.Kind);
                 return;
             case Block or MatchExpression:
                 var items = node.Kind == Block ? BlockSyntax.StatementsSlot : MatchExpressionSyntax.ArmsSlot;
@@ -102,7 +102,7 @@ public sealed partial class Formatter
                     if (i == items)
                         WriteLines(node.GetSlot(i) as GreenNode, node.Kind);
                     else if (node.GetSlot(i) is { } child)
-                        Write(child, node.Kind, owner);
+                        Write(child, node.Kind);
                 }
                 return;
         }
@@ -110,13 +110,13 @@ public sealed partial class Formatter
         if (IsMember(node.Kind) && node.GetSlot(0) is GreenNode { Kind: List } modifiers)
         {
             WriteModifiers(modifiers);
-            WriteSlots(node, 1, owner);
+            WriteSlots(node, 1);
             return;
         }
-        WriteSlots(node, 0, owner);
+        WriteSlots(node, 0);
     }
 
-    void WriteSlots(GreenNode node, int from, SyntaxKind parent)
+    void WriteSlots(GreenNode node, int from)
     {
         for (var i = from; i < node.SlotCount; i++)
         {
@@ -131,17 +131,17 @@ public sealed partial class Formatter
                 && node.GetSlot(i + 2) is GreenToken close
             )
             {
-                WriteBracketedList(open, node.GetSlot(i + 1) as GreenNode, close, node.Kind, parent);
+                WriteBracketedList(open, node.GetSlot(i + 1) as GreenNode, close, node.Kind);
                 i += 2;
                 continue;
             }
-            Write(slot, node.Kind, parent);
+            Write(slot, node.Kind);
         }
     }
 
-    void WriteBracketedList(GreenToken open, GreenNode? list, GreenToken close, SyntaxKind owner, SyntaxKind parent)
+    void WriteBracketedList(GreenToken open, GreenNode? list, GreenToken close, SyntaxKind owner)
     {
-        WriteToken(open, RoleOf(open, owner, parent));
+        WriteToken(open, RoleOf(open, owner));
         var children = list is null ? [] : Enumerable.Range(0, list.SlotCount).Select(i => Element(list, i)).ToList();
         var multiLine =
             children.Count > 0 && (lineStarts.Contains(close) || children.SelectMany(Tokens).Any(lineStarts.Contains));
@@ -151,12 +151,12 @@ public sealed partial class Formatter
             if (i % 2 == 1) // a separator
             {
                 if (multiLine || i < children.Count - 1)
-                    Write(children[i], owner, parent);
+                    Write(children[i], owner);
                 continue;
             }
             if (multiLine)
                 BreakLine(bracketBase + 1);
-            Write(children[i], owner, parent);
+            Write(children[i], owner);
             if (multiLine && i == children.Count - 1)
                 WriteToken(new GreenToken(CommaToken, ",", [], []), Role.Comma);
         }
@@ -177,7 +177,7 @@ public sealed partial class Formatter
                 before is null ? BlankLines.None
                 : Compact(before) is { } kind && Compact(declaration) == kind ? BlankLines.None
                 : BlankLines.One;
-            Write(declaration, top ? CompilationUnit : MemberBlock, None);
+            Write(declaration, top ? CompilationUnit : MemberBlock);
             before = declaration;
         }
     }
@@ -204,7 +204,7 @@ public sealed partial class Formatter
         for (var i = 0; list is not null && i < list.SlotCount; i++)
         {
             nextBlankLines = i == 0 ? BlankLines.None : BlankLines.Keep;
-            Write(Element(list, i), owner, None);
+            Write(Element(list, i), owner);
         }
     }
 
