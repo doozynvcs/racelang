@@ -1,0 +1,11 @@
+// Imports: `.` is the only separator, the last name is what is imported.
+module Shop.Inventory
+
+use std.fs
+use std.time.{now, Instant}
+use std.time.Instant as Clock
+use python numpy as np
+use python numpy.ndarray
+
+private fn main()
+    pass

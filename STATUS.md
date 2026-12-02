@@ -2,6 +2,13 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-02 (syntax v1: imports with `.`)
+
+- Works: `use std.fs`, `use std.time.{now, Instant}`, `use a.b.C as D` (decision 0056); the `:` of earlier Race gives
+  `import-colon` once per line and still a whole tree.
+- Blocks: nothing.
+- Next: the next decision of `docs/design/syntax.md`, one commit each.
+
 ## 2026-12-02 (syntax v1: results after `:`)
 
 - Works: a function writes its result after `:` and always its parentheses (decision 0055); `->` and `fn main` give one

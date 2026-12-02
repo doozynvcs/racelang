@@ -1,7 +1,7 @@
 //! Command-line todo list: arguments, enums with data, `match`, and a text file as storage.
 
-use std:env
-use std:fs
+use std.env
+use std.fs
 
 private const DB is "todo.txt"
 

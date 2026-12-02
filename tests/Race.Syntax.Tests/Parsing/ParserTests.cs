@@ -223,7 +223,7 @@ public sealed class ParserTests
             """
             module Shop.Inventory
 
-            use std.time:now
+            use std.time.{now, Instant}
             use python pandas as pd
 
             /// A product.

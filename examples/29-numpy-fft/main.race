@@ -1,7 +1,7 @@
 //! Vibration analysis: Race builds the signal, numpy computes the FFT, Race finds the peaks.
 
 use python numpy as np
-use std:math
+use std.math
 
 private const SAMPLE_RATE is 1_024.0     // Hz
 private const SAMPLES is 1_024           // one second, so each FFT bin is exactly 1 Hz

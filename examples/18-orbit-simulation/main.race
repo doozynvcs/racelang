@@ -1,7 +1,7 @@
 //! Orbital mechanics: vector math in a record, updating list elements in place, energy
 //! conservation.
 
-use std:math
+use std.math
 
 private const G is 4.0 * math.PI * math.PI   // AU³ / (solar mass · year²)
 

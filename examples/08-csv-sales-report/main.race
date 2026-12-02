@@ -1,7 +1,7 @@
 //! Sales report from a CSV file: parsing and validation, aggregation by region, sorting,
 //! percentages, and a `parallel` block that computes two independent results at the same time.
 
-use std:fs
+use std.fs
 
 private struct Sale
     public region: text

@@ -34,7 +34,7 @@
     </Node>
 
     <Node Name="UseDeclaration" Base="Declaration">
-        <Comment>`use std.time:now`, `use std:{fs, env}`, `use python pandas as pd`</Comment>
+        <Comment>`use std.fs`, `use std.time.{now, Instant}`, `use python pandas as pd`</Comment>
         <Field Name="UseKeyword" Type="Token" Kinds="UseKeyword" />
         <Field Name="PythonKeyword" Type="Token" Kinds="IdentifierToken" Optional="true" />
         <Field Name="Path" Type="Path" />
@@ -50,11 +50,11 @@
     </Node>
 
     <Node Name="UseSelection">
-        <Comment>The names a `use` line picks from a module: `:now`, or `:{read_to_string, write as save}`.</Comment>
-        <Field Name="Colon" Type="Token" Kinds="ColonToken" />
-        <Field Name="OpenBrace" Type="Token" Kinds="OpenBraceToken" Optional="true" />
+        <Comment>Several names of a module, after the last dot of a `use` line: `.{now, write as save}`.</Comment>
+        <Field Name="Dot" Type="Token" Kinds="DotToken" />
+        <Field Name="OpenBrace" Type="Token" Kinds="OpenBraceToken" />
         <Field Name="Names" Type="UseName" List="separated" />
-        <Field Name="CloseBrace" Type="Token" Kinds="CloseBraceToken" Optional="true" />
+        <Field Name="CloseBrace" Type="Token" Kinds="CloseBraceToken" />
     </Node>
 
     <Node Name="UseName">

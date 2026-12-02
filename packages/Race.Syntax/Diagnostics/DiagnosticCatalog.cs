@@ -320,6 +320,10 @@ public static class DiagnosticCatalog
     public static DiagnosticDescriptor FunctionParentheses { get; } =
         Reported(Declarations, 0x06, "function-parentheses", "private fn main\n    pass", "private fn main()\n    pass");
 
+    /// <summary><c>import-colon</c> (decision 0056)</summary>
+    public static DiagnosticDescriptor ImportColon { get; } =
+        Reported(Declarations, 0x07, "import-colon", "use std:fs", "use std.fs");
+
     // Statements and patterns
 
     /// <summary><c>expected-pattern</c></summary>
@@ -562,6 +566,7 @@ public static class DiagnosticCatalog
             ExpectedType,
             ReservedWord,
             FunctionParentheses,
+            ImportColon,
             ExpectedPattern,
             ExpectedArrow,
             ElseWithoutIf,

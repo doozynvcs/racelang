@@ -1,7 +1,7 @@
 //! Native simulation, Python plotting: Race computes step responses, matplotlib draws the chart.
 
 use python matplotlib.pyplot as plt
-use std:math
+use std.math
 
 /// Unit step response of x'' + 2ζω x' + ω² x = ω², by semi-implicit Euler integration.
 private fn step_response(damping: float, natural_hz: float, seconds: float, dt: float): (float[], float[])

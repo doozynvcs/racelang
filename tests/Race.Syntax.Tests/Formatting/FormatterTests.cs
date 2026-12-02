@@ -20,7 +20,7 @@ public sealed class FormatterTests
     )]
     [InlineData("private const X is xs[ 1 : n ] else ys [0]\n", "private const X is xs[1:n] else ys[0]\n")]
     [InlineData("private const X is \"a { b }{c:.2} d\"\n", "private const X is \"a {b}{c:.2} d\"\n")]
-    [InlineData("use std . time : { now , Instant }\n", "use std.time:{now, Instant}\n")]
+    [InlineData("use std . time . { now , Instant }\n", "use std.time.{now, Instant}\n")]
     [InlineData(
         "private fn f ( x : int , y : Map < text , int [ ] > ) : int ? ! E\n    pass\n",
         "private fn f(x: int, y: Map<text, int[]>): int? ! E\n    pass\n"
@@ -161,8 +161,8 @@ public sealed class FormatterTests
     public void The_module_comment_is_a_group_of_its_own()
     {
         Assert.Equal(
-            "module Shop\n\n//! The shop.\n\nuse std:fs\nuse std:env\n\npublic const X is 1\npublic const Y is 2\n",
-            Format("module Shop\n//! The shop.\nuse std:fs\n\nuse std:env\npublic const X is 1\n\npublic const Y is 2\n")
+            "module Shop\n\n//! The shop.\n\nuse std.fs\nuse std.env\n\npublic const X is 1\npublic const Y is 2\n",
+            Format("module Shop\n//! The shop.\nuse std.fs\n\nuse std.env\npublic const X is 1\n\npublic const Y is 2\n")
         );
     }
 

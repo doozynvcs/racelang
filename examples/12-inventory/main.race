@@ -143,7 +143,7 @@ public class Inventory
     ///
     /// @example no_run Saving the stock value after a sale
     /// ```race
-    /// use std:fs
+    /// use std.fs
     ///
     /// try shop.take("Keyboard", 1)
     /// try fs.write_text("stock.txt", "{shop.total_value:.2}")

@@ -60,7 +60,7 @@ public sealed partial class Formatter
             CommaToken => Role.Comma,
             DotToken => Role.Dot,
             QuestionToken => Role.Question,
-            ColonToken when owner is SliceExpression or UseSelection or FormatClause => Role.TightColon,
+            ColonToken when owner is SliceExpression or FormatClause => Role.TightColon,
             ColonToken => Role.Colon,
             MinusToken or TildeToken when owner == UnaryExpression => Role.Prefix,
             OpenParenToken or OpenBracketToken or OpenBraceToken or LessThanToken when IsOpener(token, owner) => owner
