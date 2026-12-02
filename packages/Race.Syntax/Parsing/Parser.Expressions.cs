@@ -436,14 +436,35 @@ internal sealed partial class Parser
         return GreenFactory.LambdaExpression(Missing(LambdaKeyword), parameters, Expect(FatArrowToken), ParseExpression());
     }
 
+    // One or more `name` or `name: Type`, no default and no trailing comma: a missing name is reported once.
     GreenNode ParseLambdaParameters(bool parenthesized)
     {
         if (parenthesized)
             Skip();
-        var parameters = ParseSeparated(ParseParameter, parenthesized ? CloseParenToken : FatArrowToken);
+        var parameters = new List<GreenElement>();
+        do
+        {
+            parameters.Add(GreenFactory.Parameter(ExpectName(), ParseTypeAnnotationIfAny(), null));
+            if (CurrentKind != CommaToken)
+                break;
+            parameters.Add(Eat());
+        } while (true);
+        // `lambda x is 1 => x`: what stands before the `=>` is reported once and skipped.
+        if (CurrentKind is not (FatArrowToken or CloseParenToken) && FatArrowFollows())
+        {
+            Report(
+                DiagnosticCatalog.ExpectedToken,
+                CurrentSpan,
+                MessageId.ExpectedToken,
+                Describe("expected", FatArrowToken),
+                Describe("found", Current)
+            );
+            while (CurrentKind != FatArrowToken)
+                Skip();
+        }
         if (parenthesized && CurrentKind == CloseParenToken)
             Skip();
-        return parameters!;
+        return List(parameters)!;
     }
 
     void ReportOldLambdaParameters() =>
