@@ -20,6 +20,9 @@ internal sealed partial class Parser
     // Grammar note 2: in the condition of a conditional, the first `else` at its level is the conditional's.
     bool elseEndsExpression;
 
+    // Inside brackets, a lambda may end its line with `=>` and take a block (decision 0059).
+    bool inBrackets;
+
     // Only in an interface may a function have no body: it is then a required method.
     bool inInterface;
 
@@ -104,11 +107,19 @@ internal sealed partial class Parser
         return Missing(IsKeyword);
     }
 
-    // The rest of a line that cannot be read, already reported: skipped, up to and including its line break.
+    // The rest of a line that cannot be read, already reported: skipped, up to and including its line break. The blocks
+    // of its lambdas (decision 0059) are part of the line.
     GreenToken SkipRestOfLine()
     {
-        while (CurrentKind is not (NewLineToken or EndOfFileToken))
+        while (CurrentKind is not (NewLineToken or DedentToken or EndOfFileToken))
+        {
+            var arrow = CurrentKind == FatArrowToken;
             Skip();
+            if (!arrow || CurrentKind != NewLineToken || Peek(1) != IndentToken)
+                continue;
+            Skip();
+            SkipBlock();
+        }
         return Expect(NewLineToken);
     }
 
@@ -172,8 +183,7 @@ internal sealed partial class Parser
         if (CurrentKind is not (NewLineToken or EndOfFileToken))
         {
             Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.LineShouldEnd, Describe("found", Current));
-            while (CurrentKind is not (NewLineToken or EndOfFileToken))
-                Skip();
+            return SkipRestOfLine();
         }
         return Expect(NewLineToken);
     }

@@ -13,7 +13,9 @@ thing, and left `=>` with three jobs: lambdas, `match` arms and properties.
 initializer that reads an instance member (a field, a property, a method or `self`) is a computed property,
 evaluated at each read and never assigned; any other is a stored field with a default, evaluated once when the value
 is built. `lazy` computes once, on the first read. A `match` value ends with its arms, as after `is` in a variable.
-`name: T => e` gives `property-arrow` once and is read as `is`. `=>` is left to lambdas and `match` arms.
+`name: T => e` gives `property-arrow` once and is read as `is`. `=>` is left to lambdas and `match` arms. The canonical
+form (spec 3.5) changes with it: `race fmt` keeps the author's single blank line between two fields, where it removed it
+between stored fields, since the parser no longer tells a computed property from a stored field.
 
 **Rejected.** Keeping `=>` for properties beside `is` for defaults: two signs for one idea. Telling the two apart by
 syntax (a keyword such as `get` or `computed`): the initializer already tells, and C# forbids a field initializer that

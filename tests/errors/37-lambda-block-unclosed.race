@@ -1,0 +1,5 @@
+// The bracket around a lambda with a block closes after the block: the next statement shows that it never does.
+private fn main()
+    totals is orders |> map(lambda order =>
+        return order.total
+    print(totals)

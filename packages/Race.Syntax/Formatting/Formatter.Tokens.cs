@@ -31,7 +31,7 @@ public sealed partial class Formatter
             BreakLine(KeptBreakIndent(token, role));
         if (atLineStart)
         {
-            var indent = pendingIndent ?? level;
+            var indent = role == Role.Close && brackets.Count > 0 ? brackets.Peek().Base : pendingIndent ?? level;
             WriteLeadingTrivia(token, indent);
             output.Append(' ', indent * IndentWidth);
             lineIndent = indent;
@@ -47,9 +47,9 @@ public sealed partial class Formatter
 
         // Lines inside a bracket are indented from the line of the bracket.
         if (role is Role.Open or Role.AttachedOpen)
-            bracketBases.Push(lineIndent);
-        else if (role == Role.Close && bracketBases.Count > 0)
-            bracketBases.Pop();
+            brackets.Push((lineIndent, anchor));
+        else if (role == Role.Close && brackets.Count > 0)
+            anchor = brackets.Pop().Anchor;
 
         // A comment after the token ends the line, with the author's spaces before it.
         var comment = token.TrailingTrivia.FirstOrDefault(trivia =>
@@ -67,9 +67,9 @@ public sealed partial class Formatter
     // A line break the author wrote inside a bracket or before a chain line: a closing bracket goes back to the
     // bracket's line, a chain line one level deeper than its expression, any other line one level inside the bracket.
     int KeptBreakIndent(GreenToken token, Role role) =>
-        role == Role.Close && bracketBases.Count > 0 ? bracketBases.Peek()
-        : IsChainToken(token.Kind) || bracketBases.Count == 0 ? anchor + 1
-        : bracketBases.Peek() + 1;
+        role == Role.Close && brackets.Count > 0 ? brackets.Peek().Base
+        : IsChainToken(token.Kind) || brackets.Count == 0 ? anchor + 1
+        : brackets.Peek().Base + 1;
 
     void BreakLine(int indent)
     {

@@ -186,7 +186,8 @@ A statement ends at the end of its line. There is no `;` and only one statement 
 A block header is followed by an indented block. There is no `:` at the end of a header.
 
 Block headers: `fn`, `struct`, `record`, `class`, `enum`, `interface`, `if`, `else`, `else if`, `while`, `for`,
-`parallel for`, `parallel`, `lock`, `match`, and a `match` arm written without `=>`.
+`parallel for`, `parallel`, `lock`, `match`, and a `match` arm written without `=>`. Inside brackets, so is a line that
+ends with the `=>` of a lambda (3.4).
 
 ```race
 private fn label(n: int): text
@@ -232,6 +233,10 @@ private fn main()        PRIVATE FN IDENT ( ) NEWLINE
 - A line whose first token is `.`, `|>`, `||>` or `|*>` continues the previous line, for chains. It must be indented
   deeper than the line it continues.
 - There is no `\` line continuation. Use parentheses.
+- Inside brackets, a line that ends with the `=>` of a lambda is the header of a block (7.9, decision
+  [0059](../decisions/0059-lambda-blocks.md)), whose lines follow 3.3. They are deeper than the line of the `=>`. The
+  block ends, with a `NEWLINE` and its `DEDENT`s, at the first line that is not, or at the bracket that closes the one
+  around the lambda. Joining then resumes: the line after the block starts with that closing bracket or with a comma.
 
 ```race
 restock is items.values
@@ -242,6 +247,17 @@ neighbors is (
     grid[index(x - 1, y)] + grid[index(x + 1, y)]
     + grid[index(x, y - 1)] + grid[index(x, y + 1)]
 )
+
+totals is orders |> map(lambda order =>
+    subtotal is order.lines |> map(lambda line => line.total) |> sum()
+    return subtotal * (1.0 - order.discount)
+)
+```
+
+```text
+f(lambda x =>            IDENT ( LAMBDA IDENT => NEWLINE
+    return x             INDENT RETURN IDENT NEWLINE
+)                        DEDENT ) NEWLINE
 ```
 
 ### 3.5 Canonical form
@@ -258,6 +274,9 @@ neighbors is (
   inside a bracket is indented one level deeper than the line of the bracket, and its closing bracket goes back to
   that level; a chain line is indented one level deeper than its expression. Comments keep their line, and a comment
   at the end of a line keeps the spaces before it.
+- A lambda's block is indented one level deeper than the line of its `=>`. Its closing bracket starts the next line, at
+  the indentation of the line that opened it; a comma after the block starts the next line at that of the `=>`. Alone,
+  the lines of the block do not make the list around it one of several lines.
 - Modifiers in this order: visibility, `static`, then one of `readonly`, `lazy`, `shared`, `atomic`.
 - One space around binary operators, pipes, `=`, `is` and `=>`; none inside brackets; `name: Type` with no
   space before `:`; no spaces around `:` in `use` paths and slices.
@@ -748,7 +767,23 @@ items |> sorted_by(lambda item: Item => item.sku)
 
 - `lambda` starts every lambda. The parameters have no parentheses, each takes an optional `: Type`, and `=>` ends the
   list: in a lambda's parameters `:` starts a type. Inside a call, the body ends where the argument ends.
-- The body is a single expression.
+- The body is a single expression, on the line of the `=>`.
+- Inside brackets, a `=>` that ends its line is followed by a block instead (3.4). `return` gives the lambda's value,
+  and leaves the lambda only, not the function around it.
+
+```race
+totals is orders |> map(lambda order =>
+    subtotal is order.lines |> map(lambda line => line.total) |> sum()
+    return subtotal * (1.0 - order.discount)
+)
+
+(paid, unpaid) is split(orders, lambda order =>
+    return order.paid
+, lambda order =>
+    return not order.paid
+)
+```
+
 - A lambda can read and modify the variables around it.
 - When the argument is a tuple and the lambda has as many parameters as the tuple has elements, the tuple is unpacked
   into the parameters.

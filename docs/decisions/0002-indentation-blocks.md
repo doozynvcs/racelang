@@ -1,6 +1,7 @@
 # 0002. Indentation blocks, no colon
 
-Date: 2026-11-27. Status: accepted (P0), taken from the README.
+Date: 2026-11-27. Status: accepted (P0), taken from the README; amended by [0059](0059-lambda-blocks.md) (a lambda's
+block inside brackets).
 
 **Context.** The first audience is Python developers; the README already shows blocks without `:`.
 

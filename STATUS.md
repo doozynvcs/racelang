@@ -2,6 +2,14 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-02 (syntax v1: lambdas with a block)
+
+- Works: inside brackets, a `=>` that ends its line takes a block (decision 0059); joining resumes after it; a bracket
+  left open and a block that is not indented give one error each. A chain line after a call of several lines keeps its
+  level under `race fmt`.
+- Blocks: nothing. A bracket over several lines in a hole of a `"""` text is still formatted too far left (as before).
+- Next: the next decision of `docs/design/syntax.md`, one commit each (chained comparisons).
+
 ## 2026-12-02 (syntax v1: properties with `is`)
 
 - Works: `public total: int is price * quantity`, `public lazy table: u16[256] is build()`, `is match self` (decision

@@ -1,7 +1,7 @@
 # 0057. Every lambda starts with `lambda`
 
-Date: 2026-12-02. Status: accepted (before P2). No earlier decision defines the lambda `x => e`: the specification
-(7.9) and the grammar did, and now say `lambda`.
+Date: 2026-12-02. Status: accepted (before P2); amended by [0059](0059-lambda-blocks.md) (the block form). No earlier
+decision defines the lambda `x => e`: the specification (7.9) and the grammar did, and now say `lambda`.
 
 **Context.** [Syntax v1](../design/syntax.md) (section 6, decision [0054](0054-syntax-before-p2.md)) wants the parser
 to stop guessing: a `(` or a name could start a lambda, found only after reading up to the `=>` (note 1 of the

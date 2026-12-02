@@ -597,7 +597,8 @@ print(total)
 
 Code : `3504`. Gravité : erreur. Statut : implémenté (P1).
 
-Une ligne comme `if`, `for` ou `fn` est suivie de son bloc, indenté d'un niveau de plus. Un bloc vide contient `pass`.
+Une ligne comme `if`, `for` ou `fn`, ou une ligne qui finit par le `=>` d'une lambda entre crochets, est suivie de son
+bloc, indenté d'un niveau de plus. Un bloc vide contient `pass`.
 
 Faux :
 

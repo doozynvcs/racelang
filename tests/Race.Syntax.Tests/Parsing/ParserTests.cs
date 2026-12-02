@@ -190,6 +190,29 @@ public sealed class ParserTests
     }
 
     [Fact]
+    public void A_lambda_takes_an_expression_or_inside_brackets_a_block()
+    {
+        var call = Assert.IsType<CallExpressionSyntax>(
+            Assert
+                .IsType<ExpressionStatementSyntax>(Statement("f(lambda a => a, lambda b =>\n    c is b\n    return c\n)"))
+                .Expression
+        );
+        var (one, block) = (
+            (LambdaExpressionSyntax)call.Arguments.Arguments[0].Value,
+            (LambdaExpressionSyntax)call.Arguments.Arguments[1].Value
+        );
+        Assert.NotNull(one.Body);
+        Assert.Null(one.Block);
+        Assert.Null(block.Body);
+        Assert.Equal(2, block.Block!.Statements.Count);
+        // Outside brackets, a `=>` at the end of its line still waits for an expression.
+        Assert.Equal(
+            ["expected-expression", "unexpected-indentation"],
+            Parse("private fn f()\n    g is lambda x =>\n        return x\n").Diagnostics.Select(d => d.Slug)
+        );
+    }
+
+    [Fact]
     public void Match_arms_take_a_statement_or_a_block()
     {
         var match = Assert.IsType<MatchExpressionSyntax>(
@@ -295,6 +318,11 @@ public sealed class ParserTests
     [InlineData("1 + 2\nprivate const Y is 2\n", "expected-declaration")]
     [InlineData("private fn f()\nprivate const Y is 2\n", "expected-block")]
     [InlineData("private const X is f(1\nprivate const Y is 2\n", "unclosed-bracket")]
+    [InlineData("private const X is f(lambda x =>\n    return x\nprivate const Y is 2\n", "unclosed-bracket")]
+    [InlineData("private const X is f(lambda x =>\nreturn x\n)\nprivate const Y is 2\n", "expected-block")]
+    [InlineData("private const X is f(lambda x =>\n)\nprivate const Y is 2\n", "expected-block")]
+    [InlineData("private const X is f(\n    lambda x =>\n    x,\n    1,\n)\nprivate const Y is 2\n", "expected-block")]
+    [InlineData("private const X is 1 2 + f(lambda x =>\n    return x\n)\nprivate const Y is 2\n", "unexpected-token")]
     [InlineData("private const spawn is 1\nprivate const Y is 2\n", "reserved-word")]
     [InlineData("private const X = 1\nprivate const Y is 2\n", "expected-token")]
     [InlineData("private fn f(n: int = 1)\n    pass\nprivate const Y is 2\n", "expected-token")]
