@@ -1,0 +1,5 @@
+// A lambda has one or more parameters, each a name and an optional type: no default, no trailing comma.
+private fn main()
+    print([1, 2, 3] |> map(lambda => 1))
+    print([1, 2, 3] |> map(lambda x, => x))
+    print([1, 2, 3] |> map(lambda x is 1 => x))
