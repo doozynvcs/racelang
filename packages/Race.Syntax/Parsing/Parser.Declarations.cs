@@ -186,7 +186,7 @@ internal sealed partial class Parser
             case PassKeyword:
                 return GreenFactory.PassMember(list, Eat(), ExpectNewLine());
             case IdentifierToken when Peek(1) == ColonToken:
-                return ParseFieldOrProperty(list);
+                return ParseField(list);
             // Spec 2.2: a variant starts with an uppercase letter.
             case IdentifierToken when char.IsUpper(Current.Text[0]):
                 return GreenFactory.EnumVariant(
@@ -315,17 +315,28 @@ internal sealed partial class Parser
         return GreenFactory.ReturnClause(Missing(ColonToken), parseType());
     }
 
-    GreenNode ParseFieldOrProperty(GreenNode? modifiers)
+    // A stored field and a computed property have one shape (decision 0058): P2 tells them apart by what the value
+    // reads. A `match` value ends with its arms, so the line break is optional.
+    GreenNode ParseField(GreenNode? modifiers)
     {
         var name = Eat();
         var type = GreenFactory.TypeAnnotation(Eat(), ParseType());
         if (CurrentKind == FatArrowToken)
         {
-            var arrow = Eat();
-            var (value, newLine) = ParseValue();
-            return GreenFactory.PropertyDeclaration(modifiers, name, type, arrow, value, newLine);
+            // The old `total: int => e` is reported once, then read as `is`, so that the value is still read.
+            Report(DiagnosticCatalog.PropertyArrow, CurrentSpan, MessageId.PropertyArrow);
+            Skip();
+            return ParseFieldValue(modifiers, name, type, Missing(IsKeyword));
         }
-        return GreenFactory.FieldDeclaration(modifiers, name, type, ParseDefaultValue(), ExpectNewLine());
+        if (CurrentKind is IsKeyword or EqualsToken)
+            return ParseFieldValue(modifiers, name, type, ExpectIs());
+        return GreenFactory.FieldDeclaration(modifiers, name, type, null, ExpectNewLine());
+    }
+
+    GreenNode ParseFieldValue(GreenNode? modifiers, GreenToken name, GreenNode type, GreenToken isKeyword)
+    {
+        var (value, newLine) = ParseValue();
+        return GreenFactory.FieldDeclaration(modifiers, name, type, GreenFactory.DefaultValueClause(isKeyword, value), newLine);
     }
 
     GreenNode ParseMemberBlock()

@@ -14,7 +14,7 @@ private struct ReadRequest
 /// A running CRC-16/MODBUS checksum: reflected polynomial 0xA001, initial value 0xFFFF.
 private class Crc16
     /// One entry per byte value, computed the first time a checksum is updated.
-    private static lazy table: u16[256] => build_table()
+    private static lazy table: u16[256] is build_table()
 
     public value: u16 is 0xFFFF
 

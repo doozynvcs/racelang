@@ -324,6 +324,16 @@ public static class DiagnosticCatalog
     public static DiagnosticDescriptor ImportColon { get; } =
         Reported(Declarations, 0x07, "import-colon", "use std:fs", "use std.fs");
 
+    /// <summary><c>property-arrow</c> (decision 0058)</summary>
+    public static DiagnosticDescriptor PropertyArrow { get; } =
+        Reported(
+            Declarations,
+            0x08,
+            "property-arrow",
+            "public total: int => price * quantity",
+            "public total: int is price * quantity"
+        );
+
     // Statements and patterns
 
     /// <summary><c>expected-pattern</c></summary>
@@ -592,6 +602,7 @@ public static class DiagnosticCatalog
             ConvertWithAs,
             ResultArrow,
             LambdaKeyword,
+            PropertyArrow,
             InvalidCast,
             MissingDoc,
             MisplacedDoc,

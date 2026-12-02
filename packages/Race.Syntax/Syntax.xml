@@ -201,21 +201,14 @@
     </Node>
 
     <Node Name="FieldDeclaration" Base="Member">
-        <Comment>`public debug: bool is false`</Comment>
+        <Comment>
+            `public debug: bool is false`, or a computed property, `public total: int is price * quantity`: the parser does not
+            tell them apart (decision 0058). A `match` value ends without a line break.
+        </Comment>
         <Field Name="Modifiers" Type="Token" List="plain" />
         <Field Name="Name" Type="Token" Kinds="IdentifierToken" />
         <Field Name="Type" Type="TypeAnnotation" />
         <Field Name="Default" Type="DefaultValueClause" Optional="true" />
-        <Field Name="NewLine" Type="Token" Kinds="NewLineToken" />
-    </Node>
-
-    <Node Name="PropertyDeclaration" Base="Member">
-        <Comment>`public subtotal: int => lines |> sum(line => line.total)`. A `match` value ends without a line break.</Comment>
-        <Field Name="Modifiers" Type="Token" List="plain" />
-        <Field Name="Name" Type="Token" Kinds="IdentifierToken" />
-        <Field Name="Type" Type="TypeAnnotation" />
-        <Field Name="FatArrowToken" Type="Token" Kinds="FatArrowToken" />
-        <Field Name="Value" Type="Expression" />
         <Field Name="NewLine" Type="Token" Kinds="NewLineToken" Optional="true" />
     </Node>
 

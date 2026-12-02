@@ -16,10 +16,10 @@ private class RingBuffer<T>
             items[next] = item
         next = (next + 1) % capacity
 
-    public is_full: bool => items.length == capacity
+    public is_full: bool is items.length == capacity
 
     /// Oldest element first.
-    public ordered: T[] => items[next:] + items[:next]
+    public ordered: T[] is items[next:] + items[:next]
 
 private fn mean(values: float[]): float
     return values |> sum() / values.length as float

@@ -40,6 +40,115 @@ CompilationUnit
           LiteralExpression
             IntLiteralToken 0
         NewLineToken
+      FieldDeclaration
+        PublicKeyword public
+        IdentifierToken quantity
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            IntKeyword int
+        DefaultValueClause
+          IsKeyword is
+          LiteralExpression
+            IntLiteralToken 1
+        NewLineToken
+      FieldDeclaration
+        PublicKeyword public
+        IdentifierToken total
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            IntKeyword int
+        DefaultValueClause
+          IsKeyword is
+          BinaryExpression
+            NameExpression
+              IdentifierToken price
+            StarToken *
+            NameExpression
+              IdentifierToken quantity
+        NewLineToken
+      FieldDeclaration
+        PublicKeyword public
+        LazyKeyword lazy
+        IdentifierToken table
+        TypeAnnotation
+          ColonToken :
+          ArrayType
+            PredefinedType
+              U16Keyword u16
+            OpenBracketToken [
+            LiteralType
+              IntLiteralToken 256
+            CloseBracketToken ]
+        DefaultValueClause
+          IsKeyword is
+          CallExpression
+            NameExpression
+              IdentifierToken build
+            ArgumentList
+              OpenParenToken (
+              CloseParenToken )
+        NewLineToken
+      DedentToken
+  TypeDeclaration
+    PrivateKeyword private
+    EnumKeyword enum
+    IdentifierToken Gate
+    MemberBlock
+      NewLineToken
+      IndentToken
+      EnumVariant
+        IdentifierToken Open
+        NewLineToken
+      EnumVariant
+        IdentifierToken Shut
+        ParameterList
+          OpenParenToken (
+          Parameter
+            IdentifierToken reason
+            TypeAnnotation
+              ColonToken :
+              PredefinedType
+                TextKeyword text
+          CloseParenToken )
+        NewLineToken
+      FieldDeclaration
+        PublicKeyword public
+        IdentifierToken is_open
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            BoolKeyword bool
+        DefaultValueClause
+          IsKeyword is
+          MatchExpression
+            MatchKeyword match
+            NameExpression
+              SelfKeyword self
+            NewLineToken
+            IndentToken
+            MatchArm
+              NamePattern
+                IdentifierToken Open
+              FatArrowToken =>
+              ExpressionStatement
+                LiteralExpression
+                  TrueKeyword true
+                NewLineToken
+            MatchArm
+              VariantPattern
+                IdentifierToken Shut
+                OpenParenToken (
+                NamePattern
+                  IdentifierToken _
+                CloseParenToken )
+              FatArrowToken =>
+              ExpressionStatement
+                LiteralExpression
+                  FalseKeyword false
+                NewLineToken
+            DedentToken
       DedentToken
   ConstDeclaration
     PublicKeyword public

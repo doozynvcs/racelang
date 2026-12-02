@@ -250,8 +250,9 @@ neighbors is (
 
 - 4 spaces per level, no tabs, no trailing spaces, one final line break, never two blank lines in a row.
 - Order at the top of a file: `module` line, `//!` module doc, `use` lines, then items. One blank line between these
-  groups and between top-level items and members. No blank line between two `use` lines, two fields, two enum
-  variants, two required interface methods or two one-line `const` items, when neither has a doc comment. Inside a
+  groups and between top-level items and members. No blank line between two `use` lines, two enum variants,
+  two required interface methods or two one-line `const` items, when neither has a doc comment. Between two fields (a
+  field may be a computed property) the author's single blank line is kept. Inside a
   function and a `match`, single blank lines are kept, except at the start of a block.
 - Line breaks inside brackets and before a chain line (`.`, `|>`, `||>`, `|*>`) are the author's, and kept. A line
   inside a bracket is indented one level deeper than the line of the bracket, and its closing bracket goes back to
@@ -574,7 +575,7 @@ match parse_command(env.args())
   every arm is `pattern => expression`.
 
 ```race
-public vat_percent: int => match category
+public vat_percent: int is match category
     Goods | Service => 20
     Shipping => 0
 ```
@@ -895,7 +896,7 @@ There is no inheritance: share behavior with interfaces and default methods, sha
 
 ```race
 private class Crc16
-    private static lazy table: u16[256] => build_table()
+    private static lazy table: u16[256] is build_table()
 
     public value: u16 is 0xFFFF
 
@@ -908,17 +909,22 @@ Members come in any order.
 
 | Member | Form | Meaning |
 |--------|------|---------|
-| field | `public name: T [is default]` | stored in each value |
+| field | `public name: T [is default]` | stored in each value; the default is evaluated once, when the value is built |
 | `readonly` field | `private readonly capacity: int` | set when the value is built, never changed after |
-| property | `public total: int => expression` | computed on each read, read without parentheses |
-| `lazy` property | `public lazy index: Map<text, int> => build()` | computed on the first read, then stored |
+| property | `public total: int is expression` | computed on each read, read without parentheses |
+| `lazy` property | `public lazy index: Map<text, int> is build()` | computed on the first read, then stored |
 | method | `public fn push(item: T)` | called on a value: `buffer.push(x)` |
 | static function | `public static fn new(capacity: int): RingBuffer<T>` | called on the type: `RingBuffer.new(5)` |
-| static `lazy` property | `private static lazy table: u16[256] => build_table()` | computed once for the whole program, on first use |
+| static `lazy` property | `private static lazy table: u16[256] is build_table()` | computed once for the whole program, on first use |
 | constant | `public const MAX is 10` | `RingBuffer.MAX` |
 | `shared`, `atomic` fields | see section 13 | written by many tasks at the same time |
 
-A property's body is an expression or a `match` expression. A property cannot have parameters: use a method.
+A member takes its value with `is`, as a variable does, and the parser reads one shape for a field and a property
+alike (decision 0058). The initializer decides which it is: when it reads an instance member (a field, a property, a
+method or `self`), the member is a computed property, evaluated at each read and never assigned; otherwise it is a
+stored field with a default, evaluated once when the value is built. `lazy` computes once, on the first read, then
+keeps the value. A property's value is an expression or a `match` expression. A property cannot have parameters: use
+a method. `=>` is left to lambdas and `match` arms; `total: int => e` gives `property-arrow`.
 
 ### 10.2 `struct`
 
@@ -931,7 +937,7 @@ private struct LineItem
     public unit_price_cents: int
     public quantity: int is 1
 
-    public total_cents: int => unit_price_cents * quantity
+    public total_cents: int is unit_price_cents * quantity
 ```
 
 ### 10.3 `record`
@@ -947,7 +953,7 @@ private record Vec3
     public fn add(other: Vec3): Vec3
         return Vec3(x + other.x, y + other.y, z + other.z)
 
-    public length: float => (x * x + y * y + z * z).sqrt()
+    public length: float is (x * x + y * y + z * z).sqrt()
 ```
 
 ### 10.4 `class`
@@ -977,7 +983,7 @@ private enum State
     Paid(amount_cents: int)
     Cancelled(reason: text)
 
-    public is_open: bool => match self
+    public is_open: bool is match self
         Created | Paid(_) => true
         Cancelled(_) => false
 ```
@@ -1145,7 +1151,7 @@ private class AlarmLog
                 lock tags
                     tags.push(sensor.tag())
 
-    public summary: text => "{tags.length} alarm(s): {tags |> sorted() |> join(", ")}"
+    public summary: text is "{tags.length} alarm(s): {tags |> sorted() |> join(", ")}"
 ```
 
 - Reading a `shared` value takes a read lock for the duration of the statement. Many readers run together.

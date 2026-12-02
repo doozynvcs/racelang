@@ -53,11 +53,10 @@ class_decl      = "class" type_head members ;
 type_head       = IDENT [ generic_params ] [ "implements" named_type { "," named_type } ] NEWLINE ;
 members         = INDENT member { member } DEDENT ;
 
-member          = visibility [ "static" ] [ modifier ] ( field | property | fn_decl | const_decl )
+member          = visibility [ "static" ] [ modifier ] ( field | fn_decl | const_decl )
                 | "pass" NEWLINE ;
 modifier        = "readonly" | "lazy" | "shared" | "atomic" ;
-field           = IDENT ":" type [ "is" expr ] NEWLINE ;
-property        = IDENT ":" type "=>" value ;                   (* computed on each read, or once with lazy *)
+field           = IDENT ":" type ( "is" value | NEWLINE ) ;     (* a value that reads the instance is a property *)
 
 enum_decl       = "enum" type_head INDENT variant { variant } { member } DEDENT ;
 variant         = IDENT [ "(" variant_field { "," variant_field } [ "," ] ")" ] NEWLINE ;

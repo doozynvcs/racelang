@@ -62,7 +62,7 @@ public struct Product
     /// True when at least one unit is available.
     ///
     /// @see Product.stock
-    public is_available: bool => stock > 0
+    public is_available: bool is stock > 0
 
 /// Errors that can occur while managing stock.
 ///
@@ -165,7 +165,7 @@ public class Inventory
     ///     shop.add(Product("Item {i}", price: 1.00, stock: 1))
     /// assert shop.total_value == 10_149.70
     /// ```
-    public total_value: decimal => items.values |> sum(lambda p => p.price * p.stock)
+    public total_value: decimal is items.values |> sum(lambda p => p.price * p.stock)
 
 private fn main()
     shop is Inventory()

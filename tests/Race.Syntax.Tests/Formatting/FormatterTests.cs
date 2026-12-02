@@ -52,9 +52,9 @@ public sealed class FormatterTests
             """
             private struct Point
                 public x: float
-                public y: float
 
-                public length: float => x
+                public y: float
+                public length: float is x
 
             private fn main()
                 a is 1
@@ -70,7 +70,7 @@ public sealed class FormatterTests
                     public x: float
 
                     public y: float
-                    public length: float => x
+                    public length: float is x
                 private fn main()
 
                     a is 1
