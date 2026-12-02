@@ -198,6 +198,10 @@
     <value>This `else` has no `if` just above it: line it up with the `if` it belongs to, or remove it.</value>
     <comment>else-without-if</comment>
   </data>
+  <data name="ErrorNeedsName" xml:space="preserve">
+    <value>An `err` arm names the error: write `err e =&gt;`, or `err e: OutOfStock =&gt;` for one class.</value>
+    <comment>error-needs-name</comment>
+  </data>
   <data name="DeclareWithEquals" xml:space="preserve">
     <value>Race declares a name with `is`, not `=`: write `{head} is ...`. `=` gives a new value to a name declared with `mut`.</value>
     <comment>declare-with-is: head</comment>

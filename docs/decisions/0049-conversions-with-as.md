@@ -1,6 +1,7 @@
 # 0049. Conversions are written `value as Type`
 
-Date: 2026-11-30. Status: accepted (P1); amended by [0055](0055-result-after-colon.md) (the result is written after `:`).
+Date: 2026-11-30. Status: accepted (P1); amended by [0055](0055-result-after-colon.md) (the result is written
+after `:`) and by [0062](0062-type-and-field-patterns.md) (an interface is narrowed by a type pattern, not by `as`).
 Amends [0019](0019-builtin-types-lowercase.md) (conversions as calls to the type, `int(x)`).
 
 **Context.** A conversion was a call to the type, `float(n)`, `u8(crc & 0xFF)`, as in Python, or a method,

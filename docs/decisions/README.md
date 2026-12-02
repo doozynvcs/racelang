@@ -19,7 +19,7 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0005](0005-word-operators-and-literals.md) | `and`/`or`/`not`, `true`/`false`, `None` | amended by 0022, 0043 |
 | [0006](0006-strings-always-interpolated.md) | Every string is interpolated | accepted |
 | [0007](0007-errors-as-values.md) | Errors are values: `T ! E`, `raise`, `?`, `??` | superseded by 0022 |
-| [0008](0008-optionals.md) | Optionals `T?` and the `is` operator | amended by 0022, 0034, 0061 |
+| [0008](0008-optionals.md) | Optionals `T?` and the `is` operator | amended by 0022, 0034, 0061, 0062 |
 | [0009](0009-value-semantics.md) | Value semantics in layer 1 | amended by 0021 |
 | [0010](0010-numbers.md) | 64-bit integers, no implicit conversion, overflow panics | amended by 0019 |
 | [0011](0011-collections.md) | Eager collection operations, Map update with a default | amended by 0024, 0033 |
@@ -42,7 +42,7 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0043](0043-is-gives-a-value.md) | `is` gives every name its value; `a if c else b`; `xor` | amended by 0058 |
 | [0044](0044-regular-expression-literals.md) | Regular expression literals: `/pattern/flags` | accepted |
 | [0046](0046-ascii-names.md) | Names are ASCII, for good | accepted |
-| [0049](0049-conversions-with-as.md) | Conversions are written `value as Type` | amended by 0055 |
+| [0049](0049-conversions-with-as.md) | Conversions are written `value as Type` | amended by 0055, 0062 |
 | [0055](0055-result-after-colon.md) | The result type follows `:`, parentheses are always written | accepted |
 | [0056](0056-imports-with-dots.md) | Imports use `.` only | accepted |
 | [0057](0057-lambda-keyword.md) | Every lambda starts with `lambda` | amended by 0059 |
@@ -50,6 +50,7 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0059](0059-lambda-blocks.md) | A lambda that ends its line takes a block | accepted |
 | [0060](0060-chained-comparisons.md) | Comparisons chain when they go one way | accepted |
 | [0061](0061-else-return.md) | A fallback can leave: `else return`, `else break`, `else continue` | accepted |
+| [0062](0062-type-and-field-patterns.md) | Patterns of types and fields, and `ok` without a name | accepted |
 
 ## Documentation comments
 

@@ -355,6 +355,10 @@
     <value>Un `else` continue le `if` juste au-dessus de lui, à la même indentation. Alignez-le sur son `if`, ou supprimez-le.</value>
     <comment>the explanation of else-without-if: what happened, why, how to fix it</comment>
   </data>
+  <data name="error-needs-name" xml:space="preserve">
+    <value>L'erreur d'un `Result` a toujours un nom, comme la valeur de `ok` ou de `some` peut en avoir un : `err e =&gt; print(e.message)`. `err` seul et `err _` la perdraient, et un `match` doit traiter toutes les erreurs. Donnez-lui un nom, et sa classe après un `:` pour ne retenir qu'une classe : `err e: OutOfStock =&gt;`. `ok =&gt;` seul convient quand la valeur ne sert pas.</value>
+    <comment>the explanation of error-needs-name: what happened, why, how to fix it</comment>
+  </data>
   <data name="declare-with-is" xml:space="preserve">
     <value>Race déclare un nom avec `is` et change la valeur d'un nom `mut` avec `=` : une déclaration et une modification ne se ressemblent jamais.</value>
     <comment>the explanation of declare-with-is: what happened, why, how to fix it</comment>
@@ -440,7 +444,7 @@
     <comment>the explanation of property-arrow: what happened, why, how to fix it</comment>
   </data>
   <data name="invalid-cast" xml:space="preserve">
-    <value>`as` convertit entre nombres, d'un caractère vers un entier et d'un `u8` vers un caractère, d'un texte vers ses octets (`u8[]`) ou ses caractères (`char[]`), de toute valeur vers `text`, vers un type qui déclare `from` pour le type de la valeur, et d'une interface vers un type qui l'implémente, en optionnel. Aucune autre paire n'a de conversion, car `as` n'échoue jamais : `"42" as int` lirait un nombre dans un texte, ce qui peut échouer ; écrivez `int.parse("42")`.</value>
+    <value>`as` convertit entre nombres, d'un caractère vers un entier et d'un `u8` vers un caractère, d'un texte vers ses octets (`u8[]`) ou ses caractères (`char[]`), de toute valeur vers `text`, et vers un type qui déclare `from` pour le type de la valeur. Pour savoir si une valeur d'interface est d'une classe, utilisez un motif de type : `if animal is d: Dog`. Aucune autre paire n'a de conversion, car `as` n'échoue jamais : `"42" as int` lirait un nombre dans un texte, ce qui peut échouer ; écrivez `int.parse("42")`.</value>
     <comment>the explanation of invalid-cast: what happened, why, how to fix it</comment>
   </data>
   <data name="missing-doc" xml:space="preserve">

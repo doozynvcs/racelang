@@ -358,6 +358,10 @@
     <value>An `else` continues the `if` just above it, at the same indentation. Line it up with its `if`, or remove it.</value>
     <comment>the explanation of else-without-if: what happened, why, how to fix it</comment>
   </data>
+  <data name="error-needs-name" xml:space="preserve">
+    <value>The error of a `Result` always has a name, as the value of `ok` or `some` can: `err e =&gt; print(e.message)`. `err` alone and `err _` would drop it, and a `match` must handle every error. Name it, and give its class after a `:` to match one class: `err e: OutOfStock =&gt;`. `ok =&gt;` alone is fine when the value is not used.</value>
+    <comment>the explanation of error-needs-name: what happened, why, how to fix it</comment>
+  </data>
   <data name="declare-with-is" xml:space="preserve">
     <value>Race declares a name with `is` and changes the value of a `mut` name with `=`, so a declaration and a change never look alike.</value>
     <comment>the explanation of declare-with-is: what happened, why, how to fix it</comment>
@@ -443,7 +447,7 @@
     <comment>the explanation of property-arrow: what happened, why, how to fix it</comment>
   </data>
   <data name="invalid-cast" xml:space="preserve">
-    <value>`as` converts between numbers, from a character to an integer and from a `u8` to a character, from text to its bytes (`u8[]`) or its characters (`char[]`), from any value to `text`, to a type that declares `from` for the type of the value, and from an interface to a type that implements it, as an optional. Any other pair has no conversion, since `as` never fails: `"42" as int` would read a number from text, which can fail; write `int.parse("42")`.</value>
+    <value>`as` converts between numbers, from a character to an integer and from a `u8` to a character, from text to its bytes (`u8[]`) or its characters (`char[]`), from any value to `text`, and to a type that declares `from` for the type of the value. To tell whether a value of an interface is a class, use a type pattern: `if animal is d: Dog`. Any other pair has no conversion, since `as` never fails: `"42" as int` would read a number from text, which can fail; write `int.parse("42")`.</value>
     <comment>the explanation of invalid-cast: what happened, why, how to fix it</comment>
   </data>
   <data name="missing-doc" xml:space="preserve">

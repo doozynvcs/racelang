@@ -156,6 +156,73 @@ public sealed class ParserTests
         Assert.Single(tree.Diagnostics);
     }
 
+    // Decision 0062: a typed pattern `name: Type` is read where a pattern is tested, at any depth; inside `Type(...)`,
+    // `name: pattern` is a field matched by name.
+    [Theory]
+    [InlineData("x is d: Dog", "(Is (Name x) is (TypedPattern d : (NamedType (Path Dog))))")]
+    [InlineData("x is some d: Dog", "(Is (Name x) is (WrappedPattern some (TypedPattern d : (NamedType (Path Dog)))))")]
+    [InlineData(
+        "x is (d: Dog, 0)",
+        "(Is (Name x) is (TuplePattern ( (TypedPattern d : (NamedType (Path Dog))) , (LiteralPattern (Literal 0)) )))"
+    )]
+    public void A_typed_pattern_is_read_where_a_pattern_is_tested(string source, string tree) =>
+        Assert.Equal(tree, Expression(source));
+
+    [Theory]
+    [InlineData("Order(status: Paid, total: t)", 2)]
+    [InlineData("Box(item: d: Dog)", 1)]
+    [InlineData("Point(x, 0.0)", 2)]
+    public void Fields_of_a_variant_pattern_are_field_patterns(string pattern, int count)
+    {
+        var tree = Parse($"private fn f()\n    match s\n        {pattern} => pass\n");
+        Assert.Empty(tree.Diagnostics);
+        var match = Assert.IsType<MatchExpressionSyntax>(
+            Assert
+                .IsType<ExpressionStatementSyntax>(
+                    Assert.Single(((FunctionDeclarationSyntax)tree.Root.Declarations[0]).Body!.Statements)
+                )
+                .Expression
+        );
+        var variant = Assert.IsType<VariantPatternSyntax>(Assert.Single(match.Arms).Pattern);
+        Assert.Equal(count, variant.Elements.Count);
+        Assert.All(variant.Elements, element => Assert.IsType<FieldPatternSyntax>(element));
+    }
+
+    // `ok` without a pattern, `ok _`, `err e` and `err Variant(..)` are valid where a pattern is tested; a variable or
+    // a loop that is called `ok` or `err` still declares a name; a `:` after a pattern keeps its meaning in a map key,
+    // a slice bound and a text hole, unless parentheses open a new level.
+    [Theory]
+    [InlineData("match r\n        ok => pass\n        err e => pass")]
+    [InlineData("match r\n        ok _ => pass\n        err e: OutOfStock => pass")]
+    [InlineData("match r\n        err BadNumber(key, value) => pass\n        c: Circle if c.r > 0 => pass")]
+    [InlineData("ok is 3\n    err is 4\n    for ok in xs\n        pass\n    for err in xs\n        pass")]
+    [InlineData("if animal is d: Dog\n        pass")]
+    [InlineData("y is {x is d: 1}\n    z is xs[a is b:3]\n    t is \"{x is d:.2}\"")]
+    [InlineData("y is {(x is d: Dog): 1}")]
+    public void These_patterns_read_without_error(string body) =>
+        Assert.Empty(Parse($"private fn f()\n    {body}\n").Diagnostics);
+
+    // An `err` arm names the error: one error, whole tree.
+    [Theory]
+    [InlineData("err =>")]
+    [InlineData("err _ =>")]
+    [InlineData("err if cond =>")]
+    public void An_err_pattern_without_a_name_is_one_error(string arm)
+    {
+        var tree = Parse($"private fn f()\n    match r\n        {arm} pass\n");
+        Assert.Equal(["error-needs-name"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+    }
+
+    // The Python habit stays one error, and a typed pattern is not read where a pattern declares names.
+    [Theory]
+    [InlineData("if animal is d:\n        pass", "header-colon")]
+    [InlineData("for x: int in xs\n        pass", "expected-token")]
+    public void A_colon_after_a_pattern_keeps_its_meaning_where_it_is_no_type(string body, string slug)
+    {
+        var tree = Parse($"private fn f()\n    {body}\n");
+        Assert.Equal([slug], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+    }
+
     [Fact]
     public void Parentheses_end_a_chain() =>
         Assert.Equal("(Binary (Parenthesized ( (Binary (Name a) < (Name b)) )) < (Name c))", Expression("(a < b) < c"));

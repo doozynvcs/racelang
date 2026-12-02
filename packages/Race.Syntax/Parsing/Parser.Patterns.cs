@@ -20,13 +20,25 @@ internal sealed partial class Parser
         return GreenFactory.OrPattern(List(alternatives));
     }
 
-    // Spec 9. `some`, `ok`, `err` and `range` are keywords only at the start of a pattern.
+    // Spec 9. `some`, `ok`, `err` and `range` are keywords only at the start of a pattern. Where a pattern is tested
+    // (a `match` arm, an `is`), a name may carry a type, `d: Dog`, and `ok` and `err` stand alone (decision 0062); where
+    // a pattern declares names (a variable, `for`), they are plain names.
     GreenNode ParseSinglePattern()
     {
         switch (CurrentKind)
         {
             case IdentifierToken when Current.Text is "some" or "ok" or "err" && StartsPattern(Peek(1)):
-                return GreenFactory.WrappedPattern(Eat(), ParseSinglePattern());
+                var (span, keyword) = (CurrentSpan, Eat());
+                var inner = ParseSinglePattern();
+                if (!declaringNames && keyword.Text == "err" && inner is { Kind: NamePattern } && Text(inner) == "_")
+                    Report(DiagnosticCatalog.ErrorNeedsName, span, MessageId.ErrorNeedsName);
+                return GreenFactory.WrappedPattern(keyword, inner);
+            case IdentifierToken when !declaringNames && Current.Text is "ok" or "err":
+                if (Current.Text == "err")
+                    Report(DiagnosticCatalog.ErrorNeedsName, CurrentSpan, MessageId.ErrorNeedsName);
+                return GreenFactory.WrappedPattern(Eat(), null);
+            case IdentifierToken when AtTypedPattern():
+                return GreenFactory.TypedPattern(Eat(), Eat(), ParseValueType());
             case IdentifierToken when Current.Text == "range" && Peek(1) == OpenParenToken:
                 return GreenFactory.RangePattern(
                     Eat(),
@@ -40,7 +52,7 @@ internal sealed partial class Parser
                 return GreenFactory.VariantPattern(
                     Eat(),
                     Eat(),
-                    InBrackets(() => ParseSeparated(ParsePattern, CloseParenToken)),
+                    InBrackets(() => ParseSeparated(ParseFieldPattern, CloseParenToken)),
                     Expect(CloseParenToken)
                 );
             case IdentifierToken:
@@ -65,6 +77,16 @@ internal sealed partial class Parser
                 return GreenFactory.NamePattern(Missing(IdentifierToken));
         }
     }
+
+    // `name: Type`, where a pattern is tested. A `:` that ends its line is the Python habit of a block header, and in a
+    // map key, a slice bound or a text hole the `:` belongs to the brackets: parentheses read a typed pattern again.
+    bool AtTypedPattern() => !declaringNames && !colonEndsPattern && Peek(1) == ColonToken && Peek(2) != NewLineToken;
+
+    // `0`, or `status: Paid` (a field by name), in `Type(...)`; `item: d: Dog` names the field, then types the element.
+    GreenNode ParseFieldPattern() =>
+        CurrentKind == IdentifierToken && Peek(1) == ColonToken && Peek(2) != NewLineToken
+            ? GreenFactory.FieldPattern(Eat(), Eat(), ParsePattern())
+            : GreenFactory.FieldPattern(null, null, ParsePattern());
 
     GreenNode ParseLiteralPattern()
     {

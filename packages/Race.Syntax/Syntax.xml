@@ -687,11 +687,25 @@
     </Node>
 
     <Node Name="VariantPattern" Base="Pattern">
-        <Comment>`BadNumber(key, _)`</Comment>
+        <Comment>`BadNumber(key, _)`, `Order(status: Paid, total: t)`</Comment>
         <Field Name="Name" Type="Token" Kinds="IdentifierToken" />
         <Field Name="OpenParen" Type="Token" Kinds="OpenParenToken" />
-        <Field Name="Elements" Type="Pattern" List="separated" />
+        <Field Name="Elements" Type="FieldPattern" List="separated" />
         <Field Name="CloseParen" Type="Token" Kinds="CloseParenToken" />
+    </Node>
+
+    <Node Name="FieldPattern">
+        <Comment>An element of `Type(...)`: `0` by position, or `status: Paid` by name (decision 0062).</Comment>
+        <Field Name="Name" Type="Token" Kinds="IdentifierToken" Optional="true" />
+        <Field Name="Colon" Type="Token" Kinds="ColonToken" Optional="true" />
+        <Field Name="Pattern" Type="Pattern" />
+    </Node>
+
+    <Node Name="TypedPattern" Base="Pattern">
+        <Comment>`c: Circle`, `d: Dog`: a value of that type, bound to the name (decision 0062).</Comment>
+        <Field Name="Name" Type="Token" Kinds="IdentifierToken" />
+        <Field Name="Colon" Type="Token" Kinds="ColonToken" />
+        <Field Name="Type" Type="Type" />
     </Node>
 
     <Node Name="LiteralPattern" Base="Pattern">
@@ -700,9 +714,9 @@
     </Node>
 
     <Node Name="WrappedPattern" Base="Pattern">
-        <Comment>`some v`, `ok value`, `err e`</Comment>
+        <Comment>`some v`, `ok value`, `err e`, and `ok` alone where a pattern is tested (decision 0062).</Comment>
         <Field Name="Keyword" Type="Token" Kinds="IdentifierToken" />
-        <Field Name="Pattern" Type="Pattern" />
+        <Field Name="Pattern" Type="Pattern" Optional="true" />
     </Node>
 
     <Node Name="RangePattern" Base="Pattern">

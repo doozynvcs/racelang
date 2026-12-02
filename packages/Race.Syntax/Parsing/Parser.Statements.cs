@@ -116,7 +116,7 @@ internal sealed partial class Parser
         if (habit is not null)
             Skip();
         var modifier = CurrentKind is MutKeyword or SharedKeyword or AtomicKeyword ? Eat() : null;
-        var binding = ParseSinglePattern();
+        var binding = ParseDeclaredNames();
         var type = ParseTypeAnnotationIfAny();
         var head = (modifier is null ? "" : modifier.Text + " ") + Text(binding) + (type is null ? "" : Text(type));
         if (habit?.Invoke(head) is (DiagnosticDescriptor code, MessageId message))
@@ -135,6 +135,15 @@ internal sealed partial class Parser
             isKeyword = Expect(IsKeyword);
         var (value, newLine) = ParseValue();
         return GreenFactory.VariableStatement(modifier, binding, type, isKeyword, value, newLine);
+    }
+
+    // The names of a variable or of `for`: a pattern where nothing is tested, so `ok` and `err` are names and `:` is no type.
+    GreenNode ParseDeclaredNames()
+    {
+        declaringNames = true;
+        var names = ParseSinglePattern();
+        declaringNames = false;
+        return names;
     }
 
     GreenNode ParseIf()
@@ -161,7 +170,7 @@ internal sealed partial class Parser
     }
 
     GreenNode ParseFor(GreenToken? parallel) =>
-        GreenFactory.ForStatement(parallel, Eat(), ParseSinglePattern(), Expect(InKeyword), ParseExpression(), ParseBlock());
+        GreenFactory.ForStatement(parallel, Eat(), ParseDeclaredNames(), Expect(InKeyword), ParseExpression(), ParseBlock());
 
     // An expression, then either an assignment operator and a value, or the end of the line.
     GreenNode ParseExpressionStatement()

@@ -380,6 +380,16 @@ public static class DiagnosticCatalog
             "if ready\n    print(0)\nelse\n    print(1)"
         );
 
+    /// <summary><c>error-needs-name</c> (decision 0062)</summary>
+    public static DiagnosticDescriptor ErrorNeedsName { get; } =
+        Reported(
+            Statements,
+            0x04,
+            "error-needs-name",
+            "match take()\n    ok => pass\n    err => pass",
+            "match take()\n    ok => pass\n    err e => pass"
+        );
+
     // Habits of other languages
 
     /// <summary><c>declare-with-is</c></summary>
@@ -606,6 +616,7 @@ public static class DiagnosticCatalog
             ExpectedPattern,
             ExpectedArrow,
             ElseWithoutIf,
+            ErrorNeedsName,
             DeclareWithIs,
             LetAndVar,
             PythonDef,
