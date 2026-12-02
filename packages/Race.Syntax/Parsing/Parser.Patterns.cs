@@ -30,9 +30,19 @@ internal sealed partial class Parser
             case IdentifierToken when Current.Text is "some" or "ok" or "err" && StartsPattern(Peek(1)):
                 var (span, keyword) = (CurrentSpan, Eat());
                 var inner = ParseSinglePattern();
-                if (!declaringNames && keyword.Text == "err" && inner is { Kind: NamePattern } && Text(inner) == "_")
+                // `_` is the name token of the pattern, however it is typed: a comment after it is no part of it.
+                if (
+                    !declaringNames
+                    && keyword.Text == "err"
+                    && inner is { Kind: NamePattern or TypedPattern }
+                    && inner.GetSlot(0) is GreenToken { Text: "_" }
+                )
                     Report(DiagnosticCatalog.ErrorNeedsName, span, MessageId.ErrorNeedsName);
                 return GreenFactory.WrappedPattern(keyword, inner);
+            case IdentifierToken when Current.Text == "err" && AtTypedPattern():
+                // `err: OutOfStock` has no name: one error, and the type is read so that nothing is left behind.
+                Report(DiagnosticCatalog.ErrorNeedsName, CurrentSpan, MessageId.ErrorNeedsName);
+                return GreenFactory.TypedPattern(Eat(), Eat(), ParseValueType());
             case IdentifierToken when !declaringNames && Current.Text is "ok" or "err":
                 if (Current.Text == "err")
                     Report(DiagnosticCatalog.ErrorNeedsName, CurrentSpan, MessageId.ErrorNeedsName);
@@ -80,7 +90,12 @@ internal sealed partial class Parser
 
     // `name: Type`, where a pattern is tested. A `:` that ends its line is the Python habit of a block header, and in a
     // map key, a slice bound or a text hole the `:` belongs to the brackets: parentheses read a typed pattern again.
-    bool AtTypedPattern() => !declaringNames && !colonEndsPattern && Peek(1) == ColonToken && Peek(2) != NewLineToken;
+    // The token after the `:` must start a type: `if a is d: pass` is a one-line header of another language, not a type.
+    bool AtTypedPattern() =>
+        !declaringNames
+        && !colonEndsPattern
+        && Peek(1) == ColonToken
+        && (Peek(2) is IdentifierToken or OpenParenToken or FnKeyword || SyntaxFacts.IsPredefinedType(Peek(2)));
 
     // `0`, or `status: Paid` (a field by name), in `Type(...)`; `item: d: Dog` names the field, then types the element.
     GreenNode ParseFieldPattern() =>

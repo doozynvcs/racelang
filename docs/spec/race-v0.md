@@ -944,8 +944,9 @@ mut losses is range(CHUNKS) ||> flat_map(lambda chunk => simulate(portfolio, chu
   patterns, and a typed element is written by name, `Box(item: d: Dog)`. Whether the names and their order fit the
   type is for the checker of P2.
 - `ok` stands alone when the value is not used. `err` always names the error: `err e`, `err e: OutOfStock`,
-  `err BadNumber(key, value)`; `err` alone and `err _` are `error-needs-name`. A variable or a loop called `ok` or
-  `err` still declares a name.
+  `err BadNumber(key, value)`; `err` alone, `err _` and `err: Type` are `error-needs-name`. Where a pattern is
+  tested, `ok` and `err` are never names: `err err` and `some err` give `error-needs-name`, and `ok ok` is `ok`
+  holding a bare `ok`. As the name of a variable or of a `for` loop they still declare a name.
 - A guard follows the pattern in a `match` arm: `(Created, Pay(amount)) if amount == total_cents => ...`.
 
 ## 10. Types you define

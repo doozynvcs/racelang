@@ -445,5 +445,79 @@ CompilationUnit
               IntLiteralToken 1
           CloseBraceToken }
         NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken last
+        IsKeyword is
+        IndexExpression
+          NameExpression
+            IdentifierToken xs
+          OpenBracketToken [
+          SliceExpression
+            ParenthesizedExpression
+              OpenParenToken (
+              IsExpression
+                NameExpression
+                  IdentifierToken x
+                IsKeyword is
+                TypedPattern
+                  IdentifierToken d
+                  ColonToken :
+                  NamedType
+                    Path
+                      IdentifierToken Dog
+              CloseParenToken )
+            ColonToken :
+            LiteralExpression
+              IntLiteralToken 3
+          CloseBracketToken ]
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken end
+        IsKeyword is
+        IndexExpression
+          NameExpression
+            IdentifierToken xs
+          OpenBracketToken [
+          SliceExpression
+            LiteralExpression
+              IntLiteralToken 1
+            ColonToken :
+            IsExpression
+              NameExpression
+                IdentifierToken a
+              IsKeyword is
+              NamePattern
+                IdentifierToken b
+          CloseBracketToken ]
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken both_hole
+        IsKeyword is
+        TextExpression
+          StringStartToken "
+          Interpolation
+            OpenBraceToken {
+            ParenthesizedExpression
+              OpenParenToken (
+              IsExpression
+                NameExpression
+                  IdentifierToken x
+                IsKeyword is
+                TypedPattern
+                  IdentifierToken d
+                  ColonToken :
+                  NamedType
+                    Path
+                      IdentifierToken Dog
+              CloseParenToken )
+            FormatClause
+              ColonToken :
+              FormatSpecToken .2
+            CloseBraceToken }
+          StringEndToken "
+        NewLineToken
       DedentToken
   EndOfFileToken
