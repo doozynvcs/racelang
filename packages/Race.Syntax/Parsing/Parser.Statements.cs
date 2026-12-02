@@ -19,7 +19,7 @@ internal sealed partial class Parser
         switch (CurrentKind)
         {
             // Rust, C# and JavaScript habits: `let x = 1`, `let mut x = 1`, `var x = 1`.
-            case IdentifierToken when Current.Text is "let" or "var" && Peek(1) is IdentifierToken or MutKeyword:
+            case IdentifierToken when Current.Text is "let" or "var" && AtName(1):
                 return ParseVariable(head =>
                     (
                         DiagnosticCatalog.LetAndVar,
@@ -27,7 +27,7 @@ internal sealed partial class Parser
                     )
                 );
             // A Python habit, `def greet(name):`.
-            case IdentifierToken when Current.Text == "def" && Peek(1) == IdentifierToken && Peek(2) == OpenParenToken:
+            case IdentifierToken when Current.Text == "def" && AtName(1) && Peek(2) == OpenParenToken:
             {
                 ReportPythonDef();
                 var incomplete = GreenFactory.IncompleteStatement(SkipRestOfLine());
@@ -121,7 +121,11 @@ internal sealed partial class Parser
             Skip();
         // `shared is 3` has no modifier: the keyword stands for the name.
         var modifier = CurrentKind is MutKeyword or SharedKeyword or AtomicKeyword && Peek(1) != IsKeyword ? Eat() : null;
+        var errors = diagnostics.Count;
         var binding = ParseDeclaredNames();
+        // The habit is the one error, whatever the name: `let base = 3`.
+        if (habit is not null)
+            diagnostics.RemoveRange(errors, diagnostics.Count - errors);
         var type = ParseTypeAnnotationIfAny();
         var head = (modifier is null ? "" : modifier.Text + " ") + Text(binding) + (type is null ? "" : Text(type));
         if (habit?.Invoke(head) is (DiagnosticDescriptor code, MessageId message))

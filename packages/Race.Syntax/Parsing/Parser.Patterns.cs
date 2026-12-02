@@ -85,7 +85,9 @@ internal sealed partial class Parser
                 return ParseLiteralPattern();
             default:
                 if (AtKeywordPattern())
-                    return GreenFactory.NamePattern(ExpectName());
+                    return AtTypedPattern()
+                        ? GreenFactory.TypedPattern(ExpectName(), Eat(), ParseValueType())
+                        : GreenFactory.NamePattern(ExpectName());
                 Report(DiagnosticCatalog.ExpectedPattern, CurrentSpan, MessageId.ExpectedPattern, Describe("found", Current));
                 return GreenFactory.NamePattern(Missing(IdentifierToken));
         }
@@ -96,20 +98,35 @@ internal sealed partial class Parser
     // The token after the `:` must start a type: `if a is d: pass` is a one-line header of another language, not a type.
     bool AtTypedPattern() => !declaringNames && !colonEndsPattern && Peek(1) == ColonToken && StartsType(Peek(2));
 
-    // A keyword in the place of a name; where a pattern is tested, only when the pattern ends there: `x is self.y` is
-    // another mistake.
+    // A keyword in the place of a name; where a pattern is tested, only a word of decision 0063 that ends the pattern or
+    // takes a type: `x is self.y` is another mistake.
     bool AtKeywordPattern(int offset = 0) =>
         AtKeywordName(offset)
         && (
             declaringNames
-            || !SyntaxFacts.IsPredefinedType(Peek(offset))
-                && Peek(offset + 1) is FatArrowToken or IfKeyword or BarToken or CommaToken or CloseParenToken or NewLineToken
+            || SyntaxFacts.IsInheritanceKeyword(Peek(offset))
+                && (
+                    Peek(offset + 1)
+                    is FatArrowToken
+                        or IfKeyword
+                        or ElseKeyword
+                        or AndKeyword
+                        or OrKeyword
+                        or XorKeyword
+                        or BarToken
+                        or CommaToken
+                        or CloseParenToken
+                        or CloseBracketToken
+                        or CloseBraceToken
+                        or ColonToken
+                        or NewLineToken
+                )
         );
 
     // `0`, or `status: Paid` (a field by name), in `Type(...)`; `item: d: Dog` names the field, then types the element.
     GreenNode ParseFieldPattern() =>
-        CurrentKind == IdentifierToken && Peek(1) == ColonToken && Peek(2) != NewLineToken
-            ? GreenFactory.FieldPattern(Eat(), Eat(), ParsePattern())
+        AtName() && Peek(1) == ColonToken && Peek(2) != NewLineToken
+            ? GreenFactory.FieldPattern(ExpectName(), Eat(), ParsePattern())
             : GreenFactory.FieldPattern(null, null, ParsePattern());
 
     GreenNode ParseLiteralPattern()

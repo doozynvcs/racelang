@@ -100,7 +100,7 @@ The names of the built-in types (5.1) are reserved too (19): `int`, `float`, `de
 
 Reserved for later phases, not usable as identifiers today: `async`, `await`, `spawn`, `unsafe`.
 
-Any of these words in the place of a name, as in `base is 3`, is the error `reserved-word`.
+None of these words is a name: where one clearly stands for a name, as in `base is 3`, the error is `reserved-word`.
 
 Contextual keywords keep their meaning only in one position and stay valid identifiers elsewhere:
 

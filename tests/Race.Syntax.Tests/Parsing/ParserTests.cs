@@ -379,6 +379,7 @@ public sealed class ParserTests
     [InlineData("private fn f()\n    y is g(override x)\n", "expected-expression", "")]
     [InlineData("extend is 3\n", "code-outside-function", "")]
     [InlineData("base.speak()\n", "code-outside-function", "")]
+    [InlineData("private class C\n    public: virtual fn f()\n        pass\n", "expected-declaration", "")]
     [InlineData("private class C\n    private fn area(): float\n", "expected-block", "")]
     [InlineData("private class C\n    abstract fn area(): float\n", "missing-visibility", "`private abstract fn area()`")]
     [InlineData("private class C\n    private x: int is f(1\n    protected fn g()\n        pass\n", "unclosed-bracket", "")]
@@ -406,6 +407,27 @@ public sealed class ParserTests
             "private fn f()\n    match x\n        @ => pass\n",
             "private fn f()\n    match x\n        some @ => pass\n",
             "private fn f()\n    match x\n        (@, b) if a => pass\n",
+            "private fn f()\n    match x\n        @: Dog => pass\n",
+            "private fn f()\n    match x\n        err @: Oops => pass\n",
+            "private fn f()\n    match x\n        d: @ => pass\n",
+            "private fn f()\n    match x\n        Point(@: b) => pass\n",
+            "private fn f()\n    match x\n        Point(@: b, y: c) => pass\n",
+            "private fn f()\n    match x\n        Box(item: @: Dog) => pass\n",
+            "private fn f()\n    if x is some @ and y\n        pass\n",
+            "private fn f()\n    while x is some @ or z\n        pass\n",
+            "private fn f()\n    z is a if x is some @ else 0\n",
+            "private fn f()\n    z is [x is some @]\n",
+            "private fn f()\n    z is {x is some @: 1}\n",
+            "private fn f()\n    z is \"{x is some @}\"\n",
+            "private fn f()\n    x: @ is 3\n",
+            "private fn f()\n    x: Map<text, @> is y\n",
+            "private fn f()\n    x: u8[@] is y\n",
+            "private fn f()\n    x is y as @\n",
+            "private fn f(x: @)\n    pass\n",
+            "private fn f(x: @[], y: int): int\n    pass\n",
+            "private fn f(): @ ! E\n    pass\n",
+            "private struct S\n    public x: @\n",
+            "public extend @\n    pass\n",
             "private fn f()\n    xs.@(ys)\n",
             "private fn f()\n    y is xs |> @(ys)\n",
             "private fn f()\n    g( @: 3, b: 4)\n",
@@ -432,6 +454,8 @@ public sealed class ParserTests
             "private fn f()\n    return @\n",
             "private fn f()\n    @ = 3\n",
             "private fn f()\n    @.push(1)\n",
+            "private fn f()\n    ratio is @ / total\n",
+            "private fn f()\n    x is (@ / 2) + y\n",
         ];
         var data = new TheoryData<string, string>();
         foreach (var word in words)
@@ -455,6 +479,27 @@ public sealed class ParserTests
             diagnostic.GetMessage(CultureInfo.GetCultureInfo("en"))
         );
         Assert.Contains(tree.Root.Declarations, declaration => declaration is ConstDeclarationSyntax { Name.Text: "Y" });
+    }
+
+    // The habit of another language is the error, whatever the name; the keyword waits for the next reading.
+    [Theory]
+    [InlineData("let-and-var", "private fn f()\n    let @ = 3\n")]
+    [InlineData("let-and-var", "private fn f()\n    var @ = 3\n")]
+    [InlineData("let-and-var", "private fn f()\n    let @: int = 3\n")]
+    [InlineData("let-and-var", "private fn f()\n    let mut @ = 3\n")]
+    [InlineData("python-def", "def @(x):\n    pass\n\n")]
+    [InlineData("python-def", "private fn f()\n    def @(x):\n        pass\n")]
+    [InlineData("python-import", "from models import @\n")]
+    [InlineData("python-lambda", "private fn f()\n    g(lambda @: x.y)\n")]
+    [InlineData("lambda-keyword", "private fn f()\n    g(@ => 3)\n")]
+    public void A_habit_stays_one_error_with_a_keyword_for_a_name(string slug, string source)
+    {
+        foreach (var word in (string[])["extends", "abstract", "virtual", "override", "sealed", "protected", "partial", "base"])
+        {
+            var tree = Parse(source.Replace("@", word, StringComparison.Ordinal) + "private const Y is 2\n");
+            Assert.Equal([slug], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+            Assert.Contains(tree.Root.Declarations, declaration => declaration is ConstDeclarationSyntax { Name.Text: "Y" });
+        }
     }
 
     [Fact]

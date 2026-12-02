@@ -204,9 +204,14 @@ internal sealed partial class Parser
             )
         && !(Peek(offset) is ExtendsKeyword or ImplementsKeyword && Peek(offset + 1) == IdentifierToken);
 
+    // A name, or a keyword in its place, which ExpectName reports.
+    bool AtName(int offset = 0) => Peek(offset) == IdentifierToken || AtKeywordName(offset);
+
     // A token that may start a type: after `name:`, or after `extend`.
     static bool StartsType(SyntaxKind kind) =>
-        kind is IdentifierToken or OpenParenToken or FnKeyword || SyntaxFacts.IsPredefinedType(kind);
+        kind is IdentifierToken or OpenParenToken or FnKeyword
+        || SyntaxFacts.IsPredefinedType(kind)
+        || SyntaxFacts.IsInheritanceKeyword(kind);
 
     // A statement or a declaration ends with its line: what is left on it is reported once and skipped.
     GreenToken ExpectNewLine()

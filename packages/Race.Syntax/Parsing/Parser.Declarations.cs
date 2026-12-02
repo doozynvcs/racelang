@@ -85,10 +85,6 @@ internal sealed partial class Parser
         return GreenFactory.Path(List(parts));
     }
 
-    // A name, or a keyword in its place, which ExpectName reports; `as` is the one that follows a path.
-    bool AtName(int offset) =>
-        Peek(offset) == IdentifierToken || SyntaxFacts.IsKeyword(Peek(offset)) && Peek(offset) != AsKeyword;
-
     // What a declaration may start with (decision 0063): P2 checks which modifiers go together, and where.
     static bool IsModifier(SyntaxKind kind) =>
         IsVisibility(kind)
@@ -117,8 +113,10 @@ internal sealed partial class Parser
                 or EnumKeyword
                 or InterfaceKeyword;
 
-    // `name: Type`; a keyword in the place of the name is reported by ParseField.
-    bool AtField() => Peek(1) == ColonToken && (CurrentKind == IdentifierToken || AtKeywordName() && StartsType(Peek(2)));
+    // `name: Type`; a keyword in the place of the name is reported by ParseField. `public: virtual fn f()` is C++.
+    bool AtField() =>
+        Peek(1) == ColonToken
+        && (CurrentKind == IdentifierToken || AtKeywordName() && StartsType(Peek(2)) && !IsModifier(Peek(2)));
 
     // Items and members share one rule: P2 checks which declarations are valid where. A local declaration (`const`
     // in a function) has no visibility.
@@ -272,18 +270,18 @@ internal sealed partial class Parser
         if (Current is { Kind: IdentifierToken, Text: "import" or "from" })
         {
             var module = TokenAt(index + 1).Text;
-            if (Current.Text == "from" && TokenAt(index + 3) is { Kind: IdentifierToken } name)
+            if (Current.Text == "from" && AtName(3))
                 Report(
                     DiagnosticCatalog.PythonImport,
                     CurrentSpan,
                     MessageId.PythonFromImport,
                     ("module", module),
-                    ("name", name.Text)
+                    ("name", TokenAt(index + 3).Text)
                 );
             else
                 Report(DiagnosticCatalog.PythonImport, CurrentSpan, MessageId.PythonImport, ("module", module));
         }
-        else if (Current is { Kind: IdentifierToken, Text: "def" } && Peek(1) == IdentifierToken && Peek(2) == OpenParenToken)
+        else if (Current is { Kind: IdentifierToken, Text: "def" } && AtName(1) && Peek(2) == OpenParenToken)
             ReportPythonDef();
         else if (
             CurrentKind
