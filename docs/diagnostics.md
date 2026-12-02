@@ -13,7 +13,7 @@ digit for its phase.
 | `1` | The command line | P1 | 7 |
 | `2` | Files and projects | P1 | 2 |
 | `3` | Lexical structure and layout | P1 | 25 |
-| `4` | Syntax | P1 | 32 |
+| `4` | Syntax | P1 | 33 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Names, scopes, modules and visibility | P2 | 0 |
 | `7` | Types and inference | P2 | 1 |
@@ -891,6 +891,26 @@ private fn main()
     pass
 ```
 
+#### `import-colon`
+
+Code: `4307`. Severity: error. Status: implemented (P1).
+
+Race imports with `.` and no other separator: `use std.fs` imports the module `fs`, used as `fs.read_text(path)`, and
+`use std.time.{now, Instant}` imports several names. The last segment is what is imported, a module, a type or a
+function. `:` keeps one meaning in Race, "of type", and no import takes every name of a module.
+
+Wrong:
+
+```race
+use std:fs
+```
+
+Right:
+
+```race
+use std.fs
+```
+
 ### 44 Statements and patterns
 
 #### `expected-pattern`
@@ -1020,7 +1040,7 @@ private fn greet(name: text)
 
 Code: `4504`. Severity: error. Status: implemented (P1).
 
-Race imports with `use`: `use python pandas as pd` for a Python package, `use std:math` for the standard library.
+Race imports with `use`: `use python pandas as pd` for a Python package, `use std.math` for the standard library.
 
 Wrong:
 

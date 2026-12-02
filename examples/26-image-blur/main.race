@@ -1,7 +1,7 @@
 //! Image processing on raw pixels: `u8[]` buffers, a box blur, edge detection, binary PGM output.
 
-use std:fs
-use std:time
+use std.fs
+use std.time
 
 private const SIZE is 512
 

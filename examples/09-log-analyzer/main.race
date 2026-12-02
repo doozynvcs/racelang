@@ -1,6 +1,6 @@
 //! Web server log analysis: parsing lines into structs, `range` patterns, counters, percentiles.
 
-use std:fs
+use std.fs
 
 private struct Request
     public ip: text

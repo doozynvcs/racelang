@@ -1,7 +1,7 @@
 //! Sieve of Eratosthenes: a tight loop over a `bool[]`, timed with `std.time`.
 //! The same loop takes seconds in CPython; compiled Race takes milliseconds.
 
-use std:time
+use std.time
 
 private fn sieve(limit: int): int[]
     mut is_prime is [true] * (limit + 1)

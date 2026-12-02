@@ -10,10 +10,8 @@ CompilationUnit
     UseKeyword use
     Path
       IdentifierToken std
-    UseSelection
-      ColonToken :
-      UseName
-        IdentifierToken fs
+      DotToken .
+      IdentifierToken fs
     NewLineToken
   TypeDeclaration
     PublicKeyword public

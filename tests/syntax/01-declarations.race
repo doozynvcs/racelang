@@ -1,6 +1,6 @@
 module Shop.Inventory
 
-use std:fs
+use std.fs
 
 /// A product of the shop.
 public record Product

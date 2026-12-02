@@ -1,6 +1,6 @@
 # 0027. Imports: `.` walks modules, `:` picks names
 
-Date: 2026-11-28. Status: accepted (P0). Amends [0012](0012-stdlib-naming.md).
+Date: 2026-11-28. Status: superseded by [0056](0056-imports-with-dots.md). Amends [0012](0012-stdlib-naming.md).
 
 **Context.** The user wants Rust's precise imports, without `::` and `{}` noise for the common case.
 

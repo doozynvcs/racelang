@@ -360,7 +360,7 @@
     <comment>the explanation of python-def: what happened, why, how to fix it</comment>
   </data>
   <data name="python-import" xml:space="preserve">
-    <value>Race importe avec `use` : `use python pandas as pd` pour un paquet Python, `use std:math` pour la bibliothèque standard.</value>
+    <value>Race importe avec `use` : `use python pandas as pd` pour un paquet Python, `use std.math` pour la bibliothèque standard.</value>
     <comment>the explanation of python-import: what happened, why, how to fix it</comment>
   </data>
   <data name="python-lambda" xml:space="preserve">
@@ -418,6 +418,10 @@
   <data name="function-parentheses" xml:space="preserve">
     <value>Une fonction liste toujours ses paramètres entre parenthèses, même quand elle n'en a aucun : `fn main()`. Sans elles, `fn tag: text` dans une interface se lirait comme une propriété `tag: text`.</value>
     <comment>the explanation of function-parentheses: what happened, why, how to fix it</comment>
+  </data>
+  <data name="import-colon" xml:space="preserve">
+    <value>Race importe avec `.` et aucun autre séparateur : `use std.fs` importe le module `fs`, utilisé comme `fs.read_text(path)`, et `use std.time.{now, Instant}` importe plusieurs noms. Le dernier segment est ce qui est importé, un module, un type ou une fonction. `:` n'a qu'un sens en Race, « de type », et aucun import ne prend tous les noms d'un module.</value>
+    <comment>the explanation of import-colon: what happened, why, how to fix it</comment>
   </data>
   <data name="invalid-cast" xml:space="preserve">
     <value>`as` convertit entre nombres, d'un caractère vers un entier et d'un `u8` vers un caractère, d'un texte vers ses octets (`u8[]`) ou ses caractères (`char[]`), de toute valeur vers `text`, vers un type qui déclare `from` pour le type de la valeur, et d'une interface vers un type qui l'implémente, en optionnel. Aucune autre paire n'a de conversion, car `as` n'échoue jamais : `"42" as int` lirait un nombre dans un texte, ce qui peut échouer ; écrivez `int.parse("42")`.</value>

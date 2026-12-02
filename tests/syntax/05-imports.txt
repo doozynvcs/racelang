@@ -1,0 +1,75 @@
+CompilationUnit
+  ModuleDeclaration
+    ModuleKeyword module
+    Path
+      IdentifierToken Shop
+      DotToken .
+      IdentifierToken Inventory
+    NewLineToken
+  UseDeclaration
+    UseKeyword use
+    Path
+      IdentifierToken std
+      DotToken .
+      IdentifierToken fs
+    NewLineToken
+  UseDeclaration
+    UseKeyword use
+    Path
+      IdentifierToken std
+      DotToken .
+      IdentifierToken time
+    UseSelection
+      DotToken .
+      OpenBraceToken {
+      UseName
+        IdentifierToken now
+      CommaToken ,
+      UseName
+        IdentifierToken Instant
+      CloseBraceToken }
+    NewLineToken
+  UseDeclaration
+    UseKeyword use
+    Path
+      IdentifierToken std
+      DotToken .
+      IdentifierToken time
+      DotToken .
+      IdentifierToken Instant
+    Alias
+      AsKeyword as
+      IdentifierToken Clock
+    NewLineToken
+  UseDeclaration
+    UseKeyword use
+    IdentifierToken python
+    Path
+      IdentifierToken numpy
+    Alias
+      AsKeyword as
+      IdentifierToken np
+    NewLineToken
+  UseDeclaration
+    UseKeyword use
+    IdentifierToken python
+    Path
+      IdentifierToken numpy
+      DotToken .
+      IdentifierToken ndarray
+    NewLineToken
+  FunctionDeclaration
+    PrivateKeyword private
+    FnKeyword fn
+    IdentifierToken main
+    ParameterList
+      OpenParenToken (
+      CloseParenToken )
+    Block
+      NewLineToken
+      IndentToken
+      SimpleStatement
+        PassKeyword pass
+        NewLineToken
+      DedentToken
+  EndOfFileToken

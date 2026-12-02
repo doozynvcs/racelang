@@ -26,9 +26,8 @@ file            = { NEWLINE } [ module_decl ] { use_decl } { item } EOF ;
 module_decl     = "module" path NEWLINE ;
 
 use_decl        = "use" [ "python" ] path [ use_tail ] NEWLINE ;
-use_tail        = "as" IDENT                                    (* use python pandas as pd *)
-                | ":" use_name                                  (* use std:fs, use std.time:now *)
-                | ":" "{" use_name { "," use_name } [ "," ] "}" ;
+use_tail        = "as" IDENT                                    (* use std.time.Instant as Clock *)
+                | "." "{" use_name { "," use_name } [ "," ] "}"   (* use std.time.{now, Instant} *) ;
 use_name        = IDENT [ "as" IDENT ] ;
 
 item            = visibility ( const_decl | alias_decl | fn_decl | type_decl ) ;

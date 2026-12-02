@@ -1,6 +1,6 @@
 //! 2D heat diffusion with explicit finite differences: flat grids, nested loops, raw speed.
 
-use std:time
+use std.time
 
 private const WIDTH is 64
 private const HEIGHT is 64

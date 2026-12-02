@@ -163,11 +163,11 @@
     <comment>inheritance: keyword, name, interface</comment>
   </data>
   <data name="PythonImport" xml:space="preserve">
-    <value>Race importe avec `use` : écrivez `use python {module}` pour un paquet Python. La bibliothèque standard est sous `std`, comme dans `use std:math`.</value>
+    <value>Race importe avec `use` : écrivez `use python {module}` pour un paquet Python. La bibliothèque standard est sous `std`, comme dans `use std.math`.</value>
     <comment>python-import: module</comment>
   </data>
   <data name="PythonFromImport" xml:space="preserve">
-    <value>Race importe avec `use` : écrivez `use python {module}:{name}` pour prendre un nom d'un paquet Python. La bibliothèque standard est sous `std`, comme dans `use std.time:now`.</value>
+    <value>Race importe avec `use` : écrivez `use python {module}.{name}` pour prendre un nom d'un paquet Python. La bibliothèque standard est sous `std`, comme dans `use std.time.now`.</value>
     <comment>python-import: module, name</comment>
   </data>
   <data name="PythonDef" xml:space="preserve">
@@ -229,6 +229,10 @@
   <data name="FunctionParentheses" xml:space="preserve">
     <value>Une fonction liste ses paramètres entre parenthèses, même quand elle n'en a aucun : `fn main()`.</value>
     <comment>function-parentheses</comment>
+  </data>
+  <data name="ImportColon" xml:space="preserve">
+    <value>Race importe avec `.` uniquement : `use std.fs`, `use std.time.'{now, Instant}'`.</value>
+    <comment>import-colon</comment>
   </data>
   <data name="UseWordOperator" xml:space="preserve">
     <value>Race écrit `{word}`, pas `{symbol}`.</value>

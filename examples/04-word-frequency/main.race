@@ -1,6 +1,6 @@
 //! Word frequency: reading a file, counting with a `Map`, sorting by several keys, a top-N report.
 
-use std:fs
+use std.fs
 
 private const TOP is 8
 

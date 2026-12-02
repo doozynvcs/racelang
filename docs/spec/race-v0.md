@@ -270,7 +270,7 @@ order. Statements exist only inside functions.
 | Item | Form |
 |------|------|
 | Module name | `module Shop.Inventory` |
-| Import | `use std:fs`, `use std.time:{now, Instant as Clock}`, `use python pandas as pd` |
+| Import | `use std.fs`, `use std.time.{now, Instant}`, `use python pandas as pd` |
 | Constant | `visibility const NAME[: Type] is expression` |
 | Type alias | `visibility type Name[<T>] is Type` |
 | Function | `visibility fn name[<T>](params) [: Type] [! ErrorType]` + block |
@@ -281,19 +281,21 @@ order. Statements exist only inside functions.
 `module A.B` names the file's module. It is optional for a single-file program; in v0 it has no other effect. Multi-file
 projects (P2) map `module Shop.Inventory` to `src/shop/inventory.race`.
 
-`use` makes names from another module available. A `.` walks the module path; a `:` selects names inside the last
-module:
+`use` makes names from another module available. `.` is the only separator (decision 0056), and `:` keeps its single
+meaning, "of type". The last segment is what is imported, a module, a type or a function; the compiler knows which.
 
 | Form | Effect |
 |------|--------|
-| `use std:fs` | the module `fs` itself: `fs.read_text(path)` |
-| `use std.fs` | every public name of `std.fs`: `read_text(path)` |
-| `use std.collections:Map` | one name |
-| `use std.collections:Map as M` | one name, renamed |
-| `use std.time:{now, Instant}` | several names |
-| `use std.time:{now as clock_now, Instant as Clock}` | several names, renamed |
+| `use std.fs` | the module `fs`: `fs.read_text(path)` |
+| `use std.collections.Map` | one name |
+| `use std.collections.Map as M` | one name, renamed |
+| `use std.time.{now, Instant}` | several names |
+| `use std.time.{now as clock_now, Instant as Clock}` | several names, renamed |
 | `use python pandas as pd` | a Python module (section 14) |
-| `use python numpy:ndarray` | one name from a Python module |
+| `use python numpy.ndarray` | one name from a Python module |
+
+There is no import of every name of a module. The `:` of earlier Race gives `import-colon` once per line and is read
+as the `.`.
 
 - Importing a name that is already visible is an error ("`now` is already imported from `std.time`").
 - Unused imports are warnings.
@@ -1171,7 +1173,7 @@ private fn main() ! PyError
     prices: float[] is try pd.read_csv("trades.csv")["price"].to_list()
 ```
 
-- `use python package[.module] [as alias]` imports a Python module; `use python numpy:ndarray` imports one name.
+- `use python package[.module] [as alias]` imports a Python module; `use python numpy.ndarray` imports one name.
   Packages are installed and locked by `race add python <package>` (P5).
 - Values coming from Python are `PyObject`s. Their static type comes from the package's stubs (`.pyi`, or inspection,
   P5), for example `pd.DataFrame`; `PyObject` when unknown.
@@ -1191,8 +1193,8 @@ is not a golden example yet:
 ```race
 module Search.Embedder
 
-use python sentence_transformers:SentenceTransformer
-use python numpy:ndarray
+use python sentence_transformers.SentenceTransformer
+use python numpy.ndarray
 
 public const DIM is 384
 

@@ -1,8 +1,8 @@
 module Shop
 //! The shop.
-use std:fs
+use std.fs
 
 
-use std:env
+use std.env
 public const X is 1
 public const Y is 2       // two

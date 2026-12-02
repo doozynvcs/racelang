@@ -166,6 +166,9 @@ public enum MessageId
     /// <summary><c>function-parentheses</c></summary>
     FunctionParentheses,
 
+    /// <summary><c>import-colon</c></summary>
+    ImportColon,
+
     /// <summary><c>use-and, use-or</c></summary>
     UseWordOperator,
 

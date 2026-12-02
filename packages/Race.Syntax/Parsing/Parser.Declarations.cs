@@ -29,24 +29,47 @@ internal sealed partial class Parser
         return GreenFactory.CompilationUnit(List(declarations), Eat());
     }
 
+    // `.` is the only separator (decision 0056); the last segment of the path is what is imported. A `:` of earlier
+    // Race is reported once, then read as the `.`, so that the line still gives a whole tree.
     GreenNode ParseUse()
     {
         var use = Eat();
         var python = Current is { Kind: IdentifierToken, Text: "python" } && Peek(1) == IdentifierToken ? Eat() : null;
-        var path = ParsePath();
+        var reported = false;
+        var parts = new List<GreenElement> { ExpectName() };
+        while (CurrentKind is DotToken or ColonToken && Peek(1) == IdentifierToken)
+        {
+            parts.Add(ReadUseSeparator(ref reported));
+            parts.Add(Eat());
+        }
+        var path = GreenFactory.Path(List(parts));
         var alias = CurrentKind == AsKeyword ? ParseAlias() : null;
-        var selection = alias is null && CurrentKind == ColonToken ? ParseUseSelection() : null;
+        var selection =
+            alias is null && CurrentKind is DotToken or ColonToken && Peek(1) == OpenBraceToken
+                ? ParseUseSelection(ref reported)
+                : null;
         return GreenFactory.UseDeclaration(use, python, path, alias, selection, ExpectNewLine());
     }
 
     GreenNode ParseAlias() => GreenFactory.Alias(Eat(), ExpectName());
 
-    GreenNode ParseUseSelection()
+    GreenNode ParseUseSelection(ref bool reported) =>
+        GreenFactory.UseSelection(
+            ReadUseSeparator(ref reported),
+            Eat(),
+            ParseSeparated(ParseUseName, CloseBraceToken),
+            Expect(CloseBraceToken)
+        );
+
+    GreenToken ReadUseSeparator(ref bool reported)
     {
-        var colon = Eat();
-        if (CurrentKind != OpenBraceToken)
-            return GreenFactory.UseSelection(colon, null, GreenFactory.List(ParseUseName()), null);
-        return GreenFactory.UseSelection(colon, Eat(), ParseSeparated(ParseUseName, CloseBraceToken), Expect(CloseBraceToken));
+        if (CurrentKind == DotToken)
+            return Eat();
+        if (!reported)
+            Report(DiagnosticCatalog.ImportColon, CurrentSpan, MessageId.ImportColon);
+        reported = true;
+        Skip();
+        return Missing(DotToken);
     }
 
     GreenNode ParseUseName() => GreenFactory.UseName(ExpectName(), CurrentKind == AsKeyword ? ParseAlias() : null);

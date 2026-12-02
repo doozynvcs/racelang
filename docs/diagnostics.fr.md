@@ -13,7 +13,7 @@ signale pas encore. Une catégorie sans entrée garde son chiffre pour sa phase.
 | `1` | La ligne de commande | P1 | 7 |
 | `2` | Fichiers et projets | P1 | 2 |
 | `3` | Structure lexicale et mise en page | P1 | 25 |
-| `4` | Syntaxe | P1 | 32 |
+| `4` | Syntaxe | P1 | 33 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Noms, portées, modules et visibilité | P2 | 0 |
 | `7` | Types et inférence | P2 | 1 |
@@ -897,6 +897,27 @@ private fn main()
     pass
 ```
 
+#### `import-colon`
+
+Code : `4307`. Gravité : erreur. Statut : implémenté (P1).
+
+Race importe avec `.` et aucun autre séparateur : `use std.fs` importe le module `fs`, utilisé comme
+`fs.read_text(path)`, et `use std.time.{now, Instant}` importe plusieurs noms. Le dernier segment est ce qui est
+importé, un module, un type ou une fonction. `:` n'a qu'un sens en Race, « de type », et aucun import ne prend tous les
+noms d'un module.
+
+Faux :
+
+```race
+use std:fs
+```
+
+Juste :
+
+```race
+use std.fs
+```
+
 ### 44 Instructions et motifs
 
 #### `expected-pattern`
@@ -1025,7 +1046,7 @@ private fn greet(name: text)
 
 Code : `4504`. Gravité : erreur. Statut : implémenté (P1).
 
-Race importe avec `use` : `use python pandas as pd` pour un paquet Python, `use std:math` pour la bibliothèque standard.
+Race importe avec `use` : `use python pandas as pd` pour un paquet Python, `use std.math` pour la bibliothèque standard.
 
 Faux :
 

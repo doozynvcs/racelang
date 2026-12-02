@@ -363,7 +363,7 @@
     <comment>the explanation of python-def: what happened, why, how to fix it</comment>
   </data>
   <data name="python-import" xml:space="preserve">
-    <value>Race imports with `use`: `use python pandas as pd` for a Python package, `use std:math` for the standard library.</value>
+    <value>Race imports with `use`: `use python pandas as pd` for a Python package, `use std.math` for the standard library.</value>
     <comment>the explanation of python-import: what happened, why, how to fix it</comment>
   </data>
   <data name="python-lambda" xml:space="preserve">
@@ -421,6 +421,10 @@
   <data name="function-parentheses" xml:space="preserve">
     <value>A function always lists its parameters in parentheses, even when it has none: `fn main()`. Without them, `fn tag: text` in an interface would read as a property `tag: text`.</value>
     <comment>the explanation of function-parentheses: what happened, why, how to fix it</comment>
+  </data>
+  <data name="import-colon" xml:space="preserve">
+    <value>Race imports with `.` and no other separator: `use std.fs` imports the module `fs`, used as `fs.read_text(path)`, and `use std.time.{now, Instant}` imports several names. The last segment is what is imported, a module, a type or a function. `:` keeps one meaning in Race, "of type", and no import takes every name of a module.</value>
+    <comment>the explanation of import-colon: what happened, why, how to fix it</comment>
   </data>
   <data name="invalid-cast" xml:space="preserve">
     <value>`as` converts between numbers, from a character to an integer and from a `u8` to a character, from text to its bytes (`u8[]`) or its characters (`char[]`), from any value to `text`, to a type that declares `from` for the type of the value, and from an interface to a type that implements it, as an optional. Any other pair has no conversion, since `as` never fails: `"42" as int` would read a number from text, which can fail; write `int.parse("42")`.</value>
