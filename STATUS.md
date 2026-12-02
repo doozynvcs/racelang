@@ -2,6 +2,14 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-02 (P1 hardening: final check)
+
+- Works: the whole branch reviewed; `race fmt` keeps symbolic links, permissions and other files, and finds `.race`
+  files in any case on every system. `just ci` passes on Windows and in the Linux dev container, and the Native AOT
+  binary passes `eng/smoke.py` alone.
+- Blocks: the pull request to `main`, then the settings of `docs/maintaining.md` on GitHub.
+- Next: merge, a first `alpha` release, the demo of P1, then P2.
+
 ## 2026-12-01 (P1 hardening: vision and roadmap)
 
 - Works: `docs/design/interop.md` gives one interop backend per language and a stage for foreign files, and
@@ -9,7 +17,7 @@ Three lines every time: what works, what blocks, next step (roadmap rule 7).
   the licenses and the security fixes (decisions 0052 and 0053). The roadmap says where P1 ends, what P2 holds, adds
   Lua (P13) after the stable release, and lists dependencies and risks; calling C, C++ and assembly is an idea.
 - Blocks: P2 starts after the merge, a first release and the P1 demo.
-- Next: the final check and the pull request of the hardening (T13).
+- Next: the final check and the pull request of the hardening.
 
 ## 2026-12-01 (P1 hardening: documents and translations)
 
@@ -19,7 +27,7 @@ Three lines every time: what works, what blocks, next step (roadmap rule 7).
   `README.fr.md`, `CONTRIBUTING.fr.md` and `docs/cli.fr.md` translate their English, and a test names a translation
   left behind. The spec, the grammar and the roadmap agree with the code again.
 - Blocks: nothing.
-- Next: the vision and the roadmap: interop, foreign files, the embedded toolchain (T12).
+- Next: the vision and the roadmap: interop, foreign files, the embedded toolchain.
 
 ## 2026-12-01 (P1 hardening: GitHub, CI and releases)
 
@@ -30,7 +38,7 @@ Three lines every time: what works, what blocks, next step (roadmap rule 7).
   actionlint and zizmor. A release checks each binary alone, ships it with `THIRD-PARTY-NOTICES.md`, writes its notes
   with git-cliff and attests its archives. `CHANGELOG.md`, the code of conduct and the support page exist.
 - Blocks: the settings and rulesets of `docs/maintaining.md` are to apply on GitHub; no release has run yet.
-- Next: the documents and their translations (T11).
+- Next: the documents and their translations.
 
 ## 2026-11-30 (P1 hardening: conversions with `as`)
 
@@ -40,7 +48,7 @@ Three lines every time: what works, what blocks, next step (roadmap rule 7).
   examples are rewritten; `s as u8[]` and `s as char[]` replace `to_bytes()` and `chars()`, and `as` names imports
   too. `just ci` passes in the Linux dev container. `just test` passes (729 tests).
 - Blocks: the Crowdin project, its variable and its secrets are to create (`docs/translating.md`).
-- Next: GitHub, CI and releases (T10).
+- Next: GitHub, CI and releases.
 
 ## 2026-11-30 (P1 hardening: tests)
 
@@ -51,7 +59,7 @@ Three lines every time: what works, what blocks, next step (roadmap rule 7).
   published binary in releases; CI shows the coverage (Race.Syntax: 86 % of lines); the golden examples are skipped
   with a reason without cargo. `just test` passes (711 tests).
 - Blocks: the Crowdin project, its variable and its secrets are to create (`docs/translating.md`).
-- Next: GitHub, CI and releases (T10).
+- Next: GitHub, CI and releases.
 
 ## 2026-11-30 (P1 hardening: Crowdin, ASCII names, example 35)
 
@@ -59,7 +67,7 @@ Three lines every time: what works, what blocks, next step (roadmap rule 7).
   translations back every day as a pull request that CI checks. Names are ASCII for good (decision 0046). Example 35
   rewrites a Python anagram check line for line; its expected Rust gives the same answers as the Python.
 - Blocks: the Crowdin project, its variable and its secrets are to create (`docs/translating.md`).
-- Next: the tests of T9.
+- Next: the tests.
 
 ## 2026-11-30 (P1 hardening: languages)
 
@@ -70,7 +78,7 @@ Three lines every time: what works, what blocks, next step (roadmap rule 7).
   width of characters on screen. Two pseudo-languages run in the tests, `docs/translating.md` guides translators and
   `docs/translations.md` is generated. `just test` passes (683 tests).
 - Blocks: nothing.
-- Next: the tests of T9.
+- Next: the tests.
 
 ## 2026-11-30 (P1 hardening: regular expression literals)
 
@@ -79,7 +87,7 @@ Three lines every time: what works, what blocks, next step (roadmap rule 7).
   Rust's `regex` crate, linear in time; example 34 checks sign-ups with them and its expected Rust runs. `try` stays
   as specified. `just test` passes (651 tests).
 - Blocks: nothing.
-- Next: internationalization (T8).
+- Next: internationalization.
 
 ## 2026-11-30 (P1 hardening: `is` and `a if c else b`)
 
@@ -88,7 +96,7 @@ Three lines every time: what works, what blocks, next step (roadmap rule 7).
   `else`, and `xor` joins `and`, `or` and `not`. The 33 examples, `tests/errors`, the spec and the grammar follow;
   the expected Rust does not change. `just test` passes (627 tests).
 - Blocks: nothing.
-- Next: regular expression literals, then i18n (T8).
+- Next: regular expression literals, then i18n.
 
 ## 2026-11-29 (P1 hardening: diagnostic codes and exit codes)
 
@@ -99,7 +107,7 @@ Three lines every time: what works, what blocks, next step (roadmap rule 7).
   the catalog, and tests check that every example gives its code and that a test reaches every reported code. The exit
   codes stay 0, 1, 2 and 101, now documented with the commands in `docs/cli.md`. `just test` passes (630 tests).
 - Blocks: nothing.
-- Next: the `is` and `if ... else` syntax (T5), with the table of every `=` to validate first.
+- Next: the `is` and `if ... else` syntax, with the table of every `=` to validate first.
 
 ## 2026-11-29 (P1 hardening: targeted refactor)
 

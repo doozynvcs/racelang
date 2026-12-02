@@ -3,8 +3,6 @@
 line_length = 120
 # MD038: the spaces inside `# ` and `Wrong: ` are part of the code they quote (racedoc.md).
 disable = ["MD038"]
-# Temporary French files of the P1 hardening, deleted before it is merged.
-exclude = ["AUDIT.md", "AUDIT_PROMPT.md", "PROGRESS.md"]
 
 [MD013]
 # Prose wraps at 120 characters, as code does; code blocks keep the lines of the code they show.

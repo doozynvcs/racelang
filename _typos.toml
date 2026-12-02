@@ -6,10 +6,6 @@ extend-exclude = [
     "*.pdf",
     "docs/background/", # an archive, mostly in French, kept as it was written
     "examples/28-pandas-best-trade/trades.csv",
-    # Temporary French files of the P1 hardening, deleted before it is merged.
-    "AUDIT.md",
-    "AUDIT_PROMPT.md",
-    "PROGRESS.md",
 ]
 
 [default]

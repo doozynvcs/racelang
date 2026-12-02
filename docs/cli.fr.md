@@ -2,7 +2,7 @@
 
 [English](cli.md) · Français
 
-<!-- Translates cli.md at sha256 b17b488cb85d: when the English changes, translate the change, then write its new
+<!-- Translates cli.md at sha256 b8f6654b88ed: when the English changes, translate the change, then write its new
 sha256, which the test TranslatedDocumentsTests gives. -->
 
 Pour les personnes qui lancent `race` : ses commandes, ses options, la langue de ses messages et ses codes de sortie.
@@ -13,7 +13,7 @@ encore ; la dernière section dit comment leurs codes de sortie sont prévus.
 
 | Commande | Ce qu'elle fait |
 |----------|-----------------|
-| `race fmt [--check] [<chemins>...]` | Formate les fichiers `.race` dans leur forme canonique (spec 3.5), sur place. Les dossiers sont parcourus récursivement, sauf ceux dont le nom commence par un point ; le chemin par défaut est le dossier courant. Un fichier qui a des erreurs, ou qui n'est pas en UTF-8, est laissé tel quel et signalé. Avec `--check`, rien ne change et la commande échoue si un fichier n'est pas dans sa forme canonique. |
+| `race fmt [--check] [<chemins>...]` | Formate les fichiers `.race` dans leur forme canonique (spec 3.5), sur place. Les dossiers sont parcourus récursivement à la recherche des fichiers `.race`, en majuscules ou en minuscules, sauf ceux dont le nom commence par un point ; le chemin par défaut est le dossier courant. Un fichier qui a des erreurs, ou qui n'est pas en UTF-8, est laissé tel quel et signalé. Un lien symbolique est formaté à travers, et un fichier garde ses droits. Avec `--check`, rien ne change et la commande échoue si un fichier n'est pas dans sa forme canonique. |
 | `race explain <diagnostic>` | Explique un diagnostic : ce qui s'est passé, pourquoi, et comment le corriger, avec un exemple. Prend son nom, `declare-with-is`, ou son code, `4501` ou `0x4501`, en majuscules ou en minuscules. [diagnostics.fr.md](diagnostics.fr.md) les liste tous. |
 
 `new`, `build`, `run`, `check`, `test` et `clean` arrivent avec P4 ([roadmap](roadmap.md)).
