@@ -553,7 +553,8 @@ items[name].stock -= quantity
 - Compound operators: `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>=`.
 - A tuple of targets receives a tuple: `(a, b) = (b, a)`.
 - The right side is evaluated first, then the indexes and the keys of the target, on lists and maps alike, as in
-  Python: in `x[next()] = next()`, the second call runs first. A compound assignment does the same.
+  Python: in `x[next()] = next()`, the second call runs first. A compound assignment computes its indexes and its
+  keys first, then its right side, as in Python too: `x[next()] += next()`.
 - An index or an argument is computed before the thing it is used on. Two values of one line are computed from left to
   right.
 - An index or an argument may call something that changes the object, but not the very thing the line reads.
@@ -563,8 +564,8 @@ items[name].stock -= quantity
     may change `name`; `total += bump()`, when `bump` may change `total`.
   - Refused (P2): `put(title, rename(title))`, `print("{title} {rename(title)}")` and `pets[0].feed(sort(pets))`.
   - The error says to put the call on the line before.
-- So an accepted line reads the same values as in Python, with two exceptions. A compound assignment computes its right
-  side before its indexes. A missing key of a map is inserted after the arguments.
+- So an accepted line reads the same values as in Python, with one exception: a missing key of a map is inserted last,
+  after the arguments or the right side.
 
 ### 6.4 `if`
 
@@ -1826,10 +1827,12 @@ and 41 to 46, until errors become classes.
     - The order is that of Race, the written order, as in Python: the calls and the indexes that lead to the object,
       then the arguments. An index that leads to what a call changes is checked in its place, before the arguments:
       `_ = &pets[__arg0 as usize];`. A missing key of a map is inserted by the call itself, after the arguments. For an
-      assignment, the right side comes first, then the indexes, on lists and maps alike, as in Python, and for a
-      compound one too, as Rust does on numbers without a block: `items[next] = item * scale()` is
-      `{ let __arg0: i64 = item * self.scale();` then `let __arg1: i64 = self.ring().next;` then
-      `self.ring_mut().items[__arg1 as usize] = __arg0; }`.
+      assignment, the right side comes first, then the indexes, on lists and maps alike, as in Python:
+      `items[next] = item * scale()` is `{ let __arg0: i64 = item * self.scale();` then
+      `let __arg1: i64 = self.ring().next;` then `self.ring_mut().items[__arg1 as usize] = __arg0; }`. For a compound
+      assignment, the indexes come first, then the right side, as in Python: `xs[pos] += advance()` is
+      `{ let __arg0: i64 = self.pos; _ = &self.xs[__arg0 as usize]; let __arg1: i64 = self.advance();` then
+      `self.xs[__arg0 as usize] += __arg1; }`.
     - An index or an argument may change the object, but not the very thing that the line reads. A place is a variable,
       a field or an element. It is read after its indexes are computed, and what a method is called on is read after the
       arguments are computed. When one of them may change the object, the line is a block too, even where Rust would
@@ -1850,9 +1853,10 @@ and 41 to 46, until errors become classes.
         `{ let __arg0: i64 = self.last(); show(&self.lines.read().unwrap()[__arg0 as usize]) }`.
       - The block is in parentheses when it starts a line of Rust and an operator or an `as` follows it.
     - Where Rust has another order and it shows, the line is a block too: an assignment to a map (18) or through a `set`
-      (10); a compound assignment on a text, a decimal or a list; named arguments that are not in the order of the
-      parameters; the default of a field, which comes after the arguments. The order shows when one part may change
-      something or fail, and another may do so too, may stop the program, or uses what the first one changes.
+      (10); a compound assignment to an element that is an integer, a float or a `bool`; named arguments that are not in
+      the order of the parameters; the default of a field, which comes after the arguments. The order shows when one
+      part may change something or fail, and another may do so too, may stop the program, or uses what the first one
+      changes.
     - Each name has the type of its parameter or of what is assigned (`__arg0: Vec<Box<dyn AnimalClass>>`), except an
       `Iterator` or a function value, whose type Rust finds.
     - An argument that is lent to be read has a name too, a reference: `table.put(names[next()], next(), table.count)`
@@ -1862,8 +1866,8 @@ and 41 to 46, until errors become classes.
       `train(pet, pet.energy)` is `{ let __arg0: i64 = pet.animal().energy; train(pet.as_mut(), __arg0); }`. The calls
       and the indexes inside what the call changes have names.
     - A line cannot change the very thing that it reads, in a block or not (P2), since Python may read the old value.
-      "May change" is what P2 finds in the bodies (12.3). When it cannot know, as for a function value that it cannot
-      follow, it refuses. "`advance` changes `tokens`, which this line reads: put the call on the line before.":
+      "May change" is what P2 finds in the bodies (12.3). "`advance` changes `tokens`, which this line reads: put the
+      call on the line before.":
       - An index or a bound that may change the list, the array, the map or the text that it indexes, also by assigning
         it or what holds it: `tokens[replace_all()]`, `xs[shrink(xs)]`. A field of an object in the list may change.
       - An argument that may change the number, `bool`, `char`, text, tuple, list, array, map or set on which the method
@@ -1875,7 +1879,13 @@ and 41 to 46, until errors become classes.
         changes, so it can only be assigned.
       - An argument that changes the list or the map that holds what the call is on: `pets[0].feed(sort(pets))`. It may
         change another element: `pets[0].feed(tire(pets[1]))`.
-      - The right side of a compound assignment that may change the target: `total += bump()`.
+      - The right side of a compound assignment that may change the target, or the list or the map that holds it, or
+        that may assign the object that holds it: `total += bump()`.
+    - A function value changes only what it captured. One that the function received (a parameter, a field, a result)
+      did not capture the variables of this function, or what was lent to it. So `out.push(f(x))`, `total += f(x)`,
+      `xs[f(i)]` and `cache[key] = load(key)` are accepted. P2 sees what a lambda written in this function captures,
+      also when it is given to a call that returns a function. P2 cannot follow one thing: a received function that
+      changes a `shared` or `atomic` value. So `tags[f()]` is refused when `tags` is `shared`.
     - A line cannot change a value that it has already read and still uses (P2): "`rename` changes `title` while this
       line uses it: give `rename(title)` a name on the line before (the call then runs first), or pass
       `cloneof title`.". The `cloneof` is proposed only when the line does not change that value itself. What is
