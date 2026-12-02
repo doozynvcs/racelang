@@ -35,6 +35,7 @@ internal sealed partial class Parser
         || kind
             is IdentifierToken
                 or SelfKeyword
+                or BaseKeyword
                 or IntLiteralToken
                 or FloatLiteralToken
                 or CharLiteralToken

@@ -326,9 +326,9 @@ internal sealed partial class Parser
 
     GreenNode ParseArgument()
     {
-        if (CurrentKind != IdentifierToken || Peek(1) is not (ColonToken or EqualsToken))
+        if (!(CurrentKind == IdentifierToken || AtKeywordName()) || Peek(1) is not (ColonToken or EqualsToken))
             return GreenFactory.Argument(null, null, ParseExpression());
-        var name = Eat();
+        var name = ExpectName();
         if (CurrentKind == ColonToken)
             return GreenFactory.Argument(name, Eat(), ParseExpression());
         // A Python habit: `height=3.0`.
@@ -346,7 +346,7 @@ internal sealed partial class Parser
             Skip();
             return ParseText();
         }
-        if (SyntaxFacts.IsPredefinedType(CurrentKind) || CurrentKind is IdentifierToken or SelfKeyword)
+        if (SyntaxFacts.IsPredefinedType(CurrentKind) || CurrentKind is IdentifierToken or SelfKeyword or BaseKeyword)
             return GreenFactory.NameExpression(Eat());
         switch (CurrentKind)
         {
@@ -370,7 +370,15 @@ internal sealed partial class Parser
                     InBrackets(() => ParseSeparated(ParseMapEntry, CloseBraceToken)),
                     Expect(CloseBraceToken)
                 );
-            case AsyncKeyword or AwaitKeyword or PartialKeyword or SpawnKeyword or UnsafeKeyword:
+            case AsyncKeyword or AwaitKeyword or SpawnKeyword or UnsafeKeyword:
+            // A modifier before a name is no value: `protected x: int` in a function.
+            case ExtendsKeyword
+            or AbstractKeyword
+            or VirtualKeyword
+            or OverrideKeyword
+            or SealedKeyword
+            or ProtectedKeyword
+            or PartialKeyword when Peek(1) != IdentifierToken:
                 return GreenFactory.NameExpression(ExpectName());
             default:
                 Report(

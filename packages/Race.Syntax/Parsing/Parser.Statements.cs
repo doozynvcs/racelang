@@ -86,6 +86,7 @@ internal sealed partial class Parser
             or EnumKeyword
             or InterfaceKeyword
             or TypeKeyword:
+            case var kind when IsModifier(kind) && (IsModifier(Peek(1)) || StartsDeclaration(Peek(1))):
                 return GreenFactory.DeclarationStatement(ParseMember(local: true));
             default:
                 return ParseExpressionStatement();
@@ -94,10 +95,13 @@ internal sealed partial class Parser
 
     // Spec 6.1: a statement that starts with `mut`, `shared` or `atomic`, or with a name or a tuple of names followed by
     // `is` or `:`, declares a variable. An `is` test cannot start a statement, so `name is` is never one. `as` there
-    // is the declaration of Race before its first release, reported by ParseVariable.
+    // is the declaration of Race before its first release, reported by ParseVariable. A keyword in the place of the
+    // name is reported there too.
     bool AtVariable()
     {
         if (CurrentKind is MutKeyword or SharedKeyword or AtomicKeyword)
+            return true;
+        if (AtKeywordName() && (Peek(1) == IsKeyword || Peek(1) == ColonToken && StartsType(Peek(2))))
             return true;
         var after = CurrentKind switch
         {
@@ -115,7 +119,8 @@ internal sealed partial class Parser
         var (habitSpan, habitWord) = (CurrentSpan, Current.Text);
         if (habit is not null)
             Skip();
-        var modifier = CurrentKind is MutKeyword or SharedKeyword or AtomicKeyword ? Eat() : null;
+        // `shared is 3` has no modifier: the keyword stands for the name.
+        var modifier = CurrentKind is MutKeyword or SharedKeyword or AtomicKeyword && Peek(1) != IsKeyword ? Eat() : null;
         var binding = ParseDeclaredNames();
         var type = ParseTypeAnnotationIfAny();
         var head = (modifier is null ? "" : modifier.Text + " ") + Text(binding) + (type is null ? "" : Text(type));

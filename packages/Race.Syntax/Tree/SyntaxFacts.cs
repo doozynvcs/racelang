@@ -73,6 +73,12 @@ public static class SyntaxFacts
             _ => null,
         };
 
+    /// <summary>
+    /// A word that is no name: a keyword, a built-in type or a word reserved for later, which are contiguous in
+    /// SyntaxKind.
+    /// </summary>
+    internal static bool IsKeyword(SyntaxKind kind) => kind is >= AbstractKeyword and <= UnsafeKeyword;
+
     /// <summary>The built-in type names, from <c>int</c> to <c>f64</c>, which are contiguous in SyntaxKind.</summary>
     public static bool IsPredefinedType(SyntaxKind kind) => kind is >= IntKeyword and <= F64Keyword;
 

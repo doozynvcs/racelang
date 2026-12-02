@@ -1,5 +1,5 @@
-error[inheritance]: Race has no inheritance: types share behavior through interfaces, as in `class Dog implements Animal`.
- --> 10-inheritance.race:5:18  450F
+error[inheritance]: Race inherits with `extends`: `class Dog extends Animal`.
+ --> 10-inheritance.race:6:18  450F
   |
-5 | private class Dog(Animal)
+6 | private class Dog(Animal)
   |                  ^

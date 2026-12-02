@@ -33,6 +33,10 @@ public sealed class FormatterTests
     [InlineData("private const X is  a   xor b if  c else  d\n", "private const X is a xor b if c else d\n")]
     [InlineData("private fn f(n: int  is  1)\n    pass\n", "private fn f(n: int is 1)\n    pass\n")]
     [InlineData("static private const X is 1\n", "private static const X is 1\n")]
+    [InlineData(
+        "atomic shared lazy readonly partial override virtual sealed abstract static protected x: int\n",
+        "protected static abstract sealed virtual override partial readonly lazy shared atomic x: int\n"
+    )]
     [InlineData("private fn main()\r\n    pass\r\n", "private fn main()\n    pass\n")]
     public void Spaces_inside_a_line(string source, string expected) => Assert.Equal(expected, Format(source));
 

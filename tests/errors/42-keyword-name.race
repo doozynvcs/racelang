@@ -1,0 +1,11 @@
+// Words that are keywords of Race: each use as a name is one error.
+private struct Account
+    public base: int
+
+private fn add(override: int)
+    partial is 3
+    sealed: int is 4
+    class is 5
+    mut virtual is 6
+    for abstract in xs
+        print(protected)

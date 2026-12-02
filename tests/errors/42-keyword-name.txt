@@ -1,0 +1,47 @@
+error[reserved-word]: `base` is a keyword of Race and cannot be a name: choose another one.
+ --> 42-keyword-name.race:3:12  4305
+  |
+3 |     public base: int
+  |            ^^^^
+
+error[reserved-word]: `override` is a keyword of Race and cannot be a name: choose another one.
+ --> 42-keyword-name.race:5:16  4305
+  |
+5 | private fn add(override: int)
+  |                ^^^^^^^^
+
+error[reserved-word]: `partial` is a keyword of Race and cannot be a name: choose another one.
+ --> 42-keyword-name.race:6:5  4305
+  |
+6 |     partial is 3
+  |     ^^^^^^^
+
+error[reserved-word]: `sealed` is a keyword of Race and cannot be a name: choose another one.
+ --> 42-keyword-name.race:7:5  4305
+  |
+7 |     sealed: int is 4
+  |     ^^^^^^
+
+error[reserved-word]: `class` is a keyword of Race and cannot be a name: choose another one.
+ --> 42-keyword-name.race:8:5  4305
+  |
+8 |     class is 5
+  |     ^^^^^
+
+error[reserved-word]: `virtual` is a keyword of Race and cannot be a name: choose another one.
+ --> 42-keyword-name.race:9:9  4305
+  |
+9 |     mut virtual is 6
+  |         ^^^^^^^
+
+error[reserved-word]: `abstract` is a keyword of Race and cannot be a name: choose another one.
+  --> 42-keyword-name.race:10:9  4305
+   |
+10 |     for abstract in xs
+   |         ^^^^^^^^
+
+error[reserved-word]: `protected` is a keyword of Race and cannot be a name: choose another one.
+  --> 42-keyword-name.race:11:15  4305
+   |
+11 |         print(protected)
+   |               ^^^^^^^^^

@@ -23,11 +23,11 @@ these terms in another sense has a bug.
 | Golden example | A program of [examples/](../examples/), with the Rust crate the compiler must generate for it. The golden examples and the specification define Race v0. |
 | Green tree, red tree | The two syntax trees of the compiler (decision [0030](decisions/0030-roslyn-syntax-trees.md)): the green tree is immutable, without positions, and shared; the red tree wraps it with parents and positions, on demand. |
 | Interop | Calling the libraries of another language from Race: Python with `use python` (P5), Rust with `use rust` (P8), then Lua (P13). Each language has one backend, in the compiler and in the generated Rust ([design/interop.md](design/interop.md)). |
-| Item | A declaration at the top of a file: a constant, a type alias, a function or a type ([spec 4](spec/race-v0.md#4-program-structure)). |
+| Item | A declaration at the top of a file: a constant, a type alias, a function, a type or an extension ([spec 4](spec/race-v0.md#4-program-structure)). |
 | Layer | How much of memory a program controls. In layer 1, the compiler manages memory: values, `class` for single owners, `shared`, `atomic` and `lock` for threads. Layer 3 adds explicit lifetimes, `unsafe` and SIMD (P10). Layer 2, borrows written by hand, was dropped in P0: the compiler infers them. |
 | Layout pass | The step after the lexer that turns indentation into `NEWLINE`, `INDENT` and `DEDENT` tokens ([spec 3](spec/race-v0.md#3-lines-and-indentation)). Not the canonical form. |
 | Lowering | How a construct of Race becomes Rust ([spec 17](spec/race-v0.md#17-lowering-to-rust)). |
-| Member | A declaration inside a type: a field, a property, a method, a constant or an enum variant. |
+| Member | A declaration inside a type or an extension: a field, a property, a method, a constant or an enum variant. |
 | Milestone | A release that opens Race to more people: Alpha, Preview, Services, Ecosystem, Stable ([roadmap](roadmap.md#milestones-and-versions)). |
 | Phase | A step of the [roadmap](roadmap.md), P0 to P12, which ends with a demo. One phase is active at a time. |
 | Pseudo-language | A language made for the tests: `en-XA` accents English and lengthens it, `ar-XB` writes it from right to left ([translating.md](translating.md)). |

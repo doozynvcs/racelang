@@ -1,0 +1,17 @@
+erreur[inheritance] : En Race, l'héritage s'écrit avec `extends` : `class Dog extends Animal`.
+ --> 41-inheritance-colon.race:2:19  450F
+  |
+2 | private class Dog : Animal
+  |                   ^
+
+erreur[inheritance] : En Race, l'héritage s'écrit avec `extends` : `interface Pet extends Named`.
+ --> 41-inheritance-colon.race:5:22  450F
+  |
+5 | private interface Pet: Named
+  |                      ^
+
+erreur[inheritance] : Seule une classe ou une interface hérite : les autres types partagent un comportement par des interfaces, comme dans `struct Point implements Shape`.
+ --> 41-inheritance-colon.race:8:21  450F
+  |
+8 | private struct Point: Shape
+  |                     ^

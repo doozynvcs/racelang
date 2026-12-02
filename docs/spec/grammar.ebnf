@@ -17,8 +17,10 @@
 (* This grammar is the language. The parser reads a wider one, so that a mistake gets an error from  *)
 (* a later phase rather than stopping the parse: `module`, `use` and items in any order; parameters  *)
 (* and variant fields without a type, variant fields with a default; any expression after `lock`;    *)
-(* variants, fields and methods in any type declaration; `implements` on an interface. Semantic      *)
-(* analysis (P2) rejects what this grammar does not allow.                                           *)
+(* variants, fields and methods in any type declaration; any modifiers, in any order, on any         *)
+(* declaration, and a body after an `abstract` one; `extends` with several types on any type;        *)
+(* `implements` on an interface; an extension inside a type. Semantic analysis (P2) rejects what     *)
+(* this grammar does not allow.                                                                      *)
 
 (* ---------------------------------------------------------------- file and items *)
 
@@ -31,8 +33,8 @@ use_tail        = "as" IDENT                                    (* use std.time.
                 | "." "{" use_name { "," use_name } [ "," ] "}"   (* use std.time.{now, Instant} *) ;
 use_name        = IDENT [ "as" IDENT ] ;
 
-item            = visibility ( const_decl | alias_decl | fn_decl | type_decl ) ;
-visibility      = "public" | "internal" | "private" ;
+item            = visibility ( const_decl | alias_decl | fn_decl | type_decl | extend_decl ) ;
+visibility      = "public" | "internal" | "protected" | "private" ;   (* "protected": a member of a class *)
 
 const_decl      = "const" IDENT [ ":" type ] "is" expr NEWLINE ;
 alias_decl      = "type" IDENT [ generic_params ] "is" type NEWLINE ;
@@ -50,23 +52,30 @@ type_decl       = struct_decl | record_decl | class_decl | enum_decl | interface
 
 struct_decl     = "struct" type_head members ;
 record_decl     = "record" type_head members ;
-class_decl      = "class" type_head members ;
-type_head       = IDENT [ generic_params ] [ "implements" named_type { "," named_type } ] NEWLINE ;
+class_decl      = [ "static" ] [ "abstract" | "sealed" ] [ "partial" ]
+                  "class" IDENT [ generic_params ] [ "extends" named_type ] [ implements ] NEWLINE members ;
+type_head       = IDENT [ generic_params ] [ implements ] NEWLINE ;
+implements      = "implements" named_type { "," named_type } ;
 members         = INDENT member { member } DEDENT ;
 
-member          = visibility [ "static" ] [ modifier ] ( field | fn_decl | const_decl )
+member          = visibility [ "static" ] [ overriding ] [ modifier ] ( field | fn_decl | const_decl )
+                | visibility "abstract" fn_signature NEWLINE      (* in an abstract class: race-v0.md 10.8 *)
                 | "pass" NEWLINE ;
-modifier        = "readonly" | "lazy" | "shared" | "atomic" ;
+overriding      = "virtual" | [ "sealed" ] "override" ;          (* a method or a property of a class *)
+modifier        = "readonly" | "lazy" | "shared" | "atomic" ;   (* a field or a property *)
 field           = IDENT ":" type ( "is" value | NEWLINE ) ;     (* a value that reads the instance is a property *)
 
 enum_decl       = "enum" type_head INDENT variant { variant } { member } DEDENT ;
 variant         = IDENT [ "(" variant_field { "," variant_field } [ "," ] ")" ] NEWLINE ;
 variant_field   = IDENT ":" type ;
 
-interface_decl  = "interface" IDENT [ generic_params ] NEWLINE
+interface_decl  = "interface" IDENT [ generic_params ] [ "extends" named_type { "," named_type } ] NEWLINE
                   INDENT interface_member { interface_member } DEDENT ;
-interface_member = fn_signature NEWLINE                          (* required method *)
+interface_member = IDENT ":" type NEWLINE                        (* property *)
+                 | fn_signature NEWLINE                          (* required method *)
                  | fn_decl ;                                     (* default method *)
+
+extend_decl     = "extend" value_type [ implements ] NEWLINE members ;   (* public extend text: note 6 *)
 
 (* ---------------------------------------------------------------- types *)
 
@@ -168,7 +177,7 @@ pipe_suffix     = ( "|>" | "||>" ) path call_suffix             (* xs |> map(f),
                 | "|*>" "[" expr { "," expr } [ "," ] "]" ;    (* x |*> [f, g] *)
 
 primary         = INT | FLOAT | CHAR | STRING | REGEX | "true" | "false" | "none"
-                | IDENT | "self" | builtin_type                 (* float.INFINITY, int.parse(s) *)
+                | IDENT | "self" | "base" | builtin_type        (* base.speak(), float.INFINITY, int.parse(s) *)
                 | "(" expr ")"
                 | "(" expr "," expr { "," expr } [ "," ] ")"    (* tuple *)
                 | "[" [ expr { "," expr } [ "," ] ] "]"        (* list *)
@@ -207,14 +216,15 @@ literal_pattern = [ "-" ] ( INT | FLOAT ) | CHAR | STRING | "true" | "false" ;
 (* 5. `fn_signature` reads ": T ! E" as return type T and error type E. Elsewhere, `type` reads     *)
 (*    "T ! E" as one result type.                                                                    *)
 (* 6. "some", "ok", "err" and "range" are keywords only at the start of a pattern; "python" only     *)
-(*    right after "use". They stay valid identifiers elsewhere.                                      *)
+(*    right after "use"; "extend" only at the start of a member, after its modifiers, where a type   *)
+(*    follows. They stay valid identifiers elsewhere: xs.extend(ys).                                 *)
 (* 7. In a type, "[" after a type starts an array suffix; in an expression it starts an index.       *)
 (* 8. A statement that starts with "mut", "shared" or "atomic", or with a binding followed by "is"   *)
 (*    or ":", is a var_stmt. Elsewhere, "is" is the pattern test of `comparison`: a test alone on a  *)
 (*    line would be an expr_stmt that does nothing, so `name is value` at the start of a statement   *)
 (*    always declares.                                                                               *)
 (* 9. The lexer reads "/" as the start of a REGEX where a value is expected, and as division after   *)
-(*    a value: an IDENT, a literal, ")", "]", "}", "true", "false", "none" or "self".                *)
+(*    a value: an IDENT, a literal, ")", "]", "}", "true", "false", "none", "self" or "base".        *)
 (* 10. A typed pattern `IDENT ":" type` is read where a pattern is tested (a match arm, an `is`), never *)
 (*    where it declares names (var_stmt, for_stmt). A ":" that ends its line is a block header's, and *)
 (*    in a map key, a slice bound or a text hole it belongs to the bracket: ( ) allows a typed pattern. *)

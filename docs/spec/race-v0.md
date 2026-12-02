@@ -83,25 +83,29 @@ that start with `__` are reserved for generated code.
 
 ### 2.3 Keywords
 
-Reserved keywords, never usable as identifiers (47):
+Reserved keywords, never usable as identifiers (55):
 
 ```text
-and        as         assert     atomic     break      class      const      continue
-else       enum       fail       false      fn         for        if         implements
-in         interface  internal   is         lambda     lazy       lock       match
-module     mut        none       not        or         parallel   pass       private
-public     readonly   record     return     self       shared     static     struct
-true       try        type       use        while      xor        yield
+abstract   and        as         assert     atomic     base       break      class
+const      continue   else       enum       extends    fail       false      fn
+for        if         implements in         interface  internal   is         lambda
+lazy       lock       match      module     mut        none       not        or
+override   parallel   partial    pass       private    protected  public     readonly
+record     return     sealed     self       shared     static     struct     true
+try        type       use        virtual    while      xor        yield
 ```
 
 The names of the built-in types (5.1) are reserved too (19): `int`, `float`, `decimal`, `bool`, `char`, `text`,
 `never`, `i8`, `i16`, `i32`, `i64`, `i128`, `u8`, `u16`, `u32`, `u64`, `u128`, `f32`, `f64`.
 
-Reserved for later phases, not usable as identifiers today: `async`, `await`, `partial`, `spawn`, `unsafe`.
+Reserved for later phases, not usable as identifiers today: `async`, `await`, `spawn`, `unsafe`.
+
+Any of these words in the place of a name, as in `base is 3`, is the error `reserved-word`.
 
 Contextual keywords keep their meaning only in one position and stay valid identifiers elsewhere:
 
 - `python` right after `use`.
+- `extend` at the start of a member, after its modifiers, where a type follows (10.9).
 - `some`, `ok`, `err` and `range` at the start of a pattern (section 9).
 
 Prelude names are always in scope and cannot be redefined: the library types of 5.2 (`Map`, `Set`, `Error`,
@@ -268,9 +272,9 @@ f(lambda x =>            IDENT ( LAMBDA IDENT => NEWLINE
 - 4 spaces per level, no tabs, no trailing spaces, one final line break, never two blank lines in a row.
 - Order at the top of a file: `module` line, `//!` module doc, `use` lines, then items. One blank line between these
   groups and between top-level items and members. No blank line between two `use` lines, two enum variants,
-  two required interface methods or two one-line `const` items, when neither has a doc comment. Between two fields (a
-  field may be a computed property) the author's single blank line is kept. Inside a
-  function and a `match`, single blank lines are kept, except at the start of a block.
+  two methods without a body (required or `abstract`) or two one-line `const` items, when neither has a doc comment.
+  Between two fields (a field may be a computed property) the author's single blank line is kept. Inside a function
+  and a `match`, single blank lines are kept, except at the start of a block.
 - Line breaks inside brackets and before a chain line (`.`, `|>`, `||>`, `|*>`) are the author's, and kept. A line
   inside a bracket is indented one level deeper than the line of the bracket, and its closing bracket goes back to
   that level; a chain line is indented one level deeper than its expression. Comments keep their line, and a comment
@@ -278,7 +282,8 @@ f(lambda x =>            IDENT ( LAMBDA IDENT => NEWLINE
 - A lambda's block is indented one level deeper than the line of its `=>`. Its closing bracket starts the next line, at
   the indentation of the line that opened it; a comma after the block starts the next line at that of the `=>`. Alone,
   the lines of the block do not make the list around it one of several lines; a comment above its comma does.
-- Modifiers in this order: visibility, `static`, then one of `readonly`, `lazy`, `shared`, `atomic`.
+- Modifiers in this order: visibility, `static`, `abstract`, `sealed`, `virtual`, `override`, `partial`, `readonly`,
+  `lazy`, `shared`, `atomic`.
 - One space around binary operators, pipes, `=`, `is` and `=>`; none inside brackets; `name: Type` with no
   space before `:`; no spaces around `:` in `use` paths and slices.
 - A multi-line bracketed list has one element per line and a trailing comma.
@@ -296,6 +301,7 @@ order. Statements exist only inside functions.
 | Type alias | `visibility type Name[<T>] is Type` |
 | Function | `visibility fn name[<T>](params) [: Type] [! ErrorType]` + block |
 | Type | `visibility struct`, `record`, `class`, `enum` or `interface` + members (section 10) |
+| Extension | `visibility extend Type` + members (10.9) |
 
 ### 4.1 Modules and imports
 
@@ -329,12 +335,14 @@ Every item and every member states its visibility first. There is no default.
 |---------|------------------|-----------------------|
 | `public` | visible to every module, to other packages (P11) and to doc examples | visible wherever the type is |
 | `internal` | visible inside the package only | visible inside the package only |
+| `protected` | not allowed | visible inside the class and its subclasses only |
 | `private` | visible inside this file only | visible inside the type only |
 
 - Visibility is not written on enum variants (they share their enum's), interface members (they share their
   interface's), parameters, locals and local constants.
 - A member cannot be more visible than its type: a `public` method of an `internal` class is `internal`.
 - `fn main()` is `private`.
+- There is one visibility per declaration: neither `private protected` nor `protected internal`.
 
 ### 4.3 Functions
 
@@ -414,6 +422,7 @@ Built-in types are lowercase keywords.
 | `Instant`, `Duration` | from `std.time` | `std::time::Instant`, `std::time::Duration` |
 | `Iterator<T>` | a sequence computed on demand, read once (6.8) | the generator's struct (17, rule 29), `impl Iterator<Item = T>` (parameter), `Box<dyn Iterator<Item = T>>` (stored) |
 | an interface used as a type | any object whose type implements it | `&dyn I` (parameter), `Box<dyn I>` (stored) |
+| a parent class used as a type | any object of the class or of a subclass (12.2) | `&dyn C` (parameter), `Box<dyn C>` (stored) |
 
 There is no `List<T>` type: `T[]` is the list, as in C#. Suffixes combine from left to right: `int[][]` is a list of
 lists, `(float, float, int)[]` a list of tuples, `text[]?` an optional list.
@@ -926,7 +935,7 @@ mut losses is range(CHUNKS) ||> flat_map(lambda chunk => simulate(portfolio, chu
 | `42`, `'a'`, `"add"`, `true` | that literal |
 | `range(200, 300)` | an integer or `char` from 200 included to 300 excluded |
 | `name` (lowercase) | anything, and binds it to `name` |
-| `c: Circle`, `d: Dog` | a value of that class or interface, bound to the name as that type |
+| `c: Circle`, `d: Dog` | a value of that class, of a subclass or of that interface, bound to the name as that type |
 | `Circle(r)`, `Delivered` | that variant; fields bind by position, in declaration order |
 | `Order(status: Paid, total: t)` | a type built from its fields; each field matched by name, only those listed |
 | `some x`, `none` | an optional with a value, an empty optional |
@@ -951,15 +960,17 @@ mut losses is range(CHUNKS) ||> flat_map(lambda chunk => simulate(portfolio, chu
 
 ## 10. Types you define
 
-| Kind | Use it for | Copying | Rust |
-|------|-----------|---------|------|
-| `struct` | plain data: fields that may change | a value: assignment copies | `struct`, derives `Clone, PartialEq` |
-| `record` | data that never changes after creation | a value; every field is `readonly` | `struct`, derives `Clone, PartialEq` |
-| `class` | an object with an identity and a lifecycle | one owner; `.copy()` duplicates | `struct`, derives `Clone` when possible |
-| `enum` | one of several variants, each with its own fields | a value | `enum` |
-| `interface` | a set of methods that several types provide | — | `trait` |
+| Kind | Use it for | Inheritance | Copying | Rust |
+|------|-----------|-------------|---------|------|
+| `struct` | plain data: fields that may change | none | a value: assignment copies | `struct`, derives `Clone, PartialEq` |
+| `record` | data that never changes after creation | none | a value; every field is `readonly` | `struct`, derives `Clone, PartialEq` |
+| `class` | an object with an identity and a lifecycle | one parent class; open unless `sealed` | one owner; `.copy()` duplicates | `struct`, derives `Clone` when possible |
+| `static class` | static members only, never built | none | — | a module |
+| `enum` | one of several variants, each with its own fields | none | a value | `enum` |
+| `interface` | members that several types provide | extends other interfaces | — | `trait` |
 
-There is no inheritance: share behavior with interfaces and default methods, share data by composition.
+Classes and interfaces inherit (10.8). The other types share behavior with interfaces and default methods, and share
+data by composition. `extend` adds members to a type that exists (10.9).
 
 ### 10.1 Members
 
@@ -983,6 +994,9 @@ Members come in any order.
 | property | `public total: int is expression` | computed on each read, read without parentheses |
 | `lazy` property | `public lazy index: Map<text, int> is build()` | computed on the first read, then stored |
 | method | `public fn push(item: T)` | called on a value: `buffer.push(x)` |
+| `virtual` method or property | `public virtual fn speak(): text` | a subclass may override it (10.8) |
+| `abstract` method | `public abstract fn area(): float` | no body: each subclass overrides it (10.8) |
+| `override` method or property | `public override fn speak(): text` | replaces the parent's `virtual` or `abstract` member (10.8) |
 | static function | `public static fn new(capacity: int): RingBuffer<T>` | called on the type: `RingBuffer.new(5)` |
 | static `lazy` property | `private static lazy table: u16[256] is build_table()` | computed once for the whole program, on first use |
 | constant | `public const MAX is 10` | `RingBuffer.MAX` |
@@ -1062,8 +1076,10 @@ Variants have no fields or named fields. Members follow the variants.
 ### 10.6 `interface`
 
 ```race
-private interface Sensor
-    fn tag(): text
+private interface Tagged
+    tag: text
+
+private interface Sensor extends Tagged
     fn value(): float
 
     fn in_range(low: float, high: float): bool
@@ -1071,20 +1087,19 @@ private interface Sensor
         return reading >= low and reading <= high
 
 private class Thermocouple implements Sensor
-    public name: text
+    public tag: text
     public millivolts: float
-
-    public fn tag(): text
-        return name
 
     public fn value(): float
         return millivolts * 24.4
 ```
 
-- An interface lists method signatures (no body) and default methods (with a body). Its members have no visibility
-  keyword: they are as visible as the interface.
+- An interface lists properties (`name: Type`, no value), method signatures (no body) and default methods (with a
+  body). Its members have no visibility keyword: they are as visible as the interface.
+- A property of an interface is read only. A type provides it with a field or a property of that name and type.
+- `interface Pet extends Named, Fed`: a type that implements `Pet` also implements `Named` and `Fed`.
 - `implements I1, I2` declares that a struct, record, class or enum implements the interfaces. It must provide every
-  method without a default, with the interface's visibility or more.
+  property, and every method without a default, with the interface's visibility or more.
 - An interface used as a type (`Sensor[]`, `sensor: Sensor`) accepts any object whose type implements it. An
   interface used as a bound (`<T: Sensor>`) restricts a type parameter.
 
@@ -1093,6 +1108,68 @@ private class Thermocouple implements Sensor
 Every struct, record, class and enum can be printed (7.12). Structs, records and enums can be compared with `==`
 and copied. Classes have `.copy()` when all their fields can be copied (not `shared` or `atomic`). These are generated,
 not written.
+
+### 10.8 Inheritance
+
+```race
+public abstract class Animal
+    public name: text
+    protected energy: int is 10
+
+    public abstract fn legs(): int
+
+    public virtual fn speak(): text
+        return "..."
+
+    public fn describe(): text
+        return "{name} says {speak()}"
+
+public sealed class Dog extends Animal implements Pet
+    public override fn legs(): int
+        return 4
+
+    public override fn speak(): text
+        return "Woof, {base.speak()}"
+```
+
+- A class `extends` one class; `extends` comes before `implements`. The members of the parent are members of the
+  subclass, and `private` ones stay visible inside the parent only.
+- Where an object of a class is expected, an object of a subclass is accepted: `pets: Animal[] is [rex, tom]` (12.2).
+- A class is open unless it is `sealed`. An `abstract` class is never built.
+- `override` is required to replace a member of the parent, and only a `virtual` or `abstract` one can be replaced. A
+  class that is not `abstract` overrides every `abstract` member it gets. `sealed override` stops further overriding.
+- `base` is the parent's view of the current value, always followed by a member: `base.speak()` calls the parent's
+  version.
+- A `static class` has only static members and constants, and is never built. A `partial class` is written in several
+  files of one package; every part says `partial`, with the same kind and visibility.
+- The habits `class Dog(Animal)` and `class Dog : Animal` give the error `inheritance`.
+
+The parser reads any modifiers on any declaration; P2 accepts these:
+
+| Modifier | On | Never with |
+|----------|----|------------|
+| `static` | a class; a member of any type | on a class, `abstract`, `sealed`, `extends` and `implements`; on a member, `abstract`, `virtual`, `override` |
+| `abstract` | a class; a method of an `abstract` class | `sealed`, `static`, `virtual`, `override`, `private` |
+| `sealed` | a class; a method or a property, before `override` | `abstract`, `static`, `virtual` |
+| `virtual` | a method or a property of a class that is neither `sealed` nor `static` | `static`, `abstract`, `override`, `private` |
+| `override` | a method or a property of a class with a parent | `static`, `abstract`, `virtual`, `private` |
+| `protected` | a member of a class that is not `static` | another visibility |
+| `partial` | a class | — |
+
+### 10.9 Extensions
+
+```race
+public extend text
+    public fn word_count(): int
+        return split_whitespace().length
+```
+
+- `extend Type` adds members to a type that exists, built-in or not: `"to be or not".word_count()`. The type is a value
+  type, such as `int[]` or `Map<text, int>`.
+- Inside, the members of the type are reached by their bare name and `self` is the value. An extension stores no
+  field, and may list interfaces: `extend int[] implements Summed`.
+- Its members are visible where its module is imported. The extension and each member state their visibility.
+- `extend` is a name elsewhere: `xs.extend(ys)`, `public extend: int`, `extend is 3`.
 
 ## 11. Errors
 
@@ -1152,13 +1229,16 @@ A class object has exactly one owner: a variable, a field, or a collection eleme
 - Passing `a` to a parameter that only uses it lends the object for the duration of the call; `a` stays usable.
 - A class object can be changed through any name that owns or borrows it, even a variable without `mut`: the name
   refers to the object.
+- An object used through its own class costs nothing more. Used through a parent class, as in
+  `pets: Animal[] is [rex, tom]`, it is boxed and its `virtual` and `abstract` methods are called indirectly: each use
+  is a reported cost (12.3).
 
 ### 12.3 What the compiler emits
 
 - The compiler implements a copy as a Rust move when the original is not used afterwards, and as a borrow (`&`,
   `&mut`) when nothing is changed through it. Only when neither works does it make a real copy (`clone`).
-- No hidden cost: every real copy and every `Box` the compiler adds is reported by `race check --costs` and shown
-  greyed out in the editor (P2, P6).
+- No hidden cost: every real copy, every `Box` the compiler adds and every indirect call through a parent class is
+  reported by `race check --costs` and shown greyed out in the editor (P2, P6).
 - There is no null, no garbage collector and no dangling reference.
 
 How parameters are passed (the first matching row wins):

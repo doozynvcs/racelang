@@ -1,0 +1,67 @@
+public abstract class Shape
+    public readonly name: text
+    protected border: float is 1.0
+
+    public abstract fn area(): float
+    protected abstract fn outline(): text
+
+    public virtual fn describe(): text
+        return "{name}: {area()}"
+
+public class Animal
+    public name: text
+    protected energy: int is 10
+
+    public virtual fn speak(): text
+        return "..."
+
+    public fn describe(): text
+        return "{name} says {speak()}"
+
+public class Dog extends Animal implements Pet, Trained<text>
+    public sealed override fn speak(): text
+        return base.speak() + "Woof"
+
+public sealed class Cage<T> extends zoo.Box<T>
+    protected static shared opened: int is 0
+
+public interface Named
+    name: text
+
+    fn greet(): text
+
+public interface Pet extends Named, Fed
+    age: int
+
+public static class Units
+    public const KM_PER_MILE is 1.609344
+
+    public static fn to_km(miles: float): float
+        return miles * KM_PER_MILE
+
+public partial class Order
+    public id: int
+
+public extend text
+    public fn word_count(): int
+        return split_whitespace().length
+
+internal extend int[] implements Summed
+    public fn mean(): float
+        return sum() / length
+
+private extend Map<text, int>
+    public fn total(): int
+        return values() |> sum()
+
+private struct Span
+    public extend: int is 0
+
+    public fn extend(by: int): int
+        return extend + by
+
+private fn main()
+    count is counts.get(word)
+    xs.extend(ys)
+    extend is 3
+    half is base / 2 / 1

@@ -1,5 +1,5 @@
-erreur[inheritance] : Race n'a pas d'héritage : les types partagent un comportement par des interfaces, comme dans `class Dog implements Animal`.
- --> 10-inheritance.race:5:18  450F
+erreur[inheritance] : En Race, l'héritage s'écrit avec `extends` : `class Dog extends Animal`.
+ --> 10-inheritance.race:6:18  450F
   |
-5 | private class Dog(Animal)
+6 | private class Dog(Animal)
   |                  ^

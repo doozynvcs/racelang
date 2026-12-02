@@ -159,8 +159,8 @@
     <comment>missing-visibility: head</comment>
   </data>
   <data name="Inheritance" xml:space="preserve">
-    <value>Race has no inheritance: types share behavior through interfaces, as in `{keyword} {name} implements {interface}`.</value>
-    <comment>inheritance: keyword, name, interface</comment>
+    <value>{keyword, select, class {Race inherits with `extends`: `class {name} extends {parent}`.} interface {Race inherits with `extends`: `interface {name} extends {parent}`.} other {Only a class or an interface inherits: other types share behavior through interfaces, as in `{keyword} {name} implements {parent}`.}}</value>
+    <comment>inheritance: keyword (class, interface, struct, record, enum), name, parent</comment>
   </data>
   <data name="PythonImport" xml:space="preserve">
     <value>Race imports with `use`: write `use python {module}` for a Python package. The standard library is under `std`, as in `use std.math`.</value>
@@ -314,9 +314,17 @@
     <value>`{word}` is reserved for a later version of Race and cannot be a name: choose another one.</value>
     <comment>reserved-word: word</comment>
   </data>
+  <data name="KeywordName" xml:space="preserve">
+    <value>`{word}` is a keyword of Race and cannot be a name: choose another one.</value>
+    <comment>reserved-word: word</comment>
+  </data>
   <data name="LineShouldEnd" xml:space="preserve">
     <value>Unexpected {found}: the line should end here.</value>
     <comment>unexpected-token: found</comment>
+  </data>
+  <data name="ExtendsFirst" xml:space="preserve">
+    <value>`extends` comes before `implements`: `class Dog extends Animal implements Pet`.</value>
+    <comment>unexpected-token</comment>
   </data>
   <data name="PhraseEndOfLine" xml:space="preserve">
     <value>the end of the line</value>

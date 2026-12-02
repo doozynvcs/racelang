@@ -1,0 +1,3 @@
+// The parent comes first: `extends`, then `implements`.
+private class Dog implements Pet extends Animal
+    pass

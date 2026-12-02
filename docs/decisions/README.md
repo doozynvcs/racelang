@@ -29,8 +29,8 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0017](0017-comments-slash.md) | `//` comments, `///` and `//!` doc comments | accepted |
 | [0018](0018-def-and-const.md) | `def name as value`, `def mut`, `const`, `type` aliases | superseded by 0034, 0043 |
 | [0019](0019-builtin-types-lowercase.md) | Built-in types are lowercase keywords; `T[]` lists, `T[N]` arrays | amended by 0049 |
-| [0020](0020-mandatory-visibility.md) | Mandatory visibility: `public`, `internal`, `private` | accepted |
-| [0021](0021-struct-record-class-interface.md) | `struct`, `record`, `class`, `interface`; no inheritance | amended by 0058 |
+| [0020](0020-mandatory-visibility.md) | Mandatory visibility: `public`, `internal`, `private` | amended by 0063 |
+| [0021](0021-struct-record-class-interface.md) | `struct`, `record`, `class`, `interface`; no inheritance | superseded by 0063 |
 | [0022](0022-errors-fail-try-else.md) | Errors: `fail`, prefix `try`, `else` fallback, `if ... then ... else` | superseded in part by 0043 |
 | [0023](0023-python-ranges-and-length.md) | Python-style `range`, slices `xs[a:b]`, `length` | accepted |
 | [0024](0024-pipelines.md) | Pipelines `\|>`, `\|\|>`, `\|*>` | accepted |
@@ -51,6 +51,7 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0060](0060-chained-comparisons.md) | Comparisons chain when they go one way | accepted |
 | [0061](0061-else-return.md) | A fallback can leave: `else return`, `else break`, `else continue` | accepted |
 | [0062](0062-type-and-field-patterns.md) | Patterns of types and fields, and `ok` without a name | accepted |
+| [0063](0063-inheritance.md) | Classes inherit, interfaces extend interfaces, and `extend` adds to a type | accepted |
 
 ## Documentation comments
 

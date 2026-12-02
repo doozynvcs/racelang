@@ -13,8 +13,6 @@ of a phase.
 | Optional chaining `user?.address?.city` | P2 |
 | Automatic conversion between error enums (Rust `From`) | P2 |
 | Character indexing for text (`content.char_at(i)`) | P2 |
-| `partial` types split across files | P2 |
-| Properties in interfaces (`fn` signatures only today) | P2 |
 | Test syntax for `race test`, beside RaceDoc examples | P4 |
 | A warning for `x is not y` at the start of a statement, which declares `x` as `not y` but reads like a test | P2 |
 | The `.race/` build folder sits next to `.race` source files and may confuse globs: consider another name | P4 |

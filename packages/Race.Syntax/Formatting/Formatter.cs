@@ -191,7 +191,7 @@ public sealed partial class Formatter
     }
 
     // Declarations at the top of a file or in a type (spec 3.5): one blank line between them, none between two
-    // `use` lines, variants, required methods or one-line constants written without a doc comment. Between two fields
+    // `use` lines, variants, methods without a body or one-line constants written without a doc comment. Between two fields
     // the author's blank line stays.
     void WriteDeclarations(GreenNode? list, bool top)
     {
@@ -240,21 +240,26 @@ public sealed partial class Formatter
     // An element of a list is never null: GreenFactory.List takes only elements, and an empty list is null.
     static GreenElement Element(GreenNode list, int index) => list.GetSlot(index)!;
 
-    // Spec 3.5: visibility, then `static`, then one of `readonly`, `lazy`, `shared`, `atomic`. The comments above
-    // the declaration stay first.
+    // Spec 3.5: the visibility, then the other modifiers in this order. The comments above the declaration stay first.
+    static readonly SyntaxKind[] ModifierOrder =
+    [
+        StaticKeyword,
+        AbstractKeyword,
+        SealedKeyword,
+        VirtualKeyword,
+        OverrideKeyword,
+        PartialKeyword,
+        ReadonlyKeyword,
+        LazyKeyword,
+        SharedKeyword,
+        AtomicKeyword,
+    ];
+
     void WriteModifiers(GreenNode list)
     {
         var modifiers = Enumerable.Range(0, list.SlotCount).Select(i => (GreenToken)Element(list, i)).ToList();
-        var ordered = modifiers
-            .OrderBy(token =>
-                token.Kind switch
-                {
-                    PublicKeyword or InternalKeyword or PrivateKeyword => 0,
-                    StaticKeyword => 1,
-                    _ => 2,
-                }
-            )
-            .ToList();
+        // A visibility is not in the list: its index, -1, puts it first.
+        var ordered = modifiers.OrderBy(token => Array.IndexOf(ModifierOrder, token.Kind)).ToList();
         for (var i = 0; i < ordered.Count; i++)
             WriteToken(
                 ordered.SequenceEqual(modifiers)
