@@ -532,6 +532,12 @@ public enum SyntaxKind : ushort
     /// <summary>The node <see cref="FieldDeclarationSyntax"/>.</summary>
     FieldDeclaration,
 
+    /// <summary>The node <see cref="AccessorBlockSyntax"/>.</summary>
+    AccessorBlock,
+
+    /// <summary>The node <see cref="AccessorDeclarationSyntax"/>.</summary>
+    AccessorDeclaration,
+
     /// <summary>The node <see cref="EnumVariantSyntax"/>.</summary>
     EnumVariant,
 

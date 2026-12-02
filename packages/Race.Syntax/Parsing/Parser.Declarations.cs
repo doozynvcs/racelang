@@ -445,13 +445,107 @@ internal sealed partial class Parser
         }
         if (CurrentKind is IsKeyword or EqualsToken)
             return ParseFieldValue(modifiers, name, type, ExpectIs());
-        return GreenFactory.FieldDeclaration(modifiers, name, type, null, ExpectNewLine());
+        return FinishField(modifiers, name, type, null, ExpectNewLine());
     }
 
     GreenNode ParseFieldValue(GreenNode? modifiers, GreenToken name, GreenNode type, GreenToken isKeyword)
     {
         var (value, newLine) = ParseValue();
-        return GreenFactory.FieldDeclaration(modifiers, name, type, GreenFactory.DefaultValueClause(isKeyword, value), newLine);
+        return FinishField(modifiers, name, type, GreenFactory.DefaultValueClause(isKeyword, value), newLine);
+    }
+
+    // The block under a field line is read as accessors only when it starts with one (decision 0065); any other block
+    // keeps the error of an indentation that opens nothing.
+    GreenNode FinishField(GreenNode? modifiers, GreenToken name, GreenNode type, GreenNode? value, GreenToken? newLine) =>
+        GreenFactory.FieldDeclaration(
+            modifiers,
+            name,
+            type,
+            value,
+            newLine,
+            CurrentKind == IndentToken && AtAccessor(index + 1) ? ParseAccessors() : null
+        );
+
+    // Modifiers, then `get` or `set`: both stay names elsewhere (`map.get(key)`, `set is Set()`).
+    bool AtAccessor(int at)
+    {
+        while (IsModifier(TokenAt(at).Kind))
+            at++;
+        return TokenAt(at) is { Kind: IdentifierToken, Text: "get" or "set" };
+    }
+
+    // `set(value)` with a block and no `get` with a block gives one `set-without-get`, on the `set`, unless the block
+    // already has an error: one mistake, one error. What P2 checks (two `get`, an `is` value with a `get`) is not here.
+    GreenNode ParseAccessors()
+    {
+        var errors = diagnostics.Count;
+        var hasGet = false;
+        TextSpan? setBlock = null;
+        var indent = Eat();
+        var (accessors, dedent) = ParseItems(() =>
+        {
+            var accessor = ParseAccessor(out var keywordSpan);
+            var hasBody = accessor.GetSlot(AccessorDeclarationSyntax.BodySlot) is not null;
+            if (hasBody && accessor.GetSlot(AccessorDeclarationSyntax.KeywordSlot) is GreenToken { Text: "get" })
+                hasGet = true;
+            else if (hasBody)
+                setBlock ??= keywordSpan;
+            return accessor;
+        });
+        if (!hasGet && setBlock is { } span && diagnostics.Count == errors)
+            Report(DiagnosticCatalog.SetWithoutGet, span, MessageId.SetWithoutGet);
+        return GreenFactory.AccessorBlock(indent, accessors, dedent);
+    }
+
+    // `get`, `set(value)` and their blocks, or a bare `private set`. The habits of C# and Python are reported once and
+    // read on: `get => x`, `get { }`, `get:`, `get()`, `set(value: int)`.
+    GreenNode ParseAccessor(out TextSpan keywordSpan)
+    {
+        // After the first line, anything else in the block is reported once and skipped, with the lines under it.
+        if (!AtAccessor(index))
+        {
+            keywordSpan = CurrentSpan;
+            Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.ExpectedAccessor);
+            var skipped = GreenFactory.AccessorDeclaration(null, Missing(IdentifierToken), null, null, SkipRestOfLine());
+            SkipBlock();
+            return skipped;
+        }
+        var modifiers = new List<GreenElement>();
+        while (IsModifier(CurrentKind))
+            modifiers.Add(Eat());
+        keywordSpan = CurrentSpan;
+        var keyword = Eat();
+        var isSet = keyword.Text == "set";
+        var errors = diagnostics.Count;
+        GreenNode? value = null;
+        if (CurrentKind == OpenParenToken)
+        {
+            if (!isSet || !(Peek(1) == IdentifierToken && Peek(2) == CloseParenToken))
+                Report(
+                    DiagnosticCatalog.UnexpectedToken,
+                    CurrentSpan,
+                    isSet ? MessageId.SetParameter : MessageId.GetParentheses
+                );
+            value = ParseParameterList();
+        }
+        if (CurrentKind == FatArrowToken)
+        {
+            Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.AccessorArrow, ("keyword", keyword.Text));
+            return GreenFactory.AccessorDeclaration(List(modifiers), keyword, value, null, SkipRestOfLine());
+        }
+        var atBlock =
+            CurrentKind == NewLineToken && Peek(1) == IndentToken
+            || CurrentKind == ColonToken && Peek(1) == NewLineToken
+            || CurrentKind == OpenBraceToken;
+        if (isSet && value is null && atBlock)
+            Report(DiagnosticCatalog.UnexpectedToken, keywordSpan, MessageId.SetWithoutValue);
+        // A `set(value)` without its block gets the one error of every block.
+        if (atBlock || value is not null && diagnostics.Count == errors)
+            return GreenFactory.AccessorDeclaration(List(modifiers), keyword, value, ParseBlock(), null);
+        // Only an interface declares a `get` without a body: a class computes the value in a block.
+        if (!isSet && !inInterface && diagnostics.Count == errors)
+            Report(DiagnosticCatalog.ExpectedBlock, keywordSpan, MessageId.GetWithoutBlock);
+        return GreenFactory.AccessorDeclaration(List(modifiers), keyword, value, null, ExpectNewLine());
     }
 
     GreenNode ParseMemberBlock()

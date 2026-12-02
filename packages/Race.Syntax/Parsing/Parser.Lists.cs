@@ -117,6 +117,13 @@ internal sealed partial class Parser
             return (newLine, Missing(IndentToken), null, Missing(DedentToken));
         }
         var indent = Eat();
+        var (items, dedent) = ParseItems(parseItem);
+        return (newLine, indent, items, dedent);
+    }
+
+    // The items of an indented block, after its INDENT, and the DEDENT that ends it.
+    (GreenNode? Items, GreenToken Dedent) ParseItems(Func<GreenNode> parseItem)
+    {
         var items = new List<GreenElement>();
         var strayIndents = 0;
         while (CurrentKind != EndOfFileToken)
@@ -130,7 +137,7 @@ internal sealed partial class Parser
             if (index == start)
                 Skip();
         }
-        return (newLine, indent, List(items), Expect(DedentToken));
+        return (List(items), Expect(DedentToken));
     }
 
     // Spec 3.3: an INDENT where no block starts is reported. It and its DEDENT are skipped, so the indented lines

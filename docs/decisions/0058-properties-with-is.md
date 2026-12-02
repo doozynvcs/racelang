@@ -1,6 +1,6 @@
 # 0058. A member takes its value with `is`, a property included
 
-Date: 2026-12-02. Status: accepted (before P2). Amends [0043](0043-is-gives-a-value.md) (the member default) and
+Date: 2026-12-02. Status: accepted (before P2), amended by [0065](0065-get-and-set.md). Amends [0043](0043-is-gives-a-value.md) (the member default) and
 [0021](0021-struct-record-class-interface.md) (the property `name: T => e`).
 
 **Context.** [Syntax v1](../design/syntax.md) (section 3.4, decision [0054](0054-syntax-before-p2.md)) gives `is` one

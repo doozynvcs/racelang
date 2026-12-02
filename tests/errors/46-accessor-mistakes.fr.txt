@@ -1,0 +1,53 @@
+erreur[unexpected-token] : Un bloc `set` nomme sa valeur : écrivez `set(value)`.
+ --> 46-accessor-mistakes.race:6:9  4102
+  |
+6 |         set
+  |         ^^^
+
+erreur[unexpected-token] : `get` prend un bloc indenté, pas `=>` : écrivez `get` et indentez ses lignes.
+  --> 46-accessor-mistakes.race:10:13  4102
+   |
+10 |         get => 1
+   |             ^^
+
+erreur[braces-block] : Les blocs de Race sont indentés, pas mis entre accolades : supprimez `{` et `}`, et indentez les lignes du bloc de 4 espaces.
+  --> 46-accessor-mistakes.race:13:13  450D
+   |
+13 |         get { return 1 }
+   |             ^
+
+erreur[unexpected-token] : `get` n'a pas de parenthèses : écrivez `get`.
+  --> 46-accessor-mistakes.race:16:12  4102
+   |
+16 |         get()
+   |            ^
+
+erreur[header-colon] : Un bloc n'a pas besoin de `:` à la fin de sa première ligne : supprimez-le, l'indentation ouvre le bloc.
+  --> 46-accessor-mistakes.race:20:12  450C
+   |
+20 |         get:
+   |            ^
+
+erreur[header-colon] : Un bloc n'a pas besoin de `:` à la fin de sa première ligne : supprimez-le, l'indentation ouvre le bloc.
+  --> 46-accessor-mistakes.race:26:19  450C
+   |
+26 |         set(value):
+   |                   ^
+
+erreur[unexpected-token] : `set` nomme sa valeur avec un seul nom, sans type : écrivez `set(value)`.
+  --> 46-accessor-mistakes.race:32:12  4102
+   |
+32 |         set(value: int)
+   |            ^
+
+erreur[unexpected-token] : `set` nomme sa valeur avec un seul nom, sans type : écrivez `set(value)`.
+  --> 46-accessor-mistakes.race:38:12  4102
+   |
+38 |         set(a, b)
+   |            ^
+
+erreur[expected-block] : Hors d'une interface, `get` a un bloc : indentez dessous les lignes qui calculent la valeur.
+  --> 46-accessor-mistakes.race:42:9  3504
+   |
+42 |         get
+   |         ^^^

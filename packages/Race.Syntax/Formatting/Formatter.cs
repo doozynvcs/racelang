@@ -109,6 +109,17 @@ public sealed partial class Formatter
                 WriteDeclarations(node.GetSlot(MemberBlockSyntax.MembersSlot) as GreenNode, top: false);
                 Write(node.GetSlot(MemberBlockSyntax.DedentSlot)!, node.Kind);
                 return;
+            // No blank line between accessors, whatever the author wrote.
+            case AccessorBlock:
+                Write(node.GetSlot(AccessorBlockSyntax.IndentSlot)!, node.Kind);
+                var accessors = (GreenNode)node.GetSlot(AccessorBlockSyntax.AccessorsSlot)!;
+                for (var i = 0; i < accessors.SlotCount; i++)
+                {
+                    nextBlankLines = BlankLines.None;
+                    Write(Element(accessors, i), node.Kind);
+                }
+                Write(node.GetSlot(AccessorBlockSyntax.DedentSlot)!, node.Kind);
+                return;
             // A lambda's block is indented from the line of its `=>`, and the line after it goes back to that line.
             case Block when owner == LambdaExpression:
                 var (outerLevel, arrowLine) = (level, lineIndent);
@@ -220,6 +231,8 @@ public sealed partial class Formatter
             .Any(token => lineStarts.Contains(token) || token.Kind == StringTextToken && token.Text.Contains('\n'));
         return declaration.Kind switch
         {
+            // A property with accessors is set apart like a function (decision 0065).
+            FieldDeclaration when declaration.GetSlot(FieldDeclarationSyntax.AccessorsSlot) is not null => null,
             UseDeclaration or FieldDeclaration or EnumVariant => declaration.Kind,
             FunctionDeclaration when declaration.GetSlot(FunctionDeclarationSyntax.BodySlot) is null => declaration.Kind,
             ConstDeclaration when oneLine => declaration.Kind,

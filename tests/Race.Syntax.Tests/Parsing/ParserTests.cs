@@ -712,6 +712,65 @@ public sealed class ParserTests
         Assert.Equal(3, function.Body!.Statements.Count);
     }
 
+    // `get` and `set` are accessors only in the block under a field line (decision 0065); elsewhere they are names.
+    [Theory]
+    [InlineData("public class C\n    public x: int\n        get\n            return 1\n", true)]
+    [InlineData(
+        "public class C\n    public x: int\n        get\n            return 1\n        set(v)\n            pass\n",
+        true
+    )]
+    [InlineData("public class C\n    public x: int is 1\n        private set\n", true)]
+    [InlineData("public interface C\n    x: int\n        set\n", true)]
+    [InlineData("public interface C\n    x: int\n        get\n            return 1\n", true)]
+    [InlineData("public class C\n    public get: int\n    public set: int is 3\n", false)]
+    [InlineData("public class C\n    public fn get(set: int)\n        pass\n", false)]
+    [InlineData("private fn f()\n    set is Set()\n    m.get(set)\n    g(get: 1, set: 2)\n", false)]
+    public void Accessors_read_only_under_a_field(string source, bool accessors)
+    {
+        var tree = Parse(source);
+        Assert.Empty(tree.Diagnostics);
+        Assert.Equal(accessors, Show(tree.Root.Green).Contains("AccessorDeclaration"));
+    }
+
+    // One error each, and a whole tree with the accessor in it.
+    [Theory]
+    [InlineData("set\n    pass\n", "unexpected-token")]
+    [InlineData("get\n", "expected-block")]
+    [InlineData("get()\n    return 1\n", "unexpected-token")]
+    [InlineData("get:\n    return 1\n", "header-colon")]
+    [InlineData("get => 1\n", "unexpected-token")]
+    [InlineData("get { return 1 }\n", "braces-block")]
+    [InlineData("get\n    return 1\nset(value):\n    pass\n", "header-colon")]
+    [InlineData("get\n    return 1\nset(value: int)\n    pass\n", "unexpected-token")]
+    [InlineData("get\n    return 1\nset(a, b)\n    pass\n", "unexpected-token")]
+    [InlineData("set(value)\n    pass\n", "set-without-get")]
+    [InlineData("get\nset(value)\n    pass\n", "expected-block")]
+    public void Accessor_mistakes_give_one_error(string accessors, string code)
+    {
+        var lines = accessors.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => "        " + line + "\n");
+        var tree = Parse("public class C\n    public x: int\n" + string.Concat(lines));
+        Assert.Equal([code], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+        Assert.Contains("AccessorDeclaration", Show(tree.Root.Green));
+    }
+
+    [Theory]
+    [InlineData("public x: int")]
+    [InlineData("public x: int is 1")]
+    public void A_set_block_without_get_is_reported_on_the_set(string field)
+    {
+        var tree = Parse($"public class C\n    {field}\n        set(value)\n            pass\n");
+        var diagnostic = Assert.Single(tree.Diagnostics);
+        Assert.Equal("set-without-get", diagnostic.Slug);
+        Assert.Equal(3, diagnostic.Span.Length);
+    }
+
+    [Fact]
+    public void An_indented_block_that_is_no_accessor_keeps_its_error()
+    {
+        var tree = Parse("public class C\n    public x: int\n        pass\n");
+        Assert.Equal(["unexpected-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+    }
+
     [Theory]
     [InlineData("private fn f(\n")]
     [InlineData("private fn\n    )\n")]

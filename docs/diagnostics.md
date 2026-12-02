@@ -13,7 +13,7 @@ digit for its phase.
 | `1` | The command line | P1 | 7 |
 | `2` | Files and projects | P1 | 2 |
 | `3` | Lexical structure and layout | P1 | 25 |
-| `4` | Syntax | P1 | 38 |
+| `4` | Syntax | P1 | 39 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Names, scopes, modules and visibility | P2 | 0 |
 | `7` | Types and inference | P2 | 1 |
@@ -967,6 +967,35 @@ Right:
 
 ```race
 public total: int is price * quantity
+```
+
+#### `set-without-get`
+
+Code: `4309`. Severity: error. Status: implemented (P1).
+
+A property with a `set` block also has a `get` block, since a value that is written and never read gives nothing back:
+`public fahrenheit: float`, then `get` with the computation and `set(value)` with the assignment. A field that only
+restricts who writes it takes a bare `private set` and no block. `get` and `set` are read under a field line only;
+everywhere else they are ordinary names.
+
+Wrong:
+
+```race
+public class C
+    public x: int
+        set(value)
+            pass
+```
+
+Right:
+
+```race
+public class C
+    public x: int
+        get
+            return 1
+        set(value)
+            pass
 ```
 
 ### 44 Statements and patterns

@@ -238,6 +238,26 @@
         <Field Name="Type" Type="TypeAnnotation" />
         <Field Name="Default" Type="DefaultValueClause" Optional="true" />
         <Field Name="NewLine" Type="Token" Kinds="NewLineToken" Optional="true" />
+        <Field Name="Accessors" Type="AccessorBlock" Optional="true" />
+    </Node>
+
+    <Node Name="AccessorBlock">
+        <Comment>The indented `get` and `set` lines under a field line (decision 0065), in the order written.</Comment>
+        <Field Name="Indent" Type="Token" Kinds="IndentToken" />
+        <Field Name="Accessors" Type="AccessorDeclaration" List="plain" />
+        <Field Name="Dedent" Type="Token" Kinds="DedentToken" />
+    </Node>
+
+    <Node Name="AccessorDeclaration">
+        <Comment>
+            `get` and its block, `set(value)` and its block, or a bare `private set` or `set` (decision 0065). `get` and `set`
+            stay names everywhere else, so the keyword is an identifier; P2 checks the modifiers, and the pairs of accessors.
+        </Comment>
+        <Field Name="Modifiers" Type="Token" List="plain" />
+        <Field Name="Keyword" Type="Token" Kinds="IdentifierToken" />
+        <Field Name="Value" Type="ParameterList" Optional="true" />
+        <Field Name="Body" Type="Block" Optional="true" />
+        <Field Name="NewLine" Type="Token" Kinds="NewLineToken" Optional="true" />
     </Node>
 
     <Node Name="EnumVariant" Base="Member">
