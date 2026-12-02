@@ -21,3 +21,15 @@ error[expected-block]: Expected an indented block after this line: indent the li
    |
 12 |     public init(breed: text)
    |                             ^
+
+error[header-colon]: A block needs no `:` at the end of its first line: remove it, the indentation starts the block.
+  --> 44-init-mistakes.race:16:16  450C
+   |
+16 |     static init:
+   |                ^
+
+error[unexpected-token]: `static init` runs once and takes no parentheses: write `static init`.
+  --> 44-init-mistakes.race:19:16  4102
+   |
+19 |     static init(size: int)
+   |                ^

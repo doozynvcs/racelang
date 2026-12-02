@@ -13,6 +13,7 @@ public class Dog extends Animal
     static init
         registry = Registry.load()
 
+    // A visibility on `static init` is for P2 to reject, like any other mix of modifiers.
     public static init
         pass
 

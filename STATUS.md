@@ -6,7 +6,7 @@ Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
 - Works: `init(...)` with `! E`, `base.init(...)`, `static init`, and `RingBuffer(5)` in place of `static fn new`
   (decision 0064); `init` stays a name for fields, variables, parameters and `base.init(name)`.
-- Blocks: nothing. `readonly` only in `init` and a `static init` with parameters are for P2.
+- Blocks: nothing. `readonly` only in `init` and the modifiers of a `static init` are for P2.
 - Next: the next decision of `docs/design/syntax.md`, one commit each.
 
 ## 2026-12-02 (syntax v1: inheritance and extensions)

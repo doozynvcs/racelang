@@ -21,3 +21,15 @@ erreur[expected-block] : Un bloc indenté est attendu après cette ligne : inden
    |
 12 |     public init(breed: text)
    |                             ^
+
+erreur[header-colon] : Un bloc n'a pas besoin de `:` à la fin de sa première ligne : supprimez-le, l'indentation ouvre le bloc.
+  --> 44-init-mistakes.race:16:16  450C
+   |
+16 |     static init:
+   |                ^
+
+erreur[unexpected-token] : `static init` s'exécute une seule fois et n'a pas de parenthèses : écrivez `static init`.
+  --> 44-init-mistakes.race:19:16  4102
+   |
+19 |     static init(size: int)
+   |                ^

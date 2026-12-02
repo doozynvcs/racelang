@@ -12,3 +12,9 @@ public class Dog
     public init(breed: text)
 public class Cat
     pass
+public class Bird
+    static init:
+        pass
+
+    static init(size: int)
+        pass
