@@ -20,7 +20,7 @@ race --version
 Save this as `hello.race`, indented by two spaces as a quick draft would be:
 
 ```text
-private fn main
+private fn main()
   names is ["Ada","Linus"]
   for name in names
       print("Hello, {name}!")
@@ -52,7 +52,7 @@ ok: 1 file formatted (0.11s)
 ```
 
 ```race
-private fn main
+private fn main()
     names is ["Ada", "Linus"]
     for name in names
         print("Hello, {name}!")
@@ -67,7 +67,7 @@ A file with errors is left unchanged, and each error says what is wrong and how 
 another language would:
 
 ```text
-private fn main
+private fn main()
     mut total: float = 0.0
     print(total)
 ```

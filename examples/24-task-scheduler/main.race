@@ -9,7 +9,7 @@ private record Task
     public minutes: int
     public needs: text[]
 
-private fn plan(tasks: Task[]) -> text[] ! PlanError
+private fn plan(tasks: Task[]): text[] ! PlanError
     mut waiting: Map<text, int> is {}               // unmet dependencies per task
     mut dependents: Map<text, text[]> is {}
     for task in tasks
@@ -33,7 +33,7 @@ private fn plan(tasks: Task[]) -> text[] ! PlanError
     return order
 
 /// Total time when every task starts as soon as its dependencies finish.
-private fn critical_path(tasks: Task[], order: text[]) -> int
+private fn critical_path(tasks: Task[], order: text[]): int
     mut finish: Map<text, int> is {}
     for name in order
         if tasks |> find(t => t.name == name) is some task
@@ -41,7 +41,7 @@ private fn critical_path(tasks: Task[], order: text[]) -> int
             finish[name] = start + task.minutes
     return finish.values |> max() else 0
 
-private fn main
+private fn main()
     pipeline is [
         Task("checkout", 1, []),
         Task("install", 4, ["checkout"]),

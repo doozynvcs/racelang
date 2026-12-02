@@ -2,10 +2,10 @@
 
 private const LANGUAGE is "Race"
 
-private fn greet(name: text) -> text
+private fn greet(name: text): text
     return "Hello, {name}! Welcome to {LANGUAGE}."
 
-private fn main
+private fn main()
     names is ["Ada", "Linus", "Grace"]
     for name in names
         print(greet(name))

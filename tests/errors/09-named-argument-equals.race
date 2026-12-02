@@ -1,6 +1,6 @@
 // A Python habit: `=` for a named argument.
-private fn area(width: float, height: float is 1.0) -> float
+private fn area(width: float, height: float is 1.0): float
     return width * height
 
-private fn main
+private fn main()
     print(area(2.0, height=3.0))

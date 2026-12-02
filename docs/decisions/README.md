@@ -36,13 +36,14 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0024](0024-pipelines.md) | Pipelines `\|>`, `\|\|>`, `\|*>` | accepted |
 | [0025](0025-structured-concurrency.md) | Structured concurrency: `parallel`, `shared`, `atomic`, `lock` | accepted |
 | [0027](0027-imports-with-colon.md) | Imports: `.` walks modules, `:` picks names | accepted |
-| [0033](0033-generators.md) | Generators: `yield`, `Iterator<T>` and `Iterable<T>` | accepted |
+| [0033](0033-generators.md) | Generators: `yield`, `Iterator<T>` and `Iterable<T>` | amended by 0055 |
 | [0034](0034-variables-with-is.md) | Variables: `name is value`, `mut name is value` | accepted |
 | [0041](0041-text-direction-characters.md) | No character that changes the text direction in comments and text | accepted |
 | [0043](0043-is-gives-a-value.md) | `is` gives every name its value; `a if c else b`; `xor` | accepted |
 | [0044](0044-regular-expression-literals.md) | Regular expression literals: `/pattern/flags` | accepted |
 | [0046](0046-ascii-names.md) | Names are ASCII, for good | accepted |
-| [0049](0049-conversions-with-as.md) | Conversions are written `value as Type` | accepted |
+| [0049](0049-conversions-with-as.md) | Conversions are written `value as Type` | amended by 0055 |
+| [0055](0055-result-after-colon.md) | The result type follows `:`, parentheses are always written | accepted |
 
 ## Documentation comments
 

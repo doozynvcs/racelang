@@ -31,10 +31,10 @@ private class Invoice
     // Rounded to the nearest cent, line by line
     public vat_cents: int => items |> sum(item => (item.total_cents * item.vat_percent + 50) / 100)
 
-private fn money(cents: int) -> text
+private fn money(cents: int): text
     return "{cents / 100}.{cents % 100:02}"
 
-private fn main
+private fn main()
     invoice is Invoice(number: "INV-2026-0042", customer: "Acme Robotics")
     invoice.add(LineItem("Servo motor", Category.Goods, unit_price_cents: 4_990, quantity: 12))
     invoice.add(LineItem("Installation", Category.Service, unit_price_cents: 35_000))

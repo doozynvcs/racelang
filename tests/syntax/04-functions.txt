@@ -1,0 +1,128 @@
+CompilationUnit
+  FunctionDeclaration
+    PrivateKeyword private
+    FnKeyword fn
+    IdentifierToken main
+    ParameterList
+      OpenParenToken (
+      CloseParenToken )
+    Block
+      NewLineToken
+      IndentToken
+      SimpleStatement
+        PassKeyword pass
+        NewLineToken
+      DedentToken
+  FunctionDeclaration
+    PublicKeyword public
+    FnKeyword fn
+    IdentifierToken take
+    ParameterList
+      OpenParenToken (
+      Parameter
+        IdentifierToken name
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            TextKeyword text
+      CommaToken ,
+      Parameter
+        IdentifierToken n
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            IntKeyword int
+      CloseParenToken )
+    ReturnClause
+      ColonToken :
+      NamedType
+        Path
+          IdentifierToken Product
+    ErrorClause
+      BangToken !
+      NamedType
+        Path
+          IdentifierToken StockError
+    Block
+      NewLineToken
+      IndentToken
+      SimpleStatement
+        PassKeyword pass
+        NewLineToken
+      DedentToken
+  FunctionDeclaration
+    PrivateKeyword private
+    FnKeyword fn
+    IdentifierToken save
+    ParameterList
+      OpenParenToken (
+      Parameter
+        IdentifierToken t
+        TypeAnnotation
+          ColonToken :
+          ArrayType
+            NamedType
+              Path
+                IdentifierToken Task
+            OpenBracketToken [
+            CloseBracketToken ]
+      CloseParenToken )
+    ErrorClause
+      BangToken !
+      NamedType
+        Path
+          IdentifierToken IoError
+    Block
+      NewLineToken
+      IndentToken
+      SimpleStatement
+        PassKeyword pass
+        NewLineToken
+      DedentToken
+  TypeDeclaration
+    PublicKeyword public
+    InterfaceKeyword interface
+    IdentifierToken Tagged
+    MemberBlock
+      NewLineToken
+      IndentToken
+      FunctionDeclaration
+        FnKeyword fn
+        IdentifierToken tag
+        ParameterList
+          OpenParenToken (
+          CloseParenToken )
+        ReturnClause
+          ColonToken :
+          PredefinedType
+            TextKeyword text
+        NewLineToken
+      DedentToken
+  TypeDeclaration
+    PublicKeyword public
+    StructKeyword struct
+    IdentifierToken Button
+    MemberBlock
+      NewLineToken
+      IndentToken
+      FieldDeclaration
+        PublicKeyword public
+        IdentifierToken on_done
+        TypeAnnotation
+          ColonToken :
+          FunctionType
+            FnKeyword fn
+            OpenParenToken (
+            PredefinedType
+              IntKeyword int
+            CommaToken ,
+            PredefinedType
+              TextKeyword text
+            CloseParenToken )
+            ReturnClause
+              ColonToken :
+              PredefinedType
+                BoolKeyword bool
+        NewLineToken
+      DedentToken
+  EndOfFileToken

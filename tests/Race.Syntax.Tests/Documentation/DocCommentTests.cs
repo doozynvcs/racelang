@@ -28,7 +28,7 @@ public sealed class DocCommentTests
             /// @returns  A copy.
             /// @fails NotFound  If no product is named `name`.
             /// @see Inventory.add
-            public fn take(name: text) -> Product ! StockError
+            public fn take(name: text): Product ! StockError
                 pass
 
             """
@@ -66,7 +66,7 @@ public sealed class DocCommentTests
             /// 1
             /// ```
             /// @example no_run ignore("sketch") Without code
-            public fn add
+            public fn add()
                 pass
 
             """

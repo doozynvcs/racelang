@@ -55,8 +55,8 @@ public sealed partial class Formatter
     /// <returns>The canonical text, with one final line break; null when the tree has errors, never formatted.</returns>
     /// <example>
     /// <code>
-    /// var text = Formatter.Format(SyntaxTree.Parse("private fn  main\n  print( 1 )\n"));
-    /// // "private fn main\n    print(1)\n"
+    /// var text = Formatter.Format(SyntaxTree.Parse("private fn  main( )\n  print( 1 )\n"));
+    /// // "private fn main()\n    print(1)\n"
     /// </code>
     /// </example>
     public static string? Format(SyntaxTree tree)

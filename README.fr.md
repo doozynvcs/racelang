@@ -8,7 +8,7 @@
 
 </div>
 
-<!-- Translates README.md at sha256 858beb5a4eed: when the English changes, translate the change, then write its new
+<!-- Translates README.md at sha256 d9de42fb1f5b: when the English changes, translate the change, then write its new
 sha256, which the test TranslatedDocumentsTests gives. -->
 
 Race est un langage de programmation qui se compile en Rust. Vous écrivez un code propre et lisible, qui ressemble à du
@@ -18,7 +18,7 @@ bibliothèques Python et Rust, sans binding à écrire.
 ```race
 use python pandas as pd
 
-private fn main ! PyError
+private fn main() ! PyError
     prices: float[] is try pd.read_csv("trades.csv")["price"].to_list()
 
     mut best is 0.0

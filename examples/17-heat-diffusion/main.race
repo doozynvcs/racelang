@@ -6,7 +6,7 @@ private const WIDTH is 64
 private const HEIGHT is 64
 private const ALPHA is 0.24          // diffusion number: must stay below 0.25 for stability
 
-private fn index(x: int, y: int) -> int
+private fn index(x: int, y: int): int
     return y * WIDTH + x
 
 private fn step(current: float[], next: float[])
@@ -19,7 +19,7 @@ private fn step(current: float[], next: float[])
             )
             next[index(x, y)] = center + ALPHA * (neighbors - 4.0 * center)
 
-private fn main
+private fn main()
     mut grid is [20.0] * (WIDTH * HEIGHT)
     for y in range(HEIGHT)
         grid[index(0, y)] = 200.0           // hot plate on the left edge

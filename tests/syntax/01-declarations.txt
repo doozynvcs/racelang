@@ -84,7 +84,7 @@ CompilationUnit
             IntLiteralToken 1
       CloseParenToken )
     ReturnClause
-      ArrowToken ->
+      ColonToken :
       NamedType
         Path
           IdentifierToken Product

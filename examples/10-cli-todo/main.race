@@ -15,7 +15,7 @@ private struct Task
     public done: bool
     public title: text
 
-private fn parse_command(args: text[]) -> Command
+private fn parse_command(args: text[]): Command
     if args.length >= 2 and args[0] == "add"
         return Add(title: args[1:] |> join(" "))
     if args.length == 2 and args[0] == "done"
@@ -25,7 +25,7 @@ private fn parse_command(args: text[]) -> Command
         return List
     return Help
 
-private fn load -> Task[]
+private fn load(): Task[]
     if not fs.exists(DB)
         return []
     content is fs.read_text(DB) else ""
@@ -38,7 +38,7 @@ private fn save(tasks: Task[]) ! IoError
         content += "[{mark}] {task.title}\n"
     try fs.write_text(DB, content)
 
-private fn main ! Error
+private fn main() ! Error
     mut tasks is load()
     match parse_command(env.args())
         Add(title)

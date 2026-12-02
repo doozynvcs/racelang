@@ -1,10 +1,10 @@
 // A Python habit: `elif`.
-private fn sign(n: int) -> text
+private fn sign(n: int): text
     if n < 0
         return "negative"
     elif n == 0
         return "zero"
     return "positive"
 
-private fn main
+private fn main()
     print(sign(-2))

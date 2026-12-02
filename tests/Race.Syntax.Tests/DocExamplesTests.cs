@@ -12,7 +12,7 @@ public sealed class DocExamplesTests
     [Fact]
     public void SyntaxTree_Parse()
     {
-        var tree = SyntaxTree.Parse("private fn main\n    print(1)\n");
+        var tree = SyntaxTree.Parse("private fn main()\n    print(1)\n");
         var function = (FunctionDeclarationSyntax)tree.Root.Declarations[0];
         Assert.Equal("main", function.Name.Text);
     }
@@ -20,14 +20,14 @@ public sealed class DocExamplesTests
     [Fact]
     public void Formatter_Format()
     {
-        var text = Formatter.Format(SyntaxTree.Parse("private fn  main\n  print( 1 )\n"));
-        Assert.Equal("private fn main\n    print(1)\n", text);
+        var text = Formatter.Format(SyntaxTree.Parse("private fn  main( )\n  print( 1 )\n"));
+        Assert.Equal("private fn main()\n    print(1)\n", text);
     }
 
     [Fact]
     public void DiagnosticFormatter_Format()
     {
-        var source = "private fn main\n    total: int = 0\n";
+        var source = "private fn main()\n    total: int = 0\n";
         var diagnostic = SyntaxTree.Parse(source).Diagnostics[0];
         var lines = DiagnosticFormatter.Format(diagnostic, source, "main.race", CultureInfo.GetCultureInfo("en")).Split('\n');
         Assert.StartsWith(
@@ -40,7 +40,7 @@ public sealed class DocExamplesTests
     [Fact]
     public void DocComment_Of()
     {
-        var root = SyntaxTree.Parse("/// Says hello.\nprivate fn greet\n    pass\n").Root;
+        var root = SyntaxTree.Parse("/// Says hello.\nprivate fn greet()\n    pass\n").Root;
         var doc = DocComment.Of((MemberSyntax)root.Declarations[0]);
         Assert.Equal("Says hello.", doc?.Summary);
     }

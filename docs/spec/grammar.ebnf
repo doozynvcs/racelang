@@ -38,7 +38,7 @@ const_decl      = "const" IDENT [ ":" type ] "is" expr NEWLINE ;
 alias_decl      = "type" IDENT [ generic_params ] "is" type NEWLINE ;
 
 fn_decl         = fn_signature block ;
-fn_signature    = "fn" IDENT [ generic_params ] [ param_list ] [ "->" value_type ] [ "!" value_type ] ;
+fn_signature    = "fn" IDENT [ generic_params ] param_list [ ":" value_type ] [ "!" value_type ] ;
 param_list      = "(" [ param { "," param } [ "," ] ] ")" ;
 param           = IDENT ":" type [ "is" expr ] ;
 generic_params  = "<" generic_param { "," generic_param } ">" ;
@@ -77,7 +77,7 @@ array_type      = primary_type { "[" [ INT | path ] "]" } ;     (* T[] list, T[N
 primary_type    = builtin_type
                 | named_type                                    (* Map<text, int>, RingBuffer<T>, pd.DataFrame *)
                 | "(" type "," type { "," type } [ "," ] ")"    (* tuple *)
-                | "fn" "(" [ type { "," type } ] ")" [ "->" type ] ;
+                | "fn" "(" [ type { "," type } ] ")" [ ":" type ] ;
 type_args       = "<" ( type | INT | path ) { "," ( type | INT | path ) } ">" ;
 named_type      = path [ type_args ] ;
 builtin_type    = "int" | "float" | "decimal" | "bool" | "char" | "text" | "never"
@@ -201,7 +201,7 @@ literal_pattern = [ "-" ] ( INT | FLOAT ) | CHAR | STRING | "true" | "false" ;
 (* 3. In a match arm, the "if" after the pattern is a guard.                                         *)
 (* 4. `type_args` only appear in types, never in expressions, so "<" in an expression is always a   *)
 (*    comparison, but right after `as`, where a named type may take them: write `(x as T) < y`.       *)
-(* 5. `fn_signature` reads "-> T ! E" as return type T and error type E. Elsewhere, `type` reads     *)
+(* 5. `fn_signature` reads ": T ! E" as return type T and error type E. Elsewhere, `type` reads     *)
 (*    "T ! E" as one result type.                                                                    *)
 (* 6. "some", "ok", "err" and "range" are keywords only at the start of a pattern; "python" only     *)
 (*    right after "use". They stay valid identifiers elsewhere.                                      *)

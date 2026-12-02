@@ -49,7 +49,7 @@ internal sealed partial class Parser
                     Expect(OpenParenToken),
                     InBrackets(() => ParseSeparated(ParseType, CloseParenToken)),
                     Expect(CloseParenToken),
-                    CurrentKind == ArrowToken ? GreenFactory.ReturnClause(Eat(), ParseType()) : null
+                    ParseReturnClause(ParseType)
                 );
             default:
                 Report(DiagnosticCatalog.ExpectedType, CurrentSpan, MessageId.ExpectedType, Describe("found", Current));

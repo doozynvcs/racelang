@@ -7,12 +7,12 @@ private record Payment
     public principal: float
     public balance: float
 
-private fn monthly_payment(principal: float, annual_rate: float, years: int) -> float
+private fn monthly_payment(principal: float, annual_rate: float, years: int): float
     r is annual_rate / 12.0
     n is years * 12
     return principal * r / (1.0 - (1.0 + r) ** -n)
 
-private fn schedule(principal: float, annual_rate: float, years: int is 20) -> Payment[]
+private fn schedule(principal: float, annual_rate: float, years: int is 20): Payment[]
     payment is monthly_payment(principal, annual_rate, years)
     mut balance is principal
     mut rows: Payment[] is []
@@ -23,7 +23,7 @@ private fn schedule(principal: float, annual_rate: float, years: int is 20) -> P
         rows.push(Payment(month, interest, principal_part, max(balance, 0.0)))
     return rows
 
-private fn main
+private fn main()
     principal is 250_000.0
     rate is 0.035
     rows is schedule(principal, rate, years: 25)

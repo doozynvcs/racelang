@@ -1,5 +1,5 @@
 // A match arm starts with a pattern: a value, a name, `_` or a variant.
-private fn main
+private fn main()
     code is 404
     match code
         => print("no pattern")

@@ -6,14 +6,14 @@ private record Order
     public weight_kg: float
 
 /// The orders in groups of `size`, in their order; the last group may be smaller.
-private fn batches(orders: Order[], size: int) -> Iterator<Order[]>
+private fn batches(orders: Order[], size: int): Iterator<Order[]>
     mut start is 0
     while start < orders.length
         end is min(start + size, orders.length)
         yield orders[start:end]
         start += size
 
-private fn main
+private fn main()
     orders is range(1, 11) |> map(id => Order(id, weight_kg: 1.5 * id as float))
     for (number, batch) in batches(orders, 4) |> enumerate()
         weight is batch |> sum(order => order.weight_kg)

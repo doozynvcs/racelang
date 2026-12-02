@@ -3,11 +3,11 @@
 //! atomically and collects alarms under a lock.
 
 private interface Sensor
-    fn tag -> text
-    fn value -> float
-    fn unit -> text
+    fn tag(): text
+    fn value(): float
+    fn unit(): text
 
-    fn in_range(low: float, high: float) -> bool
+    fn in_range(low: float, high: float): bool
         reading is value()
         return reading >= low and reading <= high
 
@@ -15,13 +15,13 @@ private class Thermocouple implements Sensor
     public name: text
     public millivolts: float
 
-    public fn tag -> text
+    public fn tag(): text
         return name
 
-    public fn value -> float
+    public fn value(): float
         return millivolts * 24.4        // type K, linear approximation
 
-    public fn unit -> text
+    public fn unit(): text
         return "°C"
 
 private class PressureGauge implements Sensor
@@ -29,13 +29,13 @@ private class PressureGauge implements Sensor
     public raw: int                     // 12-bit ADC count on a 4-20 mA loop
     public full_scale_bar: float
 
-    public fn tag -> text
+    public fn tag(): text
         return name
 
-    public fn value -> float
+    public fn value(): float
         return raw as float / 4095.0 * full_scale_bar
 
-    public fn unit -> text
+    public fn unit(): text
         return "bar"
 
 private class FlowMeter implements Sensor
@@ -44,13 +44,13 @@ private class FlowMeter implements Sensor
     public pulses_per_liter: float
     public seconds: float
 
-    public fn tag -> text
+    public fn tag(): text
         return name
 
-    public fn value -> float
+    public fn value(): float
         return pulses as float / pulses_per_liter / seconds * 60.0
 
-    public fn unit -> text
+    public fn unit(): text
         return "L/min"
 
 /// Alarms raised by a scan. Many tasks write to it at the same time.
@@ -68,12 +68,12 @@ private class AlarmLog
 
     public summary: text => "{tags.length} alarm(s) on {checked} sensors: {tags |> sorted() |> join(", ")}"
 
-private fn status_line(sensor: Sensor, limits: Map<text, (float, float)>) -> text
+private fn status_line(sensor: Sensor, limits: Map<text, (float, float)>): text
     (low, high) is limits[sensor.unit()]
     status is "ok" if sensor.in_range(low, high) else "ALARM"
     return "{sensor.tag():<8} {sensor.value():>8.2} {sensor.unit():<6} {status}"
 
-private fn main
+private fn main()
     sensors: Sensor[] is [
         Thermocouple(name: "TT-101", millivolts: 3.1),
         Thermocouple(name: "TT-102", millivolts: 17.2),

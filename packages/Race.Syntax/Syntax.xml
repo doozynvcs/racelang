@@ -102,14 +102,14 @@
 
     <Node Name="FunctionDeclaration" Base="Member">
         <Comment>
-      `public fn take(name: text, quantity: int) -> Product ! StockError` and its body. A required interface method
+      `public fn take(name: text, quantity: int): Product ! StockError` and its body. A required interface method
       has no body and ends with its line break.
     </Comment>
         <Field Name="Modifiers" Type="Token" List="plain" />
         <Field Name="FnKeyword" Type="Token" Kinds="FnKeyword" />
         <Field Name="Name" Type="Token" Kinds="IdentifierToken" />
         <Field Name="GenericParameters" Type="GenericParameterList" Optional="true" />
-        <Field Name="Parameters" Type="ParameterList" Optional="true" />
+        <Field Name="Parameters" Type="ParameterList" />
         <Field Name="ReturnType" Type="ReturnClause" Optional="true" />
         <Field Name="ErrorType" Type="ErrorClause" Optional="true" />
         <Field Name="Body" Type="Block" Optional="true" />
@@ -117,8 +117,8 @@
     </Node>
 
     <Node Name="ReturnClause">
-        <Comment>`-> Product`</Comment>
-        <Field Name="ArrowToken" Type="Token" Kinds="ArrowToken" />
+        <Comment>`: Product`</Comment>
+        <Field Name="ColonToken" Type="Token" Kinds="ColonToken" />
         <Field Name="Type" Type="Type" />
     </Node>
 
@@ -302,7 +302,7 @@
     </Node>
 
     <Node Name="FunctionType" Base="Type">
-        <Comment>`fn(float) -> text`</Comment>
+        <Comment>`fn(float): text`</Comment>
         <Field Name="FnKeyword" Type="Token" Kinds="FnKeyword" />
         <Field Name="OpenParen" Type="Token" Kinds="OpenParenToken" />
         <Field Name="Parameters" Type="Type" List="separated" />

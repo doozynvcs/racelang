@@ -1,4 +1,4 @@
 // A Python habit: a colon at the end of a block header.
-private fn main
+private fn main()
     for n in range(3):
         print(n)

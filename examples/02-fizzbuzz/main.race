@@ -1,13 +1,13 @@
 //! FizzBuzz: `range`, tuple and literal patterns, the conditional expression.
 
-private fn label(n: int) -> text
+private fn label(n: int): text
     return match (n % 3, n % 5)
         (0, 0) => "FizzBuzz"
         (0, _) => "Fizz"
         (_, 0) => "Buzz"
         _ => n as text
 
-private fn main
+private fn main()
     for n in range(1, 16)
         print(label(n))
 

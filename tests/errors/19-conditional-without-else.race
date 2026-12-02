@@ -1,5 +1,5 @@
 // A conditional value needs both of its branches.
-private fn main
+private fn main()
     n is 3
     label is "big" if n > 2
     print(label)

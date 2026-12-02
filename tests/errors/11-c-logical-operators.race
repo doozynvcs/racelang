@@ -1,5 +1,5 @@
 // A C, C#, Rust and JavaScript habit: `&&`, `||` and `!`.
-private fn main
+private fn main()
     a is true
     b is false
     if a && !b

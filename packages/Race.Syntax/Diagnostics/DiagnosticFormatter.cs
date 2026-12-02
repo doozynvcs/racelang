@@ -91,7 +91,7 @@ public static class DiagnosticFormatter
     /// <returns>The lines of the diagnostic, as <c>tests/errors</c> freezes them.</returns>
     /// <example>
     /// <code>
-    /// var source = "private fn main\n    total: int = 0\n";
+    /// var source = "private fn main()\n    total: int = 0\n";
     /// var diagnostic = SyntaxTree.Parse(source).Diagnostics[0];
     /// Console.Write(DiagnosticFormatter.Format(diagnostic, source, "main.race", CultureInfo.GetCultureInfo("en")));
     /// // error[declare-with-is]: Race declares a name with `is`, not `=`: write `total: int is ...`. ...

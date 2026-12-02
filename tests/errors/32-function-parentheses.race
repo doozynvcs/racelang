@@ -1,0 +1,3 @@
+// A function lists its parameters in parentheses, even when it has none.
+private fn main
+    print(1)

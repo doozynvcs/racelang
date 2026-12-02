@@ -1,5 +1,5 @@
 // A JavaScript habit: the `g` flag, to find every match.
-private fn main
+private fn main()
     line is "GET /a 200, GET /b 404"
     codes is /\d{3}/g.find_all(line)
     print(codes)

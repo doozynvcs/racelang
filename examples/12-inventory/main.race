@@ -148,7 +148,7 @@ public class Inventory
     /// try shop.take("Keyboard", 1)
     /// try fs.write_text("stock.txt", "{shop.total_value:.2}")
     /// ```
-    public fn take(name: text, quantity: int) -> Product ! StockError
+    public fn take(name: text, quantity: int): Product ! StockError
         product is items.get(name) else fail NotFound(name)
         if product.stock < quantity
             fail OutOfStock(name, quantity)
@@ -167,7 +167,7 @@ public class Inventory
     /// ```
     public total_value: decimal => items.values |> sum(p => p.price * p.stock)
 
-private fn main
+private fn main()
     shop is Inventory()
     shop.add(Product("Keyboard", price: 49.90, stock: 3))
     shop.add(Product("Mouse", price: 19.90))

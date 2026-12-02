@@ -42,7 +42,7 @@ Contents:
 ## 1. Source files
 
 - Encoding is UTF-8. Line endings are LF or CRLF (CRLF is read as LF).
-- The file extension is `.race`. A program's entry point is `fn main` in `src/main.race`.
+- The file extension is `.race`. A program's entry point is `fn main()` in `src/main.race`.
 - In v0, every program is a single file. Multi-file modules are specified with name resolution in P2 (4.1).
 
 ## 2. Lexical structure
@@ -62,7 +62,7 @@ their examples become Rust doctests: see [racedoc.md](racedoc.md).
 
 ```race
 /// Builds a "read holding registers" (function 0x03) request frame.
-private fn encode(request: ReadRequest) -> u8[]
+private fn encode(request: ReadRequest): u8[]
     frame.push((crc & 0xFF) as u8)              // Modbus sends the low byte first
 ```
 
@@ -169,7 +169,7 @@ report is """
 ```text
 +   -   *   /   %   **  ==  !=  <   <=  >   >=  &   |   ^   ~   <<  >>
 =   +=  -=  *=  /=  %=  &=  |=  ^=  <<= >>=
-|>  ||> |*> ->  =>  !   ?   .   ,   :   (   )   [   ]   {   }   @
+|>  ||> |*> =>  !   ?   .   ,   :   (   )   [   ]   {   }   @
 ```
 
 Logical operators are the words `and`, `or`, `not`. `@` is reserved for attributes (P10). `!` and `?` appear only in
@@ -189,7 +189,7 @@ Block headers: `fn`, `struct`, `record`, `class`, `enum`, `interface`, `if`, `el
 `parallel for`, `parallel`, `lock`, `match`, and a `match` arm written without `=>`.
 
 ```race
-private fn label(n: int) -> text
+private fn label(n: int): text
     if n < 0
         return "negative"
     return "positive"
@@ -219,7 +219,7 @@ The lexer accepts any consistent width. The canonical width is 4 spaces, produce
 Example token stream:
 
 ```text
-private fn main          PRIVATE FN IDENT NEWLINE
+private fn main()        PRIVATE FN IDENT ( ) NEWLINE
     x is 1               INDENT IDENT IS INT NEWLINE
     if x > 0             IF IDENT > INT NEWLINE
         print(x)         INDENT IDENT ( IDENT ) NEWLINE
@@ -258,7 +258,7 @@ neighbors is (
   that level; a chain line is indented one level deeper than its expression. Comments keep their line, and a comment
   at the end of a line keeps the spaces before it.
 - Modifiers in this order: visibility, `static`, then one of `readonly`, `lazy`, `shared`, `atomic`.
-- One space around binary operators, pipes, `=`, `is`, `=>` and `->`; none inside brackets; `name: Type` with no
+- One space around binary operators, pipes, `=`, `is` and `=>`; none inside brackets; `name: Type` with no
   space before `:`; no spaces around `:` in `use` paths and slices.
 - A multi-line bracketed list has one element per line and a trailing comma.
 
@@ -273,7 +273,7 @@ order. Statements exist only inside functions.
 | Import | `use std:fs`, `use std.time:{now, Instant as Clock}`, `use python pandas as pd` |
 | Constant | `visibility const NAME[: Type] is expression` |
 | Type alias | `visibility type Name[<T>] is Type` |
-| Function | `visibility fn name[<T>][(params)] [-> Type] [! ErrorType]` + block |
+| Function | `visibility fn name[<T>](params) [: Type] [! ErrorType]` + block |
 | Type | `visibility struct`, `record`, `class`, `enum` or `interface` + members (section 10) |
 
 ### 4.1 Modules and imports
@@ -311,21 +311,22 @@ Every item and every member states its visibility first. There is no default.
 - Visibility is not written on enum variants (they share their enum's), interface members (they share their
   interface's), parameters, locals and local constants.
 - A member cannot be more visible than its type: a `public` method of an `internal` class is `internal`.
-- `fn main` is `private`.
+- `fn main()` is `private`.
 
 ### 4.3 Functions
 
 ```text
-private fn schedule(principal: float, annual_rate: float, years: int is 20) -> Payment[]
-public fn take(name: text, quantity: int) -> Product ! StockError
+private fn schedule(principal: float, annual_rate: float, years: int is 20): Payment[]
+public fn take(name: text, quantity: int): Product ! StockError
 private fn save(tasks: Task[]) ! IoError
-private fn main
+private fn main()
 ```
 
-- Parentheses are omitted when a function has no parameters: `fn main`, `fn reset`. Calls always use them:
-  `reset()`.
+- Parentheses are always written, even when a function has no parameters: `fn main()`, `fn reset()`. Calls use them
+  too: `reset()`.
 - Every parameter has a type. A parameter with a default value (`cost: float is 1.0`) can be left out by callers.
-- `-> T` declares the result, `! E` the error type (section 11). Both are optional.
+- `: T` declares the result, as it declares the type of a parameter, and `! E` the error type (section 11). Both are
+  optional.
 - `T[]` as a parameter type accepts any list of `T`: `sensors: Sensor[]` takes a list of objects of every class that
   implements `Sensor`.
 
@@ -348,7 +349,7 @@ public type Embedding is f32[DIM]
 
 ### 4.5 The entry point
 
-`private fn main`, or `private fn main ! ErrorType`, is the entry point. If `main` fails, the error is printed to
+`private fn main()`, or `private fn main() ! ErrorType`, is the entry point. If `main` fails, the error is printed to
 standard error as `error: <error>` and the exit code is 1. A Python failure prints the Python traceback instead
 (section 14).
 
@@ -382,7 +383,7 @@ Built-in types are lowercase keywords.
 | `(A, B, ...)` | tuple, 2 elements or more | `(A, B, ...)` |
 | `T?` | optional value | `Option<T>` |
 | `T ! E` | value or error | `Result<T, E>` |
-| `fn(A, B) -> R` | function value | `impl Fn(A, B) -> R` |
+| `fn(A, B): R` | function value | `impl Fn(A, B) -> R` |
 | `Error` | any error | `Box<dyn std::error::Error>` |
 | `IoError` | file or OS error | `std::io::Error` |
 | `PyError` | Python exception | `PyErr` |
@@ -428,7 +429,7 @@ print("{ratio as float:.2}")
 | `text` | `u8[]` | its bytes, in UTF-8 |
 | `text` | `char[]` | its characters |
 | any type | `text` | the value as `print` writes it (7.12) |
-| any type | a type that declares `public static fn from(value: Other) -> Type` | what that function gives: `celsius as Fahrenheit` |
+| any type | a type that declares `public static fn from(value: Other): Type` | what that function gives: `celsius as Fahrenheit` |
 | an interface | a type that implements it | an optional: the value, or `none` when it has another type, so `if sensor as Thermocouple is some probe` |
 
 - Any other pair is an error (`invalid-cast`, P2). A conversion that can fail has its own function instead: an
@@ -447,7 +448,7 @@ optional with `match`, `is` (7.5) or `else` (7.6).
 
 ### 5.6 Results `T ! E`
 
-`T ! E` holds a `T` or an error `E`. It is written in signatures: `fn load(path: text) -> Config ! IoError`, and
+`T ! E` holds a `T` or an error `E`. It is written in signatures: `fn load(path: text): Config ! IoError`, and
 `fn save(path: text) ! IoError` when there is no value. Section 11 covers errors.
 
 ### 5.7 Generics
@@ -593,13 +594,13 @@ The result of a fallible call (`T ! E`) cannot be ignored: use `try`, `else`, `m
 ### 6.8 Generators and iteration
 
 ```race
-private fn fibonacci -> Iterator<int>
+private fn fibonacci(): Iterator<int>
     mut (a, b) is (0, 1)
     while true
         yield a
         (a, b) = (b, a + b)
 
-private fn main
+private fn main()
     print(fibonacci() |> take(10))
 ```
 
@@ -612,7 +613,7 @@ private fn main
   `sum()` on one never end either.
 - A generator has no error type and cannot `fail`: to report a failure per value, yield `T ! E` values. `yield` cannot
   appear inside `parallel`, `parallel for` or `lock`.
-- `Iterable<T>` is a prelude interface with one method, `fn iter -> Iterator<T>`, usually a generator. `for` and
+- `Iterable<T>` is a prelude interface with one method, `fn iter(): Iterator<T>`, usually a generator. `for` and
   pipelines accept any value whose type implements it: `for command in history` reads `history.iter()`.
 
 ## 7. Expressions
@@ -908,7 +909,7 @@ Members come in any order.
 | property | `public total: int => expression` | computed on each read, read without parentheses |
 | `lazy` property | `public lazy index: Map<text, int> => build()` | computed on the first read, then stored |
 | method | `public fn push(item: T)` | called on a value: `buffer.push(x)` |
-| static function | `public static fn new(capacity: int) -> RingBuffer<T>` | called on the type: `RingBuffer.new(5)` |
+| static function | `public static fn new(capacity: int): RingBuffer<T>` | called on the type: `RingBuffer.new(5)` |
 | static `lazy` property | `private static lazy table: u16[256] => build_table()` | computed once for the whole program, on first use |
 | constant | `public const MAX is 10` | `RingBuffer.MAX` |
 | `shared`, `atomic` fields | see section 13 | written by many tasks at the same time |
@@ -939,7 +940,7 @@ private record Vec3
     public y: float
     public z: float
 
-    public fn add(other: Vec3) -> Vec3
+    public fn add(other: Vec3): Vec3
         return Vec3(x + other.x, y + other.y, z + other.z)
 
     public length: float => (x * x + y * y + z * z).sqrt()
@@ -954,7 +955,7 @@ private class Pid
     public kp: float
     private integral: float is 0.0
 
-    public fn update(setpoint: float, measured: float, dt: float) -> float
+    public fn update(setpoint: float, measured: float, dt: float): float
         error is setpoint - measured
         integral += error * dt
         return kp * error + integral
@@ -983,10 +984,10 @@ Variants have no fields or named fields. Members follow the variants.
 
 ```race
 private interface Sensor
-    fn tag -> text
-    fn value -> float
+    fn tag(): text
+    fn value(): float
 
-    fn in_range(low: float, high: float) -> bool
+    fn in_range(low: float, high: float): bool
         reading is value()
         return reading >= low and reading <= high
 
@@ -994,10 +995,10 @@ private class Thermocouple implements Sensor
     public name: text
     public millivolts: float
 
-    public fn tag -> text
+    public fn tag(): text
         return name
 
-    public fn value -> float
+    public fn value(): float
         return millivolts * 24.4
 ```
 
@@ -1023,12 +1024,12 @@ private enum ConfigError
     MissingKey(key: text)
     BadNumber(key: text, value: text)
 
-private fn load(content: text) -> ServerConfig ! ConfigError
+private fn load(content: text): ServerConfig ! ConfigError
     pairs is try parse_pairs(content)                                   // pass the failure on
     host is pairs.get("host") else fail MissingKey(key: "host")         // turn a none into an error
     return ServerConfig(host: host)
 
-private fn main
+private fn main()
     match load(SAMPLE)
         ok config => print("Loaded: {config}")
         err BadNumber(key, value) => print("Invalid number for {key}: {value}")
@@ -1037,7 +1038,7 @@ private fn main
 
 | Tool | Use |
 |------|-----|
-| `-> T ! E` | declares the failure type `E` (usually an enum) |
+| `: T ! E` | declares the failure type `E` (usually an enum) |
 | `fail error` | fails with `error`; also an expression, so `x else fail error` works |
 | `fail "message"` | allowed when the function's error type is `Error` |
 | `try call()` | passes the failure to the caller (7.7) |
@@ -1166,7 +1167,7 @@ task touches must be safe to send between threads: Python objects are not, so a 
 ```race
 use python pandas as pd
 
-private fn main ! PyError
+private fn main() ! PyError
     prices: float[] is try pd.read_csv("trades.csv")["price"].to_list()
 ```
 
@@ -1201,10 +1202,10 @@ public type Matrix is ndarray<f32, 2>       // 2 dimensions: one row per sentenc
 public class Embedder
     private model: PyObject
 
-    public static fn load(name: text) -> Embedder ! PyError
+    public static fn load(name: text): Embedder ! PyError
         return Embedder(model: try SentenceTransformer(name))
 
-    public fn embed(sentences: text[]) -> Embedding[] ! PyError
+    public fn embed(sentences: text[]): Embedding[] ! PyError
         matrix: Matrix is try model.encode(sentences, normalize_embeddings: true)
         return try matrix.tolist()          // fails if a row does not have DIM values
 ```
@@ -1248,7 +1249,7 @@ Only what is listed here exists in v0. Names follow Rust's standard library, wit
 | `split_whitespace()` | `text[]` | |
 | `split_once(separator)` | `(text, text)?` | |
 | `trim()`, `trim_end_matches(t)` | `text` | |
-| `trim_matches(predicate)` | `text` | `predicate: fn(char) -> bool` |
+| `trim_matches(predicate)` | `text` | `predicate: fn(char): bool` |
 | `starts_with(t)`, `ends_with(t)`, `contains(t)` | `bool` | |
 | `replace(from, to)`, `to_lowercase()`, `to_uppercase()`, `repeat(n)` | `text` | |
 | `c.is_alphabetic()`, `c.is_numeric()`, `c.is_whitespace()` | `bool` | on a `char` |
@@ -1284,9 +1285,9 @@ Membership uses `in` (7.3); indexing and updates use `map[key]` (7.11).
 
 | Module | Members |
 |--------|---------|
-| `std.fs` | `read_text(path) -> text ! IoError`, `write_text(path, content) ! IoError`, `read_bytes(path) -> u8[] ! IoError`, `write_bytes(path, bytes) ! IoError`, `exists(path) -> bool` |
-| `std.env` | `args() -> text[]` (without the program name), `get(name) -> text?` |
-| `std.time` | `now() -> Instant`, `Instant.elapsed() -> Duration`, `Duration.millis: int`, `Duration.seconds: float`, `sleep(seconds: float)` |
+| `std.fs` | `read_text(path): text ! IoError`, `write_text(path, content) ! IoError`, `read_bytes(path): u8[] ! IoError`, `write_bytes(path, bytes) ! IoError`, `exists(path): bool` |
+| `std.env` | `args(): text[]` (without the program name), `get(name): text?` |
+| `std.time` | `now(): Instant`, `Instant.elapsed(): Duration`, `Duration.millis: int`, `Duration.seconds: float`, `sleep(seconds: float)` |
 | `std.math` | `PI`, `E`, `TAU` |
 | `std.collections` | `Map`, `Set` (also in the prelude) |
 
@@ -1325,7 +1326,7 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
 3. Program or library. A file without `public` items is a program: everything goes to `src/main.rs` and no `pub` is
    emitted. A file with `public` items is a library, because Rust runs doctests only on libraries and a doctest sees
    only `pub` items: everything goes to `src/lib.rs`, `public` is `pub`, `internal` is `pub(crate)`, `private` emits
-   nothing. Its `fn main`, if any, becomes `#[doc(hidden)] pub fn __race_main()` in `src/lib.rs`, and `src/main.rs`
+   nothing. Its `fn main()`, if any, becomes `#[doc(hidden)] pub fn __race_main()` in `src/lib.rs`, and `src/main.rs`
    only calls it (and prints the error of a fallible `main`, as in rule 7).
 4. Structs, records and enums derive `Debug, Clone, PartialEq`, plus `Copy` when every field is `Copy`, plus
    `Eq, Hash` when the type is a `Map` key or a `Set` element. Classes derive `Debug`, plus `Clone` when no field is

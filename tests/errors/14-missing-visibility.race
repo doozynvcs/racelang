@@ -3,5 +3,5 @@ struct Point
     public x: float
     y: float
 
-private fn main
+private fn main()
     print(Point(1.0, 2.0))

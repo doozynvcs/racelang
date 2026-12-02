@@ -8,7 +8,7 @@ private struct Request
     public status: int
     public millis: int
 
-private fn parse(line: text) -> Request?
+private fn parse(line: text): Request?
     // Format: 203.0.113.9 GET /api/orders 200 37ms
     parts is line.split_whitespace()
     if parts.length != 5 or not parts[4].ends_with("ms")
@@ -17,17 +17,17 @@ private fn parse(line: text) -> Request?
         (some status, some millis) => Request(parts[0], parts[2], status, millis)
         _ => none
 
-private fn status_kind(status: int) -> text
+private fn status_kind(status: int): text
     return match status
         range(200, 300) => "success"
         range(300, 400) => "redirect"
         range(400, 500) => "client error"
         _ => "server error"
 
-private fn percentile(sorted: int[], p: float) -> int
+private fn percentile(sorted: int[], p: float): int
     return sorted[((sorted.length - 1) as float * p) as int]
 
-private fn main ! Error
+private fn main() ! Error
     content is try fs.read_text("access.log")
     requests is content.lines() |> filter_map(parse)
     mut by_kind: Map<text, int> is {}

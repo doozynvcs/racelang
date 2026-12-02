@@ -5,7 +5,7 @@ use std:time
 
 private const SIZE is 512
 
-private fn generate -> u8[]
+private fn generate(): u8[]
     mut pixels: u8[] is [0] * (SIZE * SIZE)
     for y in range(SIZE)
         for x in range(SIZE)
@@ -16,10 +16,10 @@ private fn generate -> u8[]
             pixels[y * SIZE + x] = 230 if inside else 90 if stripe else 40
     return pixels
 
-private fn at(pixels: u8[], x: int, y: int) -> int
+private fn at(pixels: u8[], x: int, y: int): int
     return pixels[y * SIZE + x] as int
 
-private fn box_blur(source: u8[], radius: int) -> u8[]
+private fn box_blur(source: u8[], radius: int): u8[]
     mut target: u8[] is [0] * source.length
     for y in range(SIZE)
         for x in range(SIZE)
@@ -32,7 +32,7 @@ private fn box_blur(source: u8[], radius: int) -> u8[]
             target[y * SIZE + x] = (sum / count) as u8
     return target
 
-private fn edges(source: u8[]) -> u8[]
+private fn edges(source: u8[]): u8[]
     mut target: u8[] is [0] * source.length
     for y in range(1, SIZE - 1)
         for x in range(1, SIZE - 1)
@@ -46,7 +46,7 @@ private fn save_pgm(path: text, pixels: u8[]) ! IoError
     bytes.extend(pixels)
     try fs.write_bytes(path, bytes)
 
-private fn main ! Error
+private fn main() ! Error
     start is time.now()
     image is generate()
     blurred is box_blur(image, 4)

@@ -6,7 +6,7 @@ private record Road
     public minutes: float
 
 /// The closest node that has not been visited yet.
-private fn next_node(distance: Map<text, float>, visited: Set<text>) -> text?
+private fn next_node(distance: Map<text, float>, visited: Set<text>): text?
     mut best: text? is none
     mut best_distance is float.INFINITY
     for (node, d) in distance
@@ -15,7 +15,7 @@ private fn next_node(distance: Map<text, float>, visited: Set<text>) -> text?
             best_distance = d
     return best
 
-private fn shortest_path(graph: Map<text, Road[]>, start: text, goal: text) -> (float, text[])?
+private fn shortest_path(graph: Map<text, Road[]>, start: text, goal: text): (float, text[])?
     mut distance: Map<text, float> is {start: 0.0}
     mut previous: Map<text, text> is {}
     mut visited: Set<text> is Set()
@@ -35,7 +35,7 @@ private fn shortest_path(graph: Map<text, Road[]>, start: text, goal: text) -> (
                 previous[road.to] = node
     return none
 
-private fn main
+private fn main()
     roads is [
         ("Depot", "Market", 7.0),
         ("Depot", "Station", 9.0),

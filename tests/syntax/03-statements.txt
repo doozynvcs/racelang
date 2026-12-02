@@ -3,6 +3,9 @@ CompilationUnit
     PrivateKeyword private
     FnKeyword fn
     IdentifierToken main
+    ParameterList
+      OpenParenToken (
+      CloseParenToken )
     Block
       NewLineToken
       IndentToken

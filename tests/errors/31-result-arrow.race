@@ -1,0 +1,3 @@
+// A Rust habit: the result type after `->`.
+private fn total() -> int
+    return 3

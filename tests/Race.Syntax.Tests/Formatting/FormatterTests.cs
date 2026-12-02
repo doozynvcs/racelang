@@ -22,8 +22,8 @@ public sealed class FormatterTests
     [InlineData("private const X is \"a { b }{c:.2} d\"\n", "private const X is \"a {b}{c:.2} d\"\n")]
     [InlineData("use std . time : { now , Instant }\n", "use std.time:{now, Instant}\n")]
     [InlineData(
-        "private fn f ( x : int , y : Map < text , int [ ] > ) -> int ? ! E\n    pass\n",
-        "private fn f(x: int, y: Map<text, int[]>) -> int? ! E\n    pass\n"
+        "private fn f ( x : int , y : Map < text , int [ ] > ) : int ? ! E\n    pass\n",
+        "private fn f(x: int, y: Map<text, int[]>): int? ! E\n    pass\n"
     )]
     [InlineData(
         "private const X is Point( x : 1 , y:2 ) |> map( p=>p.x )\n",
@@ -33,15 +33,15 @@ public sealed class FormatterTests
     [InlineData("private const X is  a   xor b if  c else  d\n", "private const X is a xor b if c else d\n")]
     [InlineData("private fn f(n: int  is  1)\n    pass\n", "private fn f(n: int is 1)\n    pass\n")]
     [InlineData("static private const X is 1\n", "private static const X is 1\n")]
-    [InlineData("private fn main\r\n    pass\r\n", "private fn main\n    pass\n")]
+    [InlineData("private fn main()\r\n    pass\r\n", "private fn main()\n    pass\n")]
     public void Spaces_inside_a_line(string source, string expected) => Assert.Equal(expected, Format(source));
 
     [Fact]
     public void Indentation_comes_from_the_blocks()
     {
         Assert.Equal(
-            "private fn main\n    if true\n        print(1)\n    else\n        print(2)\n",
-            Format("private fn main\n  if true\n         print(1)\n  else\n   print(2)\n")
+            "private fn main()\n    if true\n        print(1)\n    else\n        print(2)\n",
+            Format("private fn main()\n  if true\n         print(1)\n  else\n   print(2)\n")
         );
     }
 
@@ -56,7 +56,7 @@ public sealed class FormatterTests
 
                 public length: float => x
 
-            private fn main
+            private fn main()
                 a is 1
 
                 b is 2
@@ -71,7 +71,7 @@ public sealed class FormatterTests
 
                     public y: float
                     public length: float => x
-                private fn main
+                private fn main()
 
                     a is 1
 
@@ -98,9 +98,9 @@ public sealed class FormatterTests
     public void Chain_lines_and_lines_inside_brackets_keep_their_breaks()
     {
         Assert.Equal(
-            "private fn f\n    r is xs\n        |> sorted()\n        |> take(3)\n    n is (\n        a + b\n        + c\n    )\n",
+            "private fn f()\n    r is xs\n        |> sorted()\n        |> take(3)\n    n is (\n        a + b\n        + c\n    )\n",
             Format(
-                "private fn f\n    r is xs\n            |> sorted()\n     |> take(3)\n    n is (\n  a + b\n            + c\n                )\n"
+                "private fn f()\n    r is xs\n            |> sorted()\n     |> take(3)\n    n is (\n  a + b\n            + c\n                )\n"
             )
         );
     }
@@ -109,8 +109,8 @@ public sealed class FormatterTests
     public void Comments_stay_with_their_line()
     {
         Assert.Equal(
-            "private fn main\n    // Start.\n    a is 1   // one\n    print(a)\n\n// The end.\n",
-            Format("private fn main\n        // Start.\n    a is 1   // one   \n    print(a)\n\n\n// The end.\n")
+            "private fn main()\n    // Start.\n    a is 1   // one\n    print(a)\n\n// The end.\n",
+            Format("private fn main()\n        // Start.\n    a is 1   // one   \n    print(a)\n\n\n// The end.\n")
         );
     }
 
@@ -131,7 +131,7 @@ public sealed class FormatterTests
             /// ```race
             /// @not_a_tag    kept
             /// ```
-            public fn take(name: text, quantity: int) -> Product ! StockError
+            public fn take(name: text, quantity: int): Product ! StockError
                 pass
 
             """,
@@ -149,7 +149,7 @@ public sealed class FormatterTests
                 /// ```race
                 /// @not_a_tag    kept
                 /// ```
-                public fn take(name: text, quantity: int) -> Product ! StockError
+                public fn take(name: text, quantity: int): Product ! StockError
                     pass
 
                 """
@@ -169,11 +169,11 @@ public sealed class FormatterTests
     [Fact]
     public void Multi_line_text_is_kept_as_written()
     {
-        const string source = "private fn f -> text\n    return \"\"\"\n        a  {x}\n\n          b\n        \"\"\"\n";
+        const string source = "private fn f(): text\n    return \"\"\"\n        a  {x}\n\n          b\n        \"\"\"\n";
         Assert.Equal(source, Format(source));
     }
 
     [Fact]
     public void A_file_with_errors_is_not_formatted() =>
-        Assert.Null(Formatter.Format(SyntaxTree.Parse("private fn main\n    x: int = 1\n")));
+        Assert.Null(Formatter.Format(SyntaxTree.Parse("private fn main()\n    x: int = 1\n")));
 }

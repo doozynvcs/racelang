@@ -133,8 +133,8 @@ public sealed partial class DiagnosticCatalogTests
         Assert.Empty(unreached);
     }
 
-    // Each line indented by one level, as the body of `private fn main`.
-    static string Body(string code) => "private fn main\n" + string.Concat(code.Split('\n').Select(line => $"    {line}\n"));
+    // Each line indented by one level, as the body of `private fn main()`.
+    static string Body(string code) => "private fn main()\n" + string.Concat(code.Split('\n').Select(line => $"    {line}\n"));
 
     [GeneratedRegex("^[1-9A-F][1-9A-F](0[1-9A-F]|[1-9A-F][0-9A-F])$")]
     private static partial Regex Code();

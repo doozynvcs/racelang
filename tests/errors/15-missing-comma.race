@@ -1,4 +1,4 @@
 // A comma forgotten between two elements.
-private fn main
+private fn main()
     primes is [2, 3 5, 7]
     print(primes)

@@ -3,7 +3,7 @@
 
 /// Whether `t` is an anagram of `s`: the same letters, as many times each. Both hold lowercase ASCII letters, `a` to
 /// `z`: any other byte falls outside the counts and stops the program.
-private fn is_anagram(s: text, t: text) -> bool
+private fn is_anagram(s: text, t: text): bool
     if s.length != t.length
         return false
 
@@ -14,6 +14,6 @@ private fn is_anagram(s: text, t: text) -> bool
 
     return count |> all(x => x == 0)
 
-private fn main
+private fn main()
     for (s, t) in [("anagram", "nagaram"), ("rat", "car")]
         print("{s} / {t}: {is_anagram(s, t)}")

@@ -11,7 +11,7 @@ private struct Sale
 
     public revenue: float => units as float * unit_price
 
-private fn parse_sale(line: text) -> Sale?
+private fn parse_sale(line: text): Sale?
     fields is line.split(',')
     if fields.length != 4
         return none
@@ -19,13 +19,13 @@ private fn parse_sale(line: text) -> Sale?
         return Sale(fields[0].trim(), fields[1].trim(), units, price)
     return none
 
-private fn revenue_by_region(sales: Sale[]) -> Map<text, float>
+private fn revenue_by_region(sales: Sale[]): Map<text, float>
     mut totals: Map<text, float> is {}
     for sale in sales
         totals[sale.region] += sale.revenue
     return totals
 
-private fn main ! Error
+private fn main() ! Error
     content is try fs.read_text("sales.csv")
     mut sales: Sale[] is []
     mut rejected is 0

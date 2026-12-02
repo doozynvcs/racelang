@@ -1,4 +1,4 @@
 // A Python habit: `=` gives a value to a new name.
-private fn main
+private fn main()
     total: float = 0.0
     print(total)

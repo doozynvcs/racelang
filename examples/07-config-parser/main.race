@@ -24,7 +24,7 @@ private const BROKEN is """
     workers = many
     """
 
-private fn parse_pairs(content: text) -> Map<text, text> ! ConfigError
+private fn parse_pairs(content: text): Map<text, text> ! ConfigError
     mut pairs: Map<text, text> is {}
     for (index, raw) in content.lines() |> enumerate()
         line is raw.trim()
@@ -34,12 +34,12 @@ private fn parse_pairs(content: text) -> Map<text, text> ! ConfigError
         pairs[key.trim()] = value.trim()
     return pairs
 
-private fn int_setting(pairs: Map<text, text>, key: text, default: int) -> int ! ConfigError
+private fn int_setting(pairs: Map<text, text>, key: text, default: int): int ! ConfigError
     if pairs.get(key) is some value
         return int.parse(value) else fail BadNumber(key: key, value: value)
     return default
 
-private fn load(content: text) -> ServerConfig ! ConfigError
+private fn load(content: text): ServerConfig ! ConfigError
     pairs is try parse_pairs(content)
     host is pairs.get("host") else fail MissingKey(key: "host")
     mut config is ServerConfig(host: host)
@@ -48,7 +48,7 @@ private fn load(content: text) -> ServerConfig ! ConfigError
     config.debug = (pairs.get("debug") else "false") == "true"
     return config
 
-private fn main
+private fn main()
     match load(SAMPLE)
         ok config => print("Loaded: {config}")
         err e => print("Unexpected error: {e}")

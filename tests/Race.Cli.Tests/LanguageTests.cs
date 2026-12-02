@@ -34,9 +34,9 @@ public sealed class LanguageTests : RaceRunner
     [Fact]
     public void Errors_and_counts_follow_the_language()
     {
-        Write("a.race", "private fn main\n    x: int = 1\n");
-        Write("b.race", "private fn main\n    pass\n");
-        Write("c.race", "private fn main\n    pass\n");
+        Write("a.race", "private fn main()\n    x: int = 1\n");
+        Write("b.race", "private fn main()\n    pass\n");
+        Write("c.race", "private fn main()\n    pass\n");
         var (code, output, error) = RaceOn(French, "fmt", Folder);
         Assert.Equal(ExitCode.Failure, code);
         Assert.StartsWith("erreur[declare-with-is] : Race déclare un nom avec `is`, pas `=`", error);

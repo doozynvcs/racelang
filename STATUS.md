@@ -2,6 +2,13 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-02 (syntax v1: results after `:`)
+
+- Works: a function writes its result after `:` and always its parentheses (decision 0055); `->` and `fn main` give one
+  teaching error each and still a whole tree.
+- Blocks: nothing.
+- Next: the next decision of `docs/design/syntax.md`, one commit each.
+
 ## 2026-12-02 (syntax v1: design)
 
 - Works: the final syntax is settled with the maintainer, theme by theme (`docs/design/syntax.md`, decision 0054): C#

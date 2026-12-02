@@ -296,11 +296,11 @@ public static class DiagnosticCatalog
 
     /// <summary><c>missing-visibility</c></summary>
     public static DiagnosticDescriptor MissingVisibility { get; } =
-        Reported(Declarations, 0x02, "missing-visibility", "fn main\n    pass", "private fn main\n    pass");
+        Reported(Declarations, 0x02, "missing-visibility", "fn main()\n    pass", "private fn main()\n    pass");
 
     /// <summary><c>code-outside-function</c></summary>
     public static DiagnosticDescriptor CodeOutsideFunction { get; } =
-        Reported(Declarations, 0x03, "code-outside-function", "print(1)", "private fn main\n    print(1)");
+        Reported(Declarations, 0x03, "code-outside-function", "print(1)", "private fn main()\n    print(1)");
 
     /// <summary><c>expected-type</c></summary>
     public static DiagnosticDescriptor ExpectedType { get; } =
@@ -308,13 +308,17 @@ public static class DiagnosticCatalog
             Declarations,
             0x04,
             "expected-type",
-            "private fn square(x: ) -> int\n    return x * x",
-            "private fn square(x: int) -> int\n    return x * x"
+            "private fn square(x: ): int\n    return x * x",
+            "private fn square(x: int): int\n    return x * x"
         );
 
     /// <summary><c>reserved-word</c></summary>
     public static DiagnosticDescriptor ReservedWord { get; } =
         Reported(Declarations, 0x05, "reserved-word", "spawn is 1", "spawned is 1");
+
+    /// <summary><c>function-parentheses</c> (decision 0055)</summary>
+    public static DiagnosticDescriptor FunctionParentheses { get; } =
+        Reported(Declarations, 0x06, "function-parentheses", "private fn main\n    pass", "private fn main()\n    pass");
 
     // Statements and patterns
 
@@ -419,6 +423,16 @@ public static class DiagnosticCatalog
     /// <summary><c>convert-with-as</c> (decision 0049)</summary>
     public static DiagnosticDescriptor ConvertWithAs { get; } =
         Reported(Habits, 0x10, "convert-with-as", "ratio is float(done) / 2.0", "ratio is done as float / 2.0");
+
+    /// <summary><c>result-arrow</c> (decision 0055)</summary>
+    public static DiagnosticDescriptor ResultArrow { get; } =
+        Reported(
+            Habits,
+            0x11,
+            "result-arrow",
+            "private fn total() -> int\n    return 3",
+            "private fn total(): int\n    return 3"
+        );
 
     // RaceDoc: where doc comments go (racedoc.md, section 6)
 
@@ -547,6 +561,7 @@ public static class DiagnosticCatalog
             CodeOutsideFunction,
             ExpectedType,
             ReservedWord,
+            FunctionParentheses,
             ExpectedPattern,
             ExpectedArrow,
             ElseWithoutIf,
@@ -566,6 +581,7 @@ public static class DiagnosticCatalog
             EqualsInCondition,
             Inheritance,
             ConvertWithAs,
+            ResultArrow,
             InvalidCast,
             MissingDoc,
             MisplacedDoc,

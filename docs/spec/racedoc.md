@@ -47,7 +47,7 @@ A doc comment between attributes or on a local variable is an error (`misplaced-
 /// ```output
 /// Sold Keyboard, 1 left
 /// ```
-public fn take(name: text, quantity: int) -> Product ! StockError
+public fn take(name: text, quantity: int): Product ! StockError
 ```
 
 1. **Summary.** The first paragraph, one sentence ending with a period. Tools show it in lists and completion.

@@ -15,7 +15,7 @@ write.
 ```race
 use python pandas as pd
 
-private fn main ! PyError
+private fn main() ! PyError
     prices: float[] is try pd.read_csv("trades.csv")["price"].to_list()
 
     mut best is 0.0

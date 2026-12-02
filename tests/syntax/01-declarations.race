@@ -10,5 +10,5 @@ public record Product
 public const LIMIT is 10
 public type Id is int
 
-private fn take(name: text, quantity: int is 1) -> Product ! StockError
+private fn take(name: text, quantity: int is 1): Product ! StockError
     pass

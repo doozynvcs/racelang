@@ -20,13 +20,13 @@ private record Machine
     /// Overall Equipment Effectiveness.
     public oee: float => availability * performance * quality
 
-private fn rating(oee: float) -> text
+private fn rating(oee: float): text
     return "world class" if oee >= 0.85 else "acceptable" if oee >= 0.60 else "needs attention"
 
-private fn percent(ratio: float) -> text
+private fn percent(ratio: float): text
     return "{ratio * 100.0:.1}%"
 
-private fn render(site: text, week: int, machines: Machine[]) -> text
+private fn render(site: text, week: int, machines: Machine[]): text
     mut rows is ""
     for m in machines
         cells is [m.availability, m.performance, m.quality, m.oee] |> map(percent)
@@ -41,10 +41,10 @@ private fn render(site: text, week: int, machines: Machine[]) -> text
         Site average: **{percent(average)}** ({rating(average)}).
         """
 
-private fn below_world_class(machines: Machine[]) -> text[]
+private fn below_world_class(machines: Machine[]): text[]
     return machines |> filter(m => m.oee < 0.85) |> map(m => m.name)
 
-private fn main ! Error
+private fn main() ! Error
     machines is [
         Machine("Press-01", 160.0, 152.0, 300.0, 41_800, 380),
         Machine("CNC-04", 160.0, 131.5, 25.0, 2_950, 21),

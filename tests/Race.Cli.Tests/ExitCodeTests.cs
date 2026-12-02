@@ -11,7 +11,7 @@ public sealed class ExitCodeTests : RaceRunner
     [Fact]
     public void A_bug_in_race_exits_with_101_and_asks_for_a_report()
     {
-        var file = Write("main.race", "private fn main\n    pass\n");
+        var file = Write("main.race", "private fn main()\n    pass\n");
         var error = new StringWriter();
         var code = RaceApp.Run(["fmt", file], Terminal.ForWriters(new BrokenWriter(), error));
         Assert.Equal(ExitCode.InternalError, code);
@@ -24,7 +24,7 @@ public sealed class ExitCodeTests : RaceRunner
     [Fact]
     public void A_file_that_cannot_be_read_is_reported_and_left_alone()
     {
-        const string source = "private fn  main\n    pass\n";
+        const string source = "private fn  main( )\n    pass\n";
         var file = Write("main.race", source);
         using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
         {

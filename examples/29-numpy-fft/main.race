@@ -7,7 +7,7 @@ private const SAMPLE_RATE is 1_024.0     // Hz
 private const SAMPLES is 1_024           // one second, so each FFT bin is exactly 1 Hz
 
 /// A motor turning at 50 Hz with a bearing defect at 157 Hz, through a Hann window.
-private fn signal -> float[]
+private fn signal(): float[]
     mut values: float[] is []
     for n in range(SAMPLES)
         t is n as float / SAMPLE_RATE
@@ -17,7 +17,7 @@ private fn signal -> float[]
         values.push(window * (motor + defect))
     return values
 
-private fn main ! PyError
+private fn main() ! PyError
     transform is try np.fft.rfft(signal())
     magnitudes: float[] is try np.abs(transform).tolist()
     frequencies: float[] is try np.fft.rfftfreq(SAMPLES, 1.0 / SAMPLE_RATE).tolist()

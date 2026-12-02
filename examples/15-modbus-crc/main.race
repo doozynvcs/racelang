@@ -22,7 +22,7 @@ private class Crc16
         for byte in data
             value = (value >> 8) ^ table[((value ^ byte as u16) & 0xFF) as int]
 
-private fn build_table -> u16[256]
+private fn build_table(): u16[256]
     mut table: u16[256] is [0] * 256
     for n in range(256)
         mut crc is n as u16
@@ -34,13 +34,13 @@ private fn build_table -> u16[256]
         table[n] = crc
     return table
 
-private fn crc16(data: u8[]) -> u16
+private fn crc16(data: u8[]): u16
     crc is Crc16()
     crc.update(data)
     return crc.value
 
 /// Builds a "read holding registers" (function 0x03) request frame.
-private fn encode(request: ReadRequest) -> u8[]
+private fn encode(request: ReadRequest): u8[]
     mut frame: u8[] is [
         request.slave,
         0x03,
@@ -54,7 +54,7 @@ private fn encode(request: ReadRequest) -> u8[]
     frame.push((crc >> 8) as u8)
     return frame
 
-private fn decode(frame: u8[]) -> ReadRequest ! FrameError
+private fn decode(frame: u8[]): ReadRequest ! FrameError
     if frame.length < 8
         fail TooShort(length: frame.length)
     body is frame[:frame.length - 2]
@@ -70,10 +70,10 @@ private fn decode(frame: u8[]) -> ReadRequest ! FrameError
         count: ((frame[4] as u16) << 8) | frame[5] as u16,
     )
 
-private fn hex(bytes: u8[]) -> text
+private fn hex(bytes: u8[]): text
     return bytes |> map(b => "{b:02X}") |> join(" ")
 
-private fn main
+private fn main()
     assert crc16([0x01, 0x03, 0x00, 0x00, 0x00, 0x0A]) == 0xCDC5, "CRC-16/MODBUS reference vector"
 
     request is ReadRequest(slave: 0x11, start: 0x006B, count: 3)

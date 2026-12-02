@@ -75,7 +75,7 @@ public sealed class MessagesTests
     [Fact]
     public void A_message_is_written_in_the_language_asked_for_with_its_phrases()
     {
-        var diagnostic = Assert.Single(SyntaxTree.Parse("private fn main\n    for x\n        pass\n").Diagnostics);
+        var diagnostic = Assert.Single(SyntaxTree.Parse("private fn main()\n    for x\n        pass\n").Diagnostics);
         Assert.Equal("Expected `in`, found the end of the line.", diagnostic.GetMessage(CultureInfo.GetCultureInfo("en")));
         Assert.Equal("Attendu : `in`, trouvé : la fin de la ligne.", diagnostic.GetMessage(CultureInfo.GetCultureInfo("fr")));
         Assert.Equal(

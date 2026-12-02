@@ -5,17 +5,17 @@ private record Point
     public x: float
     public y: float
 
-    public fn distance2(other: Point) -> float
+    public fn distance2(other: Point): float
         return (x - other.x) ** 2 + (y - other.y) ** 2
 
-private fn nearest(point: Point, centers: Point[]) -> int
+private fn nearest(point: Point, centers: Point[]): int
     mut best is 0
     for i in range(1, centers.length)
         if point.distance2(centers[i]) < point.distance2(centers[best])
             best = i
     return best
 
-private fn kmeans(points: Point[], k: int, max_iterations: int) -> (Point[], int[])
+private fn kmeans(points: Point[], k: int, max_iterations: int): (Point[], int[])
     mut centers: Point[] is []
     for c in range(k)
         centers.push(points[c * points.length / k])     // spread the initial guesses
@@ -40,7 +40,7 @@ private fn kmeans(points: Point[], k: int, max_iterations: int) -> (Point[], int
                 centers[c] = Point(sx / n as float, sy / n as float)
     return (centers, labels)
 
-private fn main
+private fn main()
     stops is [
         Point(2.0, 3.1),
         Point(2.4, 2.8),

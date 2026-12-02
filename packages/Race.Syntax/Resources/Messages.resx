@@ -171,15 +171,15 @@
     <comment>python-import: module, name</comment>
   </data>
   <data name="PythonDef" xml:space="preserve">
-    <value>Functions are declared with `fn` and their visibility: write `private fn {name}`.</value>
+    <value>Functions are declared with `fn` and their visibility: write `private fn {name}()`.</value>
     <comment>python-def: name</comment>
   </data>
   <data name="CodeOutsideFunction" xml:space="preserve">
-    <value>Statements belong inside a function: move this line into `private fn main`, which runs when the program starts.</value>
+    <value>Statements belong inside a function: move this line into `private fn main()`, which runs when the program starts.</value>
     <comment>code-outside-function</comment>
   </data>
   <data name="ExpectedDeclaration" xml:space="preserve">
-    <value>Expected a declaration, found {found}. A file holds `use` lines, then declarations such as `private fn main`, `private const LIMIT is 10` or `private struct Point`.</value>
+    <value>Expected a declaration, found {found}. A file holds `use` lines, then declarations such as `private fn main()`, `private const LIMIT is 10` or `private struct Point`.</value>
     <comment>expected-declaration: found</comment>
   </data>
   <data name="ExpectedType" xml:space="preserve">
@@ -221,6 +221,14 @@
   <data name="ConvertWithAs" xml:space="preserve">
     <value>Race converts a value with `as`: write `{value} as {type}`.</value>
     <comment>convert-with-as: value is the converted value as written, type a built-in type such as float</comment>
+  </data>
+  <data name="ResultArrow" xml:space="preserve">
+    <value>Race writes the result type after `:`: `fn total(): int`.</value>
+    <comment>result-arrow</comment>
+  </data>
+  <data name="FunctionParentheses" xml:space="preserve">
+    <value>A function lists its parameters in parentheses, even when it has none: `fn main()`.</value>
+    <comment>function-parentheses</comment>
   </data>
   <data name="UseWordOperator" xml:space="preserve">
     <value>Race writes `{word}`, not `{symbol}`.</value>
