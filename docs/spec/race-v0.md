@@ -556,9 +556,15 @@ items[name].stock -= quantity
   Python: in `x[next()] = next()`, the second call runs first. A compound assignment does the same.
 - An index or an argument is computed before the thing it is used on. Two values of one line are computed from left to
   right.
-  - `tokens[advance()]` runs `advance()`, then reads `tokens`. `name_of(next_id())` runs `next_id()`, then `name_of`.
-  - A line cannot change a value that it has already read and still uses (P2): `put(title, rename(title))` and
-    `print("{title} {rename(title)}")` are errors. So is `pets[0].feed(sort(pets))`, which would feed another pet.
+- An index or an argument may call something that changes the object, but not the very thing the line reads.
+  - Accepted: `tokens[advance()]`, when `advance` changes `position` and not `tokens`.
+  - Accepted: `name_of(next_id())`. A method sees its object as it is when the method runs.
+  - Refused (P2): `tokens[advance()]`, when `advance` may change `tokens`; `name.replace("a", rename())`, when `rename`
+    may change `name`; `total += bump()`, when `bump` may change `total`.
+  - Refused (P2): `put(title, rename(title))`, `print("{title} {rename(title)}")` and `pets[0].feed(sort(pets))`.
+  - The error says to put the call on the line before.
+- So an accepted line reads the same values as in Python, with two exceptions. A compound assignment computes its right
+  side before its indexes. A missing key of a map is inserted after the arguments.
 
 ### 6.4 `if`
 
@@ -1824,13 +1830,12 @@ and 41 to 46, until errors become classes.
       compound one too, as Rust does on numbers without a block: `items[next] = item * scale()` is
       `{ let __arg0: i64 = item * self.scale();` then `let __arg1: i64 = self.ring().next;` then
       `self.ring_mut().items[__arg1 as usize] = __arg0; }`.
-    - A place is a variable, a field, a property or an element. It is read after its indexes are computed. What a method
-      is called on is read after the arguments are computed. When one of them may change what is read, the line is a
-      block too, even where Rust would take the plain line: `tokens[advance()]` is
-      `{ let __arg0: i64 = self.advance(); self.tokens[__arg0 as usize] }`, and `name_of(next_id())` is
-      `{ let __arg0: i64 = self.next_id(); self.name_of(__arg0) }`. Otherwise the line stays plain:
-      `current[index(x - 1, y)]`. Python finds the list before the index, which shows only when the index assigns
-      another list.
+    - An index or an argument may change the object, but not the very thing that the line reads. A place is a variable,
+      a field or an element. It is read after its indexes are computed, and what a method is called on is read after the
+      arguments are computed. When one of them may change the object, the line is a block too, even where Rust would
+      take the plain line: `tokens[advance()]` is `{ let __arg0: i64 = self.advance(); self.tokens[__arg0 as usize] }`,
+      and `name_of(next_id())` is `{ let __arg0: i64 = self.next_id(); self.name_of(__arg0) }`. Otherwise the line stays
+      plain: `current[index(x - 1, y)]`. A property is not a place: it is computed first, as in Python.
       - The block holds the place and the field or the method that is read on it: `m[next_key()]`, `xs[start():stop()]`,
         `tokens[advance()].text`, `tokens[advance()].name()`. `next_key() in m` is such a block too.
       - Each index and each argument has a name, in the written order. An index out of range stops the program at its
@@ -1839,9 +1844,10 @@ and 41 to 46, until errors become classes.
         `self.grid[__arg0 as usize][__arg1 as usize] }`.
       - A value that is kept ends with `.clone()` when Rust cannot copy it. One that is lent starts with `&`, and is
         lent from `tokens`, not from the block: `show(tokens[advance()])` is
-        `show({ let __arg0: i64 = self.advance(); &self.tokens[__arg0 as usize] })`. When `tokens` is `shared`, its lock
-        must last as long as the call, so the block is around it:
-        `{ let __arg0: i64 = self.advance(); show(&self.tokens.read().unwrap()[__arg0 as usize]) }`.
+        `show({ let __arg0: i64 = self.advance(); &self.tokens[__arg0 as usize] })`.
+      - A `shared` place has such a block also when the index only reads it, since a plain line would take the lock
+        twice. When the element is lent, the lock must last as long as the call, so the block is around it:
+        `{ let __arg0: i64 = self.last(); show(&self.lines.read().unwrap()[__arg0 as usize]) }`.
       - The block is in parentheses when it starts a line of Rust and an operator or an `as` follows it.
     - Where Rust has another order and it shows, the line is a block too: an assignment to a map (18) or through a `set`
       (10); a compound assignment on a text, a decimal or a list; named arguments that are not in the order of the
@@ -1855,17 +1861,32 @@ and 41 to 46, until errors become classes.
     - What the call changes, a lambda, and a function given by its name have no name: they are written in the call.
       `train(pet, pet.energy)` is `{ let __arg0: i64 = pet.animal().energy; train(pet.as_mut(), __arg0); }`. The calls
       and the indexes inside what the call changes have names.
-    - A line cannot change a value that it has already read and still uses, in a block or not (P2): "`rename` changes
-      `title` while this line uses it: give `rename(title)` a name on the line before (the call then runs first), or
-      pass `cloneof title`.". The `cloneof` is proposed only when the line does not change that value itself. What is
+    - A line cannot change the very thing that it reads, in a block or not (P2), since Python may read the old value.
+      "May change" is what P2 finds in the bodies (12.3). When it cannot know, as for a function value that it cannot
+      follow, it refuses. "`advance` changes `tokens`, which this line reads: put the call on the line before.":
+      - An index or a bound that may change the list, the array, the map or the text that it indexes, also by assigning
+        it or what holds it: `tokens[replace_all()]`, `xs[shrink(xs)]`. A field of an object in the list may change.
+      - An argument that may change the number, `bool`, `char`, text, tuple, list, array, map or set on which the method
+        is called: `name.replace("a", rename())`, `xs.count(push_one())`, `xs.push(shrink(xs))`. `next_key() in m` is
+        such a call.
+      - An argument that may assign the variable or the field that holds the object of the call: `pet.feed(swap_pet())`.
+        It may change the object itself, a class object or a struct: `pet.feed(tire(pet))`,
+        `point.scaled(move_point())`. A small struct needs the block too, since Rust would copy it first. A record never
+        changes, so it can only be assigned.
+      - An argument that changes the list or the map that holds what the call is on: `pets[0].feed(sort(pets))`. It may
+        change another element: `pets[0].feed(tire(pets[1]))`.
+      - The right side of a compound assignment that may change the target: `total += bump()`.
+    - A line cannot change a value that it has already read and still uses (P2): "`rename` changes `title` while this
+      line uses it: give `rename(title)` a name on the line before (the call then runs first), or pass
+      `cloneof title`.". The `cloneof` is proposed only when the line does not change that value itself. What is
       refused:
-      - An argument that changes what an earlier one is lent from: `put(title, rename(title))`. The holes of a text are
-        arguments. Rust does not refuse them all: `println!("{title} {}", rename(&mut title))` reads `title` last.
+      - An argument that changes what an earlier one is lent from: `put(title, rename(title))`. A list, an array, a map,
+        a set or a struct counts as lent even where Race copies it, since Python would share it: `keep(xs, grow(xs))`.
+      - A hole of a text that changes an earlier one. Rust does not refuse them all:
+        `println!("{title} {}", rename(&mut title))` reads `title` last.
       - The right side of an operator that changes what the left side is lent from: `name == rename()`, or `xs + more()`
         on lists. But `+` on texts copies the left text first, so `name + rename()` is accepted:
         `self.name.clone() + &self.rename()`.
-      - An argument that changes the list or the map that holds what the call is on: `pets[0].feed(sort(pets))` would
-        feed another pet. It may change another element: `pets[0].feed(tire(pets[1]))`.
     - Nothing else is rewritten. What Rust still refuses is an error (P2). In a class with children: a `for` over a
       field, when the object changes in its body: "`lines` is in use by this `for` when `total` changes. `Order` has
       subclasses, so its object counts as one piece here: loop over positions with `range(lines.length)`, or over
