@@ -66,6 +66,6 @@ private fn main()
         Task("d", 1, []),
     ]
     match plan(broken)
-        ok _ => print("unexpected success")
+        ok => print("unexpected success")
         err Cycle(tasks) => print("Cycle between: {tasks |> join(", ")}")
         err e => print("Cannot plan: {e}")

@@ -1,0 +1,9 @@
+private fn main()
+    match shape
+        c:   Circle   if c.r > 0 =>   c.r
+        Order( status:Paid ,total : t )=>t
+        Box(item:d : Dog)=>d
+        ok =>   pass
+        err e : OutOfStock =>pass
+    if animal is d:   Dog
+        d.bark()

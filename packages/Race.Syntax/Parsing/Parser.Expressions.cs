@@ -277,12 +277,12 @@ internal sealed partial class Parser
 
     GreenNode ParseIndex()
     {
-        var start = CurrentKind == ColonToken ? null : ParseExpression();
+        var start = CurrentKind == ColonToken ? null : ParseBeforeColon();
         // Not a slice: the index was read, since only a `:` leaves it null.
         if (CurrentKind != ColonToken)
             return start!;
         var colon = Eat();
-        var end = CurrentKind == CloseBracketToken ? null : ParseExpression();
+        var end = CurrentKind == CloseBracketToken ? null : ParseBeforeColon();
         return GreenFactory.SliceExpression(start, colon, end);
     }
 
@@ -410,7 +410,7 @@ internal sealed partial class Parser
             Expect(CloseBracketToken)
         );
 
-    GreenNode ParseMapEntry() => GreenFactory.MapEntry(ParseExpression(), Expect(ColonToken), ParseExpression());
+    GreenNode ParseMapEntry() => GreenFactory.MapEntry(ParseBeforeColon(), Expect(ColonToken), ParseExpression());
 
     GreenNode ParseText()
     {
@@ -424,7 +424,7 @@ internal sealed partial class Parser
     GreenNode ParseInterpolation()
     {
         var open = Eat();
-        var expression = InBrackets(ParseExpression);
+        var expression = InBrackets(ParseBeforeColon);
         if (CurrentKind is not (ColonToken or CloseBraceToken))
         {
             Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.HoleShouldEnd, Describe("found", Current));

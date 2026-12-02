@@ -2,6 +2,13 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-02 (syntax v1: type and field patterns)
+
+- Works: `c: Circle`, `err e: OutOfStock`, `if animal is d: Dog`, `Order(status: Paid, total: t)` and `ok =>` parse
+  (decision 0062, amends 0049 and 0008); `err` alone or `err _` gives one `error-needs-name`.
+- Blocks: nothing. Whether a field name or a type fits is for the checker of P2; errors as classes come in a later step.
+- Next: the next decision of `docs/design/syntax.md`, one commit each.
+
 ## 2026-12-02 (syntax v1: else return)
 
 - Works: `x else return`, `else return value`, `else break` and `else continue` parse (decision 0061, amends 0008) as

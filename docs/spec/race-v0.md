@@ -453,8 +453,9 @@ print("{ratio as float:.2}")
 | `text` | `char[]` | its characters |
 | any type | `text` | the value as `print` writes it (7.12) |
 | any type | a type that declares `public static fn from(value: Other): Type` | what that function gives: `celsius as Fahrenheit` |
-| an interface | a type that implements it | an optional: the value, or `none` when it has another type, so `if sensor as Thermocouple is some probe` |
 
+- An interface or a parent class is narrowed by a type pattern, not by `as`: `if sensor is probe: Thermocouple`
+  (7.5, 9).
 - Any other pair is an error (`invalid-cast`, P2). A conversion that can fail has its own function instead: an
   `int` may be no character, and text may hold no number.
 - `as` binds tighter than arithmetic and looser than a sign, `**` and postfix (calls, members, indexes, pipes):
@@ -729,6 +730,11 @@ while next_node(distance, visited) is some node
     visited.insert(node)
 ```
 
+A type pattern `name: Type` matches a value of that class or interface and binds it as that type (decision 0062):
+`if animal is d: Dog`. A `:` that ends the line is the Python habit of a block header (`header-colon`); in a map key, a
+slice bound and a text hole, a `:` after a pattern is the bracket's own, and parentheses allow a type pattern there:
+`{(x is d: Dog): 1}`.
+
 `value is not pattern` takes a pattern that binds nothing.
 
 ### 7.6 `else` (fallback)
@@ -920,14 +926,26 @@ mut losses is range(CHUNKS) ||> flat_map(lambda chunk => simulate(portfolio, chu
 | `42`, `'a'`, `"add"`, `true` | that literal |
 | `range(200, 300)` | an integer or `char` from 200 included to 300 excluded |
 | `name` (lowercase) | anything, and binds it to `name` |
+| `c: Circle`, `d: Dog` | a value of that class or interface, bound to the name as that type |
 | `Circle(r)`, `Delivered` | that variant; fields bind by position, in declaration order |
+| `Order(status: Paid, total: t)` | a type built from its fields; each field matched by name, only those listed |
 | `some x`, `none` | an optional with a value, an empty optional |
-| `ok v`, `err e` | a result's value, a result's error |
+| `ok`, `ok v`, `err e` | a result's value (named or not), a result's error |
 | `(a, 0, _)` | a tuple, element by element |
 | `p \| q` | `p` or `q`; both must bind the same names |
 
 - Variants are written without their enum name: the type of the matched value says which enum.
-- Patterns nest: `err BadNumber(key, value)`, `(some status, some millis)`, `some (minutes, path)`.
+- Patterns nest: `err BadNumber(key, value)`, `(some status, some millis)`, `some (minutes, path)`,
+  `err e: OutOfStock`, `some d: Dog`, `(d: Dog, 0)`.
+- A type pattern and a typed element are read where a pattern is tested, a `match` arm or an `is` (decision 0062); a
+  variable or a `for` declares names, so `for x: int in xs` is an error. A type is a value type, with no `!`, and a
+  guard or `|` follows it: `c: Circle if c.r > 0 =>`.
+- Inside `Type(...)`, `name: pattern` is a field matched by name: `Order(status: Paid, total: t)` holds two field
+  patterns, and a typed element is written by name, `Box(item: d: Dog)`. Whether the names and their order fit the
+  type is for the checker of P2.
+- `ok` stands alone when the value is not used. `err` always names the error: `err e`, `err e: OutOfStock`,
+  `err BadNumber(key, value)`; `err` alone and `err _` are `error-needs-name`. A variable or a loop called `ok` or
+  `err` still declares a name.
 - A guard follows the pattern in a `match` arm: `(Created, Pay(amount)) if amount == total_cents => ...`.
 
 ## 10. Types you define
@@ -1103,7 +1121,7 @@ private fn main()
 | `fail "message"` | allowed when the function's error type is `Error` |
 | `try call()` | passes the failure to the caller (7.7) |
 | `call() else fallback` | replaces a failure with a value (7.6) |
-| `match` with `ok v` / `err e` | handles each case |
+| `match` with `ok` or `ok v`, and `err e` | handles each case; `err` always names the error |
 | `Error` | accepts every error type; good for `main` and scripts |
 | `panic(message)` | stops the program: for bugs, not for expected failures |
 

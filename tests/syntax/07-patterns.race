@@ -1,0 +1,25 @@
+private fn patterns()
+    match shape
+        c: Circle => c.radius * c.radius * PI
+        Point(x, 0.0) => x
+        Order(status: Paid, total: t) => t
+        Box(item: d: Dog) => d
+        some d: Dog if d.age > 1 => d
+        (d: Dog, 0) | (d: Cat, 1) => d
+        _ => 0.0
+    if animal is d: Dog
+        d.bark()
+    if animal is not d: Dog
+        pass
+    match take("A-42", 3)
+        ok => print("taken")
+        err e: OutOfStock => print("{e.left} left")
+        err BadNumber(key, value) => print(key)
+        err e => print(e.message)
+    ok is 3
+    for err in errors
+        print(err)
+    table is {x is d: 1}
+    part is xs[a is b:3]
+    label is "{x is d:.2}"
+    both is {(x is d: Dog): 1}

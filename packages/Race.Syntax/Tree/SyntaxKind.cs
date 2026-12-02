@@ -682,6 +682,12 @@ public enum SyntaxKind : ushort
     /// <summary>The node <see cref="VariantPatternSyntax"/>.</summary>
     VariantPattern,
 
+    /// <summary>The node <see cref="FieldPatternSyntax"/>.</summary>
+    FieldPattern,
+
+    /// <summary>The node <see cref="TypedPatternSyntax"/>.</summary>
+    TypedPattern,
+
     /// <summary>The node <see cref="LiteralPatternSyntax"/>.</summary>
     LiteralPattern,
 

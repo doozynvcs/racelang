@@ -140,8 +140,9 @@ CompilationUnit
               VariantPattern
                 IdentifierToken Shut
                 OpenParenToken (
-                NamePattern
-                  IdentifierToken _
+                FieldPattern
+                  NamePattern
+                    IdentifierToken _
                 CloseParenToken )
               FatArrowToken =>
               ExpressionStatement

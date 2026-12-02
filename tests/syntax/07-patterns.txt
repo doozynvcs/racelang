@@ -1,0 +1,449 @@
+CompilationUnit
+  FunctionDeclaration
+    PrivateKeyword private
+    FnKeyword fn
+    IdentifierToken patterns
+    ParameterList
+      OpenParenToken (
+      CloseParenToken )
+    Block
+      NewLineToken
+      IndentToken
+      ExpressionStatement
+        MatchExpression
+          MatchKeyword match
+          NameExpression
+            IdentifierToken shape
+          NewLineToken
+          IndentToken
+          MatchArm
+            TypedPattern
+              IdentifierToken c
+              ColonToken :
+              NamedType
+                Path
+                  IdentifierToken Circle
+            FatArrowToken =>
+            ExpressionStatement
+              BinaryExpression
+                BinaryExpression
+                  MemberAccessExpression
+                    NameExpression
+                      IdentifierToken c
+                    DotToken .
+                    IdentifierToken radius
+                  StarToken *
+                  MemberAccessExpression
+                    NameExpression
+                      IdentifierToken c
+                    DotToken .
+                    IdentifierToken radius
+                StarToken *
+                NameExpression
+                  IdentifierToken PI
+              NewLineToken
+          MatchArm
+            VariantPattern
+              IdentifierToken Point
+              OpenParenToken (
+              FieldPattern
+                NamePattern
+                  IdentifierToken x
+              CommaToken ,
+              FieldPattern
+                LiteralPattern
+                  LiteralExpression
+                    FloatLiteralToken 0.0
+              CloseParenToken )
+            FatArrowToken =>
+            ExpressionStatement
+              NameExpression
+                IdentifierToken x
+              NewLineToken
+          MatchArm
+            VariantPattern
+              IdentifierToken Order
+              OpenParenToken (
+              FieldPattern
+                IdentifierToken status
+                ColonToken :
+                NamePattern
+                  IdentifierToken Paid
+              CommaToken ,
+              FieldPattern
+                IdentifierToken total
+                ColonToken :
+                NamePattern
+                  IdentifierToken t
+              CloseParenToken )
+            FatArrowToken =>
+            ExpressionStatement
+              NameExpression
+                IdentifierToken t
+              NewLineToken
+          MatchArm
+            VariantPattern
+              IdentifierToken Box
+              OpenParenToken (
+              FieldPattern
+                IdentifierToken item
+                ColonToken :
+                TypedPattern
+                  IdentifierToken d
+                  ColonToken :
+                  NamedType
+                    Path
+                      IdentifierToken Dog
+              CloseParenToken )
+            FatArrowToken =>
+            ExpressionStatement
+              NameExpression
+                IdentifierToken d
+              NewLineToken
+          MatchArm
+            WrappedPattern
+              IdentifierToken some
+              TypedPattern
+                IdentifierToken d
+                ColonToken :
+                NamedType
+                  Path
+                    IdentifierToken Dog
+            MatchGuard
+              IfKeyword if
+              BinaryExpression
+                MemberAccessExpression
+                  NameExpression
+                    IdentifierToken d
+                  DotToken .
+                  IdentifierToken age
+                GreaterThanToken >
+                LiteralExpression
+                  IntLiteralToken 1
+            FatArrowToken =>
+            ExpressionStatement
+              NameExpression
+                IdentifierToken d
+              NewLineToken
+          MatchArm
+            OrPattern
+              TuplePattern
+                OpenParenToken (
+                TypedPattern
+                  IdentifierToken d
+                  ColonToken :
+                  NamedType
+                    Path
+                      IdentifierToken Dog
+                CommaToken ,
+                LiteralPattern
+                  LiteralExpression
+                    IntLiteralToken 0
+                CloseParenToken )
+              BarToken |
+              TuplePattern
+                OpenParenToken (
+                TypedPattern
+                  IdentifierToken d
+                  ColonToken :
+                  NamedType
+                    Path
+                      IdentifierToken Cat
+                CommaToken ,
+                LiteralPattern
+                  LiteralExpression
+                    IntLiteralToken 1
+                CloseParenToken )
+            FatArrowToken =>
+            ExpressionStatement
+              NameExpression
+                IdentifierToken d
+              NewLineToken
+          MatchArm
+            NamePattern
+              IdentifierToken _
+            FatArrowToken =>
+            ExpressionStatement
+              LiteralExpression
+                FloatLiteralToken 0.0
+              NewLineToken
+          DedentToken
+      IfStatement
+        IfKeyword if
+        IsExpression
+          NameExpression
+            IdentifierToken animal
+          IsKeyword is
+          TypedPattern
+            IdentifierToken d
+            ColonToken :
+            NamedType
+              Path
+                IdentifierToken Dog
+        Block
+          NewLineToken
+          IndentToken
+          ExpressionStatement
+            CallExpression
+              MemberAccessExpression
+                NameExpression
+                  IdentifierToken d
+                DotToken .
+                IdentifierToken bark
+              ArgumentList
+                OpenParenToken (
+                CloseParenToken )
+            NewLineToken
+          DedentToken
+      IfStatement
+        IfKeyword if
+        IsExpression
+          NameExpression
+            IdentifierToken animal
+          IsKeyword is
+          NotKeyword not
+          TypedPattern
+            IdentifierToken d
+            ColonToken :
+            NamedType
+              Path
+                IdentifierToken Dog
+        Block
+          NewLineToken
+          IndentToken
+          SimpleStatement
+            PassKeyword pass
+            NewLineToken
+          DedentToken
+      ExpressionStatement
+        MatchExpression
+          MatchKeyword match
+          CallExpression
+            NameExpression
+              IdentifierToken take
+            ArgumentList
+              OpenParenToken (
+              Argument
+                TextExpression
+                  StringStartToken "
+                  TextPart
+                    StringTextToken A-42
+                  StringEndToken "
+              CommaToken ,
+              Argument
+                LiteralExpression
+                  IntLiteralToken 3
+              CloseParenToken )
+          NewLineToken
+          IndentToken
+          MatchArm
+            WrappedPattern
+              IdentifierToken ok
+            FatArrowToken =>
+            ExpressionStatement
+              CallExpression
+                NameExpression
+                  IdentifierToken print
+                ArgumentList
+                  OpenParenToken (
+                  Argument
+                    TextExpression
+                      StringStartToken "
+                      TextPart
+                        StringTextToken taken
+                      StringEndToken "
+                  CloseParenToken )
+              NewLineToken
+          MatchArm
+            WrappedPattern
+              IdentifierToken err
+              TypedPattern
+                IdentifierToken e
+                ColonToken :
+                NamedType
+                  Path
+                    IdentifierToken OutOfStock
+            FatArrowToken =>
+            ExpressionStatement
+              CallExpression
+                NameExpression
+                  IdentifierToken print
+                ArgumentList
+                  OpenParenToken (
+                  Argument
+                    TextExpression
+                      StringStartToken "
+                      Interpolation
+                        OpenBraceToken {
+                        MemberAccessExpression
+                          NameExpression
+                            IdentifierToken e
+                          DotToken .
+                          IdentifierToken left
+                        CloseBraceToken }
+                      TextPart
+                        StringTextToken  left
+                      StringEndToken "
+                  CloseParenToken )
+              NewLineToken
+          MatchArm
+            WrappedPattern
+              IdentifierToken err
+              VariantPattern
+                IdentifierToken BadNumber
+                OpenParenToken (
+                FieldPattern
+                  NamePattern
+                    IdentifierToken key
+                CommaToken ,
+                FieldPattern
+                  NamePattern
+                    IdentifierToken value
+                CloseParenToken )
+            FatArrowToken =>
+            ExpressionStatement
+              CallExpression
+                NameExpression
+                  IdentifierToken print
+                ArgumentList
+                  OpenParenToken (
+                  Argument
+                    NameExpression
+                      IdentifierToken key
+                  CloseParenToken )
+              NewLineToken
+          MatchArm
+            WrappedPattern
+              IdentifierToken err
+              NamePattern
+                IdentifierToken e
+            FatArrowToken =>
+            ExpressionStatement
+              CallExpression
+                NameExpression
+                  IdentifierToken print
+                ArgumentList
+                  OpenParenToken (
+                  Argument
+                    MemberAccessExpression
+                      NameExpression
+                        IdentifierToken e
+                      DotToken .
+                      IdentifierToken message
+                  CloseParenToken )
+              NewLineToken
+          DedentToken
+      VariableStatement
+        NamePattern
+          IdentifierToken ok
+        IsKeyword is
+        LiteralExpression
+          IntLiteralToken 3
+        NewLineToken
+      ForStatement
+        ForKeyword for
+        NamePattern
+          IdentifierToken err
+        InKeyword in
+        NameExpression
+          IdentifierToken errors
+        Block
+          NewLineToken
+          IndentToken
+          ExpressionStatement
+            CallExpression
+              NameExpression
+                IdentifierToken print
+              ArgumentList
+                OpenParenToken (
+                Argument
+                  NameExpression
+                    IdentifierToken err
+                CloseParenToken )
+            NewLineToken
+          DedentToken
+      VariableStatement
+        NamePattern
+          IdentifierToken table
+        IsKeyword is
+        MapExpression
+          OpenBraceToken {
+          MapEntry
+            IsExpression
+              NameExpression
+                IdentifierToken x
+              IsKeyword is
+              NamePattern
+                IdentifierToken d
+            ColonToken :
+            LiteralExpression
+              IntLiteralToken 1
+          CloseBraceToken }
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken part
+        IsKeyword is
+        IndexExpression
+          NameExpression
+            IdentifierToken xs
+          OpenBracketToken [
+          SliceExpression
+            IsExpression
+              NameExpression
+                IdentifierToken a
+              IsKeyword is
+              NamePattern
+                IdentifierToken b
+            ColonToken :
+            LiteralExpression
+              IntLiteralToken 3
+          CloseBracketToken ]
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken label
+        IsKeyword is
+        TextExpression
+          StringStartToken "
+          Interpolation
+            OpenBraceToken {
+            IsExpression
+              NameExpression
+                IdentifierToken x
+              IsKeyword is
+              NamePattern
+                IdentifierToken d
+            FormatClause
+              ColonToken :
+              FormatSpecToken .2
+            CloseBraceToken }
+          StringEndToken "
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken both
+        IsKeyword is
+        MapExpression
+          OpenBraceToken {
+          MapEntry
+            ParenthesizedExpression
+              OpenParenToken (
+              IsExpression
+                NameExpression
+                  IdentifierToken x
+                IsKeyword is
+                TypedPattern
+                  IdentifierToken d
+                  ColonToken :
+                  NamedType
+                    Path
+                      IdentifierToken Dog
+              CloseParenToken )
+            ColonToken :
+            LiteralExpression
+              IntLiteralToken 1
+          CloseBraceToken }
+        NewLineToken
+      DedentToken
+  EndOfFileToken

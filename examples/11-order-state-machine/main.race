@@ -47,7 +47,7 @@ private fn main()
     ]
     for event in events
         match order.apply(event)
-            ok _ => print("ok       {order.state}")
+            ok => print("ok       {order.state}")
             err e => print("rejected {e}")
     print("Order #{order.id} history:")
     for line in order.history

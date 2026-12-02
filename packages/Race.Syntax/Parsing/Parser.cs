@@ -23,6 +23,12 @@ internal sealed partial class Parser
     // Inside brackets, a lambda may end its line with `=>` and take a block (decision 0059).
     bool inBrackets;
 
+    // Decision 0062: `for` and a variable declare names, so `ok` and `d: Dog` are no patterns there.
+    bool declaringNames;
+
+    // In a map key, a slice bound and a text hole, a `:` after a pattern is the bracket's, not a type's.
+    bool colonEndsPattern;
+
     // Only in an interface may a function have no body: it is then a required method.
     bool inInterface;
 

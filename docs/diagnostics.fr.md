@@ -13,7 +13,7 @@ signale pas encore. Une catégorie sans entrée garde son chiffre pour sa phase.
 | `1` | La ligne de commande | P1 | 7 |
 | `2` | Fichiers et projets | P1 | 2 |
 | `3` | Structure lexicale et mise en page | P1 | 25 |
-| `4` | Syntaxe | P1 | 37 |
+| `4` | Syntaxe | P1 | 38 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Noms, portées, modules et visibilité | P2 | 0 |
 | `7` | Types et inférence | P2 | 1 |
@@ -1041,6 +1041,31 @@ else
     print(1)
 ```
 
+#### `error-needs-name`
+
+Code : `4404`. Gravité : erreur. Statut : implémenté (P1).
+
+L'erreur d'un `Result` a toujours un nom, comme la valeur de `ok` ou de `some` peut en avoir un : `err e =>
+print(e.message)`. `err` seul et `err _` la perdraient, et un `match` doit traiter toutes les erreurs. Donnez-lui un
+nom, et sa classe après un `:` pour ne retenir qu'une classe : `err e: OutOfStock =>`. `ok =>` seul convient quand la
+valeur ne sert pas.
+
+Faux :
+
+```race
+match take()
+    ok => pass
+    err => pass
+```
+
+Juste :
+
+```race
+match take()
+    ok => pass
+    err e => pass
+```
+
 ### 45 Habitudes d'autres langages
 
 #### `declare-with-is`
@@ -1524,9 +1549,10 @@ Un exemple `bad` n'est pas suivi d'un exemple `good`.
 Code : `7101`. Gravité : erreur. Statut : prévu (P2).
 
 `as` convertit entre nombres, d'un caractère vers un entier et d'un `u8` vers un caractère, d'un texte vers ses octets
-(`u8[]`) ou ses caractères (`char[]`), de toute valeur vers `text`, vers un type qui déclare `from` pour le type de la
-valeur, et d'une interface vers un type qui l'implémente, en optionnel. Aucune autre paire n'a de conversion, car `as`
-n'échoue jamais : `"42" as int` lirait un nombre dans un texte, ce qui peut échouer ; écrivez `int.parse("42")`.
+(`u8[]`) ou ses caractères (`char[]`), de toute valeur vers `text`, et vers un type qui déclare `from` pour le type de
+la valeur. Pour savoir si une valeur d'interface est d'une classe, utilisez un motif de type : `if animal is d: Dog`.
+Aucune autre paire n'a de conversion, car `as` n'échoue jamais : `"42" as int` lirait un nombre dans un texte, ce qui
+peut échouer ; écrivez `int.parse("42")`.
 
 ## 9 Possession et copies
 

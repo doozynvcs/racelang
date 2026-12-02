@@ -175,10 +175,20 @@ internal sealed partial class Parser
     // Inside brackets, `else` is a fallback again (grammar note 2). A lambda's block is outside them, like any block.
     T InBrackets<T>(Func<T> parse, bool inside = true)
     {
-        var outer = (elseEndsExpression, inBrackets);
-        (elseEndsExpression, inBrackets) = (false, inside);
+        var outer = (elseEndsExpression, inBrackets, colonEndsPattern);
+        (elseEndsExpression, inBrackets, colonEndsPattern) = (false, inside, false);
         var result = parse();
-        (elseEndsExpression, inBrackets) = outer;
+        (elseEndsExpression, inBrackets, colonEndsPattern) = outer;
+        return result;
+    }
+
+    // A map key, a slice bound or a text hole: the `:` after it is not read as the type of a pattern.
+    GreenNode ParseBeforeColon()
+    {
+        var outer = colonEndsPattern;
+        colonEndsPattern = true;
+        var result = ParseExpression();
+        colonEndsPattern = outer;
         return result;
     }
 

@@ -142,6 +142,9 @@ public enum MessageId
     /// <summary><c>else-without-if</c></summary>
     ElseWithoutIf,
 
+    /// <summary><c>error-needs-name</c></summary>
+    ErrorNeedsName,
+
     /// <summary><c>declare-with-is</c></summary>
     DeclareWithEquals,
 

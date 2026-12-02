@@ -13,7 +13,7 @@ digit for its phase.
 | `1` | The command line | P1 | 7 |
 | `2` | Files and projects | P1 | 2 |
 | `3` | Lexical structure and layout | P1 | 25 |
-| `4` | Syntax | P1 | 37 |
+| `4` | Syntax | P1 | 38 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Names, scopes, modules and visibility | P2 | 0 |
 | `7` | Types and inference | P2 | 1 |
@@ -1034,6 +1034,30 @@ else
     print(1)
 ```
 
+#### `error-needs-name`
+
+Code: `4404`. Severity: error. Status: implemented (P1).
+
+The error of a `Result` always has a name, as the value of `ok` or `some` can: `err e => print(e.message)`. `err` alone
+and `err _` would drop it, and a `match` must handle every error. Name it, and give its class after a `:` to match one
+class: `err e: OutOfStock =>`. `ok =>` alone is fine when the value is not used.
+
+Wrong:
+
+```race
+match take()
+    ok => pass
+    err => pass
+```
+
+Right:
+
+```race
+match take()
+    ok => pass
+    err e => pass
+```
+
 ### 45 Habits of other languages
 
 #### `declare-with-is`
@@ -1515,9 +1539,10 @@ A `bad` example is not followed by a `good` one.
 Code: `7101`. Severity: error. Status: planned (P2).
 
 `as` converts between numbers, from a character to an integer and from a `u8` to a character, from text to its bytes
-(`u8[]`) or its characters (`char[]`), from any value to `text`, to a type that declares `from` for the type of the
-value, and from an interface to a type that implements it, as an optional. Any other pair has no conversion, since `as`
-never fails: `"42" as int` would read a number from text, which can fail; write `int.parse("42")`.
+(`u8[]`) or its characters (`char[]`), from any value to `text`, and to a type that declares `from` for the type of the
+value. To tell whether a value of an interface is a class, use a type pattern: `if animal is d: Dog`. Any other pair has
+no conversion, since `as` never fails: `"42" as int` would read a number from text, which can fail; write
+`int.parse("42")`.
 
 ## 9 Ownership and copies
 

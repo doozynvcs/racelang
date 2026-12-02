@@ -1,0 +1,5 @@
+// A match arm for an error names it: `err e =>`, or `err e: OutOfStock =>` for one class.
+private fn main()
+    match take("A-42", 3)
+        ok => print("taken")
+        err => print("failed")
