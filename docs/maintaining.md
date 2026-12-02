@@ -36,17 +36,18 @@ gh api -X POST repos/doozynvcs/racelang/rulesets --input .github/rulesets/main.j
 gh api -X POST repos/doozynvcs/racelang/rulesets --input .github/rulesets/release-tags.json
 ```
 
-- **main**: no deletion and no force push; a pull request with one approval, its threads resolved, merged by squash
-  into a linear history; CI green on Windows, Linux and macOS, and a Conventional Commits title; signed commits, which
-  GitHub signs itself on a squash merge. An administrator may merge their own pull request without the approval, but
-  never push to `main` directly.
+- **main**: no deletion and no force push; a pull request with one approval, its threads resolved, merged by squash into
+  a linear history; CI green on Windows, Linux and macOS, and a Conventional Commits title. An administrator may merge
+  their own pull request without the approval, but never push to `main` directly. Signed commits are not required yet:
+  GitHub refuses to merge a pull request that holds an unsigned commit, even by squash, and the commits of the
+  repository are not signed. Once every contributor signs, add `{ "type": "required_signatures" }` to `main.json`.
 - **release tags**: `v*` tags are created, moved or deleted only by GitHub Actions (the app 15368), so only the release
   workflow tags a release. If the first release cannot create its tag, check in Settings > Rules that the bypass names
   GitHub Actions.
 
 To change a ruleset, edit its file, then update it: `gh api repos/doozynvcs/racelang/rulesets` lists their ids, and
-`gh api -X PUT repos/doozynvcs/racelang/rulesets/ID --input .github/rulesets/main.json` replaces one. A merge queue
-can be added to `main.json` later: CI already runs on `merge_group`.
+`gh api -X PUT repos/doozynvcs/racelang/rulesets/ID --input .github/rulesets/main.json` replaces one. A merge queue can
+be added to `main.json` later: CI already runs on `merge_group`.
 
 ## Secrets and variables
 
@@ -65,20 +66,22 @@ gh secret set CROWDIN_GITHUB_TOKEN
 ## Dependencies
 
 Dependabot ([dependabot.yml](../.github/dependabot.yml)) opens its pull requests every week, each ecosystem apart:
-GitHub Actions, NuGet, the .NET SDK, the Rust toolchain, the tools of `eng/` (uv), the image and the features of the
-dev container. In an ecosystem, minor versions and patches come together in one pull request, a major version alone,
-and a version waits 7 days after its release. A change of a pinned version reaches CI, the dev container and the
-documents at once, since they all read the same files (decision 0040).
+GitHub Actions, NuGet, the .NET SDK, the Rust toolchain, the tools of `eng/` (uv), the image and the features of the dev
+container. In an ecosystem, minor versions and patches come together in one pull request, a major version alone, and a
+version waits 7 days after its release. Its titles follow Conventional Commits through the prefix of each ecosystem,
+such as `build(deps): bump ...`; CI does not check them, since the title of a group passes 72 characters. A change of a
+pinned version reaches CI, the dev container and the documents at once, since they all read the same files (decision
+0040).
 
 Groups cover most cases. To merge several pull requests that are not in one group, for example the updates of two
 ecosystems, combine them locally with [gh-combine](https://github.com/github/gh-combine), an extension of the GitHub
-CLI, rather than one by one; `github/combine-prs`, its workflow form, is not set up, since groups make it rarely
-useful. `bobvanderlinden/combine-pull-requests` is not used: its last change is from 2023. Multi-ecosystem groups of
-Dependabot are not used either: an update of the .NET SDK and one of the Rust toolchain are reviewed apart.
+CLI, rather than one by one; `github/combine-prs`, its workflow form, is not set up, since groups make it rarely useful.
+`bobvanderlinden/combine-pull-requests` is not used: its last change is from 2023. Multi-ecosystem groups of Dependabot
+are not used either: an update of the .NET SDK and one of the Rust toolchain are reviewed apart.
 
 ## Labels
 
-[.github/labels.yml](../.github/labels.yml) lists every label: its workflow applies a change of the file on `main`,
-and deletes a label the file does not list. Pull requests get their area labels from the paths they change
-([.github/labeler.yml](../.github/labeler.yml)); a maintainer sets the type, phase, priority and status of issues
-when triaging them.
+[.github/labels.yml](../.github/labels.yml) lists every label: its workflow applies a change of the file on `main`, and
+deletes a label the file does not list. Pull requests get their area labels from the paths they change
+([.github/labeler.yml](../.github/labeler.yml)); a maintainer sets the type, phase, priority and status of issues when
+triaging them.
