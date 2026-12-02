@@ -467,13 +467,23 @@ internal sealed partial class Parser
         );
 
     // Modifiers, then `get` or `set`: both stay names elsewhere (`map.get(key)`, `set is Set()`). A name followed by
-    // `:` and a type is a field (`public get: int`); `get:` at the end of a line is the Python habit of a header colon.
+    // `:` and a type is a field (`public get: int`), unless it has no modifier and a block under it: `get: int` and its
+    // block is an accessor written with a type, which ParseAccessor reports. `get:` at the end of a line is the
+    // Python habit of a header colon.
     bool AtAccessor(int at)
     {
+        var start = at;
         while (IsModifier(TokenAt(at).Kind))
             at++;
-        return TokenAt(at) is { Kind: IdentifierToken, Text: "get" or "set" }
-            && !(TokenAt(at + 1).Kind == ColonToken && StartsType(TokenAt(at + 2).Kind));
+        if (TokenAt(at) is not { Kind: IdentifierToken, Text: "get" or "set" })
+            return false;
+        if (TokenAt(at + 1).Kind != ColonToken || !StartsType(TokenAt(at + 2).Kind))
+            return true;
+        if (at != start)
+            return false;
+        while (TokenAt(at).Kind is not (NewLineToken or EndOfFileToken))
+            at++;
+        return TokenAt(at + 1).Kind == IndentToken;
     }
 
     // `set(value)` with a block and no `get` with a block gives one `set-without-get`, on the `set`, unless an accessor

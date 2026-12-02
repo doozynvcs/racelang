@@ -22,13 +22,14 @@ identifier), an optional parameter list and an optional block. A block under a f
 accessor keeps the error of an indentation that opens nothing. `set(value)` with a block and no `get` with a block
 gives one `set-without-get`, on the `set`, whether the field has an `is` value or not, unless an accessor line is
 already in error (an error in a body does not hide it). A name followed by `:` and a type under a field is a field,
-not an accessor. `set(value,)`, which `race fmt` writes for a list over several lines, is read as `set(value)`. One
-error, from an existing diagnostic, and a whole tree, for each habit: `set` with a block and no `(value)`
-(`unexpected-token`), a `get` without a block, anywhere (`expected-block`), a line that goes on after `get` or `set`
-(`get -> int`, `set value`: `unexpected-token`, and its block is skipped), `get()`, `set(value: float)`, `set(a, b)`
-and `get => x` (`unexpected-token`), `get:` and `set(value):` (`header-colon`), `get { return x }` (`braces-block`).
-`race fmt` keeps the order, writes no blank line between accessors, and puts one blank line around a property with
-accessors, as around a function.
+not an accessor, unless it has no modifier and a block under it: `get: int` and its block is an accessor written with
+a type, one `unexpected-token`. `set(value,)`, which `race fmt` writes for a list over several lines, is read as
+`set(value)`. One error, from an existing diagnostic, and a whole tree, for each habit: `set` with a block and no
+`(value)` (`unexpected-token`), a `get` without a block, anywhere (`expected-block`), a line that goes on after `get`
+or `set` (`get -> int`, `set value`: `unexpected-token`, and its block is skipped), `get()`, `set(value: float)`,
+`set(a, b)` and `get => x` (`unexpected-token`), `get:` and `set(value):` (`header-colon`), `get { return x }`
+(`braces-block`). `race fmt` keeps the order, writes no blank line between accessors, and puts one blank line around a
+property with accessors, as around a function.
 
 **Left to P2.** An `is` value together with a `get` block, two `get` or two `set`, modifiers other than a visibility on
 an accessor, a `get` block with a bare `private set`, `lazy` with accessors, and what an accessor may read or assign.
