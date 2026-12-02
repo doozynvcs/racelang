@@ -2,6 +2,15 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-02 (syntax v1: design)
+
+- Works: the final syntax is settled with the maintainer, theme by theme (`docs/design/syntax.md`, decision 0054): C#
+  types with inheritance, constructors and properties, errors as classes with a trace, `copyof`, `cloneof` and
+  `original`, `lambda`, text that counts in characters, imports with `.` only.
+- Blocks: nothing.
+- Next: apply it one decision at a time across the specification, the parser, the tests and the 35 examples; then
+  `samples/`, the highlighting, and P2.
+
 ## 2026-12-02 (P1 closed)
 
 - Works: the hardening is on `main`, CI green on the three systems. The first release, `2026.12.0-alpha.1`, published
