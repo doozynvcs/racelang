@@ -528,7 +528,7 @@
     <comment>the explanation of bad-without-good: what happened, why, how to fix it</comment>
   </data>
   <data name="use-after-move" xml:space="preserve">
-    <value>Un objet de classe est utilisé après être passé à un autre propriétaire (spec 12.2) ; `cloneof` sur l'objet avant son passage en garde une copie.</value>
+    <value>Un objet de classe est utilisé après être passé à un autre propriétaire (spec 12.2) ; faites un `cloneof` de l'objet avant son passage pour en garder une copie.</value>
     <comment>the explanation of use-after-move: what happened, why, how to fix it</comment>
   </data>
   <data name="internal-error" xml:space="preserve">

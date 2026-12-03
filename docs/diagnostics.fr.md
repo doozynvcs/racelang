@@ -1643,8 +1643,8 @@ peut échouer ; écrivez `int.parse("42")`.
 
 Code : `9101`. Gravité : erreur. Statut : prévu (P2).
 
-Un objet de classe est utilisé après être passé à un autre propriétaire (spec 12.2) ; `cloneof` sur l'objet avant son
-passage en garde une copie.
+Un objet de classe est utilisé après être passé à un autre propriétaire (spec 12.2) ; faites un `cloneof` de l'objet
+avant son passage pour en garder une copie.
 
 ## F Bugs de race
 

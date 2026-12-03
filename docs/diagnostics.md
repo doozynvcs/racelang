@@ -1630,7 +1630,8 @@ no conversion, since `as` never fails: `"42" as int` would read a number from te
 
 Code: `9101`. Severity: error. Status: planned (P2).
 
-A class object is used after it moved to another owner (spec 12.2); `cloneof` the object before it moves keeps a copy.
+A class object is used after it moved to another owner (spec 12.2); take a `cloneof` of the object before it moves to
+keep a copy.
 
 ## F Bugs in race
 

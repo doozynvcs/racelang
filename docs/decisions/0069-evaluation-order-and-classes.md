@@ -15,11 +15,13 @@ settled what Race does, and no record held it.
   arguments, and two values of one line go from left to right.
 - P2 refuses a line whose index or argument changes what the same line reads (`tokens[advance()]` when `advance` may
   change `tokens`, `total += bump()`), and says to put the call on the line before. Race never gives another meaning
-  than Python's, in silence. A line that is accepted reads the same values as in Python.
+  than Python's, in silence. A line that is accepted reads the same values as in Python, with two exceptions: a missing
+  key of a map is inserted last, after the arguments or the right side, and an `insert` out of range stops the program
+  where Python adds at the nearest end.
 - A class is one Rust struct, with its parent's struct as a first field `base`. A class with a child has a trait,
-  `AnimalClass`, that extends its parent's. A `Box` appears only where an object is stored or lent through a parent
-  class, and is a reported cost (17, rules 33 to 37). A line that Rust would refuse becomes a block with the arguments
-  read first (rule 36).
+  `AnimalClass`, that extends its parent's. An object lent through a parent class is `&dyn`, and a
+  `Box` appears only for one that is owned or stored through it, a reported cost (17, rules 33 to 37). A line that Rust
+  would refuse becomes a block with the arguments read first (rule 36).
 - Put off: a class extended from another package, with packages (P11); the lines that P2 may accept later
   (`insert(db, db.next_id())`), kept refused until a check proves them.
 
