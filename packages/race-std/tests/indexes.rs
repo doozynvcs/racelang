@@ -219,6 +219,33 @@ fn a_slice_of_text_is_the_slice_of_its_characters() {
     }
 }
 
+/// The last character of `start..=end` is part of the slice, so `end` is the place of one.
+#[test]
+fn a_slice_of_text_may_include_its_end() {
+    for text in ["", "a", "été", "aé€😀"] {
+        let letters: Vec<char> = text.chars().collect();
+        let length = letters.len();
+        for end in (-6..6).chain(FAR) {
+            match place(end, length) {
+                Some(last) => assert_eq!(
+                    slice(text, ..=end),
+                    letters[..=last].iter().collect::<String>()
+                ),
+                None => assert_eq!(
+                    stops(|| slice(text, ..=end)),
+                    format!("index {end} is out of range: the length is {length}")
+                ),
+            }
+        }
+    }
+    assert_eq!(slice("été", 1..=1), "t");
+    assert_eq!(slice("été", 1..=0), "");
+    assert_eq!(
+        stops_with(|| slice("été", 2..=0)),
+        "the slice ends before it starts"
+    );
+}
+
 #[test]
 fn a_slice_of_text_is_lent() {
     let text = String::from("été");
