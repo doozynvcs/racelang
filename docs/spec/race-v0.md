@@ -6,7 +6,7 @@ For people who write Race and for those who build its compiler: what Race v0 is,
 Status: frozen at the end of phase P0, 2026-11-28. Extended in P1: variables declared with `is` (6.1, decision 0034),
 generators (6.8, decision 0033) and the layout rules of `race fmt` (3.5); then `is` for every value, `a if c else b`
 and `xor` (decision 0043), regular expression literals (2.4, decision 0044), ASCII names (2.2, decision 0046) and
-conversions with `as` (5.4, decision 0049).
+conversions with `as` (5.4, decision 0049). The syntax became final on 2026-12-03, before P2 (decisions 0055 to 0069).
 
 Scope: layer 1 (the compiler manages memory), structured concurrency and `use python`. `use rust`, async, attributes,
 packages and layer 3 are out of scope (see [section 18](#18-out-of-scope-for-v0)).
@@ -193,9 +193,9 @@ A statement ends at the end of its line. There is no `;` and only one statement 
 
 A block header is followed by an indented block. There is no `:` at the end of a header.
 
-Block headers: `fn`, `struct`, `record`, `class`, `enum`, `interface`, `if`, `else`, `else if`, `while`, `for`,
-`parallel for`, `parallel`, `lock`, `match`, and a `match` arm written without `=>`. Inside brackets, so is a line that
-ends with the `=>` of a lambda (3.4).
+Block headers: `fn`, `struct`, `record`, `class`, `enum`, `interface`, `extend`, `init`, `static init`, `get`,
+`set(value)`, `if`, `else`, `else if`, `while`, `for`, `parallel for`, `parallel`, `lock`, `match`, and a `match` arm
+written without `=>`. Inside brackets, so is a line that ends with the `=>` of a lambda (3.4).
 
 ```race
 private fn label(n: int): text
@@ -291,7 +291,7 @@ f(lambda x =>            IDENT ( LAMBDA IDENT => NEWLINE
 - Modifiers in this order: visibility, `static`, `abstract`, `sealed`, `virtual`, `override`, `partial`, `readonly`,
   `lazy`, `shared`, `atomic`.
 - One space around binary operators, pipes, `=`, `is` and `=>`; none inside brackets; `name: Type` with no
-  space before `:`; no spaces around `:` in `use` paths and slices.
+  space before `:`; no spaces around `.`, nor around `:` in slices.
 - A multi-line bracketed list has one element per line and a trailing comma.
 
 ## 4. Program structure
@@ -439,7 +439,7 @@ The "Rust" column shows what the emitter chooses from; sections 12 and 17 say ho
 
 - Locals take the type of their initializer. Parameters, return types, fields and properties are always written.
 - Empty literals `[]` and `{}` and `none` need a type from context: an annotation, a parameter or a field.
-- Integer literals take the type their context needs (`u16` for `value: u16 = 0xFFFF`), else `int`. Float literals
+- Integer literals take the type their context needs (`u16` for `value: u16 is 0xFFFF`), else `int`. Float literals
   are `float` unless the context needs `f32` or `decimal`.
 
 ### 5.4 Conversions
@@ -548,7 +548,7 @@ items[name].stock -= quantity
 (grid, buffer) = (buffer, grid)
 ```
 
-- `=` assigns, `is` declares (6.1), and `as` only renames an import (4.1).
+- `=` assigns, `is` declares (6.1), and `as` renames an import (4.1) or converts a value (5.4).
 - The target is a variable, a field or an index, possibly nested.
 - The target must be reachable from a `mut` variable, a class object, a member inside a method, or a parameter the
   function may modify (12.3).

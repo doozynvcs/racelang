@@ -13,7 +13,7 @@
 
 </div>
 
-<!-- Translates README.md at sha256 fd32ee0ffba8: when the English changes, translate the change, then write its new
+<!-- Translates README.md at sha256 9c41cf2bd6c4: when the English changes, translate the change, then write its new
 sha256, which the test TranslatedDocumentsTests gives. -->
 
 Race est un langage de programmation qui se compile en Rust. Vous écrivez un code propre et lisible, qui ressemble à du
@@ -233,17 +233,19 @@ ses testeurs.
 <summary><b>Comment Race garde-t-il les garanties de Rust s'il cache la possession ?</b></summary>
 
 Race n'émet jamais `unsafe` hors de la couche 3 : la sûreté de la mémoire est vérifiée par rustc sur le code généré, pas
-promise par Race. Race choisit entre un emprunt, un déplacement et une copie ; quand son analyse ne peut pas prouver
-qu'un emprunt est sûr, il copie, et l'éditeur montre la copie. Le programme reste correct, au pire plus lent, et chaque
-copie peut ensuite être retirée au cas par cas. `class` donne une possession unique explicite là où l'identité compte.
+promise par Race. Race choisit entre un déplacement, un emprunt et une copie. Il ne copie que si aucun des deux autres
+ne convient, et l'éditeur montre la copie, qui peut ensuite être retirée au cas par cas. Dans une même ligne, il n'ajoute
+aucune copie : une ligne qui change ce qu'elle lit encore est une erreur, qui dit comment la couper
+([spec, 6.3](docs/spec/race-v0.md#63-assignment)). `class` donne une possession unique explicite là où l'identité compte.
 </details>
 
 <details>
 <summary><b>Et si l'inférence de la possession s'avère plus difficile que prévu ?</b></summary>
 
-Alors Race copie davantage, et le montre, plutôt que de produire des programmes faux. La version prudente est le plan
-dès le départ ([roadmap, risques](docs/roadmap.md#risks)) : P2 n'est pas terminée tant que chaque copie qu'elle ajoute
-aux exemples n'est pas listée, et les versions suivantes les retirent au cas par cas.
+Alors Race ajoute davantage de copies, et les montre, ou refuse davantage de lignes, et dit comment les écrire, plutôt
+que de produire des programmes faux. La version prudente est le plan dès le départ
+([roadmap, risques](docs/roadmap.md#risks)) : P2 n'est pas terminée tant que chaque copie qu'elle ajoute aux exemples
+n'est pas listée, et les versions suivantes les retirent au cas par cas.
 </details>
 
 <details>
@@ -297,11 +299,11 @@ replanifiées avec ce que rapportent ses testeurs.
 <details>
 <summary><b>Le langage est-il stable ? Comment puis-je aider ?</b></summary>
 
-Pas avant la release stable : la syntaxe change encore quand une meilleure forme apparaît, comme `def x as y` est devenu
-`x is y` en P1, chaque fois avec une [décision](docs/decisions/). Aujourd'hui, la meilleure aide est une issue : une
-question, un programme que vous aimeriez écrire en Race, ou un point de la conception avec lequel vous n'êtes pas
-d'accord. Le code est open source, sous MIT ou Apache-2.0, et [CONTRIBUTING.fr.md](CONTRIBUTING.fr.md) explique comment
-contribuer.
+La syntaxe est définitive depuis décembre 2026 (décisions 0055 à 0069). Le reste, comme la bibliothèque standard, peut
+changer jusqu'à la release stable, chaque fois avec une [décision](docs/decisions/). Aujourd'hui, la meilleure aide est
+une issue : une question, un programme que vous aimeriez écrire en Race, ou un point de la conception avec lequel vous
+n'êtes pas d'accord. Le code est open source, sous MIT ou Apache-2.0, et [CONTRIBUTING.fr.md](CONTRIBUTING.fr.md)
+explique comment contribuer.
 </details>
 
 <details>

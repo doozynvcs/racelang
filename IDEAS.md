@@ -30,25 +30,26 @@ of a phase.
 ## Small defects left by syntax v1
 
 What the reviews of syntax v1 found and left: in one table, so that it outlives the ledger of the work. Rows that say
-"any time" can be done at once. The first row can damage a file, so it comes first.
+"any time" can be done at once.
 
 | What | Where | Phase |
 |------|-------|-------|
-| `race fmt` writes text that does not parse when a bracket spans several lines in a hole of a triple-quoted text, a block lambda included (older than syntax v1; can damage a file) | `Formatter`, holes of a `"""` text | any time, first |
-| `race fmt` turns the tuple `(1,)` into `(1)` | `Formatter` | any time |
+| A bracket that spans several lines in a hole of a triple-quoted text, a block lambda included: `race fmt` refuses to write its own text, which does not parse, and reports a bug (older than syntax v1) | `Formatter`, holes of a `"""` text | any time |
+| A comment at the end of a block moves out of it under `race fmt` | `Formatter`, `Layout` | any time |
+| 300 nested parentheses overflow the stack (3000 in the AOT binary): an invalid input must give a diagnostic | `Parser` | any time |
 | `value // why` in a multi-line `set` list puts the comma alone on the next line | `Formatter`, `set` | any time |
 | A `\|\|>` inside a `lock` block may hang, with no warning | spec 13.3, 13.4 | P2 |
-| An `atomic` integer wraps on overflow, where the spec says that overflow stops the program | spec 7.1 (overflow), 13.5, 17 rule 28 | P3 |
+| An `atomic` integer wraps on overflow, where the spec says that overflow stops the program | spec 7.2 (overflow), 13.5, 17 rule 28 | P3 |
 | Spec 7.9 lets a lambda change the variables around it, while 5.2 makes a function parameter an `impl Fn` (`impl FnMut` works) | spec 5.2 (`fn(A, B): R`), 7.9 | P2 |
 | CI compiles the `python` feature of `race-std` and never runs it | `.github/workflows`, `packages/race-std` | any time |
 | Lines that P2 refuses and may accept: `insert(db, db.next_id())`, `accounts[to].balance += accounts[from].withdraw(n)`, a property that lends a text while an argument changes the object | spec 6.3, 17 rule 36 | P2 |
 | No rule yet for `show(name if ready else title, roll())`, `log += name` in a class with children, a function parameter inside a function that a `static init` calls, a stored argument that a later one changes, a static value that takes a lock; `xs[xs.length - 1] = 3` needs a block | spec 17 | P3 |
 | Spec 17: rule 38 should say "is or holds a call"; rule 19 emits `unwrap_or_default` where the frozen Rust of 03, 24, 29 and 34 has `unwrap_or(0)`; `break` and `continue` after `else` in a generator | spec 17, `examples/` | P3 |
 | A habit line (`let x = <broken>`) drops the errors inside it: a second real mistake could stay hidden | `ParseVariable` | any time |
-| Lambda mistakes with two to four errors: a `|>`, `+` or `else` line at the bracket's own indentation after a block, a forgotten comma after a lambda in a tuple or in the canonical one-line form, `lambda x:` with a block, a half-written `f(lambda x =>`, `return x,` unindented, a stray `lambda` in a pattern, `lambda a, b: a + b`, `lambda x: items \|> map(...)` at depth 0; the recovery of the parameters stops at a nested `=>` | `Layout`, `ParseLambdaParameters` | any time |
-| Class mistakes with two errors or a vague message: `class Dog implements Pet extends Animal {`, `class Dog(name: text) : Animal(name)`, `public init` with a block and no parentheses, `static init ! E`, a nested `!` in the result of an `init`, `public get: int` with a block, `virtual(a) =>`, `base.y =>`, `fn f(x: sealed Foo)`, `public extend` alone, `public partial is 3`, `x is base.y` | `Parser.Declarations.cs` | any time |
+| Lambda mistakes with two to four errors: a `\|>`, `+` or `else` line at the bracket's own indentation after a block, a forgotten comma after a lambda in a tuple or in the canonical one-line form, `lambda x:` with a block, a half-written `f(lambda x =>`, `return x,` unindented, a `lambda` inside the brackets of a pattern, `lambda a, b: a + b`, `lambda x: items \|> map(...)` at depth 0; the recovery of the parameters stops at a nested `=>` | `Layout`, `ParseLambdaParameters` | any time |
+| Class mistakes with two errors or a vague message: `class Dog implements Pet extends Animal {`, `class Dog(name: text) : Animal(name)`, `public init:` with a block, `static init ! E`, a nested `!` in the result of an `init`, `public get: int` with a block, `fn f(x: sealed Foo)`, `public extend` alone, `public partial is 3`, `x is base.y` | `Parser.Declarations.cs` | any time |
 | Messages that suggest the wrong thing: `set` without `get` suggests `private set` under an interface property; the suggested parent loses its type arguments (`Animal<T>`) and `class A(base)` suggests `Shape`; `extends` first uses fixed names; an "`err` arm" outside an arm | `Messages.resx` | any time |
-| Habits of other languages with two errors: `throw new Foo { Code = 3 }`, `throw new Foo<int>(x)`, `raise X, "text"`, `raise X from build(lambda y =>` with a block, `except(e) as text` and `except * 2` after `try {...}`, `d: Dog ! E =>`, `cloneof await y`; `if (x == null) throw new E(x)` on one line does not mention `fail` | `Parser.Statements.cs`, `Parser.Patterns.cs` | any time |
+| Habits of other languages with two errors: `throw new Foo { Code = 3 }`, `throw new Foo<int>(x)`, `raise X, "text"`, `raise X from build(lambda y =>` with a block, `except(e) as text` and `except * 2` after `try {...}`, `Circle c` with a block under it, `cloneof await y`; `if (x == null) throw new E(x)` on one line does not mention `fail` | `Parser.Statements.cs`, `Parser.Patterns.cs` | any time |
 | The test of places fails on a text with `?` after a word; a comment in the middle of a chain is still quoted | `tests/`, trace of `race-std` | any time |
 | Tests that do not exist yet: a format case for typed or several lambda parameters, for a correct chain and `a not in xs`, and for a doc comment on an `init`; a parser test for `else return` in a lambda body, for a `=>` member as a whole `FieldDeclaration`, and for patterns outside a match arm | `tests/` | any time |
 | Tidy: `isStatic` is computed three times in `Parser.Declarations.cs`; the grammar has long lines; spec 10.4 and 7.10 could say more plainly how an `init` is called | `Parser.Declarations.cs`, `grammar.ebnf`, spec | any time |
