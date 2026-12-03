@@ -13,7 +13,7 @@
 
 </div>
 
-<!-- Translates README.md at sha256 afb3ead4a757: when the English changes, translate the change, then write its new
+<!-- Translates README.md at sha256 fd32ee0ffba8: when the English changes, translate the change, then write its new
 sha256, which the test TranslatedDocumentsTests gives. -->
 
 Race est un langage de programmation qui se compile en Rust. Vous écrivez un code propre et lisible, qui ressemble à du
@@ -350,7 +350,7 @@ just --list                         # toutes les commandes ; `just ci` lance ce 
 | [examples/](examples/) | 35 exemples de référence avec leur Rust attendu |
 | [packages/Race.Syntax/](packages/Race.Syntax/) | Lexer, passe de layout, arbre syntaxique ([Syntax.xml](packages/Race.Syntax/Syntax.xml)), parser, lecteur RaceDoc et formateur |
 | [packages/Race.Syntax.Generator/](packages/Race.Syntax.Generator/) | Générateur de source des classes de l'arbre syntaxique |
-| [packages/race-std/](packages/race-std/) | Le côté Rust de la bibliothèque de Race : les erreurs et leurs traces |
+| [packages/race-std/](packages/race-std/) | Le côté Rust de la bibliothèque de Race : les erreurs et leurs traces, les indices et le texte |
 | [tests/](tests/) | Les tests, chaque famille avec sa commande ([tests/README.md](tests/README.md)) |
 | [eng/](eng/) | Scripts de build (la version de la prochaine release, la vérification des messages de commit, la vérification d'un binaire) et les outils en ligne de commande épinglés |
 | [branding/](branding/README.md) | Les logos, icônes et couleurs de RaceLang, et leurs règles d'utilisation |

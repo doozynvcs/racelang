@@ -50,9 +50,10 @@ cd examples/08-csv-sales-report
 cargo run --manifest-path expected/Cargo.toml
 ```
 
-The examples that can fail depend on [race-std](../packages/race-std/), the Rust side of the Race library. Check every
-expected crate at once, then run the doc examples and the tests of `race-std`, as the test suite does. The programs that
-call Python have no doc example: without them, the doc examples need no Python library to link.
+The examples that can fail, or that need its indexes or its text, depend on [race-std](../packages/race-std/), the Rust
+side of the Race library. Check every expected crate at once, then run the doc examples and the tests of `race-std`, as
+the test suite does. The programs that call Python have no doc example: without them, the doc examples need no Python
+library to link.
 
 ```text
 cd examples

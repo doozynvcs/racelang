@@ -329,7 +329,7 @@ just --list                         # every command; `just ci` runs what CI runs
 | [examples/](examples/) | 35 golden examples with their expected Rust |
 | [packages/Race.Syntax/](packages/Race.Syntax/) | Lexer, layout pass, syntax tree ([Syntax.xml](packages/Race.Syntax/Syntax.xml)), parser, RaceDoc reader and formatter |
 | [packages/Race.Syntax.Generator/](packages/Race.Syntax.Generator/) | Source generator of the syntax tree classes |
-| [packages/race-std/](packages/race-std/) | The Rust side of the Race library: errors and their traces |
+| [packages/race-std/](packages/race-std/) | The Rust side of the Race library: errors and their traces, indexes and text |
 | [tests/](tests/) | The tests, each family with its command ([tests/README.md](tests/README.md)) |
 | [eng/](eng/) | Build scripts (the version of the next release, the check of commit messages, the check of a binary) and the pinned command-line tools |
 | [branding/](branding/README.md) | The logos, icons and colors of RaceLang, and the rules for using them |

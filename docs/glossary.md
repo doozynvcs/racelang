@@ -33,7 +33,7 @@ these terms in another sense has a bug.
 | Phase | A step of the [roadmap](roadmap.md), P0 to P12, which ends with a demo. One phase is active at a time. |
 | Pseudo-language | A language made for the tests: `en-XA` accents English and lengthens it, `ar-XB` writes it from right to left ([translating.md](translating.md)). |
 | Race, RaceLang | Race is the language, `race` its command and `.race` its files; RaceLang is the product and the project (decision [0039](decisions/0039-product-name-racelang.md)). |
-| race-std | The Rust side of the Race library, a crate on which a generated crate with errors depends ([packages/race-std](../packages/race-std/)). |
+| race-std | The Rust side of the Race library, a crate on which a generated crate with errors, with indexes that may be negative or with positions in a text depends ([packages/race-std](../packages/race-std/)). |
 | RaceDoc | The format of doc comments: rustdoc with the tags of TSDoc, checked by the compiler ([spec/racedoc.md](spec/racedoc.md)). |
 | Slug | The name of a diagnostic, such as `declare-with-is`: shown in `error[declare-with-is]`, never renamed or reused. |
 | Source map | The link from a region of the generated Rust to its region of `.race`, so that an error of rustc shows on the right line (P3). |

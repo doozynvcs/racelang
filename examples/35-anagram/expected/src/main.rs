@@ -4,16 +4,16 @@
 //! the bytes of two texts walked together with `zip`, conversions with `as`, and `all`.
 
 /// Whether `t` is an anagram of `s`: the same letters, as many times each. Both hold lowercase ASCII letters, `a` to
-/// `z`: any other byte falls outside the counts and stops the program.
+/// `z`. Any other byte stops the program: below `a`, a `u8` cannot be negative; above `z`, the counts end.
 fn is_anagram(s: &str, t: &str) -> bool {
-    if s.len() != t.len() {
+    if s.chars().count() != t.chars().count() {
         return false;
     }
 
     let mut count: [i64; 26] = [0; 26];
     for (a, b) in s.bytes().zip(t.bytes()) {
-        count[(a as i64 - 'a' as i64) as usize] += 1;
-        count[(b as i64 - 'a' as i64) as usize] -= 1;
+        count[(a - 'a' as u8) as usize] += 1;
+        count[(b - 'a' as u8) as usize] -= 1;
     }
 
     count.iter().all(|&x| x == 0)

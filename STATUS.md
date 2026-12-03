@@ -2,6 +2,13 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-03 (syntax v1: text in characters, negative indexes)
+
+- Works: a text counts in characters, a negative index counts from the end, and a static field that changes is `atomic`
+  or `shared` (decision 0068); `race-std` holds the helpers, proven against every index of small lists and texts.
+- Blocks: nothing. The proofs of rule 12, the costs of rule 47 and the errors of static fields are for P2 and P3.
+- Next: the last slice of syntax v1.
+
 ## 2026-12-03 (syntax v1: errors are classes)
 
 - Works: an error is a class that extends `Error` (decision 0067); the crate `race-std` holds its Rust; the 14 examples
