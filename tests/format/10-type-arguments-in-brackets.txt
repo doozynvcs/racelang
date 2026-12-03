@@ -1,0 +1,25 @@
+// Type arguments span lines inside a bracket: every comment stays.
+private fn f(
+    counts: Map<
+        text, // the word
+        int, // how many times
+    >,
+)
+    pass
+
+private fn g(
+    x: Map<
+        text, // the word
+        int, // how many times
+    >,
+    y: Box<Map<
+        // the key
+        text,
+        (
+            float, // x
+            float, // y
+        ),
+    // the end
+    >>,
+)
+    pass

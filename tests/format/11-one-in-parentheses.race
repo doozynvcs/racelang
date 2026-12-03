@@ -1,0 +1,29 @@
+// Parentheses around one pattern or one type are no tuple: no comma, on several lines too.
+private fn f(x: (
+  int // one
+)): (
+    int
+)
+    match x
+        (
+            Created
+            | Paid(_)
+        ) => print("open")
+        (
+          a // why
+        ) => print("other")
+        (
+          a, b) => print("two")
+    (
+      a
+    ) is x
+    for (
+        a
+        ) in xs
+        pass
+    y is x is (
+        a
+    )
+    return (
+        a
+    )
