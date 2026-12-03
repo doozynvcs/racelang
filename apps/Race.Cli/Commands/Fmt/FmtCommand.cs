@@ -64,6 +64,10 @@ internal static class FmtCommand
                 : formatted == text ? FileOutcome.Unchanged
                 : check ? FileOutcome.NotFormatted
                 : FileOutcome.Formatted;
+            // A formatted text that does not parse is a bug of the formatter: it never replaces the file, and --check
+            // never asks for it.
+            if (formatted is not null && formatted != text && !SyntaxTree.Parse(formatted).Diagnostics.IsEmpty)
+                throw new InvalidOperationException($"the formatted text of {shown} does not parse; the file is unchanged");
             // Formatted means that the formatter gave a text, so `formatted` is not null.
             if (outcome == FileOutcome.Formatted)
                 Replace(path, formatted!);

@@ -1,5 +1,6 @@
 using System.Text;
 using Race.Cli.Output;
+using Race.Syntax;
 using Xunit;
 
 namespace Race.Cli.Tests;
@@ -18,6 +19,27 @@ public sealed class ExitCodeTests : RaceRunner
         Assert.Contains("error[internal-error]: race stopped on an internal error.", error.ToString());
         Assert.Contains(RaceApp.IssuesUrl, error.ToString());
         Assert.Contains("InvalidOperationException: the output is broken", error.ToString());
+    }
+
+    // A bracket over several lines in a hole of a triple-quoted text: a known bug of the formatter. Its text is never
+    // written, and --check does not call such a file formatted, nor one to format.
+    [Theory]
+    [InlineData("fmt")]
+    [InlineData("fmt", "--check")]
+    public void A_formatted_text_that_does_not_parse_is_a_bug_and_is_not_written(params string[] command)
+    {
+        const string source =
+            "private fn main()\n    x is \"\"\"\n        a {f(\n            1,\n            2)} b\n        \"\"\"\n";
+        Assert.Empty(SyntaxTree.Parse(source).Diagnostics);
+        var file = Write("main.race", source);
+        var (code, output, error) = Race([.. command, file]);
+        Assert.Equal(ExitCode.InternalError, code);
+        Assert.Contains("error[internal-error]: race stopped on an internal error.", error);
+        Assert.Contains(RaceApp.IssuesUrl, error);
+        Assert.Contains($"InvalidOperationException: the formatted text of {file} does not parse", error);
+        Assert.Empty(output);
+        Assert.Equal(source, File.ReadAllText(file));
+        Assert.Equal([file], Directory.GetFiles(Folder));
     }
 
     // Another process holds the file: race fmt reports it, changes nothing, and exits with 1.
