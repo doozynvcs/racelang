@@ -1835,9 +1835,10 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
       - A local variable, or a `private` field, when every value it is ever given is proven, in a lambda too, and
         nothing lends it to be changed. The proof supposes what it proves: `next = (next + 1) % capacity` keeps `next`
         proven.
-      - `i`, after `assert i >= k`, or after an `if i < k` that leaves, alone or in an `or`. `k` is a literal that is
-        not negative. `i` is a local variable or a parameter that never changes, or the `length` of one. The use is in
-        the same block as that line, or in a block inside it.
+      - `i`, after `assert i >= k`, or after an `if` that leaves, is not an `else if`, and whose test is `i < k`, or an
+        `or` where `i < k` is one of the sides. `k` is a literal that is not negative. `i` is a local variable or a
+        parameter that never changes, or the `length` of a list, an array or a text that is one. The use is in the same
+        block as that line, or in a block inside it.
       - `i - n`, where `n` is a literal, and the line above shows that `i` is at least `n`, or `i` is the variable of a
         `for` over a `range` that starts at a literal of at least `n`, without a step or with a positive literal as its
         step.
@@ -1851,13 +1852,18 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
         call: `current[index(x - 1, y) as usize]`.
       - A variable or a field of these lines is neither `shared` nor `atomic`, and a property is not a field.
     - The variable of a `for` over a `range` is a `usize`, without casts, when:
-      - the `range` ends at a `length`, and starts at a literal, or at such a variable plus a literal;
+      - the `range` ends at the `length` of a list, an array or a text, and starts at a literal, or at such a variable
+        plus a literal;
       - the variable is used only in indexes of lists and arrays, as `i`, as `i + k` with `k` a literal, or as the
         proven `n - 1 - i` where `n` is a `length`, and in the start of such a `range`. A local variable that never
-        changes may hold such an index, and is a `usize` too. These literals are not negative.
+        changes may hold such an index, when it is itself used only as an index, as it is, and it is a `usize` too.
+        These literals are not negative.
     - Any other variable of such a `for` is an `i64`. In `for i in range(xs.length)` with `xs[max(i - 1, 0)]`, `i - 1`
-      may be negative. In `range(1, xs.length - 1)`, so may the end. The number of an `enumerate()` is a `usize`, cast
-      `as i64` in what is not proven.
+      may be negative. In `range(1, xs.length - 1)`, so may the end.
+    - The number of an `enumerate()` is a `usize` only as `i` or `i + k`, with `k` a literal that is not negative, in an
+      index or a bound of a list or an array. Printing keeps it as it is, as `i` or `i + k`. Everywhere else it is
+      `i as i64`. What `count()` gives, and a local variable that never changes and holds it, follow this line:
+      `bids.insert(position, order)`. `as float` makes both an `f64` at once: `errors as f64`.
     - `.length` becomes `len()`, or `chars().count()` on a text (47). It is cast `as i64` where an `int` is required, as
       in `sorted.len() as i64 - 1`. It is not cast where every part is proven, as in `frame[frame.len() - 2]`. A cast
       before `<` or `<<` is parenthesized.
