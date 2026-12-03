@@ -12,7 +12,7 @@
     "editor.defaultFormatter": "charliermarsh.ruff"
   },
   "dotnet.defaultSolution": "RaceLang.slnx",
-  // The expected crates of the golden examples are one cargo workspace.
+  // The expected crates of the golden examples, and race-std, are one cargo workspace.
   "rust-analyzer.linkedProjects": ["examples/Cargo.toml"],
   "mypy-type-checker.args": ["--config-file", "eng/pyproject.toml"]
 }

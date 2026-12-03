@@ -1,0 +1,34 @@
+// A C#, JavaScript and Python habit: a `try` block with `catch` or `except`.
+private fn sell(sku: text)
+    try {
+        take(sku, 1)
+    } catch (OutOfStock e) {
+        print(e.message)
+    } finally {
+        close()
+    }
+    print("sold")
+
+private fn order(sku: text)
+    try
+    {
+        take(sku, 1)
+    }
+    catch (OutOfStock e)
+    {
+        print(e.message)
+    }
+    print("ordered")
+
+private fn refund(sku: text)
+    try:
+        give_back(sku)
+    except NotFound as e:
+        print(e)
+    except (BadSku, OutOfStock):
+        raise
+    else:
+        print("given back")
+    finally:
+        close()
+    print("refunded")

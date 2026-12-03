@@ -78,6 +78,9 @@ checksum = "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527"
 [[package]]
 name = "cli-todo"
 version = "0.1.0"
+dependencies = [
+ "race-std",
+]
 
 [[package]]
 name = "command-history"
@@ -86,6 +89,9 @@ version = "0.1.0"
 [[package]]
 name = "config-parser"
 version = "0.1.0"
+dependencies = [
+ "race-std",
+]
 
 [[package]]
 name = "crossbeam-deque"
@@ -115,6 +121,9 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 [[package]]
 name = "csv-sales-report"
 version = "0.1.0"
+dependencies = [
+ "race-std",
+]
 
 [[package]]
 name = "dijkstra-routing"
@@ -186,6 +195,9 @@ version = "0.1.0"
 [[package]]
 name = "image-blur"
 version = "0.1.0"
+dependencies = [
+ "race-std",
+]
 
 [[package]]
 name = "indexmap"
@@ -201,6 +213,7 @@ dependencies = [
 name = "inventory"
 version = "0.1.0"
 dependencies = [
+ "race-std",
  "rust_decimal",
  "rust_decimal_macros",
 ]
@@ -236,12 +249,16 @@ version = "0.1.0"
 [[package]]
 name = "log-analyzer"
 version = "0.1.0"
+dependencies = [
+ "race-std",
+]
 
 [[package]]
 name = "matplotlib-chart"
 version = "0.1.0"
 dependencies = [
  "pyo3",
+ "race-std",
 ]
 
 [[package]]
@@ -253,6 +270,9 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 [[package]]
 name = "modbus-crc"
 version = "0.1.0"
+dependencies = [
+ "race-std",
+]
 
 [[package]]
 name = "monte-carlo-var"
@@ -275,11 +295,15 @@ name = "numpy-fft"
 version = "0.1.0"
 dependencies = [
  "pyo3",
+ "race-std",
 ]
 
 [[package]]
 name = "oee-report"
 version = "0.1.0"
+dependencies = [
+ "race-std",
+]
 
 [[package]]
 name = "once_cell"
@@ -302,12 +326,16 @@ version = "0.1.0"
 [[package]]
 name = "order-state-machine"
 version = "0.1.0"
+dependencies = [
+ "race-std",
+]
 
 [[package]]
 name = "pandas-best-trade"
 version = "0.1.0"
 dependencies = [
  "pyo3",
+ "race-std",
 ]
 
 [[package]]
@@ -422,6 +450,13 @@ name = "r-efi"
 version = "5.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f"
+
+[[package]]
+name = "race-std"
+version = "0.1.0"
+dependencies = [
+ "pyo3",
+]
 
 [[package]]
 name = "rand"
@@ -659,6 +694,9 @@ checksum = "8c447be3a2abfa84b2d91680c56600bd6b2873866de27b36ec911be705e291da"
 [[package]]
 name = "task-scheduler"
 version = "0.1.0"
+dependencies = [
+ "race-std",
+]
 
 [[package]]
 name = "toml_datetime"
@@ -774,6 +812,9 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 [[package]]
 name = "word-frequency"
 version = "0.1.0"
+dependencies = [
+ "race-std",
+]
 
 [[package]]
 name = "zerocopy"

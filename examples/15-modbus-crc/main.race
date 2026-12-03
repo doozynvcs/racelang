@@ -1,10 +1,21 @@
 //! Modbus RTU frames: fixed-width integers, bit manipulation, hex literals, a lookup table built
 //! once with `static lazy`, checksums and asserts.
 
-private enum FrameError
-    TooShort(length: int)
-    BadCrc(expected: u16, actual: u16)
-    UnsupportedFunction(code: u8)
+private abstract class FrameError extends Error
+    pass
+
+private sealed class TooShort extends FrameError
+    public readonly length: int
+    public override message: text is "the frame is too short: {length} bytes"
+
+private sealed class BadCrc extends FrameError
+    public readonly expected: u16
+    public readonly actual: u16
+    public override message: text is "bad CRC: expected 0x{expected:04X}, computed 0x{actual:04X}"
+
+private sealed class UnsupportedFunction extends FrameError
+    public readonly code: u8
+    public override message: text is "function 0x{code:02X} is not supported"
 
 private struct ReadRequest
     public slave: u8

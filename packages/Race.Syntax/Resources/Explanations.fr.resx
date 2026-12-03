@@ -439,6 +439,14 @@
     <value>Toute lambda commence par `lambda`, si bien qu'une `(` n'est jamais une devinette : `lambda x =&gt; x * 2`, `lambda a, b =&gt; a + b`. Les paramètres n'ont pas de parenthèses, chacun prend un type facultatif, `lambda item: Item =&gt; item.sku`, et `=&gt;` termine la liste et commence la valeur.</value>
     <comment>the explanation of lambda-keyword: what happened, why, how to fix it</comment>
   </data>
+  <data name="throw" xml:space="preserve">
+    <value>Race n'a pas d'exceptions : une fonction dit dans sa signature qu'elle peut échouer, `fn find(sku: text): Product ! NotFound`, et sort sur une erreur avec `fail`, aussi après `else` : `products.get(sku) else fail NotFound(sku)`. Une erreur est un objet d'une classe qui hérite de `Error` (décision 0067). La cause est un argument, `fail ConfigError("bad file", source: e)`, et `fail e` échoue de nouveau avec une erreur déjà reçue.</value>
+    <comment>the explanation of throw: what happened, why, how to fix it</comment>
+  </data>
+  <data name="try-catch" xml:space="preserve">
+    <value>Race n'a pas d'exceptions, donc pas de bloc qui les attrape : un appel qui peut échouer donne un résultat (décision 0067). `match` traite chaque cas, `err e: NotFound =&gt;` une classe d'erreurs et `err e =&gt;` les autres ; `find(sku) else none` remplace un échec par une valeur ; `try find(sku)`, devant une expression, le passe à l'appelant. Ce que fait `finally` s'écrit après le `match`.</value>
+    <comment>the explanation of try-catch: what happened, why, how to fix it</comment>
+  </data>
   <data name="property-arrow" xml:space="preserve">
     <value>Un membre prend sa valeur avec `is`, comme une variable : `total: int is price * quantity`. La même ligne est un champ stocké quand la valeur ne lit aucun membre du type, et une propriété calculée, évaluée à chaque lecture, quand elle en lit un. `=&gt;` est réservé aux lambdas et aux branches de `match`.</value>
     <comment>the explanation of property-arrow: what happened, why, how to fix it</comment>
@@ -484,11 +492,11 @@
     <comment>the explanation of returns-without-result: what happened, why, how to fix it</comment>
   </data>
   <data name="unknown-fails" xml:space="preserve">
-    <value>`@fails` nomme une variante qui n'est pas dans le type d'erreur de la fonction.</value>
+    <value>`@fails` nomme une classe qui n'est ni le type d'erreur de la fonction, ni une de ses sous-classes.</value>
     <comment>the explanation of unknown-fails: what happened, why, how to fix it</comment>
   </data>
   <data name="missing-fails-doc" xml:space="preserve">
-    <value>Une fonction `public` documentée peut échouer avec une variante qui n'a pas de `@fails`.</value>
+    <value>Une fonction `public` documentée peut échouer avec une classe d'erreur qui n'a pas de `@fails`, ni elle ni aucun de ses parents.</value>
     <comment>the explanation of missing-fails-doc: what happened, why, how to fix it</comment>
   </data>
   <data name="deprecated-use" xml:space="preserve">

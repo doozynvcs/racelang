@@ -40,8 +40,9 @@ Three properties hold at every step:
 |---------|------|
 | [packages/Race.Syntax](../packages/Race.Syntax/) | Source text to syntax tree, and back: lexer, layout, parser, trees, formatter, RaceDoc reader |
 | [packages/Race.Syntax.Generator](../packages/Race.Syntax.Generator/) | Source generator: writes the typed tree classes from [Syntax.xml](../packages/Race.Syntax/Syntax.xml) at build time (decision 0031) |
+| [packages/race-std](../packages/race-std/) | A Rust crate, not used by the compiler: the Rust side of the Race library, on which a generated crate with errors depends (decision 0067, [spec 17](spec/race-v0.md#17-lowering-to-rust), rule 41) |
 | [apps/Race.Cli](../apps/Race.Cli/) | The `race` command (decision 0035) |
-| [tests/](../tests/) | One test project per project, and the golden examples |
+| [tests/](../tests/) | One test project per .NET project, and the golden examples |
 
 ### Race.Syntax
 
@@ -121,7 +122,7 @@ so they check a new language with no change of their own, and run the pseudo-lan
 |--------------|----------------|
 | `Race.Syntax.Tests` | The lexer, layout, parser, tree, formatter, RaceDoc reader, diagnostics and languages, one folder each; the file cases of [tests/errors](../tests/errors/), `tests/syntax` and `tests/format`; properties of every source; the `race` blocks of the documentation |
 | `Race.Cli.Tests` | The `race` command, run in the test process with plain output, in English, French and two pseudo-languages |
-| `Race.Examples.Tests` | The 35 golden examples: each parses without errors, gives back its text, is in canonical form, and its expected Rust passes `cargo check` and its doctests |
+| `Race.Examples.Tests` | The 35 golden examples: each parses without errors, gives back its text, is in canonical form, and its expected Rust passes `cargo check` and its doctests, with the places of the source in its traces. It also runs the tests of `race-std`, a member of the cargo workspace of the examples |
 
 [tests/README.md](../tests/README.md) gives the role and the command of each family, how to accept a changed expected
 output, and the tools some tests need. Every test project runs in English with invariant number formats, whatever the

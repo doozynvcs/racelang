@@ -9,6 +9,10 @@
       - any-glob-to-any-file:
           - packages/Race.Syntax.Generator/**
           - packages/Race.Syntax/Syntax.xml
+"area: std":
+  - changed-files:
+      - any-glob-to-any-file:
+          - packages/race-std/**
 "area: diagnostics":
   - changed-files:
       - any-glob-to-any-file:

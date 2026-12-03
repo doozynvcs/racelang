@@ -2,8 +2,8 @@
 
 //! Command-line todo list: arguments, enums with data, `match`, and a text file as storage.
 
+use race_std::{At, Error, Failure};
 use std::env;
-use std::error::Error;
 use std::fs;
 use std::path::Path;
 
@@ -54,24 +54,24 @@ fn load() -> Vec<Task> {
         .collect()
 }
 
-fn save(tasks: &[Task]) -> Result<(), std::io::Error> {
+fn save(tasks: &[Task]) -> Result<(), Failure> {
     let mut content = String::new();
     for task in tasks {
         let mark = if task.done { "x" } else { " " };
         content += &format!("[{mark}] {}\n", task.title);
     }
-    fs::write(DB, content)?;
+    fs::write(DB, content).at("save (main.race:39)")?;
     Ok(())
 }
 
 fn main() {
     if let Err(err) = __race_main() {
-        eprintln!("error: {err}");
+        race_std::report(&err);
         std::process::exit(1);
     }
 }
 
-fn __race_main() -> Result<(), Box<dyn Error>> {
+fn __race_main() -> Result<(), Failure> {
     let mut tasks = load();
     match parse_command(&env::args().skip(1).collect::<Vec<String>>()) {
         Command::Add { title } => {
@@ -79,15 +79,18 @@ fn __race_main() -> Result<(), Box<dyn Error>> {
                 done: false,
                 title: title.clone(),
             });
-            save(&tasks)?;
+            save(&tasks).at("main (main.race:46)")?;
             println!("Added #{}: {title}", tasks.len());
         }
         Command::Done { id } => {
             if id < 1 || id > tasks.len() as i64 {
-                return Err(format!("There is no task #{id}").into());
+                return Err(
+                    Failure::from(Error::new(format!("There is no task #{id}"), None))
+                        .at("main (main.race:50)"),
+                );
             }
             tasks[(id - 1) as usize].done = true;
-            save(&tasks)?;
+            save(&tasks).at("main (main.race:52)")?;
             println!("Completed #{id}: {}", tasks[(id - 1) as usize].title);
         }
         Command::List => {

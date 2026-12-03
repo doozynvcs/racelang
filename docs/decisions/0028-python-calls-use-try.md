@@ -1,6 +1,7 @@
 # 0028. Python calls are fallible: `try` and `PyError`
 
-Date: 2026-11-28. Status: accepted (P0). Supersedes [0015](0015-python-exceptions.md).
+Date: 2026-11-28. Status: accepted (P0); amended by [0067](0067-errors-are-classes.md): `PyError` is a class that
+extends `Error`, with a trace of the `.race` lines. Supersedes [0015](0015-python-exceptions.md).
 
 **Context.** 0015 let Python exceptions travel silently. With `try` as a prefix that covers a whole expression,
 marking Python calls costs one word per line, and the rule "every failure point is visible" (0007) has no exception.

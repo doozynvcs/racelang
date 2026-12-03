@@ -28,7 +28,7 @@ restore:
 ci: restore format-check lint test
 
 [group("checks")]
-[doc("Check the formatting of C#, of the expected Rust and of the scripts of eng/ (fails if a file needs formatting).")]
+[doc("Check the formatting of C#, of the expected Rust, of race-std and of the scripts of eng/ (fails if a file needs formatting).")]
 format-check:
     dotnet csharpier check .
     cargo fmt --all --check --manifest-path examples/Cargo.toml
@@ -60,7 +60,7 @@ test-cli:
     dotnet test --project tests/Race.Cli.Tests
 
 [group("checks")]
-[doc("The golden examples: each source reads and is canonical, each expected crate passes cargo check and its doctests.")]
+[doc("The golden examples: each source reads and is canonical, each expected crate passes cargo check and its doctests; and the tests of race-std.")]
 test-examples:
     dotnet test --project tests/Race.Examples.Tests
 
@@ -98,7 +98,7 @@ pre-commit: lint
 pre-push: test-syntax test-cli
 
 [group("formatting")]
-[doc("Format C#, the expected Rust of the golden examples and the scripts of eng/.")]
+[doc("Format C#, the expected Rust of the golden examples, race-std and the scripts of eng/.")]
 format:
     dotnet csharpier format .
     cargo fmt --all --manifest-path examples/Cargo.toml

@@ -7,16 +7,14 @@ of a phase.
 |------|-------|
 | A maximum line width enforced by `race fmt`, with rules for wrapping long conditions and calls (moved from P1: `race fmt` keeps the author's line breaks) | after the alpha |
 | Raw strings for Windows paths and regexes (moved from P1: paths work with `/` or `\\` until regexes arrive) | P8 |
-| Custom error messages (a `message` property used when printing an error) | P2 |
 | `SyntaxNode.Span` walks the tokens of its node at each call: cache it if the analysis of P2 measures it slow | P2 |
 | `race fmt --check=maybe` reads `maybe` as a path that does not exist: say that `--check` takes no value | P4 |
 | Optional chaining `user?.address?.city` | P2 |
-| Automatic conversion between error enums (Rust `From`) | P2 |
 | Character indexing for text (`content.char_at(i)`) | P2 |
 | Test syntax for `race test`, beside RaceDoc examples | P4 |
 | A warning for `x is not y` at the start of a statement, which declares `x` as `not y` but reads like a test | P2 |
 | The `.race/` build folder sits next to `.race` source files and may confuse globs: consider another name | P4 |
-| Catching specific Python exceptions (`err PyError.KeyError(...)`) | P5 |
+| Catching specific Python exceptions (`err e: KeyError =>`) | P5 |
 | Insertion-ordered `Map` (indexmap) as an option | P8 |
 | JSON, regex, random numbers and HTTP: standard library or recommended crates | P8 |
 | Channels (`Channel<T>`, `std.sync`) and long-lived tasks with `spawn` | P9 |

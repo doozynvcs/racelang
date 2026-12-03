@@ -357,6 +357,69 @@ public sealed class ParserTests
         Assert.Contains(fix, diagnostic.GetMessage());
     }
 
+    // Decision 0067: `throw` and `raise` are read as `fail`, which the one error shows.
+    [Theory]
+    [InlineData("throw NotFound(sku)", "`fail NotFound(sku)`")]
+    [InlineData("throw new NotFound(sku)", "`fail NotFound(sku)`")]
+    [InlineData("throw error", "`fail error`")]
+    [InlineData("throw self.error", "`fail self.error`")]
+    [InlineData("throw \"no file\"", "`fail \"no file\"`")]
+    [InlineData("raise NotFound(sku)", "`fail NotFound(sku)`")]
+    [InlineData("raise NotFound(sku) from e", "`fail NotFound(sku)`")]
+    [InlineData("raise NotFound(\n    sku,\n)", "`fail ...`")]
+    [InlineData("x is find(sku) else throw NotFound(sku)", "`fail NotFound(sku)`")]
+    [InlineData("x is find(sku) else raise NotFound(sku)", "`fail NotFound(sku)`")]
+    [InlineData("take(sku, find(sku) else throw NotFound(sku))", "`fail NotFound(sku)`")]
+    [InlineData("match x\n    0 => throw NotFound(sku)\n    _ => pass", "`fail NotFound(sku)`")]
+    public void Throw_and_raise_are_read_as_fail(string source, string fix)
+    {
+        var tree = Parse($"private fn f()\n    {source.Replace("\n", "\n    ")}\n    after is 1\n");
+        var diagnostic = Assert.Single(tree.Diagnostics);
+        Assert.Equal("throw", diagnostic.Slug);
+        Assert.Contains(fix, diagnostic.GetMessage());
+        var statements = Assert.IsType<FunctionDeclarationSyntax>(Assert.Single(tree.Root.Declarations)).Body!.Statements;
+        Assert.Contains("(Fail ", Show(statements[0].Green));
+        Assert.Equal(SyntaxKind.VariableStatement, statements[^1].Kind);
+    }
+
+    // A `try` block, with what follows it, gives one error; the statement after it is read.
+    [Theory]
+    [InlineData("try {\n    take()\n} catch (NotFound e) {\n    print(e)\n} finally {\n    close()\n}")]
+    [InlineData("try {\n    take()\n}\ncatch {\n    retry()\n}")]
+    [InlineData("try { take() } catch (e) { retry() }")]
+    [InlineData("try\n{\n    take()\n}\ncatch (NotFound e) when (e.left == 0)\n{\n    retry()\n}\nfinally\n{\n    close()\n}")]
+    [InlineData("try:\n    take()\nexcept NotFound as e:\n    print(e)")]
+    [InlineData("try:\n    take()\nexcept:\n    raise\nelse:\n    print(1)\nfinally:\n    close()")]
+    [InlineData("try:\n    try:\n        take()\n    except* (A, B):\n        pass\nexcept A: pass")]
+    [InlineData("try\n    take()\ncatch e\n    print(e)")]
+    [InlineData("try: take()")]
+    public void A_try_block_is_one_error(string source)
+    {
+        var tree = Parse($"private fn f()\n    {source.Replace("\n", "\n    ")}\n    after is 1\n");
+        Assert.Equal("try-catch", Assert.Single(tree.Diagnostics).Slug);
+        var statements = Assert.IsType<FunctionDeclarationSyntax>(Assert.Single(tree.Root.Declarations)).Body!.Statements;
+        Assert.Equal(
+            [SyntaxKind.IncompleteStatement, SyntaxKind.VariableStatement],
+            statements.Select(statement => statement.Kind)
+        );
+    }
+
+    // The words of exceptions are names everywhere else.
+    [Theory]
+    [InlineData("throw is 3")]
+    [InlineData("raise: int is 3")]
+    [InlineData("catch += 1")]
+    [InlineData("raise(amount)")]
+    [InlineData("throw -1")]
+    [InlineData("except.length = finally[0]")]
+    [InlineData("x is salary else raise")]
+    [InlineData("x is salary else throw(amount)")]
+    [InlineData("catch(throw, raise)")]
+    [InlineData("try catch(ball)")]
+    [InlineData("try take()\nfinally(1)\ncatch is 3")]
+    public void The_words_of_exceptions_stay_names(string source) =>
+        Assert.Empty(Parse($"private fn f()\n    {source.Replace("\n", "\n    ")}\n").Diagnostics);
+
     // Decision 0055: the result follows `:` and the parentheses are always written; each old form gives one error.
     [Theory]
     [InlineData("private fn total() -> int\n    return 3\n", "result-arrow")]

@@ -2,7 +2,7 @@
 
 //! Image processing on raw pixels: `u8[]` buffers, a box blur, edge detection, binary PGM output.
 
-use std::error::Error;
+use race_std::{At, Failure};
 use std::fs;
 use std::time::Instant;
 
@@ -62,21 +62,21 @@ fn edges(source: &[u8]) -> Vec<u8> {
     target
 }
 
-fn save_pgm(path: &str, pixels: &[u8]) -> Result<(), std::io::Error> {
+fn save_pgm(path: &str, pixels: &[u8]) -> Result<(), Failure> {
     let mut bytes = format!("P5\n{SIZE} {SIZE}\n255\n").into_bytes();
     bytes.extend_from_slice(pixels);
-    fs::write(path, bytes)?;
+    fs::write(path, bytes).at("save_pgm (main.race:47)")?;
     Ok(())
 }
 
 fn main() {
     if let Err(err) = __race_main() {
-        eprintln!("error: {err}");
+        race_std::report(&err);
         std::process::exit(1);
     }
 }
 
-fn __race_main() -> Result<(), Box<dyn Error>> {
+fn __race_main() -> Result<(), Failure> {
     let start = Instant::now();
     let image = generate();
     let blurred = box_blur(&image, 4);
@@ -85,8 +85,8 @@ fn __race_main() -> Result<(), Box<dyn Error>> {
         "Processed {SIZE}x{SIZE} pixels in {} ms",
         start.elapsed().as_millis()
     );
-    save_pgm("blurred.pgm", &blurred)?;
-    save_pgm("edges.pgm", &outline)?;
+    save_pgm("blurred.pgm", &blurred).at("main (main.race:55)")?;
+    save_pgm("edges.pgm", &outline).at("main (main.race:56)")?;
     println!(
         "Edge pixels: {}",
         outline.iter().filter(|&&p| p > 24).count()

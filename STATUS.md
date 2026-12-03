@@ -2,6 +2,13 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-03 (syntax v1: errors are classes)
+
+- Works: an error is a class that extends `Error` (decision 0067); the crate `race-std` holds its Rust; the 14 examples
+  that fail follow spec 17, with traces whose places a test checks; `throw` and `try-catch` teach the habits.
+- Blocks: nothing. Refusing an enum as an error type, and the checks of `from` and `@fails`, are for P2.
+- Next: the last slices of syntax v1, one commit each.
+
 ## 2026-12-02 (syntax v1: the Rust of classes and errors)
 
 - Works: spec 17 says what inheritance, `init`, errors and traces become in Rust (rules 32 to 46), corrected after

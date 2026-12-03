@@ -34,6 +34,8 @@ internal sealed partial class Parser
                 SkipBlock();
                 return incomplete;
             }
+            case TryKeyword when AtTryBlock():
+                return ParseTryBlock();
             case ElseKeyword:
             {
                 Report(DiagnosticCatalog.ElseWithoutIf, CurrentSpan, MessageId.ElseWithoutIf);
@@ -180,6 +182,60 @@ internal sealed partial class Parser
 
     GreenNode ParseFor(GreenToken? parallel) =>
         GreenFactory.ForStatement(parallel, Eat(), ParseDeclaredNames(), Expect(InKeyword), ParseExpression(), ParseBlock());
+
+    // A `try` block: `try:` (Python), a block under `try`, or `try {` and its `catch` (C#, JavaScript). Nothing of
+    // the kind follows a `try` before a map, `try {"a": f()}`.
+    bool AtTryBlock() =>
+        Peek(1) switch
+        {
+            ColonToken => true,
+            NewLineToken => Peek(2) is IndentToken or OpenBraceToken,
+            OpenBraceToken when ClosingBracket(index + 1) is { } close => AtHandler(
+                TokenAt(close + 1).Kind == NewLineToken ? close + 2 : close + 1
+            ),
+            _ => false,
+        };
+
+    // What follows a `try` block: `catch (E e) {`, `except E as e:`, `else:`, `finally {`.
+    bool AtHandler(int at) =>
+        TokenAt(at) is { Kind: ElseKeyword } or { Kind: IdentifierToken, Text: "catch" or "except" or "finally" }
+        && TokenAt(at + 1).Kind
+            is ColonToken
+                or NewLineToken
+                or OpenBraceToken
+                or OpenParenToken
+                or IdentifierToken
+                or StarToken;
+
+    // One error for the whole construct, whose lines are skipped.
+    GreenNode ParseTryBlock()
+    {
+        Report(DiagnosticCatalog.TryCatch, CurrentSpan, MessageId.TryCatch);
+        var incomplete = GreenFactory.IncompleteStatement(SkipRestOfLine());
+        SkipBlockOrBraces();
+        while (AtHandler(index))
+        {
+            SkipLine();
+            SkipBlockOrBraces();
+        }
+        return incomplete;
+    }
+
+    // The block of a line that was skipped: indented, or in braces that start the next line.
+    void SkipBlockOrBraces()
+    {
+        SkipBlock();
+        if (CurrentKind == OpenBraceToken)
+            SkipLine();
+    }
+
+    void SkipLine()
+    {
+        while (CurrentKind is not (NewLineToken or DedentToken or EndOfFileToken))
+            Skip();
+        if (CurrentKind == NewLineToken)
+            Skip();
+    }
 
     // An expression, then either an assignment operator and a value, or the end of the line.
     GreenNode ParseExpressionStatement()

@@ -2,8 +2,8 @@
 
 //! Web server log analysis: parsing lines into structs, `range` patterns, counters, percentiles.
 
+use race_std::{At, Failure};
 use std::collections::HashMap;
-use std::error::Error;
 use std::fs;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -48,13 +48,13 @@ fn percentile(sorted: &[i64], p: f64) -> i64 {
 
 fn main() {
     if let Err(err) = __race_main() {
-        eprintln!("error: {err}");
+        race_std::report(&err);
         std::process::exit(1);
     }
 }
 
-fn __race_main() -> Result<(), Box<dyn Error>> {
-    let content = fs::read_to_string("access.log")?;
+fn __race_main() -> Result<(), Failure> {
+    let content = fs::read_to_string("access.log").at("main (main.race:31)")?;
     let requests: Vec<Request> = content.lines().filter_map(parse).collect();
     let mut by_kind: HashMap<String, i64> = HashMap::new();
     let mut hits: HashMap<String, i64> = HashMap::new();

@@ -492,6 +492,20 @@ public static class DiagnosticCatalog
     public static DiagnosticDescriptor LambdaKeyword { get; } =
         Reported(Habits, 0x12, "lambda-keyword", "xs |> map(x => x * 2)", "xs |> map(lambda x => x * 2)");
 
+    /// <summary><c>throw</c> (decision 0067)</summary>
+    public static DiagnosticDescriptor Throw { get; } =
+        Reported(Habits, 0x13, "throw", "throw NotFound(sku)", "fail NotFound(sku)");
+
+    /// <summary><c>try-catch</c> (decision 0067)</summary>
+    public static DiagnosticDescriptor TryCatch { get; } =
+        Reported(
+            Habits,
+            0x14,
+            "try-catch",
+            "try:\n    take(sku)\nexcept NotFound as e:\n    print(e)",
+            "match take(sku)\n    ok => pass\n    err e: NotFound => print(e)\n    err e => fail e"
+        );
+
     // RaceDoc: where doc comments go (racedoc.md, section 6)
 
     /// <summary><c>missing-doc</c></summary>
@@ -645,6 +659,8 @@ public static class DiagnosticCatalog
             ConvertWithAs,
             ResultArrow,
             LambdaKeyword,
+            Throw,
+            TryCatch,
             PropertyArrow,
             SetWithoutGet,
             InvalidCast,

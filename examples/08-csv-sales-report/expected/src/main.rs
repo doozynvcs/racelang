@@ -3,8 +3,8 @@
 //! Sales report from a CSV file: parsing and validation, aggregation by region, sorting,
 //! percentages, and a `parallel` block that computes two independent results at the same time.
 
+use race_std::{At, Failure};
 use std::collections::HashMap;
-use std::error::Error;
 use std::fs;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -49,13 +49,13 @@ fn revenue_by_region(sales: &[Sale]) -> HashMap<String, f64> {
 
 fn main() {
     if let Err(err) = __race_main() {
-        eprintln!("error: {err}");
+        race_std::report(&err);
         std::process::exit(1);
     }
 }
 
-fn __race_main() -> Result<(), Box<dyn Error>> {
-    let content = fs::read_to_string("sales.csv")?;
+fn __race_main() -> Result<(), Failure> {
+    let content = fs::read_to_string("sales.csv").at("main (main.race:29)")?;
     let mut sales: Vec<Sale> = Vec::new();
     let mut rejected: i64 = 0;
     for line in content.lines().skip(1) {

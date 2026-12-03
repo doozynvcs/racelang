@@ -242,6 +242,14 @@
     <value>Une lambda commence par `lambda` : `lambda x =&gt; x * 2`.</value>
     <comment>lambda-keyword</comment>
   </data>
+  <data name="Throw" xml:space="preserve">
+    <value>Race quitte une fonction sur une erreur avec `fail`, pas `{word}` : écrivez `fail {error}`.</value>
+    <comment>throw: word, error</comment>
+  </data>
+  <data name="TryCatch" xml:space="preserve">
+    <value>Race n'a pas de bloc `try` : traitez une erreur avec `match` et `err e =&gt;`, ou avec `else`.</value>
+    <comment>try-catch</comment>
+  </data>
   <data name="CommaInLambdaBlock" xml:space="preserve">
     <value>La virgule qui suit le bloc d'une lambda commence la ligne suivante : placez-la sous le bloc.</value>
     <comment>comma-in-lambda-block</comment>

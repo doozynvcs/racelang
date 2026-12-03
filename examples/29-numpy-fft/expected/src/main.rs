@@ -3,6 +3,7 @@
 //! Vibration analysis: Race builds the signal, numpy computes the FFT, Race finds the peaks.
 
 use pyo3::prelude::*;
+use race_std::{At, Failure};
 use std::f64::consts::PI;
 
 const SAMPLE_RATE: f64 = 1_024.0;
@@ -24,24 +25,35 @@ fn signal() -> Vec<f64> {
 fn main() {
     Python::attach(|py| {
         if let Err(err) = __race_main(py) {
-            err.print(py);
+            race_std::report(&err);
             std::process::exit(1);
         }
     });
 }
 
-fn __race_main(py: Python<'_>) -> PyResult<()> {
-    let np = py.import("numpy")?;
-    let transform = np.getattr("fft")?.call_method1("rfft", (signal(),))?;
+fn __race_main(py: Python<'_>) -> Result<(), Failure> {
+    let np = py.import("numpy").at("use numpy (main.race:3)")?;
+    let transform = np
+        .getattr("fft")
+        .at("main (main.race:21)")?
+        .call_method1("rfft", (signal(),))
+        .at("main (main.race:21)")?;
     let magnitudes: Vec<f64> = np
-        .call_method1("abs", (transform,))?
-        .call_method0("tolist")?
-        .extract()?;
+        .call_method1("abs", (transform,))
+        .at("main (main.race:22)")?
+        .call_method0("tolist")
+        .at("main (main.race:22)")?
+        .extract()
+        .at("main (main.race:22)")?;
     let frequencies: Vec<f64> = np
-        .getattr("fft")?
-        .call_method1("rfftfreq", (SAMPLES, 1.0 / SAMPLE_RATE))?
-        .call_method0("tolist")?
-        .extract()?;
+        .getattr("fft")
+        .at("main (main.race:23)")?
+        .call_method1("rfftfreq", (SAMPLES, 1.0 / SAMPLE_RATE))
+        .at("main (main.race:23)")?
+        .call_method0("tolist")
+        .at("main (main.race:23)")?
+        .extract()
+        .at("main (main.race:23)")?;
 
     let largest = magnitudes
         .iter()

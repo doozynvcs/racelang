@@ -1,0 +1,20 @@
+# The Rust crate that the generated crates with errors depend on (spec, section 17, rule 41). It is a member of the
+# workspace of the golden examples, so that one lock file and one command check them all. Its versions and crates.io
+# come with packages (P11).
+[package]
+name = "race-std"
+version = "0.1.0"
+edition = "2024"
+workspace = "../../examples"
+description = "The Rust side of the Race library: error classes, their traces, and the errors of the system and of Python."
+authors = ["Permasoft Co. LLC"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/doozynvcs/racelang"
+publish = false
+
+[features]
+# The class `PyError`, for a crate that calls Python.
+python = ["dep:pyo3"]
+
+[dependencies]
+pyo3 = { version = "0.30", optional = true }

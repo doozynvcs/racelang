@@ -52,8 +52,8 @@ interface holds for a second language before Lua uses it.
 What the specification and the golden examples fix already:
 
 - `use python` imports a module; every call is fallible, written with `try`, and fails with `PyError` (spec 14, decision
-  [0028](../decisions/0028-python-calls-use-try.md)). A `PyError` that reaches the end of `main` prints the traceback,
-  and the exit code is 1.
+  [0028](../decisions/0028-python-calls-use-try.md)). A `PyError` that reaches the end of `main` prints its message, its
+  `.race` lines, then the Python traceback, and the exit code is 1.
 - Examples 28 to 30 show the generated Rust: PyO3 0.30 with its feature `auto-initialize`, `Python::attach` around
   `main`, `py.import("pandas")`, `call_method1`, and `extract()` to turn a Python list into a `Vec<f64>` once, before
   the loop. CI checks them with `cargo check` against the CPython of `.python-version`.

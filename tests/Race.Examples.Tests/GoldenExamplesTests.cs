@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 using Race.Syntax;
 using Race.Tests;
 using Xunit;
@@ -7,8 +8,8 @@ namespace Race.Examples.Tests;
 
 /// <summary>
 /// Freezes the golden examples (spec, section 19): each source parses without errors, gives back its exact text and is
-/// in canonical form, and each expected Rust crate compiles without warnings and passes its doctests. P3 adds the
-/// comparison of the emitted crate with <c>expected/</c>.
+/// in canonical form, and each expected Rust crate compiles without warnings, passes its doctests and names the places
+/// of its traces right. P3 adds the comparison of the emitted crate with <c>expected/</c>.
 /// </summary>
 public sealed class GoldenExamplesTests
 {
@@ -96,6 +97,41 @@ public sealed class GoldenExamplesTests
         Assert.Equal("If fewer than `quantity` units are in stock. The stock is left unchanged.", take.Tags[4].Text);
     }
 
+    // Spec 17, rule 43: the traces of an expected crate name the function and the line of each `try`, `fail` and
+    // `use python` of the source, in their order, and no other place.
+    [Theory]
+    [MemberData(nameof(Examples))]
+    public void Places_of_traces_are_those_of_the_source(string name)
+    {
+        var text = File.ReadAllText(Path.Combine(ExamplesDirectory, name, "main.race"));
+        var places = Directory
+            .GetFiles(Path.Combine(ExamplesDirectory, name, "expected", "src"))
+            .SelectMany(file => Regex.Matches(File.ReadAllText(file), """\.at\(\s*"([^"]+)",?\s*\)"""))
+            .Select(match => match.Groups[1].Value);
+        Assert.Equal(Places(SyntaxTree.Parse(text).Root, "", text).Distinct(), places.Distinct());
+    }
+
+    static IEnumerable<string> Places(SyntaxNode node, string function, string text)
+    {
+        function = node switch
+        {
+            TypeDeclarationSyntax type => $"{type.Name.Text}.",
+            FunctionDeclarationSyntax declaration => function + declaration.Name.Text,
+            _ => function,
+        };
+        var place = node switch
+        {
+            TryExpressionSyntax or FailExpressionSyntax => function,
+            UseDeclarationSyntax { PythonKeyword: not null } use => $"use {use.Path}",
+            _ => null,
+        };
+        var inner = node.ChildNodes().SelectMany(child => Places(child, function, text));
+        if (place is null)
+            return inner;
+        var line = text[..node.Span.Start].Count(c => c == '\n') + 1;
+        return inner.Prepend($"{place.Trim()} (main.race:{line})");
+    }
+
     static IEnumerable<MemberSyntax> Members(SyntaxNode node) =>
         node.ChildNodes().SelectMany(child => child is MemberSyntax member ? Members(child).Prepend(member) : Members(child));
 
@@ -114,10 +150,25 @@ public sealed class GoldenExamplesTests
     [Trait("Requires", "cargo")]
     public Task Expected_crates_compile_without_warnings() => RunCargo("check", "--workspace", "--quiet");
 
-    // RaceDoc examples are emitted as rustdoc doctests (racedoc.md, section 7).
+    // RaceDoc examples are emitted as rustdoc doctests (racedoc.md, section 7). The programs that call Python have none,
+    // and would turn on the feature `python` of race-std: every doctest would then need a Python library to link.
     [Fact]
     [Trait("Requires", "cargo")]
-    public Task Expected_doc_examples_pass() => RunCargo("test", "--workspace", "--doc", "--quiet");
+    public Task Expected_doc_examples_pass() =>
+        RunCargo(
+            "test",
+            "--workspace",
+            "--doc",
+            "--quiet",
+            "--exclude=pandas-best-trade",
+            "--exclude=numpy-fft",
+            "--exclude=matplotlib-chart"
+        );
+
+    // The crate that the expected crates with errors depend on (spec, section 17, rule 41).
+    [Fact]
+    [Trait("Requires", "cargo")]
+    public Task Race_std_passes_its_tests() => RunCargo("test", "--package=race-std", "--tests", "--quiet");
 
     static async Task RunCargo(params string[] arguments)
     {

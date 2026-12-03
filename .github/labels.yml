@@ -32,6 +32,9 @@
 - name: "area: generator"
   color: 1d76db
   description: packages/Race.Syntax.Generator and Syntax.xml
+- name: "area: std"
+  color: 1d76db
+  description: packages/race-std, the Rust side of the Race library
 - name: "area: diagnostics"
   color: 1d76db
   description: The catalog of diagnostics and their messages

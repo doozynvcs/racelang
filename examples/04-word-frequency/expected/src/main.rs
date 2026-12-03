@@ -2,8 +2,8 @@
 
 //! Word frequency: reading a file, counting with a `Map`, sorting by several keys, a top-N report.
 
+use race_std::{At, Failure};
 use std::collections::HashMap;
-use std::error::Error;
 use std::fs;
 
 const TOP: i64 = 8;
@@ -23,13 +23,13 @@ fn count_words(content: &str) -> HashMap<String, i64> {
 
 fn main() {
     if let Err(err) = __race_main() {
-        eprintln!("error: {err}");
+        race_std::report(&err);
         std::process::exit(1);
     }
 }
 
-fn __race_main() -> Result<(), Box<dyn Error>> {
-    let content = fs::read_to_string("speech.txt")?;
+fn __race_main() -> Result<(), Failure> {
+    let content = fs::read_to_string("speech.txt").at("main (main.race:16)")?;
     let counts = count_words(&content);
 
     let mut ranked: Vec<(&String, &i64)> = counts.iter().collect();

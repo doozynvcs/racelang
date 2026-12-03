@@ -31,7 +31,7 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0019](0019-builtin-types-lowercase.md) | Built-in types are lowercase keywords; `T[]` lists, `T[N]` arrays | amended by 0049 |
 | [0020](0020-mandatory-visibility.md) | Mandatory visibility: `public`, `internal`, `private` | amended by 0063 |
 | [0021](0021-struct-record-class-interface.md) | `struct`, `record`, `class`, `interface`; no inheritance | superseded by 0063, amended by 0064 |
-| [0022](0022-errors-fail-try-else.md) | Errors: `fail`, prefix `try`, `else` fallback, `if ... then ... else` | superseded in part by 0043 |
+| [0022](0022-errors-fail-try-else.md) | Errors: `fail`, prefix `try`, `else` fallback, `if ... then ... else` | superseded in part by 0043, amended by 0067 |
 | [0023](0023-python-ranges-and-length.md) | Python-style `range`, slices `xs[a:b]`, `length` | accepted |
 | [0024](0024-pipelines.md) | Pipelines `\|>`, `\|\|>`, `\|*>` | accepted |
 | [0025](0025-structured-concurrency.md) | Structured concurrency: `parallel`, `shared`, `atomic`, `lock` | accepted |
@@ -55,6 +55,7 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0064](0064-constructors.md) | A type is built by `init`, and `static init` runs once | accepted |
 | [0065](0065-get-and-set.md) | A property computes with `get` and `set(value)` blocks | accepted |
 | [0066](0066-copy-words.md) | `copyof`, `cloneof` and `original` say what happens to a value | accepted |
+| [0067](0067-errors-are-classes.md) | An error is a class that extends `Error` | accepted |
 
 ## Documentation comments
 
@@ -72,7 +73,7 @@ Python and Rust libraries used from Race.
 | # | Decision | Status |
 |---|----------|--------|
 | [0015](0015-python-exceptions.md) | Python exceptions propagate like in Python | superseded by 0028 |
-| [0028](0028-python-calls-use-try.md) | Python calls are fallible: `try` and `PyError` | accepted |
+| [0028](0028-python-calls-use-try.md) | Python calls are fallible: `try` and `PyError` | amended by 0067 |
 | [0052](0052-interop-backends.md) | One interop backend per language; Lua after the stable release | accepted |
 
 ## Compiler and diagnostics

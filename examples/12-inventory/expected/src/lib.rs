@@ -62,6 +62,7 @@
 //!     err e => ...
 //! ```
 
+use race_std::{Error, ErrorClass, Failure};
 use rust_decimal::Decimal;
 use rust_decimal_macros::dec;
 use std::collections::HashMap;
@@ -127,29 +128,52 @@ impl Product {
 /// Errors that can occur while managing stock.
 ///
 /// Returned by [Inventory::take].
-#[derive(Debug, Clone, PartialEq)]
-pub enum StockError {
-    /// No product with this name is registered.
-    NotFound {
-        /// The name that was looked up.
-        name: String,
-    },
-    /// The product exists, but not enough units are in stock.
-    OutOfStock {
-        /// The product name.
-        name: String,
-        /// The quantity that was asked for.
-        requested: i64,
-    },
+pub struct StockError {
+    #[doc(hidden)]
+    pub base: Error,
 }
 
 impl fmt::Display for StockError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{self:?}")
+        f.write_str(self.message_or("StockError"))
     }
 }
 
-impl std::error::Error for StockError {}
+race_std::error_class!(StockError);
+
+/// No product with this name is registered.
+pub struct NotFound {
+    #[doc(hidden)]
+    pub base: StockError,
+    /// The name that was looked up.
+    pub name: String,
+}
+
+impl fmt::Display for NotFound {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "no product is named {}", self.name)
+    }
+}
+
+race_std::error_class!(NotFound);
+
+/// The product exists, but not enough units are in stock.
+pub struct OutOfStock {
+    #[doc(hidden)]
+    pub base: StockError,
+    /// The product name.
+    pub name: String,
+    /// The quantity that was asked for.
+    pub requested: i64,
+}
+
+impl fmt::Display for OutOfStock {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "not enough {}: {} requested", self.name, self.requested)
+    }
+}
+
+race_std::error_class!(OutOfStock);
 
 /// Stores products and manages their stock levels.
 ///
@@ -238,9 +262,8 @@ impl Inventory {
     ///
     /// # Errors
     ///
-    /// - [StockError::NotFound]: If no product is named `name`.
-    /// - [StockError::OutOfStock]: If fewer than `quantity` units are in stock. The stock is left
-    ///   unchanged.
+    /// - [NotFound]: If no product is named `name`.
+    /// - [OutOfStock]: If fewer than `quantity` units are in stock. The stock is left unchanged.
     ///
     /// # Examples
     ///
@@ -280,7 +303,7 @@ impl Inventory {
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     ///
-    /// Asking for more than available (fails with [StockError::OutOfStock]):
+    /// Asking for more than available (fails with [OutOfStock]):
     ///
     /// ```
     /// # use inventory::*;
@@ -288,11 +311,11 @@ impl Inventory {
     /// # let mut shop = Inventory::default();
     /// # shop.add(Product { name: "Keyboard".to_string(), price: dec!(49.90), stock: 3 });
     /// # shop.add(Product { name: "Mouse".to_string(), price: dec!(19.90), stock: 0 });
-    /// # let result = (|| -> Result<(), StockError> {
+    /// # let result = (|| -> Result<(), race_std::Failure> {
     /// shop.take("Keyboard", 5)?;
     /// # Ok(())
     /// # })();
-    /// # assert!(matches!(result, Err(StockError::OutOfStock { .. })));
+    /// # assert!(result.is_err_and(|error| error.is::<OutOfStock>()));
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     ///
@@ -310,17 +333,25 @@ impl Inventory {
     /// fs::write("stock.txt", format!("{:.2}", shop.total_value()))?;
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
-    pub fn take(&mut self, name: &str, quantity: i64) -> Result<Product, StockError> {
+    pub fn take(&mut self, name: &str, quantity: i64) -> Result<Product, Failure> {
         let Some(product) = self.items.get(name) else {
-            return Err(StockError::NotFound {
+            return Err(Failure::from(NotFound {
+                base: StockError {
+                    base: Error::new(String::new(), None),
+                },
                 name: name.to_string(),
-            });
+            })
+            .at("Inventory.take (main.race:160)"));
         };
         if product.stock < quantity {
-            return Err(StockError::OutOfStock {
+            return Err(Failure::from(OutOfStock {
+                base: StockError {
+                    base: Error::new(String::new(), None),
+                },
                 name: name.to_string(),
                 requested: quantity,
-            });
+            })
+            .at("Inventory.take (main.race:162)"));
         }
         self.items.get_mut(name).unwrap().stock -= quantity;
         Ok(self.items[name].clone())
@@ -392,11 +423,15 @@ pub fn __race_main() {
                 p.stock,
                 p.is_available()
             ),
-            Err(StockError::OutOfStock {
-                name: product,
-                requested,
-            }) => println!("Not enough {product} (asked {requested})"),
-            Err(StockError::NotFound { name: product }) => println!("Unknown product: {product}"),
+            Err(e) if e.is::<OutOfStock>() => println!(
+                "Not enough {} (asked {})",
+                e.get::<OutOfStock>().name,
+                e.get::<OutOfStock>().requested
+            ),
+            Err(e) if e.is::<NotFound>() => {
+                println!("Unknown product: {}", e.get::<NotFound>().name)
+            }
+            Err(e) => println!("{e}"),
         }
     }
 
