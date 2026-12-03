@@ -2,15 +2,16 @@
 //! the bytes of two texts walked together with `zip`, conversions with `as`, and `all`.
 
 /// Whether `t` is an anagram of `s`: the same letters, as many times each. Both hold lowercase ASCII letters, `a` to
-/// `z`. Any other byte stops the program: below `a`, a `u8` cannot be negative; above `z`, the counts end.
+/// `z`. Another byte that is counted stops the program: below `a`, the `u8` would be negative; above `z`, the counts
+/// end. Texts of two lengths are not counted.
 private fn is_anagram(s: text, t: text): bool
     if s.length != t.length
         return false
 
     mut count: int[26] is [0] * 26
     for (a, b) in (s as u8[]) |> zip(t as u8[])
-        count[(a - 'a' as u8) as int] += 1
-        count[(b - 'a' as u8) as int] -= 1
+        count[(a - ('a' as u8)) as int] += 1
+        count[(b - ('a' as u8)) as int] -= 1
 
     return count |> all(lambda x => x == 0)
 

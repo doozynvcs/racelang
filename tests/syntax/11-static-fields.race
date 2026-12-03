@@ -1,0 +1,11 @@
+// Static fields (decision 0068): one that changes is `atomic` or `shared`, and `readonly` never changes.
+public class Units
+    public static readonly table: Map<text, float> is load_table()
+    public static atomic requests: int is 0
+    private static shared cache: Map<text, float> is {}
+
+    public static fn to_km(unit: text, miles: float): float
+        requests += 1
+        lock cache
+            cache[unit] = miles
+        return table[unit] * miles

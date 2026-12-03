@@ -1,35 +1,11 @@
 //! Indexes and bounds that count from the end when they are negative, and the characters of a text (spec of Race,
 //! section 17, rules 12, 17 and 47).
 
-use std::hint::{assert_unchecked, cold_path};
+use std::hint::cold_path;
 use std::ops::{Bound, RangeBounds};
 
-/// The position of an index. An index that is not negative costs the test that Rust makes: only its failure looks
-/// further.
-#[inline]
-#[track_caller]
-fn position(index: i64, length: usize) -> usize {
-    let mut position = index as usize;
-    if position >= length {
-        cold_path();
-        // From the end for a negative index, and out of range again for any other.
-        position = position.wrapping_add(length);
-        if position >= length {
-            out_of_range(index, length);
-        }
-    }
-    // SAFETY: `position < length` holds here. Either the first `if` was false, which says so. Or it was true, and the
-    // second `if` tested the new `position`: false says so again, and true called `out_of_range`, which never returns
-    // (`-> !`). Nothing changes `position` or `length` after that.
-    // Without this promise, the optimizer tests the position again in the caller (decision 0068 has the numbers).
-    #[allow(unsafe_code)]
-    unsafe {
-        assert_unchecked(position < length)
-    };
-    position
-}
-
-/// `list[index]`: from the end for a negative index.
+/// `list[index]`: from the end for a negative index. An index that is not negative costs the test that Rust makes: only
+/// its failure looks further.
 ///
 /// ```
 /// assert_eq!(*race_std::item(&[1, 2, 3], -1), 3);
@@ -37,15 +13,45 @@ fn position(index: i64, length: usize) -> usize {
 #[inline]
 #[track_caller]
 pub fn item<T>(list: &[T], index: i64) -> &T {
-    &list[position(index, list.len())]
+    if let Some(item) = list.get(index as usize) {
+        return item;
+    }
+    cold_path();
+    // From the end for a negative index, and out of range again for any other.
+    match list.get((index as usize).wrapping_add(list.len())) {
+        Some(item) => item,
+        None => out_of_range(index, list.len()),
+    }
 }
 
 /// `list[index]`, to change the element.
 #[inline]
 #[track_caller]
 pub fn item_mut<T>(list: &mut [T], index: i64) -> &mut T {
-    let position = position(index, list.len());
-    &mut list[position]
+    let length = list.len();
+    if (index as usize) < length {
+        return &mut list[index as usize];
+    }
+    cold_path();
+    match list.get_mut((index as usize).wrapping_add(length)) {
+        Some(item) => item,
+        None => out_of_range(index, length),
+    }
+}
+
+/// The position of an index, for `list.remove(index)`.
+///
+/// ```
+/// let mut list = vec![1, 2, 3];
+/// assert_eq!(list.remove(race_std::position(-1, list.len())), 3);
+/// ```
+#[inline]
+#[track_caller]
+pub fn position(index: i64, length: usize) -> usize {
+    if index as usize == length {
+        out_of_range(index, length);
+    }
+    bound(index, length)
 }
 
 /// The position of a bound of a slice, which may be the length itself.

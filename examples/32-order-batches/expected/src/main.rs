@@ -22,7 +22,7 @@ fn batches(orders: Vec<Order>, size: i64) -> Batches {
 struct Batches {
     orders: Vec<Order>,
     size: i64,
-    start: usize,
+    start: i64,
     state: u8,
 }
 
@@ -37,16 +37,20 @@ impl Iterator for Batches {
                     self.state = 1;
                 }
                 1 => {
-                    if self.start >= self.orders.len() {
+                    if self.start >= self.orders.len() as i64 {
                         self.state = 3;
                         continue;
                     }
-                    let end = (self.start + self.size as usize).min(self.orders.len());
+                    let end = (self.start + self.size).min(self.orders.len() as i64);
                     self.state = 2;
-                    return Some(self.orders[self.start..end].to_vec());
+                    return Some(
+                        self.orders[race_std::bound(self.start, self.orders.len())
+                            ..race_std::bound(end, self.orders.len())]
+                            .to_vec(),
+                    );
                 }
                 2 => {
-                    self.start += self.size as usize;
+                    self.start += self.size;
                     self.state = 1;
                 }
                 _ => return None,

@@ -29,7 +29,7 @@ fn generate() -> Vec<u8> {
 }
 
 fn at(pixels: &[u8], x: i64, y: i64) -> i64 {
-    pixels[(y * SIZE + x) as usize] as i64
+    *race_std::item(pixels, y * SIZE + x) as i64
 }
 
 fn box_blur(source: &[u8], radius: i64) -> Vec<u8> {

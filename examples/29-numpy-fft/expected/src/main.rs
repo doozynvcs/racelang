@@ -61,10 +61,13 @@ fn __race_main(py: Python<'_>) -> Result<(), Failure> {
         .max_by(|a, b| a.total_cmp(b))
         .unwrap_or(0.0);
     let threshold = 0.1 * largest;
-    for i in 1..magnitudes.len() - 1 {
-        let m = magnitudes[i];
-        if m > threshold && m > magnitudes[i - 1] && m > magnitudes[i + 1] {
-            println!("peak at {:>6.1} Hz, magnitude {m:.1}", frequencies[i]);
+    for i in 1..magnitudes.len() as i64 - 1 {
+        let m = magnitudes[i as usize];
+        if m > threshold && m > magnitudes[(i - 1) as usize] && m > magnitudes[(i + 1) as usize] {
+            println!(
+                "peak at {:>6.1} Hz, magnitude {m:.1}",
+                frequencies[i as usize]
+            );
         }
     }
     Ok(())

@@ -159,10 +159,11 @@ public static class Units
         return miles * KM_PER_MILE
 ```
 
-- `static readonly` is read by everyone and set by its initializer or in `static init`; it costs nothing.
-- A static field that changes must be `static atomic` (numbers, `bool`) or `static shared` (any type, read and written
-  under `lock`), with the rules of concurrency (spec 13). Rust refuses a global that changes without one or the other;
-  the cost is visible where the field is declared.
+- `static readonly` is read by everyone and set by its initializer or in `static init`. It costs nothing when the
+  compiler can compute it; otherwise it is computed at its first use, and each read tests that, a reported cost.
+- A static field that changes must be `static atomic` (integers of at most 64 bits, `bool`) or `static shared` (any
+  type, changed under `lock`), with the rules of concurrency (spec 13). Rust refuses a global that changes without one
+  or the other; the cost is visible where the field is declared.
 - A `static class` becomes a Rust module.
 
 ### 3.6 Other members
@@ -339,15 +340,15 @@ letters is content as char[]
 - Rust stores text in UTF-8, where finding the i-th character means walking from the start. Python reads it directly
   because it stores 1, 2 or 4 bytes per character (PEP 393); Race keeps Rust's `String`, since any other
   representation would be converted at every exchange with a Rust or Python library.
-- So the compiler avoids the quadratic loop: a loop over indexes that reads `s[i]` becomes one pass
-  (`s.chars().enumerate()`); `length` is computed once while the text does not change; an access it cannot rewrite,
-  such as a random index inside a loop, is reported as a cost that suggests `content as char[]`, which then gives
-  direct access.
-- Negative indexes count from the end, as in Python: `xs[-1]`, `content[-1]`, `xs[-2:]`, on lists, arrays and text.
-  A negative literal costs nothing, and neither does a variable index that the compiler proves not negative. Another
-  variable index is a reported cost: nothing in most loops, about 10% in some, and 3.5 times the time in a plain scan of
-  whole numbers (decision [0068](../decisions/0068-text-in-characters.md)). With `i` at 0, `xs[i - 1]` reads the last
-  element, as in Python. This replaces "negative indexes are not supported" (spec 7.8).
+- So the compiler avoids the quadratic loop, for a text that is a local variable or a parameter: a loop over indexes
+  that reads `s[i]` becomes one pass, and `length` is computed once while the text does not change. An access it cannot
+  rewrite, such as a random index inside a loop, is reported as a cost that suggests `content as char[]`, which then
+  gives direct access.
+- Negative indexes count from the end, as in Python: `xs[-1]`, `content[-1]`, `xs[-2:]`, on lists, arrays and text. A
+  negative literal costs nothing, and neither does a variable index that the compiler proves not negative. Another
+  variable index is a reported cost: nothing in many loops, 10 to 40% in some, and more in a few, such as a plain scan
+  of whole numbers, about 3.5 times as long (decision [0068](../decisions/0068-text-in-characters.md)). With `i` at 0,
+  `xs[i - 1]` reads the last element, as in Python. This replaces "negative indexes are not supported" (spec 7.8).
 - Lists, arrays, `Map` and `Set` are otherwise unchanged.
 
 ## 9. Concurrency

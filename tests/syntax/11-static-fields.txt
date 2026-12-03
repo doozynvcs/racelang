@@ -1,0 +1,145 @@
+CompilationUnit
+  TypeDeclaration
+    PublicKeyword public
+    ClassKeyword class
+    IdentifierToken Units
+    MemberBlock
+      NewLineToken
+      IndentToken
+      FieldDeclaration
+        PublicKeyword public
+        StaticKeyword static
+        ReadonlyKeyword readonly
+        IdentifierToken table
+        TypeAnnotation
+          ColonToken :
+          NamedType
+            Path
+              IdentifierToken Map
+            TypeArgumentList
+              LessThanToken <
+              PredefinedType
+                TextKeyword text
+              CommaToken ,
+              PredefinedType
+                FloatKeyword float
+              GreaterThanToken >
+        DefaultValueClause
+          IsKeyword is
+          CallExpression
+            NameExpression
+              IdentifierToken load_table
+            ArgumentList
+              OpenParenToken (
+              CloseParenToken )
+        NewLineToken
+      FieldDeclaration
+        PublicKeyword public
+        StaticKeyword static
+        AtomicKeyword atomic
+        IdentifierToken requests
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            IntKeyword int
+        DefaultValueClause
+          IsKeyword is
+          LiteralExpression
+            IntLiteralToken 0
+        NewLineToken
+      FieldDeclaration
+        PrivateKeyword private
+        StaticKeyword static
+        SharedKeyword shared
+        IdentifierToken cache
+        TypeAnnotation
+          ColonToken :
+          NamedType
+            Path
+              IdentifierToken Map
+            TypeArgumentList
+              LessThanToken <
+              PredefinedType
+                TextKeyword text
+              CommaToken ,
+              PredefinedType
+                FloatKeyword float
+              GreaterThanToken >
+        DefaultValueClause
+          IsKeyword is
+          MapExpression
+            OpenBraceToken {
+            CloseBraceToken }
+        NewLineToken
+      FunctionDeclaration
+        PublicKeyword public
+        StaticKeyword static
+        FnKeyword fn
+        IdentifierToken to_km
+        ParameterList
+          OpenParenToken (
+          Parameter
+            IdentifierToken unit
+            TypeAnnotation
+              ColonToken :
+              PredefinedType
+                TextKeyword text
+          CommaToken ,
+          Parameter
+            IdentifierToken miles
+            TypeAnnotation
+              ColonToken :
+              PredefinedType
+                FloatKeyword float
+          CloseParenToken )
+        ReturnClause
+          ColonToken :
+          PredefinedType
+            FloatKeyword float
+        Block
+          NewLineToken
+          IndentToken
+          AssignmentStatement
+            NameExpression
+              IdentifierToken requests
+            PlusEqualsToken +=
+            LiteralExpression
+              IntLiteralToken 1
+            NewLineToken
+          LockStatement
+            LockKeyword lock
+            NameExpression
+              IdentifierToken cache
+            Block
+              NewLineToken
+              IndentToken
+              AssignmentStatement
+                IndexExpression
+                  NameExpression
+                    IdentifierToken cache
+                  OpenBracketToken [
+                  NameExpression
+                    IdentifierToken unit
+                  CloseBracketToken ]
+                EqualsToken =
+                NameExpression
+                  IdentifierToken miles
+                NewLineToken
+              DedentToken
+          ReturnStatement
+            ReturnKeyword return
+            BinaryExpression
+              IndexExpression
+                NameExpression
+                  IdentifierToken table
+                OpenBracketToken [
+                NameExpression
+                  IdentifierToken unit
+                CloseBracketToken ]
+              StarToken *
+              NameExpression
+                IdentifierToken miles
+            NewLineToken
+          DedentToken
+      DedentToken
+  EndOfFileToken
