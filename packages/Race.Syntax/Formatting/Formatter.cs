@@ -175,8 +175,10 @@ public sealed partial class Formatter
     {
         WriteToken(open, RoleOf(open, owner));
         var children = list is null ? [] : Enumerable.Range(0, list.SlotCount).Select(i => Element(list, i)).ToList();
+        // Lines do not join inside `<...>` (spec 3.4): a bracket in it may span lines, the list itself never does.
         var multiLine =
             children.Count > 0
+            && open.Kind != LessThanToken
             && (
                 lineStarts.Contains(close)
                 || children.SelectMany(child => Tokens(child, blocks: false)).Any(lineStarts.Contains)
