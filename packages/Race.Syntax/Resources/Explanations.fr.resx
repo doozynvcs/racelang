@@ -316,7 +316,7 @@
     <comment>the explanation of chained-comparison: what happened, why, how to fix it</comment>
   </data>
   <data name="comparison-chain-direction" xml:space="preserve">
-    <value>Une chaîne de comparaisons va dans un seul sens : `&lt;` avec `&lt;=`, ou `&gt;` avec `&gt;=`, comme dans `0 &lt;= x &lt; 10`. `low &lt; x &gt; high`, `a == b == c` et `a &lt; b in xs` n'ont pas de telle lecture, et Race n'en devine pas une. Reliez les comparaisons par `and` : `low &lt; x and x &gt; high`.</value>
+    <value>Une chaîne de comparaisons va dans un seul sens : `&lt;` avec `&lt;=`, ou `&gt;` avec `&gt;=`, comme dans `0 &lt;= x &lt; 10`. `low &lt; x &gt; high`, `a == b == c` et `a &lt; b in xs` n'ont pas de telle lecture, et Race n'en devine pas une. Reliez les comparaisons par `and` : `low &lt; x and high &lt; x`.</value>
     <comment>the explanation of comparison-chain-direction: what happened, why, how to fix it</comment>
   </data>
   <data name="comma-in-lambda-block" xml:space="preserve">
@@ -356,7 +356,7 @@
     <comment>the explanation of else-without-if: what happened, why, how to fix it</comment>
   </data>
   <data name="error-needs-name" xml:space="preserve">
-    <value>L'erreur d'un `Result` a toujours un nom, comme la valeur de `ok` ou de `some` peut en avoir un : `err e =&gt; print(e.message)`. `err` seul et `err _` la perdraient, et un `match` doit traiter toutes les erreurs. Donnez-lui un nom, et sa classe après un `:` pour ne retenir qu'une classe : `err e: OutOfStock =&gt;`. `ok =&gt;` seul convient quand la valeur ne sert pas.</value>
+    <value>L'erreur d'un `T ! E` a toujours un nom, comme la valeur de `ok` ou de `some` peut en avoir un : `err e =&gt; print(e.message)`. `err` seul et `err _` la perdraient, et un `match` doit traiter toutes les erreurs. Donnez-lui un nom, et sa classe après un `:` pour ne retenir qu'une classe : `err e: OutOfStock =&gt;`. `ok =&gt;` seul convient quand la valeur ne sert pas.</value>
     <comment>the explanation of error-needs-name: what happened, why, how to fix it</comment>
   </data>
   <data name="declare-with-is" xml:space="preserve">
@@ -528,7 +528,7 @@
     <comment>the explanation of bad-without-good: what happened, why, how to fix it</comment>
   </data>
   <data name="use-after-move" xml:space="preserve">
-    <value>Un objet de classe est utilisé après être passé à un autre propriétaire (spec 12.2) ; `cloneof a` en garde une copie.</value>
+    <value>Un objet de classe est utilisé après être passé à un autre propriétaire (spec 12.2) ; `cloneof` sur l'objet avant son passage en garde une copie.</value>
     <comment>the explanation of use-after-move: what happened, why, how to fix it</comment>
   </data>
   <data name="internal-error" xml:space="preserve">

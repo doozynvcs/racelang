@@ -20,7 +20,7 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0006](0006-strings-always-interpolated.md) | Every string is interpolated | accepted |
 | [0007](0007-errors-as-values.md) | Errors are values: `T ! E`, `raise`, `?`, `??` | superseded by 0022 |
 | [0008](0008-optionals.md) | Optionals `T?` and the `is` operator | amended by 0022, 0034, 0061, 0062 |
-| [0009](0009-value-semantics.md) | Value semantics in layer 1 | amended by 0021, 0066 |
+| [0009](0009-value-semantics.md) | Value semantics in layer 1 | amended by 0021, 0066, 0069 |
 | [0010](0010-numbers.md) | 64-bit integers, no implicit conversion, overflow panics | amended by 0019 |
 | [0011](0011-collections.md) | Eager collection operations, Map update with a default | amended by 0024, 0033 |
 | [0012](0012-stdlib-naming.md) | Standard library names follow Rust std | amended by 0023, 0027, 0068 |
@@ -51,12 +51,13 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0060](0060-chained-comparisons.md) | Comparisons chain when they go one way | accepted |
 | [0061](0061-else-return.md) | A fallback can leave: `else return`, `else break`, `else continue` | accepted |
 | [0062](0062-type-and-field-patterns.md) | Patterns of types and fields, and `ok` without a name | accepted |
-| [0063](0063-inheritance.md) | Classes inherit, interfaces extend interfaces, and `extend` adds to a type | amended by 0064, 0065, 0066 |
+| [0063](0063-inheritance.md) | Classes inherit, interfaces extend interfaces, and `extend` adds to a type | amended by 0064, 0065, 0066, 0069 |
 | [0064](0064-constructors.md) | A type is built by `init`, and `static init` runs once | amended by 0067 |
 | [0065](0065-get-and-set.md) | A property computes with `get` and `set(value)` blocks | accepted |
 | [0066](0066-copy-words.md) | `copyof`, `cloneof` and `original` say what happens to a value | accepted |
 | [0067](0067-errors-are-classes.md) | An error is a class that extends `Error` | accepted |
 | [0068](0068-text-in-characters.md) | A text counts in characters, and negative indexes count from the end | accepted |
+| [0069](0069-evaluation-order-and-classes.md) | A line is read in the written order, and a class with children is a struct and a trait | accepted |
 
 ## Documentation comments
 

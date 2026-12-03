@@ -1,10 +1,11 @@
 # Roadmap
 
 For anyone who wants to know where Race is going: the vision, the phases and their finish lines, the rules that
-keep the project on track, and the risks. Updated 2026-12-02, when P1 closed: P0 and P1 are done, and before P2
-(semantic analysis) the syntax takes its final form (decision 0054). What this page proposes beyond the decisions
-already taken says so, with the decision that would settle it. The original plan, in French, from when the project was
-still called Oxy, is [background/roadmap-2026-11-27.pdf](background/roadmap-2026-11-27.pdf); this page replaces it.
+keep the project on track, and the risks. Updated 2026-12-03, when the syntax closed: P0 and P1 are done, the syntax
+is final (decisions 0055 to 0069), and `samples/`, the highlighting, then P2 (semantic analysis) follow. What this page
+proposes beyond the decisions already taken says so, with the decision that would settle it. The original plan, in
+French, from when the project was still called Oxy, is [background/roadmap-2026-11-27.pdf](background/roadmap-2026-11-27.pdf);
+this page replaces it.
 
 ## Vision
 
@@ -140,10 +141,18 @@ form, applied one decision at a time; new examples in `samples/` then replace `e
 Race on GitHub, in editors and in the errors of `race`. Rule 6 allows it: P2 builds on the syntax tree, so changing the
 syntax after it would rewrite the analysis too.
 
+What changed in the syntax (decisions 0055 to 0069): the result follows `:` and imports use `.` (0055, 0056); every
+lambda starts with `lambda`, and ends its line with a block (0057, 0059); a member takes its value with `is` and a
+property computes with `get` and `set` (0058, 0065); comparisons chain, `else return` leaves, patterns name types and
+fields (0060 to 0062); classes inherit and are built by `init` (0063, 0064); `copyof`, `cloneof` and `original` replace
+`.copy()` (0066); an error is a class that extends `Error`, with a trace (0067); a text counts in characters (0068);
+the order of evaluation and the Rust of classes with children are fixed (0069). The syntax is final: `samples/`, the
+highlighting, then P2 follow.
+
 ### Where P1 ends
 
 P1 delivered what its row promises, and more: every message has a name, a code and an explanation in two languages,
-the syntax took its final P1 form, and 735 tests check it. It closed on 2026-12-02, by rule 1 and the hardening:
+the syntax took its final P1 form, and 735 tests checked it. It closed on 2026-12-02, by rule 1 and the hardening:
 
 1. the hardening merged into `main`, CI green on the three systems;
 2. the first release, `2026.12.0-alpha.1`, published its Native AOT binaries;
@@ -151,10 +160,10 @@ the syntax took its final P1 form, and 735 tests check it. It closed on 2026-12-
 
 ### P2 as defined today
 
-The row above, built in a project of its own, `Race.Semantics`, on the red tree ([architecture](architecture.md)). 19
-diagnostics are already specified for it ([diagnostics.md](diagnostics.md)): the 17 checks of RaceDoc, `invalid-cast`
-and `use-after-move`. [IDEAS.md](../IDEAS.md) holds 9 ideas marked P2, to read now that P1 ends (rule 2): each one joins
-P2 with three examples (rule 3) or waits.
+The row above, built in a project of its own, `Race.Semantics`, on the red tree ([architecture](architecture.md)). 20
+diagnostics are already specified for it ([diagnostics.md](diagnostics.md)): the 17 checks of RaceDoc, `invalid-regex`,
+`invalid-cast` and `use-after-move`. [IDEAS.md](../IDEAS.md) holds 2 ideas and 3 small defects of syntax v1 marked P2,
+to read before P2 starts (rule 2): each one joins P2 with three examples (rule 3) or waits.
 
 ### Dependencies between phases
 
