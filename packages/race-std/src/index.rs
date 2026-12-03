@@ -107,7 +107,15 @@ pub fn slice(text: &str, bounds: impl RangeBounds<i64>) -> &str {
     };
     let end = match bounds.end_bound() {
         Bound::Excluded(&index) => offset(text, index),
-        _ => text.len(),
+        // The end of its last character, read from the text: `index + 1` would overflow, and is 0 after -1.
+        Bound::Included(&index) => {
+            let last = offset(text, index);
+            match text[last..].chars().next() {
+                Some(character) => last + character.len_utf8(),
+                None => out_of_range(index, text.chars().count()),
+            }
+        }
+        Bound::Unbounded => text.len(),
     };
     match text.get(start..end) {
         Some(part) => part,
