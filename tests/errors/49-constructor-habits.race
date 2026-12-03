@@ -1,0 +1,22 @@
+// Constructors of C#, Java and Python, and a modifier before what declares nothing.
+public class Dog
+    public Dog(name: text)
+        self.name = name
+
+public class Cat
+    def __init__(self, name):
+        self.name = name
+
+public class Bird
+    public init
+        pass
+
+public class Fish
+    public override speak(): text
+        return "..."
+
+    public var size: int is 3
+
+public enum Color
+    Red
+        Green

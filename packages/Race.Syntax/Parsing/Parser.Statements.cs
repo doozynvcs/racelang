@@ -290,10 +290,47 @@ internal sealed partial class Parser
 
     GreenNode ParseMatchArm()
     {
+        // `case Circle(r):` of Python, or of C# and JavaScript: one error for the arm, skipped with its block. `case (` may
+        // be a pattern.
+        if (Current is { Kind: IdentifierToken, Text: "case" } && StartsPattern(Peek(1)) && Peek(1) != OpenParenToken)
+        {
+            Report(DiagnosticCatalog.ExpectedPattern, CurrentSpan, MessageId.PatternCase);
+            return GreenFactory.MatchArm(
+                GreenFactory.NamePattern(Missing(IdentifierToken)),
+                null,
+                Missing(FatArrowToken),
+                GreenFactory.IncompleteStatement(SkipLineAndBlock()),
+                null
+            );
+        }
         var pattern = ParsePattern();
         var guard = CurrentKind == IfKeyword ? GreenFactory.MatchGuard(Eat(), ParseOr()) : null;
         if (CurrentKind == NewLineToken || CurrentKind == ColonToken && Peek(1) == NewLineToken)
             return GreenFactory.MatchArm(pattern, guard, null, null, ParseBlock());
+        // What stands between the pattern and its `=>` is reported once, or was with a missing pattern, and skipped.
+        if (CurrentKind != FatArrowToken && FatArrowFollows())
+        {
+            var span = new TextSpan(PreviousEnd(), 0);
+            // A C# habit: `Circle c =>`.
+            if (
+                guard is null
+                && CurrentKind == IdentifierToken
+                && pattern.Kind == NamePattern
+                && Text(pattern) is [var first, ..] type
+                && char.IsUpper(first)
+            )
+                Report(
+                    DiagnosticCatalog.ExpectedArrow,
+                    span,
+                    MessageId.PatternNameFirst,
+                    ("name", Current.Text),
+                    ("type", type)
+                );
+            else if (pattern.FullWidth > 0)
+                Report(DiagnosticCatalog.ExpectedArrow, span, MessageId.ExpectedArrow);
+            while (CurrentKind != FatArrowToken)
+                Skip();
+        }
         var arrow = Expect(FatArrowToken, DiagnosticCatalog.ExpectedArrow, MessageId.ExpectedArrow);
         // After `=>`: return, break, continue, pass, an assignment or an expression (an `if` there is a conditional).
         var body = CurrentKind is ReturnKeyword or BreakKeyword or ContinueKeyword or PassKeyword

@@ -485,7 +485,8 @@ internal sealed partial class Parser
             while (CurrentKind == CommaToken)
             {
                 elements.Add(Eat());
-                if (CurrentKind == CloseParenToken)
+                // `(1,)` is no tuple: its second element is missing. `(,)` and a bracket never closed are reported already.
+                if (CurrentKind == CloseParenToken && (elements.Count > 2 || first.FullWidth == 0 || Current.Text.Length == 0))
                     break;
                 elements.Add(ParseExpression());
             }
@@ -558,11 +559,22 @@ internal sealed partial class Parser
     GreenNode ParseLambdaBody(GreenToken keyword, GreenNode parameters)
     {
         var arrow = Expect(FatArrowToken);
-        if (!inBrackets || arrow.TrailingTrivia is not [.., { Kind: EndOfLineTrivia }])
+        // A JavaScript habit, `x => { return x }`: no map starts with a statement.
+        if (
+            CurrentKind == OpenBraceToken
+            && Peek(1) is ReturnKeyword or ConstKeyword or IfKeyword or ForKeyword or WhileKeyword
+        )
+        {
+            Report(DiagnosticCatalog.BracesBlock, CurrentSpan, MessageId.BracesBlock);
+            for (var close = ClosingBracket(index) ?? index; index <= close; )
+                Skip();
+        }
+        else if (!inBrackets || arrow.TrailingTrivia is not [.., { Kind: EndOfLineTrivia }])
             return GreenFactory.LambdaExpression(keyword, parameters, arrow, ParseExpression(), null);
-        if (CurrentKind == NewLineToken)
+        else if (CurrentKind == NewLineToken)
             return GreenFactory.LambdaExpression(keyword, parameters, arrow, null, InBrackets(ParseBlock, inside: false));
-        Report(DiagnosticCatalog.ExpectedBlock, new TextSpan(PreviousEnd(), 0), MessageId.ExpectedBlock);
+        else
+            Report(DiagnosticCatalog.ExpectedBlock, new TextSpan(PreviousEnd(), 0), MessageId.ExpectedBlock);
         var missing = GreenFactory.Block(Missing(NewLineToken), Missing(IndentToken), null, Missing(DedentToken));
         return GreenFactory.LambdaExpression(keyword, parameters, arrow, null, missing);
     }

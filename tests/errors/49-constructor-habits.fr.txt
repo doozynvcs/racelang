@@ -1,0 +1,35 @@
+erreur[expected-declaration] : Un constructeur est un `init` : écrivez `public init(...)`.
+ --> 49-constructor-habits.race:3:12  4301
+  |
+3 |     public Dog(name: text)
+  |            ^^^
+
+erreur[python-def] : Un constructeur est un `init` : écrivez `public init(...)`.
+ --> 49-constructor-habits.race:7:5  4503
+  |
+7 |     def __init__(self, name):
+  |     ^^^
+
+erreur[expected-declaration] : Un constructeur est un `init` : écrivez `public init(...)`.
+  --> 49-constructor-habits.race:11:12  4301
+   |
+11 |     public init
+   |            ^^^^
+
+erreur[expected-declaration] : Une déclaration est attendue, trouvé : `speak`. Un fichier contient des lignes `use`, puis des déclarations comme `private fn main()`, `private const LIMIT is 10` ou `private struct Point`.
+  --> 49-constructor-habits.race:15:21  4301
+   |
+15 |     public override speak(): text
+   |                     ^^^^^
+
+erreur[expected-declaration] : Une déclaration est attendue, trouvé : `var`. Un fichier contient des lignes `use`, puis des déclarations comme `private fn main()`, `private const LIMIT is 10` ou `private struct Point`.
+  --> 49-constructor-habits.race:18:12  4301
+   |
+18 |     public var size: int is 3
+   |            ^^^
+
+erreur[unexpected-indentation] : Cette ligne est indentée, mais la ligne du dessus n'ouvre pas de bloc : supprimez l'indentation.
+  --> 49-constructor-habits.race:22:9  3503
+   |
+22 |         Green
+   |         ^^^^^

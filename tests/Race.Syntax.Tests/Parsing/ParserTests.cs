@@ -563,7 +563,7 @@ public sealed class ParserTests
     [InlineData("extend text\n    pass\n", "missing-visibility", "`private extend text`")]
     [InlineData("extend int[]\n    pass\n", "missing-visibility", "`private extend int`")]
     [InlineData("extend(xs)\n", "code-outside-function", "")]
-    [InlineData("public extend fn f()\n    pass\n", "code-outside-function", "")]
+    [InlineData("public extend fn f()\n    pass\n", "expected-declaration", "found `extend`")]
     [InlineData("private fn f()\n    protected x: int\n", "expected-expression", "")]
     [InlineData("private fn f()\n    readonly x is 3\n", "expected-expression", "")]
     [InlineData("private fn f()\n    y is x is self.z\n", "expected-pattern", "")]
@@ -843,6 +843,122 @@ public sealed class ParserTests
     {
         var diagnostic = Assert.Single(SyntaxTree.Parse("private fn main()\n    $ x is 1\n").Diagnostics);
         Assert.Equal("unexpected-character", diagnostic.Slug);
+    }
+
+    // A constructor of another language, or a line that starts with a modifier and declares nothing: one error, which
+    // gives the Race form when it is known, and the next member is still read.
+    [Theory]
+    [InlineData("public Dog(name: text)\n        self.name = name\n", "expected-declaration", "`public init(...)`")]
+    [InlineData("Dog(name: text)\n        let a = 1\n", "expected-declaration", "`public init(...)`")]
+    [InlineData("public Dog\n        pass\n", "expected-declaration", "`public init(...)`")]
+    [InlineData("public Dog(name: text) : base(name)\n        pass\n", "expected-declaration", "`public init(...)`")]
+    [InlineData("def __init__(self, name):\n        self.name = name\n", "python-def", "`public init(...)`")]
+    [InlineData("public def __init__(self):\n        pass\n", "python-def", "`public init(...)`")]
+    [InlineData("def speak(self):\n        pass\n", "python-def", "`private fn speak()`")]
+    [InlineData("init\n        pass\n", "expected-declaration", "`public init(...)`")]
+    [InlineData("public init\n        pass\n", "expected-declaration", "`public init(...)`")]
+    [InlineData("public override speak(): text\n        return name\n", "expected-declaration", "found `speak`")]
+    [InlineData("public var y: int is 3\n", "expected-declaration", "found `var`")]
+    [InlineData("public get x: int\n        return 1\n", "expected-declaration", "found `get`")]
+    public void Constructor_and_member_habits_are_one_error(string member, string slug, string message)
+    {
+        foreach (var keyword in (string[])["class", "struct", "record"])
+        {
+            var tree = Parse($"public {keyword} Dog\n    {member}    public y: int\n");
+            var diagnostic = Assert.Single(tree.Diagnostics);
+            Assert.Equal(slug, diagnostic.Slug);
+            Assert.Contains(message, diagnostic.GetMessage(CultureInfo.GetCultureInfo("en")));
+            Assert.Contains("(FieldDeclaration public y", Show(tree.Root.Green));
+        }
+    }
+
+    // An enum has variants, and what is indented under one is the mistake; a variant of a nested enum too.
+    [Theory]
+    [InlineData("public enum Color\n    Red(x: int)\n        Blue\n    Green\n")]
+    [InlineData("public class Box\n    public enum Color\n        Red\n            Blue\n        Green\n")]
+    public void A_line_under_a_variant_of_an_enum_is_an_unexpected_indentation(string source)
+    {
+        var tree = Parse(source);
+        Assert.Equal(["unexpected-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+        Assert.Contains("(EnumVariant Blue", Show(tree.Root.Green));
+        Assert.Contains("(EnumVariant Green", Show(tree.Root.Green));
+    }
+
+    // A pattern that goes on before its `=>` is one error (`err as e` has two mistakes), and the next arm is read.
+    [Theory]
+    [InlineData("Circle c => print(c)", "expected-arrow", "`c: Circle =>`")]
+    [InlineData("Circle c if c.x > 1 => print(c)", "expected-arrow", "`c: Circle =>`")]
+    [InlineData("error e => print(e)", "expected-arrow", "Expected `=>`")]
+    [InlineData("err OutOfStock e => print(e)", "expected-arrow", "Expected `=>`")]
+    [InlineData("err e is X => print(e)", "expected-arrow", "Expected `=>`")]
+    [InlineData("err as e => print(e)", "error-needs-name expected-arrow", "")]
+    [InlineData("d: Dog else return => print(d)", "expected-arrow", "Expected `=>`")]
+    [InlineData("d: Dog ! E => print(d)", "expected-arrow", "Expected `=>`")]
+    [InlineData("self.y => 1", "expected-pattern", "found `self`")]
+    [InlineData("virtual(a) => 1", "expected-pattern", "found `virtual`")]
+    [InlineData("lambda a => 1", "expected-pattern", "found `lambda`")]
+    [InlineData("0 \"zero\"", "expected-arrow", "Expected `=>`")]
+    [InlineData("case Circle(r):\n            let a = 1", "expected-pattern", "without `case`")]
+    [InlineData("case 0 | 1 if x: return 1", "expected-pattern", "without `case`")]
+    [InlineData("case _ => 1", "expected-pattern", "without `case`")]
+    [InlineData("case => 1", "", "")]
+    [InlineData("case if x => 1", "", "")]
+    public void A_bad_arm_is_one_error(string arm, string slugs, string message)
+    {
+        var tree = Parse($"private fn f()\n    match x\n        {arm}\n        other => g(other)\n    y is 2\n");
+        Assert.Equal(slugs, string.Join(' ', tree.Diagnostics.Select(diagnostic => diagnostic.Slug)));
+        if (message.Length > 0)
+            Assert.Contains(message, tree.Diagnostics[0].GetMessage(CultureInfo.GetCultureInfo("en")));
+        Assert.Contains("(MatchArm (NamePattern other) =>", Show(tree.Root.Green));
+        Assert.Contains("(VariableStatement (NamePattern y)", Show(tree.Root.Green));
+    }
+
+    // A tuple has two elements or more, in an expression, a pattern and a type; its last comma is free.
+    [Theory]
+    [InlineData("x is (1,)", "expected-expression")]
+    [InlineData("x is (\n        1,\n    )", "expected-expression")]
+    [InlineData("x is (1, 2,)", "")]
+    [InlineData("x is (1)", "")]
+    [InlineData("x is (1,", "unclosed-bracket")]
+    [InlineData("(a,) is x", "expected-pattern")]
+    [InlineData("(a, b,) is x", "")]
+    [InlineData("for (a,) in xs\n        pass", "expected-pattern")]
+    [InlineData("x is y is (a,)", "expected-pattern")]
+    [InlineData("x is y is (a, (b, _),)", "")]
+    [InlineData("x: (int,) is y", "expected-type")]
+    [InlineData("x: (int, text,) is y", "")]
+    [InlineData("x is y as (int,", "unclosed-bracket")]
+    [InlineData("x is (,)", "expected-expression")]
+    [InlineData("x is y is (,)", "expected-pattern")]
+    public void A_tuple_has_two_elements(string statement, string slug)
+    {
+        var tree = Parse($"private fn f()\n    {statement}\nprivate const Y is 2\n");
+        Assert.Equal(slug, string.Join(' ', tree.Diagnostics.Select(diagnostic => diagnostic.Slug)));
+        Assert.Contains(tree.Root.Declarations, declaration => declaration is ConstDeclarationSyntax { Name.Text: "Y" });
+    }
+
+    // Mistakes that once gave an error for each line they reach.
+    [Theory]
+    [InlineData("g(a cloneof b)", "missing-comma")]
+    [InlineData("g([a copyof b], 1)", "missing-comma")]
+    [InlineData("g(a original b)", "missing-comma")]
+    [InlineData("g(lambda x => {\n        return x\n    })", "braces-block")]
+    [InlineData("g(lambda x => {\n        const Y is {\"a\": x}\n        return Y\n    }, 1)", "braces-block")]
+    [InlineData("g(lambda x => { return x })", "braces-block")]
+    [InlineData("z is lambda x => { return x }", "braces-block")]
+    [InlineData("g(lambda x => {\"a\": x})", "")]
+    [InlineData("g(lambda x => {x: 1})", "")]
+    [InlineData("x else return match y\n        1 => 2\n        _ => 3", "expected-expression")]
+    [InlineData("z is x else return match y\n        1 => 2\n        _\n            pass", "expected-expression")]
+    [InlineData("z is x else match y\n        1 => 2", "expected-expression")]
+    [InlineData("while match y\n        pass", "expected-expression")]
+    [InlineData("if x else match y\n        pass", "expected-expression")]
+    public void One_mistake_is_one_error(string statement, string slug)
+    {
+        var tree = Parse($"private fn f()\n    {statement}\n    last is 2\nprivate const Y is 2\n");
+        Assert.Equal(slug, string.Join(' ', tree.Diagnostics.Select(diagnostic => diagnostic.Slug)));
+        Assert.Contains("(VariableStatement (NamePattern last)", Show(tree.Root.Green));
+        Assert.Contains(tree.Root.Declarations, declaration => declaration is ConstDeclarationSyntax { Name.Text: "Y" });
     }
 
     // A broken file still gives a whole tree, and the declarations after the error are read.
