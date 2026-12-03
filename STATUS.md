@@ -2,6 +2,13 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-03 (syntax v1: final review)
+
+- Works: `race fmt` never writes a text that does not parse; a constructor, a pattern or a block of another language
+  gives one error with the Race form; `(1,)` is an error; `just test` passes (1878 tests, one skipped on Windows).
+- Blocks: nothing. The small defects left are one table in `IDEAS.md`.
+- Next: `samples/`, the highlighting, then P2.
+
 ## 2026-12-03 (syntax v1: closed)
 
 - Works: the syntax of Race is final (decisions 0055 to 0069): the specification, the grammar, the parser, `race fmt`,

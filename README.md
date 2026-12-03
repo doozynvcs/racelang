@@ -215,17 +215,18 @@ fully typed, partly typed or out of reach will be listed with the alpha, from wh
 <summary><b>How does Race keep Rust's guarantees if it hides ownership?</b></summary>
 
 Race never emits `unsafe` outside layer 3: memory safety is checked by rustc on the generated code, not promised by
-Race. Race chooses between a borrow, a move and a copy; when its analysis cannot prove that a borrow is safe, it copies,
-and the editor shows the copy. The program stays correct, at worst slower, and each copy can then be removed case by
-case. `class` gives explicit single ownership where identity matters.
+Race. Race chooses between a move, a borrow and a copy. It copies only when neither of the others works, and the editor
+shows the copy, which can then be removed case by case. Inside one line it adds no copy: a line that changes what it is
+still reading is an error, which says how to split it ([spec, 6.3](docs/spec/race-v0.md#63-assignment)). `class` gives
+explicit single ownership where identity matters.
 </details>
 
 <details>
 <summary><b>What if ownership inference turns out harder than planned?</b></summary>
 
-Then Race copies more, and shows it, rather than producing wrong programs. The cautious version is the plan from the
-start ([roadmap, risks](docs/roadmap.md#risks)): P2 is not done until every copy it adds to the examples is listed, and
-later versions remove them case by case.
+Then Race adds more copies, and shows them, or refuses more lines, and says how to write them, rather than producing
+wrong programs. The cautious version is the plan from the start ([roadmap, risks](docs/roadmap.md#risks)): P2 is not done
+until every copy it adds to the examples is listed, and later versions remove them case by case.
 </details>
 
 <details>
@@ -277,10 +278,10 @@ alpha is the only goal until it ships. The phases after it will be planned again
 <details>
 <summary><b>Is the language stable? How can I help?</b></summary>
 
-Not before the stable release: the syntax still changes when a better form appears, as `def x as y` became `x is y` in
-P1, each time with a [decision record](docs/decisions/). Today the best help is an issue: a question, a program you
-would like to write in Race, or a point of the design you disagree with. The code is open source, under MIT or
-Apache-2.0, and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to contribute.
+The syntax is final since December 2026 (decisions 0055 to 0069). The rest, such as the standard library, may change
+until the stable release, each time with a [decision record](docs/decisions/). Today the best help is an issue: a
+question, a program you would like to write in Race, or a point of the design you disagree with. The code is open
+source, under MIT or Apache-2.0, and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to contribute.
 </details>
 
 <details>

@@ -221,7 +221,7 @@ cautious and improves afterwards.
 
 | Risk | Why it is hard | Mitigation |
 |------|----------------|------------|
-| Ownership inference too ambitious | Choosing alone between `&`, `&mut`, move and copy touches Rust's subtlest cases | A cautious first version: copy when in doubt, always shown greyed out; optimize case by case, guided by the golden tests |
+| Ownership inference too ambitious | Choosing alone between `&`, `&mut`, move and copy touches Rust's subtlest cases | A cautious first version: a copy when neither a move nor a borrow works, always shown greyed out, and an error for a line that changes what it still reads (spec 6.3, 12.3); optimize case by case, guided by the golden tests |
 | rustc errors impossible to translate cleanly | Some errors concern code the user did not write | Catch as many errors as possible in Race's own analysis, before rustc; otherwise show the error on the right `.race` line with a link to the explanation |
 | Concurrency errors surfacing from rustc (`Send`, `Sync`) | The rules are subtle and the messages talk about traits | Race checks what tasks touch (spec 13.6) before emitting; structured concurrency keeps every case scoped |
 | Unstable rustdoc JSON output | The format still evolves | Pin a nightly toolchain used only for extraction; cache APIs per crate version |

@@ -65,9 +65,7 @@ tree is internal.
 Each node of the tree is declared once in `Syntax.xml`: its fields, their types and the token kinds they accept. The
 generator turns each node into a red class with one documented property per field (`VariableStatementSyntax.Binding`)
 and the constant of its slot (`BindingSlot`, which the formatter reads), and a green factory that the parser calls;
-debug builds assert that every child has the kind the schema gives it. Syntax v1 added the nodes `InitDeclaration`,
-`ExtendDeclaration`, `ExtendsClause`, `AccessorBlock`, `AccessorDeclaration`, `JumpExpression`, `FieldPattern` and
-`TypedPattern`, and a block body for `LambdaExpression`.
+debug builds assert that every child has the kind the schema gives it.
 
 ### Race.Cli
 

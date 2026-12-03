@@ -19,8 +19,9 @@
 (* and variant fields without a type, variant fields with a default; any expression after `lock`;    *)
 (* variants, fields and methods in any type declaration; any modifiers, in any order, on any         *)
 (* declaration, and a body after an `abstract` one; `extends` with several types on any type;        *)
-(* `implements` on an interface; an extension inside a type. Semantic analysis (P2) rejects what     *)
-(* this grammar does not allow.                                                                      *)
+(* `implements` on an interface; an extension inside a type; `()` and `(x)` as a pattern or a type;  *)
+(* `Map<>`; a pattern that tests, as in `for 3 in xs`; a positional argument after a named one.      *)
+(* Semantic analysis (P2) rejects what this grammar does not allow.                                  *)
 
 (* ---------------------------------------------------------------- file and items *)
 
@@ -171,7 +172,8 @@ additive        = multiplicative { ( "+" | "-" ) multiplicative } ;
 multiplicative  = cast { ( "*" | "/" | "%" ) cast } ;
 cast            = unary { "as" type } ;                         (* n as float, byte as u16: race-v0.md 5.4 *)
 unary           = ( "-" | "~" | "copyof" | "cloneof" | "original" ) unary | power ;  (* decision 0066 *)
-(* A copyof, cloneof or original with no value after it is a name: the error reserved-word. *)
+(* A copyof, cloneof or original with no value after it is a name: the error reserved-word. A "-" or *)
+(* a REGEX is no value there (race-v0.md, 12.4): write `copyof (-x)` and `cloneof (/re/)`.           *)
 power           = postfix [ "**" unary ] ;                      (* right-associative; -x ** 2 is -(x ** 2) *)
 
 postfix         = primary { call_suffix | index_suffix | member_suffix | pipe_suffix } ;
