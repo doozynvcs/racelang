@@ -460,7 +460,7 @@
     <comment>the explanation of invalid-cast: what happened, why, how to fix it</comment>
   </data>
   <data name="missing-doc" xml:space="preserve">
-    <value>Un élément ou un membre `public` n'a pas de commentaire de documentation (racedoc.md, section 6).</value>
+    <value>Un élément ou un membre `public` n'a pas de commentaire de documentation (racedoc.md, section 6). Un `override` n'en a pas besoin : il garde celui du membre qu'il remplace.</value>
     <comment>the explanation of missing-doc: what happened, why, how to fix it</comment>
   </data>
   <data name="misplaced-doc" xml:space="preserve">

@@ -1,6 +1,7 @@
 # 0064. A type is built by `init`, and `static init` runs once
 
-Date: 2026-12-02. Status: accepted (before P2). Amends [0063](0063-inheritance.md) and
+Date: 2026-12-02. Status: accepted (before P2), amended by [0067](0067-errors-are-classes.md): a child with neither an
+`init` nor a field of its own is built like its parent. Amends [0063](0063-inheritance.md) and
 [0021](0021-struct-record-class-interface.md), which left construction positional, then named, with `static fn new`
 as the usual way to run code while building.
 

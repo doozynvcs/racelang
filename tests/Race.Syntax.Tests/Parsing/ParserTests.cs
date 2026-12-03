@@ -249,13 +249,13 @@ public sealed class ParserTests
         Assert.All(variant.Elements, element => Assert.IsType<FieldPatternSyntax>(element));
     }
 
-    // `ok` without a pattern, `ok _`, `err e` and `err Variant(..)` are valid where a pattern is tested; a variable or
+    // `ok` without a pattern, `ok _`, `ok Variant(..)` and `err e` are valid where a pattern is tested; a variable or
     // a loop that is called `ok` or `err` still declares a name; a `:` after a pattern keeps its meaning in a map key,
     // a slice bound and a text hole, unless parentheses open a new level.
     [Theory]
     [InlineData("match r\n        ok => pass\n        err e => pass")]
     [InlineData("match r\n        ok _ => pass\n        err e: OutOfStock => pass")]
-    [InlineData("match r\n        err BadNumber(key, value) => pass\n        c: Circle if c.r > 0 => pass")]
+    [InlineData("match r\n        ok Paid(amount) => pass\n        c: Circle if c.r > 0 => pass")]
     [InlineData("ok is 3\n    err is 4\n    for ok in xs\n        pass\n    for err in xs\n        pass")]
     [InlineData("if animal is d: Dog\n        pass")]
     [InlineData("y is {x is d: 1}\n    z is xs[a is b:3]\n    t is \"{x is d:.2}\"")]
@@ -307,6 +307,7 @@ public sealed class ParserTests
     [InlineData("a < b not in xs", "write `a < b and b not in xs`.")]
     [InlineData("a in xs < b", "write `a in xs and xs < b`.")]
     [InlineData("a < b > c < d", "write `a < b and b > c`.")]
+    [InlineData("a < b > c // why", "write `a < b and b > c`.")]
     [InlineData("a < b <= c > d", "write `a < b <= c and c > d`.")]
     public void Only_ordering_operators_chain(string source, string fix)
     {
@@ -360,12 +361,15 @@ public sealed class ParserTests
     // Decision 0067: `throw` and `raise` are read as `fail`, which the one error shows.
     [Theory]
     [InlineData("throw NotFound(sku)", "`fail NotFound(sku)`")]
+    [InlineData("throw NotFound(sku) // why", "`fail NotFound(sku)`")]
     [InlineData("throw new NotFound(sku)", "`fail NotFound(sku)`")]
     [InlineData("throw error", "`fail error`")]
     [InlineData("throw self.error", "`fail self.error`")]
     [InlineData("throw \"no file\"", "`fail \"no file\"`")]
     [InlineData("raise NotFound(sku)", "`fail NotFound(sku)`")]
     [InlineData("raise NotFound(sku) from e", "`fail NotFound(sku)`")]
+    [InlineData("x is (find(sku) else raise NotFound(sku) from e)", "`fail NotFound(sku)`")]
+    [InlineData("take(find(sku) else raise NotFound(sku) from cause(e), 1)", "`fail NotFound(sku)`")]
     [InlineData("raise NotFound(\n    sku,\n)", "`fail ...`")]
     [InlineData("x is find(sku) else throw NotFound(sku)", "`fail NotFound(sku)`")]
     [InlineData("x is find(sku) else raise NotFound(sku)", "`fail NotFound(sku)`")]
@@ -393,6 +397,10 @@ public sealed class ParserTests
     [InlineData("try:\n    try:\n        take()\n    except* (A, B):\n        pass\nexcept A: pass")]
     [InlineData("try\n    take()\ncatch e\n    print(e)")]
     [InlineData("try: take()")]
+    [InlineData("try {\n    xs |> each(lambda x =>\n        print(x)\n    )\n} catch (E e) {\n    print(e)\n}")]
+    [InlineData(
+        "try\n{\n    xs |> each(lambda x =>\n        print(x)\n    )\n}\ncatch (E e)\n{\n    xs |> each(lambda x =>\n        print(x)\n    )\n}"
+    )]
     public void A_try_block_is_one_error(string source)
     {
         var tree = Parse($"private fn f()\n    {source.Replace("\n", "\n    ")}\n    after is 1\n");
@@ -417,6 +425,12 @@ public sealed class ParserTests
     [InlineData("catch(throw, raise)")]
     [InlineData("try catch(ball)")]
     [InlineData("try take()\nfinally(1)\ncatch is 3")]
+    [InlineData("try {\"a\": f()}\ncatch(ball)")]
+    [InlineData("try {\n    \"a\": f(),\n}\ncatch(\n    ball,\n)")]
+    [InlineData("try {\"a\": f()}\nfinally(1)")]
+    [InlineData("try {\"a\": f()}\ncatch: int is 3")]
+    [InlineData("try {\"a\": f()}\nfinally: int is 3")]
+    [InlineData("try {\"a\": f()} else {\"a\": 0}")]
     public void The_words_of_exceptions_stay_names(string source) =>
         Assert.Empty(Parse($"private fn f()\n    {source.Replace("\n", "\n    ")}\n").Diagnostics);
 
@@ -771,9 +785,9 @@ public sealed class ParserTests
                 public price: decimal is 0
                 public label: text is "{name}"
 
-            public enum StockError
-                NotFound(name: text)
-                Empty
+            public enum Stock
+                Counted(left: int)
+                Unknown
 
             public interface Shelf<T: Display + Clone>
                 fn take(name: text): T ! StockError

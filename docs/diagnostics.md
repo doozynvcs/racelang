@@ -1503,7 +1503,8 @@ match take(sku)
 
 Code: `5101`. Severity: warning. Status: planned (P2).
 
-A `public` item or member has no doc comment (racedoc.md, section 6).
+A `public` item or member has no doc comment (racedoc.md, section 6). An `override` needs none: it keeps the comment of
+the member it replaces.
 
 #### `misplaced-doc`
 

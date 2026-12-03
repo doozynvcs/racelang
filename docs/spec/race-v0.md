@@ -385,9 +385,9 @@ public type Embedding is f32[DIM]
 
 ### 4.5 The entry point
 
-`private fn main()`, or `private fn main() ! ErrorType`, is the entry point. If `main` fails, the error is printed to
-standard error as `error: <error>` and the exit code is 1. A Python failure prints the Python traceback instead
-(section 14).
+`private fn main()`, or `private fn main() ! ErrorType`, is the entry point. If `main` fails, standard error gets
+`error: ` and the message, the trace, then each cause with its own trace (section 11), and the exit code is 1. A
+`PyError` adds the Python traceback after its trace (section 14).
 
 ## 5. Types
 
@@ -1570,6 +1570,8 @@ Only what is listed here exists in v0. Names follow Rust's standard library, wit
 | `int.parse(s)`, `float.parse(s)`, `decimal.parse(s)` | `int?`, `float?`, `decimal?` |
 | `int.MIN`, `int.MAX`, `float.INFINITY` | constants, also on every sized type (`u16.MAX`) |
 | `Set()` | empty set, typed by context |
+| `Error(message, source)` | an error, and the parent of every error class; both arguments have a default. Its members are `message`, `source` and `trace` (section 11) |
+| `IoError`, `PyError` | the errors of files and the system, and of Python (section 14): they extend `Error`, and only the library builds them |
 
 ### 15.2 Numbers
 

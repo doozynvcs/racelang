@@ -1,7 +1,10 @@
 # 0067. An error is a class that extends `Error`
 
-Date: 2026-12-03. Status: accepted (before P2). Amends [0022](0022-errors-fail-try-else.md), whose errors were enums,
-and [0028](0028-python-calls-use-try.md), whose `PyError` had no trace of the `.race` lines.
+Date: 2026-12-03. Status: accepted (before P2). Amends [0022](0022-errors-fail-try-else.md), whose errors were enums;
+[0026](0026-racedoc.md) and [0029](0029-racedoc-examples-are-doctests.md), whose `@fails` and `fails(...)` named a
+variant, and which asked for a doc comment on every `public` member; [0028](0028-python-calls-use-try.md), whose
+`PyError` had no trace of the `.race` lines; and [0064](0064-constructors.md), which built every type without an `init`
+from its fields.
 
 **Context.** [Syntax v1](../design/syntax.md) (section 5, decision [0054](0054-syntax-before-p2.md)): an enum of errors
 printed as code (`BadNumber { key: "workers", value: "many" }`), could not grow in another file, did not convert, and
@@ -18,8 +21,9 @@ and `trace`. Enums are no longer error types. `IoError` and `PyError` are such c
   cause by hand: `ConfigError("bad file", source: e)`.
 - Each `fail` and each `try` adds its function and its line to the trace, for every error, `! IoError` and `! PyError`
   included. An error that reaches the end of `main` prints its message, its trace, then each cause.
-- A child with neither an `init` nor a field of its own is built like its parent. A child that overrides `message` needs
-  no doc comment on it.
+- A child with neither an `init` nor a field of its own is built like its parent.
+- In RaceDoc, `@fails` and `fails(...)` name an error class, which covers its children. An `override` needs no doc
+  comment: it keeps the one of the member it replaces.
 - `throw` and `raise` before a value give the error `throw`, and a `try` block gives `try-catch`. `throw`, `raise`,
   `catch`, `except` and `finally` stay names elsewhere.
 

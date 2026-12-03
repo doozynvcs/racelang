@@ -37,14 +37,27 @@ internal sealed partial class Parser
             Skip();
         var error = ParseExpression();
         if (Current is { Kind: IdentifierToken, Text: "from" })
-            while (CurrentKind is not (NewLineToken or DedentToken or EndOfFileToken))
-                Skip();
+            SkipCause();
         var shown = Text(error);
         // An error on several lines is not repeated in the message.
         if (shown.Contains('\n'))
             shown = "...";
         Report(DiagnosticCatalog.Throw, span, MessageId.Throw, ("word", word), ("error", shown));
         return GreenFactory.FailExpression(Missing(FailKeyword), error);
+    }
+
+    // `from e`, up to the end of the line or of the bracket that holds it.
+    void SkipCause()
+    {
+        for (var depth = 0; CurrentKind is not (NewLineToken or DedentToken or EndOfFileToken); Skip())
+        {
+            if (CurrentKind is OpenParenToken or OpenBracketToken or OpenBraceToken)
+                depth++;
+            else if (CurrentKind is CloseParenToken or CloseBracketToken or CloseBraceToken)
+                depth--;
+            if (depth < 0 || depth == 0 && CurrentKind == CommaToken)
+                return;
+        }
     }
 
     // `a if c else b` (spec 7.4): right-associative, so `a if c else b if d else e` chooses among three. An `if` after

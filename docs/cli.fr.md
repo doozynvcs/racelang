@@ -2,7 +2,7 @@
 
 [English](cli.md) · Français
 
-<!-- Translates cli.md at sha256 7979d4348ce7: when the English changes, translate the change, then write its new
+<!-- Translates cli.md at sha256 04239226aa36: when the English changes, translate the change, then write its new
 sha256, which the test TranslatedDocumentsTests gives. -->
 
 Pour les personnes qui lancent `race` : ses commandes, ses options, la langue de ses messages et ses codes de sortie.
@@ -66,10 +66,10 @@ Un programme Race s'exécute sous la forme du Rust que Race génère. Les [exemp
 ce qu'il fait :
 
 - `private fn main()` se termine : code `0`.
-- `private fn main() ! Error` échoue : l'erreur est écrite sur la sortie d'erreur sous la forme `error: <erreur>`, et le
-  code est `1` (spec 4.5, règle 7 de la spec 17).
-- Un appel Python échoue et son `PyError` atteint la fin de `main` : la trace Python est affichée, et le code est `1`
-  (spec 14, règle 8 de la spec 17).
+- `private fn main() ! Error` échoue : la sortie d'erreur reçoit `error: ` et le message, les lignes `.race` par où
+  l'erreur est passée, puis chaque cause de la même façon, et le code est `1` (spec 4.5 et 11, règle 7 de la spec 17).
+- Un appel Python échoue et son `PyError` atteint la fin de `main` : de même, avec la trace Python après les lignes
+  `.race`, et le code est `1` (spec 14, règle 8 de la spec 17).
 - Le programme panique : Rust affiche le message de la panique et le code est `101`. Avec `panic = "abort"`, que le
   profil `prod` prévoit (roadmap, organisation d'un projet), le processus est arrêté par `SIGABRT` à la place : un
   shell POSIX indique `134`.

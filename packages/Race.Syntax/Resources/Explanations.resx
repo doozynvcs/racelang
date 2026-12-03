@@ -463,7 +463,7 @@
     <comment>the explanation of invalid-cast: what happened, why, how to fix it</comment>
   </data>
   <data name="missing-doc" xml:space="preserve">
-    <value>A `public` item or member has no doc comment (racedoc.md, section 6).</value>
+    <value>A `public` item or member has no doc comment (racedoc.md, section 6). An `override` needs none: it keeps the comment of the member it replaces.</value>
     <comment>the explanation of missing-doc: what happened, why, how to fix it</comment>
   </data>
   <data name="misplaced-doc" xml:space="preserve">

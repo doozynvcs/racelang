@@ -52,7 +52,7 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0061](0061-else-return.md) | A fallback can leave: `else return`, `else break`, `else continue` | accepted |
 | [0062](0062-type-and-field-patterns.md) | Patterns of types and fields, and `ok` without a name | accepted |
 | [0063](0063-inheritance.md) | Classes inherit, interfaces extend interfaces, and `extend` adds to a type | amended by 0064, 0065, 0066 |
-| [0064](0064-constructors.md) | A type is built by `init`, and `static init` runs once | accepted |
+| [0064](0064-constructors.md) | A type is built by `init`, and `static init` runs once | amended by 0067 |
 | [0065](0065-get-and-set.md) | A property computes with `get` and `set(value)` blocks | accepted |
 | [0066](0066-copy-words.md) | `copyof`, `cloneof` and `original` say what happens to a value | accepted |
 | [0067](0067-errors-are-classes.md) | An error is a class that extends `Error` | accepted |
@@ -63,8 +63,8 @@ RaceDoc, the format of `///` and `//!` ([racedoc.md](../spec/racedoc.md)).
 
 | # | Decision | Status |
 |---|----------|--------|
-| [0026](0026-racedoc.md) | RaceDoc: rustdoc with TSDoc tags, checked by the compiler | amended by 0029 |
-| [0029](0029-racedoc-examples-are-doctests.md) | RaceDoc examples compile to rustdoc doctests | accepted |
+| [0026](0026-racedoc.md) | RaceDoc: rustdoc with TSDoc tags, checked by the compiler | amended by 0029, 0067 |
+| [0029](0029-racedoc-examples-are-doctests.md) | RaceDoc examples compile to rustdoc doctests | amended by 0067 |
 
 ## Interop
 
