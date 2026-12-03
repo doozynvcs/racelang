@@ -530,6 +530,7 @@ public sealed class ParserTests
     {
         var tree = Parse("public enum E\n    A\n    init(x: int)\n");
         Assert.DoesNotContain("InitDeclaration", Show(tree.Root.Green));
+        Assert.Equal("code-outside-function", Assert.Single(tree.Diagnostics).Descriptor.Slug);
     }
 
     [Fact]

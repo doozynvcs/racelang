@@ -1,6 +1,7 @@
 # 0008. Optionals `T?` and the `is` operator
 
-Date: 2026-11-27. Status: accepted (P0); amended by [0022](0022-errors-fail-try-else.md): patterns are `some x` and
+Date: 2026-11-27. Status: accepted (P0); the syntax design refuses `?.` (principle 4: nothing is null, decision
+[0054](0054-syntax-before-p2.md)); amended by [0022](0022-errors-fail-try-else.md): patterns are `some x` and
 `none`, parsing is `int.parse`; and by [0034](0034-variables-with-is.md): at the start of a statement, `name is value`
 declares a variable; by [0061](0061-else-return.md): `x else return` leaves instead of `is not` with
 bindings; and by [0062](0062-type-and-field-patterns.md): a pattern can name a type, `animal is d: Dog`.
