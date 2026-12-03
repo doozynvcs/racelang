@@ -3,23 +3,65 @@
 //! Modbus RTU frames: fixed-width integers, bit manipulation, hex literals, a lookup table built
 //! once with `static lazy`, checksums and asserts.
 
+use race_std::{Error, ErrorClass, Failure};
 use std::fmt;
 use std::sync::LazyLock;
 
-#[derive(Debug, Clone, Copy, PartialEq)]
-enum FrameError {
-    TooShort { length: i64 },
-    BadCrc { expected: u16, actual: u16 },
-    UnsupportedFunction { code: u8 },
+struct FrameError {
+    base: Error,
 }
 
 impl fmt::Display for FrameError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{self:?}")
+        f.write_str(self.message_or("FrameError"))
     }
 }
 
-impl std::error::Error for FrameError {}
+race_std::error_class!(FrameError);
+
+struct TooShort {
+    base: FrameError,
+    length: i64,
+}
+
+impl fmt::Display for TooShort {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "the frame is too short: {} bytes", self.length)
+    }
+}
+
+race_std::error_class!(TooShort);
+
+struct BadCrc {
+    base: FrameError,
+    expected: u16,
+    actual: u16,
+}
+
+impl fmt::Display for BadCrc {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "bad CRC: expected 0x{:04X}, computed 0x{:04X}",
+            self.expected, self.actual
+        )
+    }
+}
+
+race_std::error_class!(BadCrc);
+
+struct UnsupportedFunction {
+    base: FrameError,
+    code: u8,
+}
+
+impl fmt::Display for UnsupportedFunction {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "function 0x{:02X} is not supported", self.code)
+    }
+}
+
+race_std::error_class!(UnsupportedFunction);
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct ReadRequest {
@@ -84,20 +126,37 @@ fn encode(request: ReadRequest) -> Vec<u8> {
     frame
 }
 
-fn decode(frame: &[u8]) -> Result<ReadRequest, FrameError> {
+fn decode(frame: &[u8]) -> Result<ReadRequest, Failure> {
     if frame.len() < 8 {
-        return Err(FrameError::TooShort {
+        return Err(Failure::from(TooShort {
+            base: FrameError {
+                base: Error::new(String::new(), None),
+            },
             length: frame.len() as i64,
-        });
+        })
+        .at("decode (main.race:70)"));
     }
     let body = &frame[..frame.len() - 2];
     let expected = frame[frame.len() - 2] as u16 | ((frame[frame.len() - 1] as u16) << 8);
     let actual = crc16(body);
     if expected != actual {
-        return Err(FrameError::BadCrc { expected, actual });
+        return Err(Failure::from(BadCrc {
+            base: FrameError {
+                base: Error::new(String::new(), None),
+            },
+            expected,
+            actual,
+        })
+        .at("decode (main.race:75)"));
     }
     if frame[1] != 0x03 {
-        return Err(FrameError::UnsupportedFunction { code: frame[1] });
+        return Err(Failure::from(UnsupportedFunction {
+            base: FrameError {
+                base: Error::new(String::new(), None),
+            },
+            code: frame[1],
+        })
+        .at("decode (main.race:77)"));
     }
     Ok(ReadRequest {
         slave: frame[0],

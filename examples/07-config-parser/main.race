@@ -1,10 +1,22 @@
-//! Configuration loading: error enums, `fail`, `try`, `else`, struct defaults and multi-line
+//! Configuration loading: error classes, `fail`, `try`, `else`, struct defaults and multi-line
 //! strings.
 
-private enum ConfigError
-    MissingKey(key: text)
-    BadNumber(key: text, value: text)
-    BadLine(number: int, line: text)
+private abstract class ConfigError extends Error
+    pass
+
+private sealed class MissingKey extends ConfigError
+    public readonly key: text
+    public override message: text is "missing key: {key}"
+
+private sealed class BadNumber extends ConfigError
+    public readonly key: text
+    public readonly value: text
+    public override message: text is "{key} is not a number: {value}"
+
+private sealed class BadLine extends ConfigError
+    public readonly number: int
+    public readonly line: text
+    public override message: text is "line {number} has no value: {line}"
 
 private struct ServerConfig
     public host: text
@@ -55,5 +67,5 @@ private fn main()
 
     match load(BROKEN)
         ok config => print("Unexpected success: {config}")
-        err BadNumber(key, value) => print("Invalid number for {key}: \"{value}\"")
+        err e: BadNumber => print("Invalid number for {e.key}: \"{e.value}\"")
         err e => print("Other error: {e}")

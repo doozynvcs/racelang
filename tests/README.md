@@ -13,7 +13,7 @@ them all; CI runs `just ci` on Windows, Linux and macOS, and measures coverage o
 | Documentation | Every `race` block of the documentation reads; the examples of the XML documentation run | `Race.Syntax.Tests/Documentation`, `DocExamplesTests` | `just test-syntax` |
 | Command line | The whole output of `race` in English, French and two pseudo-languages, with its exit codes, run inside the test process | `Race.Cli.Tests` | `just test-cli` |
 | Published binary | The binary as it ships: it starts, speaks its languages, formats, explains, gives its exit codes | `eng/smoke.py` | `just smoke <binary>` |
-| Golden examples | The 35 examples read without errors, give back their text, are canonical; their expected Rust passes `cargo check` and its doctests | `Race.Examples.Tests` | `just test-examples` |
+| Golden examples | The 35 examples read without errors, give back their text, are canonical; their expected Rust passes `cargo check` and its doctests, and its traces name the lines of the source; the crate `race-std` passes its tests | `Race.Examples.Tests`, `packages/race-std/tests` | `just test-examples` |
 | Scripts | The self-test of each script of `eng/` | `eng/*.py --test` | `just test-scripts` |
 | Coverage | The paths no test reaches, as Cobertura files in `TestResults/` and a summary in CI | all .NET tests | `just coverage` |
 

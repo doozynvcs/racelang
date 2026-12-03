@@ -1,0 +1,10 @@
+// A C#, JavaScript and Python habit: `throw` and `raise`.
+private fn find(sku: text): Product ! StockError
+    if sku.is_empty
+        throw new NotFound(sku)
+    if sku.length > 8
+        raise BadSku(sku) from cause
+    product is products.get(sku) else throw NotFound(sku)
+    return match product.stock
+        0 => raise OutOfStock(sku)
+        _ => product

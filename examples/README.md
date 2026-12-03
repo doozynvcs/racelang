@@ -13,11 +13,11 @@ they define Race v0. Layout and checks are described in
 | 04 | [word-frequency](04-word-frequency/main.race) | text processing | files, `Map` counting, `sorted_by` on several keys, `try` |
 | 05 | [invoice](05-invoice/main.race) | business apps | a class, structs with properties and default fields, `match` property |
 | 06 | [loan-amortization](06-loan-amortization/main.race) | finance | `record`, `**`, named and default arguments, format specs |
-| 07 | [config-parser](07-config-parser/main.race) | backend | error enums, `fail`, `try`, `else fail`, multi-line text |
+| 07 | [config-parser](07-config-parser/main.race) | backend | error classes, `fail`, `try`, `else fail`, multi-line text |
 | 08 | [csv-sales-report](08-csv-sales-report/main.race) | data / ETL | validation, aggregation, `is some` with `and`, `parallel` block |
 | 09 | [log-analyzer](09-log-analyzer/main.race) | operations | `range` patterns, `filter_map`, percentiles, `else if` |
 | 10 | [cli-todo](10-cli-todo/main.race) | command-line tools | arguments, enums with data, slices, `fail "message"` |
-| 11 | [order-state-machine](11-order-state-machine/main.race) | e-commerce | a class that owns its state, guards, or-patterns, `ok`/`err` |
+| 11 | [order-state-machine](11-order-state-machine/main.race) | e-commerce | a class that owns its state, guards, or-patterns, error classes, `ok`/`err` |
 | 12 | [inventory](12-inventory/main.race) | retail | a library: `module`, `public`, full RaceDoc compiled to doctests, `decimal`, `else fail` |
 | 13 | [sensor-fleet](13-sensor-fleet/main.race) | industrial IoT | `interface`, default methods, `\|\|>`, `parallel for`, `shared` + `lock`, `atomic` |
 | 14 | [ring-buffer](14-ring-buffer/main.race) | telemetry | generic class, `readonly`, `init`, slices |
@@ -30,7 +30,7 @@ they define Race v0. Layout and checks are described in
 | 21 | [monte-carlo-var](21-monte-carlo-var/main.race) | risk management | own random generator, a million samples spread over cores with `\|\|> flat_map` |
 | 22 | [order-book](22-order-book/main.race) | trading | functions that modify their parameters, private methods |
 | 23 | [dijkstra-routing](23-dijkstra-routing/main.race) | logistics | graphs, `Set`, `while ... is some`, `match` on an optional |
-| 24 | [task-scheduler](24-task-scheduler/main.race) | DevOps | topological sort, cycle errors, `err Cycle(tasks)` |
+| 24 | [task-scheduler](24-task-scheduler/main.race) | DevOps | topological sort, cycle errors, `err e: Cycle` |
 | 25 | [rate-limiter](25-rate-limiter/main.race) | APIs | token buckets, private fields, `init`, named arguments |
 | 26 | [image-blur](26-image-blur/main.race) | image processing | `u8[]` buffers, binary files, nested conditionals |
 | 27 | [oee-report](27-oee-report/main.race) | manufacturing | record properties, functions as values, `\|*>` fan-out, Markdown template |
@@ -50,10 +50,13 @@ cd examples/08-csv-sales-report
 cargo run --manifest-path expected/Cargo.toml
 ```
 
-Check every expected crate at once and run the doc examples, as the test suite does:
+The examples that can fail depend on [race-std](../packages/race-std/), the Rust side of the Race library. Check every
+expected crate at once, then run the doc examples and the tests of `race-std`, as the test suite does. The programs that
+call Python have no doc example: without them, the doc examples need no Python library to link.
 
 ```text
 cd examples
 RUSTFLAGS="-D warnings" cargo check --workspace
-cargo test --workspace --doc
+cargo test --workspace --doc --exclude pandas-best-trade --exclude numpy-fft --exclude matplotlib-chart
+cargo test --package race-std
 ```

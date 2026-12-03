@@ -13,7 +13,7 @@ digit for its phase.
 | `1` | The command line | P1 | 7 |
 | `2` | Files and projects | P1 | 2 |
 | `3` | Lexical structure and layout | P1 | 25 |
-| `4` | Syntax | P1 | 39 |
+| `4` | Syntax | P1 | 41 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Names, scopes, modules and visibility | P2 | 0 |
 | `7` | Types and inference | P2 | 1 |
@@ -1447,6 +1447,54 @@ Right:
 xs |> map(lambda x => x * 2)
 ```
 
+#### `throw`
+
+Code: `4513`. Severity: error. Status: implemented (P1).
+
+Race has no exceptions: a function says in its signature that it can fail, `fn find(sku: text): Product ! NotFound`, and
+leaves with an error through `fail`, also after `else`: `products.get(sku) else fail NotFound(sku)`. An error is an
+object of a class that extends `Error` (decision 0067). The cause is an argument, `fail ConfigError("bad file", source:
+e)`, and `fail e` fails again with an error that was caught.
+
+Wrong:
+
+```race
+throw NotFound(sku)
+```
+
+Right:
+
+```race
+fail NotFound(sku)
+```
+
+#### `try-catch`
+
+Code: `4514`. Severity: error. Status: implemented (P1).
+
+Race has no exceptions, so no block that catches them: a call that can fail gives a result (decision 0067). `match`
+handles each case, `err e: NotFound =>` one class of errors and `err e =>` the others; `find(sku) else none` replaces a
+failure with a value; `try find(sku)`, before one expression, passes it to the caller. What `finally` does goes after
+the `match`.
+
+Wrong:
+
+```race
+try:
+    take(sku)
+except NotFound as e:
+    print(e)
+```
+
+Right:
+
+```race
+match take(sku)
+    ok => pass
+    err e: NotFound => print(e)
+    err e => fail e
+```
+
 ## 5 RaceDoc
 
 ### 51 Where doc comments go
@@ -1505,13 +1553,13 @@ Code: `5205`. Severity: error. Status: planned (P2).
 
 Code: `5206`. Severity: error. Status: planned (P2).
 
-`@fails` names a variant that is not in the error type of the function.
+`@fails` names a class that is neither the error type of the function nor a subclass of it.
 
 #### `missing-fails-doc`
 
 Code: `5207`. Severity: warning. Status: planned (P2).
 
-A documented `public` function can fail with a variant that has no `@fails`.
+A documented `public` function can fail with an error class that has no `@fails`, nor any of its parents.
 
 #### `deprecated-use`
 

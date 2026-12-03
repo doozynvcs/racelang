@@ -1,8 +1,9 @@
 # Weekly pull requests for every pinned version (decision 0040), with Conventional Commits messages: `build(deps):` or
 # `ci(deps):`, and the label `dependencies`. In each ecosystem, minor versions and patches come together in one pull
 # request and each major version alone; a version waits a few days after its release, so that a broken or malicious
-# release is caught by others first. The crates of the golden examples are not updated: their expected Rust is frozen
-# on purpose (decision 0016). CONTRIBUTING.md says when to group and when to combine pull requests.
+# release is caught by others first. The crates of the golden examples, and those of race-std in the same lock file,
+# are not updated: the expected Rust is frozen on purpose (decision 0016). CONTRIBUTING.md says when to group and when
+# to combine pull requests.
 version: 2
 updates:
   - package-ecosystem: github-actions

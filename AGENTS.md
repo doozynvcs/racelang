@@ -15,6 +15,7 @@ model; today it reads, checks and formats Race (`race fmt`), and no Race program
 |------|---------|
 | `packages/Race.Syntax/` | Lexer, layout, parser, syntax trees (generated from `Syntax.xml`), formatter, RaceDoc reader, diagnostics |
 | `packages/Race.Syntax.Generator/` | The source generator of the syntax tree |
+| `packages/race-std/` | A Rust crate: the Rust side of the Race library, in the cargo workspace of `examples/` |
 | `apps/Race.Cli/` | The `race` command, published with Native AOT |
 | `tests/` | One test project per project; `tests/errors/` holds broken files and the exact errors they give |
 | `examples/` | 35 golden examples: `main.race` and the Rust crate the compiler must generate for it |
@@ -31,7 +32,7 @@ just setup            # once per clone: .NET tools and packages, the tools of en
 just ci               # what CI runs: restore, format-check, lint, test
 just test             # every test, the golden examples included (they need cargo); test-syntax, test-cli,
                       # test-examples, test-scripts run one family (tests/README.md)
-just format           # format C#, the expected Rust and the scripts of eng/
+just format           # format C#, the expected Rust, race-std and the scripts of eng/
 just update-expected  # rewrite the expected outputs (tests/errors, snapshots), then review them with git diff
 just coverage         # the .NET tests with coverage, in TestResults/
 just smoke artifacts/win-x64/race.exe   # check a published binary, after just publish win-x64

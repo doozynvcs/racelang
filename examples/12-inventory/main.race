@@ -67,17 +67,25 @@ public struct Product
 /// Errors that can occur while managing stock.
 ///
 /// Returned by [Inventory.take].
-public enum StockError
-    /// No product with this name is registered.
-    ///
-    /// @param name  The name that was looked up.
-    NotFound(name: text)
+public abstract class StockError extends Error
+    pass
 
-    /// The product exists, but not enough units are in stock.
-    ///
-    /// @param name       The product name.
-    /// @param requested  The quantity that was asked for.
-    OutOfStock(name: text, requested: int)
+/// No product with this name is registered.
+public sealed class NotFound extends StockError
+    /// The name that was looked up.
+    public readonly name: text
+
+    public override message: text is "no product is named {name}"
+
+/// The product exists, but not enough units are in stock.
+public sealed class OutOfStock extends StockError
+    /// The product name.
+    public readonly name: text
+
+    /// The quantity that was asked for.
+    public readonly requested: int
+
+    public override message: text is "not enough {name}: {requested} requested"
 
 /// Stores products and manages their stock levels.
 ///
@@ -176,7 +184,8 @@ private fn main()
     for (name, quantity) in orders
         match shop.take(name, quantity)
             ok p => print("Sold {quantity} {p.name}, {p.stock} left, available: {p.is_available}")
-            err OutOfStock(product, requested) => print("Not enough {product} (asked {requested})")
-            err NotFound(product) => print("Unknown product: {product}")
+            err e: OutOfStock => print("Not enough {e.name} (asked {e.requested})")
+            err e: NotFound => print("Unknown product: {e.name}")
+            err e => print(e.message)
 
     print("Stock value: {shop.total_value:.2}")

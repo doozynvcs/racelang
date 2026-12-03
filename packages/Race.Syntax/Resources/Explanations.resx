@@ -442,6 +442,14 @@
     <value>Every lambda starts with `lambda`, so that a `(` is never a guess: `lambda x =&gt; x * 2`, `lambda a, b =&gt; a + b`. The parameters have no parentheses, each takes an optional type, `lambda item: Item =&gt; item.sku`, and `=&gt;` ends the list and starts the value.</value>
     <comment>the explanation of lambda-keyword: what happened, why, how to fix it</comment>
   </data>
+  <data name="throw" xml:space="preserve">
+    <value>Race has no exceptions: a function says in its signature that it can fail, `fn find(sku: text): Product ! NotFound`, and leaves with an error through `fail`, also after `else`: `products.get(sku) else fail NotFound(sku)`. An error is an object of a class that extends `Error` (decision 0067). The cause is an argument, `fail ConfigError("bad file", source: e)`, and `fail e` fails again with an error that was caught.</value>
+    <comment>the explanation of throw: what happened, why, how to fix it</comment>
+  </data>
+  <data name="try-catch" xml:space="preserve">
+    <value>Race has no exceptions, so no block that catches them: a call that can fail gives a result (decision 0067). `match` handles each case, `err e: NotFound =&gt;` one class of errors and `err e =&gt;` the others; `find(sku) else none` replaces a failure with a value; `try find(sku)`, before one expression, passes it to the caller. What `finally` does goes after the `match`.</value>
+    <comment>the explanation of try-catch: what happened, why, how to fix it</comment>
+  </data>
   <data name="property-arrow" xml:space="preserve">
     <value>A member takes its value with `is`, as a variable does: `total: int is price * quantity`. The same line is a stored field when the value reads no member of the type, and a computed property, evaluated at each read, when it does. `=&gt;` is left to lambdas and `match` arms.</value>
     <comment>the explanation of property-arrow: what happened, why, how to fix it</comment>
@@ -487,11 +495,11 @@
     <comment>the explanation of returns-without-result: what happened, why, how to fix it</comment>
   </data>
   <data name="unknown-fails" xml:space="preserve">
-    <value>`@fails` names a variant that is not in the error type of the function.</value>
+    <value>`@fails` names a class that is neither the error type of the function nor a subclass of it.</value>
     <comment>the explanation of unknown-fails: what happened, why, how to fix it</comment>
   </data>
   <data name="missing-fails-doc" xml:space="preserve">
-    <value>A documented `public` function can fail with a variant that has no `@fails`.</value>
+    <value>A documented `public` function can fail with an error class that has no `@fails`, nor any of its parents.</value>
     <comment>the explanation of missing-fails-doc: what happened, why, how to fix it</comment>
   </data>
   <data name="deprecated-use" xml:space="preserve">

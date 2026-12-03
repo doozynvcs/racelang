@@ -62,7 +62,7 @@ public fn take(name: text, quantity: int): Product ! StockError
 |-----|------|----|---------|
 | `@param` | `@param name  text` | functions, methods, constructors, enum variants | one parameter, or one variant field |
 | `@returns` | `@returns  text` | functions and properties with a result | what the result is |
-| `@fails` | `@fails Variant  text` | fallible functions and constructors | when the function or the `init` fails with this error variant (or error type) |
+| `@fails` | `@fails Class  text` | fallible functions and constructors | when the function or the `init` fails with an error of this class or of a subclass |
 | `@panics` | `@panics  text` | functions and constructors | when the function panics |
 | `@deprecated` | `@deprecated  text` | anything | the item should no longer be used; `text` says what to use instead. Every use of the item is a warning (`deprecated-use`) |
 | `@see` | `@see Target` | anything | a related symbol, as a link |
@@ -111,7 +111,7 @@ Options come before the title and change how the example runs. A title is any te
 | `no_run` | Compiled, not run. For examples that write files, read input, wait or touch the network. |
 | `ignore("reason")` | Neither compiled nor run, nor translated: the code may be a sketch with `...`. The reason is required. |
 | `compile_fail(slug)` | Must fail to compile with the diagnostic `slug` (for example `use-after-move`). `race check` verifies the slug (P2). |
-| `fails(Variant)` | Must end with a failure of this error variant, through `try` or `fail`. |
+| `fails(Class)` | Must end with an error of this class or of a subclass, through `try` or `fail`. |
 | `panics` | Must panic. |
 | `timeout(1s)` | Fails if it runs longer than the duration (`ms`, `s`). The time is checked when the example ends: a stuck example is stopped by the test runner's own limits, not by this option. |
 | `bad` | A counter-example; must be followed by a `good` example. Usually combined with `compile_fail`. |
@@ -153,14 +153,14 @@ The compiler checks doc comments with the rest of the code (P2). Each diagnostic
 
 | Slug | Level | Problem |
 |------|-------|---------|
-| `missing-doc` | warning | a `public` item or member without a doc comment |
+| `missing-doc` | warning | a `public` item or member without a doc comment; an `override` needs none: it keeps the comment of the member it replaces |
 | `missing-param-doc` | error | a documented `public` or `internal` function or variant does not document every parameter or field |
 | `unknown-param` | error | `@param` names a parameter or field that does not exist |
 | `duplicate-tag` | error | the same `@param` or `@fails` twice, or two `@returns` |
 | `tag-order` | warning | tags out of the order of section 2, or `@param` out of the signature's order |
 | `returns-without-result` | error | `@returns` on a function without a result |
-| `unknown-fails` | error | `@fails` names a variant that is not in the function's error type |
-| `missing-fails-doc` | warning | a documented `public` function can fail with a variant that has no `@fails` (from its `fail` and `try` sites) |
+| `unknown-fails` | error | `@fails` names a class that is neither the function's error type nor a subclass of it |
+| `missing-fails-doc` | warning | a documented `public` function can fail with an error class that has no `@fails`, nor any of its parents (from its `fail` and `try` sites) |
 | `deprecated-use` | warning | code uses an item marked `@deprecated` |
 | `broken-doc-link` | error | a link target that does not resolve |
 | `example-without-code` | error | `@example` not followed by a code fence, or an ```` ```output ```` fence without an example |
@@ -186,7 +186,7 @@ RaceDoc is emitted as rustdoc, so `cargo doc` renders it, IDEs show it on hover,
 | `@param` on a function | a `# Parameters` section: one ``- `name`: text`` line per parameter |
 | `@param` on an enum variant | the doc comment of the matching field of the struct-like variant |
 | `@returns` | a `# Returns` section |
-| `@fails Variant` | a `# Errors` section: one `- [Error::Variant]: text` line per tag |
+| `@fails OutOfStock` | a `# Errors` section: one `- [OutOfStock]: text` line per tag |
 | `@panics` | a `# Panics` section |
 | `@deprecated text` | the attribute `#[deprecated(note = "text")]` on the item: rustdoc shows a badge and rustc warns on use |
 | `@see Target` | a `See also [Target].` line |
@@ -236,10 +236,10 @@ Options map to rustdoc's code block attributes or to more hidden lines:
 | `no_run` | ```` ```no_run ```` |
 | `ignore("reason")` | the Race code in a ```` ```race ```` block, which rustdoc shows and never compiles; the title gets `(not run: reason)` |
 | `compile_fail(slug)` | ```` ```compile_fail,E0382 ```` with the rustc error code of the slug (`use-after-move` is `E0382`; rustdoc checks the code on nightly only). A slug without a rustc counterpart (a Race-only error) gives a ```` ```race ```` block, checked by `race check` alone |
-| `fails(Variant)` | the visible code runs in a hidden closure returning `Result<(), E>`, followed by `assert!(matches!(result, Err(E::Variant { .. })))` |
+| `fails(OutOfStock)` | the visible code runs in a hidden closure returning `Result<(), race_std::Failure>`, followed by `assert!(result.is_err_and(\|error\| error.is::<OutOfStock>()))` |
 | `panics` | ```` ```should_panic ```` |
 | `timeout(1s)` | a hidden `Instant::now()` before the code and an `assert!` on the elapsed time after it |
 | `bad`, `good` | the title starts with `Wrong: ` or `Right: ` |
 
 The title line also says what the option means for readers: `(not run)`, `` (does not compile: `slug`) ``,
-`(fails with [Error::Variant])`, `(panics)`.
+`(fails with [OutOfStock])`, `(panics)`.

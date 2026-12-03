@@ -2,22 +2,51 @@
 
 //! Build pipeline planning: topological sort (Kahn's algorithm), cycle detection, critical path.
 
+use race_std::{Error, ErrorClass, Failure};
 use std::collections::HashMap;
 use std::fmt;
 
-#[derive(Debug, Clone, PartialEq)]
-enum PlanError {
-    UnknownTask { name: String },
-    Cycle { tasks: Vec<String> },
+struct PlanError {
+    base: Error,
 }
 
 impl fmt::Display for PlanError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{self:?}")
+        f.write_str(self.message_or("PlanError"))
     }
 }
 
-impl std::error::Error for PlanError {}
+race_std::error_class!(PlanError);
+
+struct UnknownTask {
+    base: PlanError,
+    name: String,
+}
+
+impl fmt::Display for UnknownTask {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "unknown task: {}", self.name)
+    }
+}
+
+race_std::error_class!(UnknownTask);
+
+struct Cycle {
+    base: PlanError,
+    tasks: Vec<String>,
+}
+
+impl fmt::Display for Cycle {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "these tasks wait for each other: {}",
+            self.tasks.join(", ")
+        )
+    }
+}
+
+race_std::error_class!(Cycle);
 
 #[derive(Debug, Clone, PartialEq)]
 struct Task {
@@ -26,14 +55,20 @@ struct Task {
     needs: Vec<String>,
 }
 
-fn plan(tasks: &[Task]) -> Result<Vec<String>, PlanError> {
+fn plan(tasks: &[Task]) -> Result<Vec<String>, Failure> {
     let mut waiting: HashMap<String, i64> = HashMap::new();
     let mut dependents: HashMap<String, Vec<String>> = HashMap::new();
     for task in tasks {
         waiting.insert(task.name.clone(), task.needs.len() as i64);
         for dep in &task.needs {
             if !tasks.iter().any(|t| t.name == *dep) {
-                return Err(PlanError::UnknownTask { name: dep.clone() });
+                return Err(Failure::from(UnknownTask {
+                    base: PlanError {
+                        base: Error::new(String::new(), None),
+                    },
+                    name: dep.clone(),
+                })
+                .at("plan (main.race:26)"));
             }
             dependents
                 .entry(dep.clone())
@@ -59,13 +94,17 @@ fn plan(tasks: &[Task]) -> Result<Vec<String>, PlanError> {
         order.push(name);
     }
     if order.len() != tasks.len() {
-        return Err(PlanError::Cycle {
+        return Err(Failure::from(Cycle {
+            base: PlanError {
+                base: Error::new(String::new(), None),
+            },
             tasks: tasks
                 .iter()
                 .map(|t| t.name.clone())
                 .filter(|n| !order.contains(n))
                 .collect(),
-        });
+        })
+        .at("plan (main.race:39)"));
     }
     Ok(order)
 }
@@ -168,7 +207,9 @@ fn main() {
     ];
     match plan(&broken) {
         Ok(_) => println!("unexpected success"),
-        Err(PlanError::Cycle { tasks }) => println!("Cycle between: {}", tasks.join(", ")),
+        Err(e) if e.is::<Cycle>() => {
+            println!("Cycle between: {}", e.get::<Cycle>().tasks.join(", "))
+        }
         Err(e) => println!("Cannot plan: {e}"),
     }
 }

@@ -16,8 +16,35 @@ internal sealed partial class Parser
         {
             FailKeyword => GreenFactory.FailExpression(Eat(), ParseExpression()),
             TryKeyword => GreenFactory.TryExpression(Eat(), ParseExpression()),
-            _ => ParseConditional(),
+            _ => AtThrow() ? ParseThrow() : ParseConditional(),
         };
+    }
+
+    // `throw` (C#, JavaScript) or `raise` (Python) before a value, at the start of a statement or after `else` or `=>`:
+    // `throw` and `raise` are names elsewhere.
+    bool AtThrow() =>
+        Current is { Kind: IdentifierToken, Text: "throw" or "raise" }
+        && Peek(1) is IdentifierToken or StringStartToken or SelfKeyword
+        && index > 0
+        && TokenAt(index - 1).Kind is NewLineToken or IndentToken or DedentToken or ElseKeyword or FatArrowToken;
+
+    // Reported once, with its C# `new` and its Python `from`, then read as `fail`.
+    GreenNode ParseThrow()
+    {
+        var (span, word) = (CurrentSpan, Current.Text);
+        Skip();
+        if (Current is { Kind: IdentifierToken, Text: "new" } && Peek(1) == IdentifierToken)
+            Skip();
+        var error = ParseExpression();
+        if (Current is { Kind: IdentifierToken, Text: "from" })
+            while (CurrentKind is not (NewLineToken or DedentToken or EndOfFileToken))
+                Skip();
+        var shown = Text(error);
+        // An error on several lines is not repeated in the message.
+        if (shown.Contains('\n'))
+            shown = "...";
+        Report(DiagnosticCatalog.Throw, span, MessageId.Throw, ("word", word), ("error", shown));
+        return GreenFactory.FailExpression(Missing(FailKeyword), error);
     }
 
     // `a if c else b` (spec 7.4): right-associative, so `a if c else b if d else e` chooses among three. An `if` after
@@ -153,7 +180,7 @@ internal sealed partial class Parser
             FailKeyword => GreenFactory.FailExpression(Eat(), ParseExpression()),
             ReturnKeyword => GreenFactory.JumpExpression(Eat(), AtJumpEnd() ? null : ParseExpression()),
             BreakKeyword or ContinueKeyword => GreenFactory.JumpExpression(Eat(), null),
-            _ => ParseFallback(),
+            _ => AtThrow() ? ParseThrow() : ParseFallback(),
         };
         return GreenFactory.BinaryExpression(left, null, elseKeyword, right);
     }

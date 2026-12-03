@@ -14,9 +14,18 @@ private enum Event
     Deliver
     Cancel(reason: text)
 
-private enum TransitionError
-    NotAllowed(state: text, event: text)
-    WrongAmount(expected: int, received: int)
+private abstract class TransitionError extends Error
+    pass
+
+private sealed class NotAllowed extends TransitionError
+    public readonly state: text
+    public readonly event: text
+    public override message: text is "{event} is not allowed in the state {state}"
+
+private sealed class WrongAmount extends TransitionError
+    public readonly expected: int
+    public readonly received: int
+    public override message: text is "wrong amount: {received} cents instead of {expected}"
 
 private class Order
     public id: int

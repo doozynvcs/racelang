@@ -32,6 +32,7 @@ SCOPES = (
     "i18n",
     "release",
     "spec",
+    "std",
     "syntax",
     "tests",
 )

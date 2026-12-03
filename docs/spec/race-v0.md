@@ -418,7 +418,7 @@ Built-in types are lowercase keywords.
 | `Set<T>` | hash set, unordered | `HashSet<T>` |
 | `(A, B, ...)` | tuple, 2 elements or more | `(A, B, ...)` |
 | `T?` | optional value | `Option<T>` |
-| `T ! E` | value or error | `Result<T, E>` |
+| `T ! E` | value or error | `Result<T, Failure>` (17, rule 42) |
 | `fn(A, B): R` | function value | `impl Fn(A, B) -> R` |
 | `Error` | any error | `Failure` (owned), `&dyn ErrorClass` (lent) (17, rule 42), as for every error class |
 | `IoError` | file or OS error | the same; it holds a `std::io::Error` |
@@ -486,8 +486,9 @@ optional with `match`, `is` (7.5) or `else` (7.6).
 
 ### 5.6 Results `T ! E`
 
-`T ! E` holds a `T` or an error `E`. It is written in signatures: `fn load(path: text): Config ! IoError`, and
-`fn save(path: text) ! IoError` when there is no value. Section 11 covers errors.
+`T ! E` holds a `T` or an error: an object of the class `E`, which extends `Error`, or of a subclass. It is written in
+signatures: `fn load(path: text): Config ! IoError`, and `fn save(path: text) ! IoError` when there is no value.
+Section 11 covers errors.
 
 ### 5.7 Generics
 
@@ -798,12 +799,17 @@ line is next() else break
 gets the check, so `try pd.read_csv(path)["price"].to_list()` checks the three Python calls.
 
 - On a `T ! E1`, inside a function declared `! E2`: returns the error if there is one, else gives the `T`. It requires
-  `E1` to be `E2`, or `E2` to be `Error`.
+  `E1` to be `E2` or a subclass of it, or `E2` to declare `public static fn from(error: E1): E2`, which converts the
+  error (section 11). Every error class is a subclass of `Error`.
 - On a `T?`, inside a function that returns an optional: returns `none` if there is no value.
 - `try` on an expression that cannot fail is a warning.
 
-`fail error` leaves the function with `error`. It is a statement and an expression of type `never`, so
-`x else fail error` works.
+`fail error` leaves the function with `error`, an object of its error type or of a subclass. It is a statement and an
+expression of type `never`, so `x else fail error` works. `fail "text"`, in a function declared `! Error`, builds an
+`Error` with that message.
+
+Each `fail` and each `try` adds its place to the trace of the error (section 11). Race has no `throw` or `raise`, and no
+`try` block: the errors `throw` and `try-catch` say what to write.
 
 ### 7.8 Slices
 
@@ -855,8 +861,8 @@ totals is orders |> map(lambda order =>
   the package (in another package or a doc example), a type with non-public fields is built either as `Type()` when
   every field has a default, or through an `init`.
 - An enum value is `Enum.Variant` or `Enum.Variant(fields...)`. Where the expected type is already the enum (an
-  argument, a field, an annotated variable, an assignment, a `return`, a `fail`), the enum name can be left out:
-  `return Done(id: id)`, `fail NotFound(name)`.
+  argument, a field, an annotated variable, an assignment, a `return`), the enum name can be left out:
+  `return Done(id: id)`.
 - Every optional and result is built implicitly: `return value` in a function returning `T?` or `T ! E` wraps it.
 
 ### 7.11 Members and indexing
@@ -889,7 +895,7 @@ A value inserted in a text without a spec prints as follows:
 | optional | `Some(3)`, `None` |
 | struct, record, class | `Point { x: 1.0, y: 2.0 }` |
 | enum | `Shipped { tracking: "1Z99" }`, `Delivered` |
-| error types | the error's message (in v0, the same form as an enum or struct) |
+| error | its message, or the name of its class when it has none |
 
 ## 8. Pipelines
 
@@ -968,18 +974,18 @@ mut losses is range(CHUNKS) ||> flat_map(lambda chunk => simulate(portfolio, chu
 | `p \| q` | `p` or `q`; both must bind the same names |
 
 - Variants are written without their enum name: the type of the matched value says which enum.
-- Patterns nest: `err BadNumber(key, value)`, `(some status, some millis)`, `some (minutes, path)`,
-  `err e: OutOfStock`, `some d: Dog`, `(d: Dog, 0)`.
+- Patterns nest: `(some status, some millis)`, `some (minutes, path)`, `err e: OutOfStock`, `some d: Dog`,
+  `(d: Dog, 0)`.
 - A type pattern and a typed element are read where a pattern is tested, a `match` arm or an `is` (decision 0062); a
   variable or a `for` declares names, so `for x: int in xs` is an error. A type is a value type, with no `!`, and a
   guard or `|` follows it: `c: Circle if c.r > 0 =>`.
 - Inside `Type(...)`, `name: pattern` is a field matched by name: `Order(status: Paid, total: t)` holds two field
   patterns, and a typed element is written by name, `Box(item: d: Dog)`. Whether the names and their order fit the
   type is for the checker of P2.
-- `ok` stands alone when the value is not used. `err` always names the error: `err e`, `err e: OutOfStock`,
-  `err BadNumber(key, value)`; `err` alone, `err _` and `err: Type` are `error-needs-name`. Where a pattern is
-  tested, `ok` and `err` are never names: `err err` and `some err` give `error-needs-name`, and `ok ok` is `ok`
-  holding a bare `ok`. As the name of a variable or of a `for` loop they still declare a name.
+- `ok` stands alone when the value is not used. `err` always names the error, `err e` or `err e: OutOfStock`; `err`
+  alone, `err _` and `err: Type` are `error-needs-name`. Where a pattern is tested, `ok` and `err` are never names:
+  `err err` and `some err` give `error-needs-name`, and `ok ok` is `ok` holding a bare `ok`. As the name of a variable
+  or of a `for` loop they still declare a name.
 - A guard follows the pattern in a `match` arm: `(Created, Pay(amount)) if amount == total_cents => ...`.
 
 ## 10. Types you define
@@ -1267,39 +1273,76 @@ public extend text
 Race has no exceptions. A function that can fail says so in its signature, and every call site handles the failure.
 
 ```race
-private enum ConfigError
-    MissingKey(key: text)
-    BadNumber(key: text, value: text)
+private abstract class ConfigError extends Error
+    pass
+
+private sealed class MissingKey extends ConfigError
+    public readonly key: text
+    public override message: text is "missing key: {key}"
+
+private sealed class BadNumber extends ConfigError
+    public readonly key: text
+    public readonly value: text
+    public override message: text is "{key} is not a number: {value}"
 
 private fn load(content: text): ServerConfig ! ConfigError
     pairs is try parse_pairs(content)                                   // pass the failure on
-    host is pairs.get("host") else fail MissingKey(key: "host")         // turn a none into an error
+    host is pairs.get("host") else fail MissingKey("host")              // turn a none into an error
     return ServerConfig(host: host)
 
 private fn main()
     match load(SAMPLE)
         ok config => print("Loaded: {config}")
-        err BadNumber(key, value) => print("Invalid number for {key}: {value}")
-        err e => print("Error: {e}")
+        err e: BadNumber => print("Invalid number for {e.key}: {e.value}")
+        err e => print("Error: {e.message}")
 ```
 
 | Tool | Use |
 |------|-----|
-| `: T ! E` | declares the failure type `E` (usually an enum) |
+| `: T ! E` | declares the error type `E`, a class that extends `Error` |
 | `fail error` | fails with `error`; also an expression, so `x else fail error` works |
 | `fail "message"` | allowed when the function's error type is `Error` |
 | `try call()` | passes the failure to the caller (7.7) |
 | `call() else fallback` | replaces a failure with a value (7.6) |
-| `match` with `ok` or `ok v`, and `err e` | handles each case; `err` always names the error |
-| `Error` | accepts every error type; good for `main` and scripts |
+| `match` with `ok` or `ok v`, `err e: Class` and `err e` | handles each case; `err` always names the error |
+| `Error` | the parent of every error; good for `main` and scripts |
 | `panic(message)` | stops the program: for bugs, not for expected failures |
 
 Ignoring the result of a fallible call is a compile error.
 
-An error class extends `Error`, whose constructor is `init(message: text is "", source: Error? is none)`. `source` is
-the cause of the error, which `main` prints after `caused by:`. It is given by hand,
+An error is an object of a class that extends `Error`, a class of the library with three members:
+
+- `message: text`, a `virtual` property: what the error prints as. It is the text given to the constructor, or the name
+  of the class without one. A class overrides it to say what happened from its own fields, as above.
+- `source: Error?`, the cause of the error.
+- `trace: text[]`, the places that the error left, the first one first: `"load (main.race:20)"`.
+
+The constructor of `Error` is `init(message: text is "", source: Error? is none)`, and the one of each child follows
+10.8: `class ConfigError extends Error` with `pass` gives `ConfigError("bad file")`. The cause is given by hand,
 `ConfigError("bad file", source: e)` or `base.init(message, source: e)` in an `init`, or by the conversion with `from`
 that a `try` makes: the cause is then the error that was converted, unless `from` gives a cause of its own.
+
+```race
+public class ConfigError extends Error
+    public static fn from(error: IoError): ConfigError
+        return ConfigError("cannot read the configuration: {error.message}")
+```
+
+- `err e: BadNumber` matches an error of that class or of a subclass. A `match` on a result covers every error, so it
+  ends with `err e`, or with `err e: E` for the declared error `E`.
+- A `fail` starts the trace and each `try` that passes the error on adds to it. It costs nothing when no error happens.
+- An error that reaches the end of `main` prints its message and its trace, then each cause with its own, and the exit
+  code is 1:
+
+```text
+error: cannot read the configuration: No such file or directory (os error 2)
+  at load (main.race:8)
+  at main (main.race:12)
+caused by: No such file or directory (os error 2)
+```
+
+An enum used as an error type is an error (P2): "`ConfigError` is an enum, and an error is a class: write
+`class ConfigError extends Error`, and a subclass for each variant.".
 
 ## 12. Values and memory
 
@@ -1478,9 +1521,11 @@ private fn main() ! PyError
 - Race to Python: numbers, `bool`, `text`, lists, maps, tuples and `none` convert automatically when passed to Python.
 - Python to Race: by annotation (`xs: float[] is ...`) or a conversion (`obj as float`). A value of the wrong type
   fails with a Python `TypeError`.
-- Every Python call can raise, so it is fallible: its error type is `PyError`. Use `try` (or `else`, `match`) on it, in
-  a function declared `! PyError` or `! Error`. One `try` covers a whole expression.
-- If a `PyError` reaches the end of `main`, the Python traceback is printed and the exit code is 1.
+- Every Python call can raise, so it is fallible: its error type is `PyError`, a class that extends `Error`. Use `try`
+  (or `else`, `match`) on it, in a function declared `! PyError` or `! Error`. One `try` covers a whole expression.
+- If a `PyError` reaches the end of `main`, its message and its trace are printed as for any error, then the Python
+  traceback, and the exit code is 1. The trace holds the `.race` lines: those of `try`, or of the `use python` that
+  failed.
 - The interpreter is CPython 3.15 free-threaded, managed by `race` (P5, decision 0040).
 
 Typed NumPy arrays (`ndarray<T, N>`, read without copying) are specified with P5. This sketch shows where they fit; it
@@ -1614,8 +1659,6 @@ so `cargo doc` renders them and `cargo test` runs them. The full specification i
 
 The emitter (P3) turns a file into one Rust crate: `Cargo.toml`, `src/main.rs` and, for a library, `src/lib.rs`,
 edition 2024, formatted with rustfmt. The golden examples follow these rules exactly; the emitter must reproduce them.
-One exception: the examples that fail (04, 07 to 12, 15, 24, 26 to 30) keep the form they had before rules 7, 8, 11
-and 41 to 46, until errors become classes.
 
 1. Each generated file starts with `// Generated by race from main.race. Do not edit.`, then the module doc as `//!`
    lines (racedoc.md, section 7), then the needed `use` lines, one path per line, sorted. `//` comments are not
@@ -1964,8 +2007,10 @@ and 41 to 46, until errors become classes.
     requires (P2). On a value without inheritance, `copyof x` is `x`, `cloneof x` is `x.clone()` (`.to_string()` or
     `.to_vec()` on a lent text or list), and `original x` is `&mut x`, or `x` when it is not used again.
 41. Error classes. `race-std` is the Rust side of the Race library: a small crate on which a crate with errors depends,
-    and no other. A program and its packages share one version of it, and a Race library that Rust code uses needs it on
-    crates.io. An error class is a struct (33) whose innermost `base` is `race_std::Error`, the class `Error`, built by
+    and no other. It is in `packages/race-std/`, and the golden examples depend on it by path:
+    `race-std = { path = "../../../packages/race-std" }`, with `features = ["python"]` for a program that calls Python.
+    A program and its packages share one version of it, and a Race library that Rust code uses needs it on crates.io.
+    An error class is a struct (33) whose innermost `base` is `race_std::Error`, the class `Error`, built by
     `Error::new(message, source)` (11). `message` is the `impl fmt::Display` of the class, also an `abstract` one:
     `write!` for a text, `f.write_str` of a method of the struct for any other override, the parent's `Display` when the
     parent overrides it, and `f.write_str(self.message_or("PetError"))` when no class does: without a message, an error
@@ -2168,8 +2213,9 @@ Each example lives in `examples/NN-name/`:
 | `expected/Cargo.toml`, `expected/src/main.rs` (and `src/lib.rs` for a library, rule 3 of section 17) | the crate the emitter must produce |
 | other files | input data, read from the example folder at run time |
 
-`examples/Cargo.toml` groups the expected crates in one cargo workspace. The test project
+`examples/Cargo.toml` groups the expected crates and `race-std` (17, rule 41) in one cargo workspace. The test project
 `tests/Race.Examples.Tests` checks that every `main.race` parses without errors, gives back its exact text and is in
-canonical form, that its doc comments read, and that every expected crate passes `cargo check` without warnings and
-its doctests with `cargo test --doc`. CI also runs `cargo fmt --check` on the crates. P3 adds the comparison of the
-emitted crate with `expected/`.
+canonical form, that its doc comments read, that the places of its traces are those of its `try`, `fail` and
+`use python`, and that every expected crate passes `cargo check` without warnings and its doctests with
+`cargo test --doc`. CI also runs `cargo fmt --check` on the crates. P3 adds the comparison of the emitted crate with
+`expected/`.

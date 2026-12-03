@@ -1,0 +1,17 @@
+erreur[try-catch] : Race n'a pas de bloc `try` : traitez une erreur avec `match` et `err e =>`, ou avec `else`.
+ --> 48-try-catch.race:3:5  4514
+  |
+3 |     try {
+  |     ^^^
+
+erreur[try-catch] : Race n'a pas de bloc `try` : traitez une erreur avec `match` et `err e =>`, ou avec `else`.
+  --> 48-try-catch.race:13:5  4514
+   |
+13 |     try
+   |     ^^^
+
+erreur[try-catch] : Race n'a pas de bloc `try` : traitez une erreur avec `match` et `err e =>`, ou avec `else`.
+  --> 48-try-catch.race:24:5  4514
+   |
+24 |     try:
+   |     ^^^

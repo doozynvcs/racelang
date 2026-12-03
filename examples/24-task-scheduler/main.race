@@ -1,8 +1,15 @@
 //! Build pipeline planning: topological sort (Kahn's algorithm), cycle detection, critical path.
 
-private enum PlanError
-    UnknownTask(name: text)
-    Cycle(tasks: text[])
+private abstract class PlanError extends Error
+    pass
+
+private sealed class UnknownTask extends PlanError
+    public readonly name: text
+    public override message: text is "unknown task: {name}"
+
+private sealed class Cycle extends PlanError
+    public readonly tasks: text[]
+    public override message: text is "these tasks wait for each other: {tasks |> join(", ")}"
 
 private record Task
     public name: text
@@ -67,5 +74,5 @@ private fn main()
     ]
     match plan(broken)
         ok => print("unexpected success")
-        err Cycle(tasks) => print("Cycle between: {tasks |> join(", ")}")
+        err e: Cycle => print("Cycle between: {e.tasks |> join(", ")}")
         err e => print("Cannot plan: {e}")

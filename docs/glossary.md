@@ -16,6 +16,7 @@ these terms in another sense has a bug.
 | Doc comment | A comment `///`, which documents the next item or member, or `//!`, which documents the file. Its content is RaceDoc. |
 | Doctest | An example of a doc comment, compiled into a doctest of rustdoc and run by `race test` (P4, decision [0029](decisions/0029-racedoc-examples-are-doctests.md)). |
 | Emitter | The part of the compiler that writes Rust from a checked program (P3). |
+| Error class | A class that extends `Error`, the only kind of error of a Race program: a function declares it with `! E` ([spec 11](spec/race-v0.md#11-errors), decision [0067](decisions/0067-errors-are-classes.md)). |
 | Expected output | A file of the repository that a test compares an output with, such as `tests/errors/*.txt`, rewritten by `just update-expected` ([tests/README.md](../tests/README.md#expected-outputs)). |
 | Foreign file | A file of a project written in another language, such as a `.py` script, built by a stage of its own: copied, compiled to bytecode or compiled natively ([design/interop.md](design/interop.md#foreign-files)). |
 | Free-threaded | A build of CPython without the GIL, such as 3.15t: its threads run Python code in parallel. `use python` runs on it (decision [0040](decisions/0040-pinned-toolchains.md)). |
@@ -32,6 +33,7 @@ these terms in another sense has a bug.
 | Phase | A step of the [roadmap](roadmap.md), P0 to P12, which ends with a demo. One phase is active at a time. |
 | Pseudo-language | A language made for the tests: `en-XA` accents English and lengthens it, `ar-XB` writes it from right to left ([translating.md](translating.md)). |
 | Race, RaceLang | Race is the language, `race` its command and `.race` its files; RaceLang is the product and the project (decision [0039](decisions/0039-product-name-racelang.md)). |
+| race-std | The Rust side of the Race library, a crate on which a generated crate with errors depends ([packages/race-std](../packages/race-std/)). |
 | RaceDoc | The format of doc comments: rustdoc with the tags of TSDoc, checked by the compiler ([spec/racedoc.md](spec/racedoc.md)). |
 | Slug | The name of a diagnostic, such as `declare-with-is`: shown in `error[declare-with-is]`, never renamed or reused. |
 | Source map | The link from a region of the generated Rust to its region of `.race`, so that an error of rustc shows on the right line (P3). |
@@ -39,3 +41,4 @@ these terms in another sense has a bug.
 | Template | A text of a resource file, written in ICU MessageFormat: named holes, plurals and choices in the rules of each language ([translating.md](translating.md)). |
 | Token, trivia | A token is a word, a symbol, a literal or a layout mark of the source; trivia are what lies between tokens, spaces, comments and line breaks, kept in the tree so that it gives back the file. |
 | Toolchain | The tools that compile a program: rustc, cargo, a linker and, with Python, uv and CPython, pinned by each version of Race and downloaded on demand ([design/toolchain.md](design/toolchain.md)). |
+| Trace | The places that an error left, function and line, `load (main.race:20)`: each `fail` and each `try` adds one ([spec 11](spec/race-v0.md#11-errors)). |

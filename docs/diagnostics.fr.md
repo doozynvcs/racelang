@@ -13,7 +13,7 @@ signale pas encore. Une catégorie sans entrée garde son chiffre pour sa phase.
 | `1` | La ligne de commande | P1 | 7 |
 | `2` | Fichiers et projets | P1 | 2 |
 | `3` | Structure lexicale et mise en page | P1 | 25 |
-| `4` | Syntaxe | P1 | 39 |
+| `4` | Syntaxe | P1 | 41 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Noms, portées, modules et visibilité | P2 | 0 |
 | `7` | Types et inférence | P2 | 1 |
@@ -1459,6 +1459,54 @@ Juste :
 xs |> map(lambda x => x * 2)
 ```
 
+#### `throw`
+
+Code : `4513`. Gravité : erreur. Statut : implémenté (P1).
+
+Race n'a pas d'exceptions : une fonction dit dans sa signature qu'elle peut échouer, `fn find(sku: text): Product !
+NotFound`, et sort sur une erreur avec `fail`, aussi après `else` : `products.get(sku) else fail NotFound(sku)`. Une
+erreur est un objet d'une classe qui hérite de `Error` (décision 0067). La cause est un argument, `fail ConfigError("bad
+file", source: e)`, et `fail e` échoue de nouveau avec une erreur déjà reçue.
+
+Faux :
+
+```race
+throw NotFound(sku)
+```
+
+Juste :
+
+```race
+fail NotFound(sku)
+```
+
+#### `try-catch`
+
+Code : `4514`. Gravité : erreur. Statut : implémenté (P1).
+
+Race n'a pas d'exceptions, donc pas de bloc qui les attrape : un appel qui peut échouer donne un résultat (décision
+0067). `match` traite chaque cas, `err e: NotFound =>` une classe d'erreurs et `err e =>` les autres ; `find(sku) else
+none` remplace un échec par une valeur ; `try find(sku)`, devant une expression, le passe à l'appelant. Ce que fait
+`finally` s'écrit après le `match`.
+
+Faux :
+
+```race
+try:
+    take(sku)
+except NotFound as e:
+    print(e)
+```
+
+Juste :
+
+```race
+match take(sku)
+    ok => pass
+    err e: NotFound => print(e)
+    err e => fail e
+```
+
 ## 5 RaceDoc
 
 ### 51 Place des commentaires de documentation
@@ -1517,13 +1565,14 @@ Code : `5205`. Gravité : erreur. Statut : prévu (P2).
 
 Code : `5206`. Gravité : erreur. Statut : prévu (P2).
 
-`@fails` nomme une variante qui n'est pas dans le type d'erreur de la fonction.
+`@fails` nomme une classe qui n'est ni le type d'erreur de la fonction, ni une de ses sous-classes.
 
 #### `missing-fails-doc`
 
 Code : `5207`. Gravité : avertissement. Statut : prévu (P2).
 
-Une fonction `public` documentée peut échouer avec une variante qui n'a pas de `@fails`.
+Une fonction `public` documentée peut échouer avec une classe d'erreur qui n'a pas de `@fails`, ni elle ni aucun de ses
+parents.
 
 #### `deprecated-use`
 

@@ -3,7 +3,7 @@
 //! OEE report for a production line: computed properties, functions as values, a fan-out that
 //! renders the report and lists the laggards at the same time, a multi-line Markdown template.
 
-use std::error::Error;
+use race_std::{At, Failure};
 use std::fs;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -81,12 +81,12 @@ fn below_world_class(machines: &[Machine]) -> Vec<String> {
 
 fn main() {
     if let Err(err) = __race_main() {
-        eprintln!("error: {err}");
+        race_std::report(&err);
         std::process::exit(1);
     }
 }
 
-fn __race_main() -> Result<(), Box<dyn Error>> {
+fn __race_main() -> Result<(), Failure> {
     let machines = vec![
         Machine {
             name: "Press-01".to_string(),
@@ -126,7 +126,7 @@ fn __race_main() -> Result<(), Box<dyn Error>> {
         let laggards = s.spawn(|| below_world_class(&machines));
         (report.join().unwrap(), laggards.join().unwrap())
     });
-    fs::write("oee-report.md", &report)?;
+    fs::write("oee-report.md", &report).at("main (main.race:59)")?;
     println!("{report}");
     println!("Below world class: {}", laggards.join(", "));
     Ok(())

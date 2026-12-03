@@ -160,6 +160,12 @@ public enum MessageId
     /// <summary><c>lambda-keyword</c></summary>
     LambdaKeyword,
 
+    /// <summary><c>throw</c></summary>
+    Throw,
+
+    /// <summary><c>try-catch</c></summary>
+    TryCatch,
+
     /// <summary><c>comma-in-lambda-block</c></summary>
     CommaInLambdaBlock,
 

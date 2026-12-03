@@ -4,6 +4,7 @@
 
 use pyo3::prelude::*;
 use pyo3::types::IntoPyDict;
+use race_std::{At, Failure};
 use std::f64::consts::PI;
 
 /// Unit step response of x'' + 2ζω x' + ω² x = ω², by semi-implicit Euler integration.
@@ -28,15 +29,26 @@ fn step_response(damping: f64, natural_hz: f64, seconds: f64, dt: f64) -> (Vec<f
 fn main() {
     Python::attach(|py| {
         if let Err(err) = __race_main(py) {
-            err.print(py);
+            race_std::report(&err);
             std::process::exit(1);
         }
     });
 }
 
-fn __race_main(py: Python<'_>) -> PyResult<()> {
-    let plt = py.import("matplotlib.pyplot")?;
-    plt.call_method("figure", (), Some(&[("figsize", (8, 4))].into_py_dict(py)?))?;
+fn __race_main(py: Python<'_>) -> Result<(), Failure> {
+    let plt = py
+        .import("matplotlib.pyplot")
+        .at("use matplotlib.pyplot (main.race:3)")?;
+    plt.call_method(
+        "figure",
+        (),
+        Some(
+            &[("figsize", (8, 4))]
+                .into_py_dict(py)
+                .at("main (main.race:24)")?,
+        ),
+    )
+    .at("main (main.race:24)")?;
     for damping in [0.2, 0.5, 1.0] {
         let (times, values) = step_response(damping, 2.0, 3.0, 0.001);
         let peak = values
@@ -49,19 +61,29 @@ fn __race_main(py: Python<'_>) -> PyResult<()> {
         plt.call_method(
             "plot",
             (times, values),
-            Some(&[("label", format!("ζ = {damping:?}"))].into_py_dict(py)?),
-        )?;
+            Some(
+                &[("label", format!("ζ = {damping:?}"))]
+                    .into_py_dict(py)
+                    .at("main (main.race:30)")?,
+            ),
+        )
+        .at("main (main.race:30)")?;
     }
-    plt.call_method1("xlabel", ("time (s)",))?;
-    plt.call_method1("ylabel", ("position",))?;
-    plt.call_method1("title", ("Step response of a second-order system",))?;
-    plt.call_method0("legend")?;
-    plt.call_method1("grid", (true,))?;
+    plt.call_method1("xlabel", ("time (s)",))
+        .at("main (main.race:31)")?;
+    plt.call_method1("ylabel", ("position",))
+        .at("main (main.race:32)")?;
+    plt.call_method1("title", ("Step response of a second-order system",))
+        .at("main (main.race:33)")?;
+    plt.call_method0("legend").at("main (main.race:34)")?;
+    plt.call_method1("grid", (true,))
+        .at("main (main.race:35)")?;
     plt.call_method(
         "savefig",
         ("step-response.png",),
-        Some(&[("dpi", 150)].into_py_dict(py)?),
-    )?;
+        Some(&[("dpi", 150)].into_py_dict(py).at("main (main.race:36)")?),
+    )
+    .at("main (main.race:36)")?;
     println!("Saved step-response.png");
     Ok(())
 }
