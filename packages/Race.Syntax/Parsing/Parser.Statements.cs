@@ -191,8 +191,12 @@ internal sealed partial class Parser
             return Peek(1) == ColonToken || Peek(1) == NewLineToken && Peek(2) is IndentToken or OpenBraceToken;
         if (ClosingBracket(index + 1) is not { } close)
             return false;
-        var next = TokenAt(close + 1).Kind == NewLineToken ? close + 2 : close + 1;
-        return TokenAt(next).Kind == IdentifierToken && TokenAt(next + 1).Kind != ColonToken && AtHandler(next);
+        var nextLine = TokenAt(close + 1).Kind == NewLineToken;
+        var next = nextLine ? close + 2 : close + 1;
+        if (TokenAt(next).Kind != IdentifierToken || TokenAt(next + 1).Kind == ColonToken)
+            return false;
+        // A handler word after the `}` is no valid Race, so a line that is not finished yet (`} catch (E e)`) is a handler.
+        return nextLine ? AtHandler(next) : TokenAt(next).Text is "catch" or "except" or "finally";
     }
 
     // What follows a `try` block, `catch (E e) {`, `except E as e:`, `else:` or `finally {`: a word that no statement
