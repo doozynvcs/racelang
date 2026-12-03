@@ -117,6 +117,12 @@ internal sealed partial class Parser
     // of its lambdas (decision 0059) are part of the line.
     GreenToken SkipRestOfLine()
     {
+        SkipToLineEnd();
+        return Expect(NewLineToken);
+    }
+
+    void SkipToLineEnd()
+    {
         while (CurrentKind is not (NewLineToken or DedentToken or EndOfFileToken))
         {
             var arrow = CurrentKind == FatArrowToken;
@@ -126,7 +132,6 @@ internal sealed partial class Parser
             Skip();
             SkipBlock();
         }
-        return Expect(NewLineToken);
     }
 
     // The indented block of a line that could not be read, if any: skipped too, since the error is on the line.
@@ -164,13 +169,19 @@ internal sealed partial class Parser
     // `&&` or `||`: the symbol twice, touching.
     bool AtDoubled(SyntaxKind kind) => CurrentKind == kind && Peek(1) == kind && AtAdjacent();
 
-    // The source of a node, to quote it in a message, without the trivia before it: comments, or the tokens skipped.
+    // The source of a node, to quote it in a message, without the trivia around it: comments, or the tokens skipped.
     static string Text(GreenElement element)
     {
-        var first = element;
+        var (first, last) = (element, element);
         while (first is GreenNode node)
-            first = Enumerable.Range(0, node.SlotCount).Select(node.GetSlot).OfType<GreenElement>().First();
-        return element.ToFullString()[((GreenToken)first).LeadingWidth..].Trim();
+            first = Children(node).First();
+        while (last is GreenNode node)
+            last = Children(node).Last();
+        var trailing = ((GreenToken)last).TrailingTrivia.Sum(trivia => trivia.Text.Length);
+        return element.ToFullString()[((GreenToken)first).LeadingWidth..^trailing].Trim();
+
+        static IEnumerable<GreenElement> Children(GreenNode node) =>
+            Enumerable.Range(0, node.SlotCount).Select(node.GetSlot).OfType<GreenElement>();
     }
 
     // A name. A keyword in its place is reported, then read as the name, so that it is one error.

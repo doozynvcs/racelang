@@ -288,17 +288,13 @@ CompilationUnit
               NewLineToken
           MatchArm
             WrappedPattern
-              IdentifierToken err
+              IdentifierToken ok
               VariantPattern
-                IdentifierToken BadNumber
+                IdentifierToken Paid
                 OpenParenToken (
                 FieldPattern
                   NamePattern
-                    IdentifierToken key
-                CommaToken ,
-                FieldPattern
-                  NamePattern
-                    IdentifierToken value
+                    IdentifierToken amount
                 CloseParenToken )
             FatArrowToken =>
             ExpressionStatement
@@ -309,7 +305,7 @@ CompilationUnit
                   OpenParenToken (
                   Argument
                     NameExpression
-                      IdentifierToken key
+                      IdentifierToken amount
                   CloseParenToken )
               NewLineToken
           MatchArm

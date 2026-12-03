@@ -183,29 +183,34 @@ internal sealed partial class Parser
     GreenNode ParseFor(GreenToken? parallel) =>
         GreenFactory.ForStatement(parallel, Eat(), ParseDeclaredNames(), Expect(InKeyword), ParseExpression(), ParseBlock());
 
-    // A `try` block: `try:` (Python), a block under `try`, or `try {` and its `catch` (C#, JavaScript). Nothing of
-    // the kind follows a `try` before a map, `try {"a": f()}`.
-    bool AtTryBlock() =>
-        Peek(1) switch
-        {
-            ColonToken => true,
-            NewLineToken => Peek(2) is IndentToken or OpenBraceToken,
-            OpenBraceToken when ClosingBracket(index + 1) is { } close => AtHandler(
-                TokenAt(close + 1).Kind == NewLineToken ? close + 2 : close + 1
-            ),
-            _ => false,
-        };
+    // A `try` block: `try:` (Python), a block under `try`, or `try {` and its `catch` (C#, JavaScript). After `try` and a
+    // map, `try {"a": f()}`, the next statement may use `catch` or `finally` as a name.
+    bool AtTryBlock()
+    {
+        if (Peek(1) != OpenBraceToken)
+            return Peek(1) == ColonToken || Peek(1) == NewLineToken && Peek(2) is IndentToken or OpenBraceToken;
+        if (ClosingBracket(index + 1) is not { } close)
+            return false;
+        var next = TokenAt(close + 1).Kind == NewLineToken ? close + 2 : close + 1;
+        return TokenAt(next).Kind == IdentifierToken && TokenAt(next + 1).Kind != ColonToken && AtHandler(next);
+    }
 
-    // What follows a `try` block: `catch (E e) {`, `except E as e:`, `else:`, `finally {`.
-    bool AtHandler(int at) =>
-        TokenAt(at) is { Kind: ElseKeyword } or { Kind: IdentifierToken, Text: "catch" or "except" or "finally" }
-        && TokenAt(at + 1).Kind
-            is ColonToken
-                or NewLineToken
-                or OpenBraceToken
-                or OpenParenToken
-                or IdentifierToken
-                or StarToken;
+    // What follows a `try` block, `catch (E e) {`, `except E as e:`, `else:` or `finally {`: a word that no statement
+    // starts with, or a name before what cannot follow one.
+    bool AtHandler(int at)
+    {
+        if (TokenAt(at).Kind == ElseKeyword)
+            return true;
+        if (TokenAt(at) is not { Kind: IdentifierToken, Text: "catch" or "except" or "finally" })
+            return false;
+        var next = TokenAt(at + 1).Kind == OpenParenToken && ClosingBracket(at + 1) is { } close ? close + 1 : at + 1;
+        return TokenAt(next).Kind switch
+        {
+            NewLineToken => TokenAt(next + 1).Kind is IndentToken or OpenBraceToken,
+            StarToken or AsKeyword => TokenAt(at).Text == "except",
+            var kind => kind is ColonToken or OpenBraceToken or IdentifierToken,
+        };
+    }
 
     // One error for the whole construct, whose lines are skipped.
     GreenNode ParseTryBlock()
@@ -231,8 +236,7 @@ internal sealed partial class Parser
 
     void SkipLine()
     {
-        while (CurrentKind is not (NewLineToken or DedentToken or EndOfFileToken))
-            Skip();
+        SkipToLineEnd();
         if (CurrentKind == NewLineToken)
             Skip();
     }

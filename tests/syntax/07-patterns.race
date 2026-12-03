@@ -14,7 +14,7 @@ private fn patterns()
     match take("A-42", 3)
         ok => print("taken")
         err e: OutOfStock => print("{e.left} left")
-        err BadNumber(key, value) => print(key)
+        ok Paid(amount) => print(amount)
         err e => print(e.message)
     ok is 3
     for err in errors

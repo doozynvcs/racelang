@@ -1,7 +1,8 @@
 # 0026. RaceDoc: rustdoc with TSDoc tags, checked by the compiler
 
 Date: 2026-11-28. Status: accepted (P0); amended by [0029](0029-racedoc-examples-are-doctests.md): examples compile to
-rustdoc doctests.
+rustdoc doctests; and by [0067](0067-errors-are-classes.md): `@fails` names an error class, and an `override` needs no
+doc comment.
 
 **Context.** Documentation rots when nothing checks it. rustdoc is readable and runs examples; TSDoc has a strict
 tag set; C# XML docs are validated by the compiler. See docs/background/racedoc-discussion.txt.

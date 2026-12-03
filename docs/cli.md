@@ -62,9 +62,9 @@ meet too, use 0, 1 and 101.
 A Race program runs as the Rust that Race generates. The [golden examples](../examples/) fix what it does:
 
 - `private fn main()` ends: code `0`.
-- `private fn main() ! Error` fails: the error is printed to standard error as `error: <error>`, and the code is `1`
-  (spec 4.5, rule 7 of spec 17).
-- A Python call fails and its `PyError` reaches the end of `main`: the Python traceback is printed, and the code is `1`
-  (spec 14, rule 8 of spec 17).
+- `private fn main() ! Error` fails: standard error gets `error: ` and the message, the `.race` lines the error left,
+  then each cause in the same way, and the code is `1` (spec 4.5 and 11, rule 7 of spec 17).
+- A Python call fails and its `PyError` reaches the end of `main`: the same, with the Python traceback after the `.race`
+  lines, and the code is `1` (spec 14, rule 8 of spec 17).
 - The program panics: Rust prints the panic message and the code is `101`. With `panic = "abort"`, which the `prod`
   profile plans (roadmap, project layout), the process is stopped by `SIGABRT` instead: a POSIX shell reports `134`.

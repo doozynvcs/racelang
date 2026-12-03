@@ -1515,7 +1515,8 @@ match take(sku)
 
 Code : `5101`. Gravité : avertissement. Statut : prévu (P2).
 
-Un élément ou un membre `public` n'a pas de commentaire de documentation (racedoc.md, section 6).
+Un élément ou un membre `public` n'a pas de commentaire de documentation (racedoc.md, section 6). Un `override` n'en a
+pas besoin : il garde celui du membre qu'il remplace.
 
 #### `misplaced-doc`
 

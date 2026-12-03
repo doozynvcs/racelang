@@ -1,6 +1,7 @@
 # 0029. RaceDoc examples compile to rustdoc doctests
 
-Date: 2026-11-28. Status: accepted (P0). Amends [0026](0026-racedoc.md).
+Date: 2026-11-28. Status: accepted (P0); amended by [0067](0067-errors-are-classes.md): `fails(...)` names an error
+class. Amends [0026](0026-racedoc.md).
 
 **Context.** Race compiles entirely to Rust, comments included. 0026 kept example code in Race and planned a
 custom runner. Rust already compiles and runs doc examples, but only on library crates, and a doctest sees only `pub`

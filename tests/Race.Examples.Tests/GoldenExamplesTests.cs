@@ -97,39 +97,118 @@ public sealed class GoldenExamplesTests
         Assert.Equal("If fewer than `quantity` units are in stock. The stock is left unchanged.", take.Tags[4].Text);
     }
 
-    // Spec 17, rule 43: the traces of an expected crate name the function and the line of each `try`, `fail` and
-    // `use python` of the source, in their order, and no other place.
+    // Spec 17, rule 43: in an expected crate, every `?` follows a place, a statement has one place, and the places are
+    // the function and the line of each `try`, `fail` and `use python` of the source, in their order. Not caught: a
+    // place left out where no `?` follows, at the end of a function, when another call of that line has it. An example
+    // whose `try` is on an optional (its `?` has no place), or whose one statement tries on two lines, needs more here.
     [Theory]
     [MemberData(nameof(Examples))]
     public void Places_of_traces_are_those_of_the_source(string name)
     {
-        var text = File.ReadAllText(Path.Combine(ExamplesDirectory, name, "main.race"));
-        var places = Directory
-            .GetFiles(Path.Combine(ExamplesDirectory, name, "expected", "src"))
-            .SelectMany(file => Regex.Matches(File.ReadAllText(file), """\.at\(\s*"([^"]+)",?\s*\)"""))
-            .Select(match => match.Groups[1].Value);
-        Assert.Equal(Places(SyntaxTree.Parse(text).Root, "", text).Distinct(), places.Distinct());
+        var race = File.ReadAllText(Path.Combine(ExamplesDirectory, name, "main.race"));
+        var files = Directory.GetFiles(Path.Combine(ExamplesDirectory, name, "expected", "src"));
+        var rust = Regex.Replace(string.Concat(files.Select(File.ReadAllText)), @"(?m)^\s*//.*$", "");
+        // The place of a `fail` is inside the closure that builds the error.
+        const string place = """\.at\(\s*"([^"]+)",?\s*\)""";
+        Assert.Empty(
+            Regex
+                .Matches(rust, $@".*[\w)\]](?<!{place}(\s*\}}\))?)\?[;,.)\s]")
+                .Select(match => $"no place: {match.Value.Trim()}")
+        );
+        var statements = Regex
+            .Split(rust, "[;{}]|=>")
+            .Select(statement => Regex.Matches(statement, place).Select(match => match.Groups[1].Value).Distinct().ToList())
+            .Where(places => places.Count > 0)
+            .ToList();
+        Assert.All(statements, places => Assert.Single(places));
+        Assert.Equal(
+            WithoutRepeats(Places(SyntaxTree.Parse(race).Root, "", "", race)),
+            WithoutRepeats(statements.SelectMany(places => places))
+        );
     }
 
-    static IEnumerable<string> Places(SyntaxNode node, string function, string text)
+    // The names that rule 43 gives to each kind of member; a lambda is in the function around it.
+    [Fact]
+    public void A_place_names_its_member()
     {
-        function = node switch
+        var source = """
+            use python numpy as np
+            private fn main() ! Error
+                try run(lambda x => try f(x))
+            public class Dog<T> extends Pet
+                public init(name: text) ! Error
+                    try base.init(name)
+                static init
+                    try load()
+                public label: text is try read()
+                public age: int
+                    get
+                        return try stored()
+                    private set(value)
+                        try store(value)
+                public static fn find(name: text): Dog ! Error
+                    fail "no {name}"
+            public extend Map<text, int>
+                public fn total(): int ! Error
+                    return try sum()
+            public extend int[]
+                public fn total(): int ! Error
+                    return try sum()
+
+            """;
+        var tree = SyntaxTree.Parse(source);
+        Assert.Empty(tree.Diagnostics);
+        Assert.Equal(
+            [
+                "use numpy (main.race:1)",
+                "main (main.race:3)",
+                "main (main.race:3)",
+                "Dog.init (main.race:6)",
+                "Dog.init (main.race:8)",
+                "Dog.label (main.race:9)",
+                "Dog.age (main.race:12)",
+                "Dog.age (main.race:14)",
+                "Dog.find (main.race:16)",
+                "Map.total (main.race:19)",
+                "int[].total (main.race:22)",
+            ],
+            Places(tree.Root, "", "", source)
+        );
+    }
+
+    static IEnumerable<string> Places(SyntaxNode node, string owner, string function, string text)
+    {
+        (owner, function) = node switch
         {
-            TypeDeclarationSyntax type => $"{type.Name.Text}.",
-            FunctionDeclarationSyntax declaration => function + declaration.Name.Text,
-            _ => function,
+            TypeDeclarationSyntax type => ($"{type.Name.Text}.", function),
+            ExtendDeclarationSyntax extend => ($"{Regex.Replace(extend.Type.ToString().Trim(), "<.*>", "")}.", function),
+            FunctionDeclarationSyntax declaration => (owner, owner + declaration.Name.Text),
+            InitDeclarationSyntax => (owner, $"{owner}init"),
+            FieldDeclarationSyntax field => (owner, owner + field.Name.Text),
+            _ => (owner, function),
         };
         var place = node switch
         {
             TryExpressionSyntax or FailExpressionSyntax => function,
-            UseDeclarationSyntax { PythonKeyword: not null } use => $"use {use.Path}",
+            UseDeclarationSyntax { PythonKeyword: not null } use => $"use {use.Path}".Trim(),
             _ => null,
         };
-        var inner = node.ChildNodes().SelectMany(child => Places(child, function, text));
-        if (place is null)
-            return inner;
-        var line = text[..node.Span.Start].Count(c => c == '\n') + 1;
-        return inner.Prepend($"{place.Trim()} (main.race:{line})");
+        var inner = node.ChildNodes().SelectMany(child => Places(child, owner, function, text));
+        return place is null
+            ? inner
+            : inner.Prepend($"{place} (main.race:{text[..node.Span.Start].Count(c => c == '\n') + 1})");
+    }
+
+    // Two calls of one line have the same place.
+    static IEnumerable<string> WithoutRepeats(IEnumerable<string> places)
+    {
+        string? previous = null;
+        foreach (var place in places)
+        {
+            if (place != previous)
+                yield return place;
+            previous = place;
+        }
     }
 
     static IEnumerable<MemberSyntax> Members(SyntaxNode node) =>

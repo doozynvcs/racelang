@@ -160,7 +160,8 @@ internal sealed partial class Parser
         return false;
     }
 
-    // The index of the bracket that closes the one at `open`, if it closes on the same line.
+    // The index of the bracket that closes the one at `open`, if it closes on the same line. The blocks of lambdas are
+    // part of the line (decision 0059).
     int? ClosingBracket(int open)
     {
         var depth = 0;
@@ -173,11 +174,26 @@ internal sealed partial class Parser
                     break;
                 case CloseParenToken or CloseBracketToken or CloseBraceToken when --depth == 0:
                     return i;
+                case FatArrowToken when TokenAt(i + 1).Kind == NewLineToken && TokenAt(i + 2).Kind == IndentToken:
+                    i = EndOfBlock(i + 2);
+                    break;
                 case NewLineToken or EndOfFileToken:
                     return null;
             }
         }
         return null;
+    }
+
+    // The index of the DEDENT that ends the block whose INDENT is at `indent`.
+    int EndOfBlock(int indent)
+    {
+        var depth = 0;
+        for (var i = indent; i < tokens.Length; i++)
+            if (tokens[i].Kind == IndentToken)
+                depth++;
+            else if (tokens[i].Kind == DedentToken && --depth == 0)
+                return i;
+        return tokens.Length;
     }
 
     // Inside brackets, `else` is a fallback again (grammar note 2). A lambda's block is outside them, like any block.

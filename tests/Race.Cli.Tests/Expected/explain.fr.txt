@@ -19,7 +19,7 @@ exit 0
 missing-doc  5101
 avertissement prévu en P2 : race ne le signale pas encore
 
-Un élément ou un membre `public` n'a pas de commentaire de documentation (racedoc.md, section 6).
+Un élément ou un membre `public` n'a pas de commentaire de documentation (racedoc.md, section 6). Un `override` n'en a pas besoin : il garde celui du membre qu'il remplace.
 --- stderr
 
 $ race explain 0000

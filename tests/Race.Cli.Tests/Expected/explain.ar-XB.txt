@@ -19,7 +19,7 @@ exit 0
 missing-doc  5101
 warning, planned for <FSI>P2<PDI>: race does not report it yet
 
-A `public` item or member has no doc comment (racedoc.md, section 6).
+A `public` item or member has no doc comment (racedoc.md, section 6). An `override` needs none: it keeps the comment of the member it replaces.
 --- stderr
 
 $ race explain 0000
