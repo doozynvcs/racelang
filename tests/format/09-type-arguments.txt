@@ -1,4 +1,4 @@
-// Lines join inside ( ) and [ ], never inside < >: a bracket in type arguments breaks its own lines only.
+// Lines join inside ( ) and [ ], not inside < > alone: a bracket in type arguments breaks its own lines only.
 public struct S
     public a: Map<text, (
         float,

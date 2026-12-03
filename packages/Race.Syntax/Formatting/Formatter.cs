@@ -175,13 +175,15 @@ public sealed partial class Formatter
     {
         WriteToken(open, RoleOf(open, owner));
         var children = list is null ? [] : Enumerable.Range(0, list.SlotCount).Select(i => Element(list, i)).ToList();
-        // Lines do not join inside `<...>` (spec 3.4): a bracket in it may span lines, the list itself never does.
+        // Lines join inside `<...>` only when a bracket holds it (spec 3.4): it spans lines when one of its elements starts
+        // a line, not when a bracket in an element does.
         var multiLine =
             children.Count > 0
-            && open.Kind != LessThanToken
             && (
                 lineStarts.Contains(close)
-                || children.SelectMany(child => Tokens(child, blocks: false)).Any(lineStarts.Contains)
+                || children
+                    .SelectMany(child => open.Kind == LessThanToken ? Tokens(child).Take(1) : Tokens(child, blocks: false))
+                    .Any(lineStarts.Contains)
             );
         var bracketBase = brackets.Peek().Base;
         for (var i = 0; i < children.Count; i++)
@@ -195,7 +197,8 @@ public sealed partial class Formatter
             if (multiLine)
                 BreakLine(bracketBase + 1);
             Write(children[i], owner);
-            if (multiLine && i == children.Count - 1)
+            // Parentheses around one pattern or one type are no tuple: a comma there is an error.
+            if (multiLine && i == children.Count - 1 && (i > 0 || owner is not (TuplePattern or TupleType)))
                 WriteToken(new GreenToken(CommaToken, ",", [], []), Role.Comma);
         }
         if (multiLine)

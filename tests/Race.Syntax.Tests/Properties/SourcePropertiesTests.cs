@@ -139,6 +139,7 @@ public sealed class SourcePropertiesTests
                             is SyntaxKind.CloseParenToken
                                 or SyntaxKind.CloseBracketToken
                                 or SyntaxKind.CloseBraceToken
+                                or SyntaxKind.GreaterThanToken
                     )
             )
             .Select(token => (token.Kind, token.Text))
