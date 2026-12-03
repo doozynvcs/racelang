@@ -35,7 +35,7 @@ the [glossary](glossary.md). Documents marked (fr) also exist in French, beside 
 | [CONTRIBUTING.md](../CONTRIBUTING.md) (fr) | A change from its issue to its release: branches, commits, pull requests |
 | [AGENTS.md](../AGENTS.md) | The commands, rules and traps of the repository, for people and AI agents alike |
 | [architecture.md](architecture.md) | How the compiler is built: the pipeline, the projects and their folders, conventions, tests |
-| [packages/race-std/](../packages/race-std/) | The Rust crate that a generated program with errors depends on, documented by its comments (`cargo doc`) |
+| [packages/race-std/](../packages/race-std/) | The Rust crate that a generated program depends on for its errors, its indexes and its text, documented by its comments (`cargo doc`) |
 | [tests/README.md](../tests/README.md) | Each family of tests, its command, and how to accept a changed output |
 | [translating.md](translating.md) | How to translate Race: the resource files, the message format, the translated documents, adding a language |
 | [translations.md](translations.md) | How much each language translates, generated from the resource files |

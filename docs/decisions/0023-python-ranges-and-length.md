@@ -1,6 +1,7 @@
 # 0023. Python-style `range`, slices `xs[a:b]`, `length`
 
-Date: 2026-11-28. Status: accepted (P0). Amends [0012](0012-stdlib-naming.md).
+Date: 2026-11-28. Status: accepted (P0); amended by [0068](0068-text-in-characters.md) (negative indexes).
+Amends [0012](0012-stdlib-naming.md).
 
 **Context.** `0..n`, `..=` and `.len` were Rust idioms that Python developers misread, and `..` inside slices was
 a third meaning.

@@ -23,7 +23,7 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0009](0009-value-semantics.md) | Value semantics in layer 1 | amended by 0021, 0066 |
 | [0010](0010-numbers.md) | 64-bit integers, no implicit conversion, overflow panics | amended by 0019 |
 | [0011](0011-collections.md) | Eager collection operations, Map update with a default | amended by 0024, 0033 |
-| [0012](0012-stdlib-naming.md) | Standard library names follow Rust std | amended by 0023, 0027 |
+| [0012](0012-stdlib-naming.md) | Standard library names follow Rust std | amended by 0023, 0027, 0068 |
 | [0013](0013-structs-traits-match.md) | Methods inside structs, traits, `match` without `case` | superseded by 0021 |
 | [0014](0014-no-generic-args-in-expressions.md) | No generic arguments in expressions | accepted |
 | [0017](0017-comments-slash.md) | `//` comments, `///` and `//!` doc comments | accepted |
@@ -32,7 +32,7 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0020](0020-mandatory-visibility.md) | Mandatory visibility: `public`, `internal`, `private` | amended by 0063 |
 | [0021](0021-struct-record-class-interface.md) | `struct`, `record`, `class`, `interface`; no inheritance | superseded by 0063, amended by 0064 |
 | [0022](0022-errors-fail-try-else.md) | Errors: `fail`, prefix `try`, `else` fallback, `if ... then ... else` | superseded in part by 0043, amended by 0067 |
-| [0023](0023-python-ranges-and-length.md) | Python-style `range`, slices `xs[a:b]`, `length` | accepted |
+| [0023](0023-python-ranges-and-length.md) | Python-style `range`, slices `xs[a:b]`, `length` | amended by 0068 |
 | [0024](0024-pipelines.md) | Pipelines `\|>`, `\|\|>`, `\|*>` | accepted |
 | [0025](0025-structured-concurrency.md) | Structured concurrency: `parallel`, `shared`, `atomic`, `lock` | accepted |
 | [0027](0027-imports-with-colon.md) | Imports: `.` walks modules, `:` picks names | superseded by 0056 |
@@ -56,6 +56,7 @@ The syntax and the meaning of Race; the [specification](../spec/race-v0.md) desc
 | [0065](0065-get-and-set.md) | A property computes with `get` and `set(value)` blocks | accepted |
 | [0066](0066-copy-words.md) | `copyof`, `cloneof` and `original` say what happens to a value | accepted |
 | [0067](0067-errors-are-classes.md) | An error is a class that extends `Error` | accepted |
+| [0068](0068-text-in-characters.md) | A text counts in characters, and negative indexes count from the end | accepted |
 
 ## Documentation comments
 

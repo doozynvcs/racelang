@@ -10,7 +10,6 @@ of a phase.
 | `SyntaxNode.Span` walks the tokens of its node at each call: cache it if the analysis of P2 measures it slow | P2 |
 | `race fmt --check=maybe` reads `maybe` as a path that does not exist: say that `--check` takes no value | P4 |
 | Optional chaining `user?.address?.city` | P2 |
-| Character indexing for text (`content.char_at(i)`) | P2 |
 | Test syntax for `race test`, beside RaceDoc examples | P4 |
 | A warning for `x is not y` at the start of a statement, which declares `x` as `not y` but reads like a test | P2 |
 | The `.race/` build folder sits next to `.race` source files and may confuse globs: consider another name | P4 |

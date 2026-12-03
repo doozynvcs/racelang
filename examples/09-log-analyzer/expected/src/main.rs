@@ -43,7 +43,7 @@ fn status_kind(status: i64) -> String {
 }
 
 fn percentile(sorted: &[i64], p: f64) -> i64 {
-    sorted[((sorted.len() - 1) as f64 * p) as usize]
+    *race_std::item(sorted, ((sorted.len() as i64 - 1) as f64 * p) as i64)
 }
 
 fn main() {

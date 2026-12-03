@@ -1,19 +1,26 @@
 //! The Rust side of the Race library, for the crates that Race generates: the class `Error`, the trace of an
-//! error, and the errors of the system and, with the feature `python`, of Python.
+//! error, the errors of the system and, with the feature `python`, of Python; and the indexes that count from the
+//! end, and the characters of a text.
 //!
 //! A Race function that can fail, whatever its error class, gives a `Result<T, Failure>`. Section 17 of the
-//! specification of Race says how errors become Rust (rules 41 to 46).
+//! specification of Race says how errors become Rust (rules 41 to 46), and indexes (rules 12, 17 and 47).
+//!
+//! The crate has one `unsafe` line, in `index.rs`. It tells the optimizer that an index which has just been tested is
+//! in range, so that it is not tested twice. The compiler refuses any other.
 
 #![warn(missing_docs)]
+#![deny(unsafe_code)]
 
 use std::any::{Any, TypeId};
 use std::error::Error as StdError;
 use std::ops::{Deref, DerefMut};
 use std::{fmt, io};
 
+mod index;
 #[cfg(feature = "python")]
 mod python;
 
+pub use index::{bound, char_at, character, item, item_mut, slice};
 #[cfg(feature = "python")]
 pub use python::PyError;
 

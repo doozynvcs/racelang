@@ -568,8 +568,9 @@ items[name].stock -= quantity
     may change `name`; `total += bump()`, when `bump` may change `total`.
   - Refused (P2): `put(title, rename(title))`, `print("{title} {rename(title)}")` and `pets[0].feed(sort(pets))`.
   - The error says to put the call on the line before.
-- So an accepted line reads the same values as in Python, with one exception: a missing key of a map is inserted last,
-  after the arguments or the right side.
+- So an accepted line reads the same values as in Python, with two exceptions: a missing key of a map is inserted last,
+  after the arguments or the right side; and an index of `insert` that is out of range stops the program, where Python
+  adds at the nearest end.
 
 ### 6.4 `if`
 
@@ -603,7 +604,8 @@ for n in range(1, 101)
 - `for` iterates over a list, an array, a `Set`, a `Map` (as `(key, value)` tuples, in unspecified order), a
   `range`, a pipeline, an `Iterator`, or a value whose type implements `Iterable` (6.8).
 - `range(stop)`, `range(start, stop)` and `range(start, stop, step)` count like Python: `start` included (default 0),
-  `stop` excluded, `step` positive (default 1). `for i in range(xs.length)` visits every index.
+  `stop` excluded, `step` positive (default 1). `for i in range(xs.length)` visits every index of a list, an array or a
+  text.
 - The loop variable is the element itself, not a copy: changing one of its fields, or calling a mutating method on
   it, changes the element. The collection must then be modifiable. Reassigning the loop variable is an error.
 - `break` and `continue` act on the innermost loop. There are no labels in v0.
@@ -814,8 +816,23 @@ Each `fail` and each `try` adds its place to the trace of the error (section 11)
 ### 7.8 Slices
 
 `xs[a:b]` is the part of a list, array or `text` from index `a` included to `b` excluded. Either bound can be left
-out: `xs[2:]`, `xs[:n]`. Text slices use byte offsets, which must fall on character boundaries. Negative indexes are
-not supported: use `.last` or `xs[xs.length - 1]`.
+out: `xs[2:]`, `xs[:n]`.
+
+```race
+last_two is xs[-2:]
+start is content[:3]
+```
+
+- On a text, the bounds count characters (15.3), and the slice is a text.
+- A negative bound counts from the end, as a negative index does (7.11): `xs[-2:]` is the last two elements, `xs[:-1]`
+  all but the last one. `xs[-xs.length:]` is the whole list.
+- A bound may be the length itself, which is the end: `xs[xs.length:]` is empty, and so is `xs[2:2]`.
+- Any other bound that is out of range stops the program, as an index does, and so does a slice that ends before it
+  starts (`xs[3:1]`). Python shortens such a slice without a word.
+- A trap, as in Python: with `i` at 0, `xs[i - 1]` reads the last element. The program does not stop.
+- A variable index or bound that the compiler cannot prove not negative (17, rule 12) is a reported cost: nothing in
+  most loops, about 10% in some, and 3.5 times the time in a plain scan of whole numbers. To avoid it, loop with
+  `for x in xs` or over a `range`, or write `assert i >= 0` before.
 
 ### 7.9 Lambdas and function values
 
@@ -869,8 +886,14 @@ totals is orders |> map(lambda order =>
 
 - Fields and properties are read without parentheses: `invoice.number`, `xs.length`, `log.summary`. Methods are
   called with parentheses: `xs.push(x)`, `line.trim()`.
-- Indexing: `list[i]`, `array[i]`, `map[key]`, `tuple[0]` (tuple indexes are integer literals). An index out of range
-  panics.
+- Indexing: `list[i]`, `array[i]`, `content[i]` (a `char` of a text, 15.3), `map[key]`, `tuple[0]` (tuple indexes are
+  integer literals, never negative).
+- On a list, an array or a text, a negative index counts from the end, as in Python: `xs[-1]` is the last element and
+  `xs[-xs.length]` the first one, to read and to change. `xs[-0]` is `xs[0]`. A variable that may be negative has a cost
+  and a trap (7.8). An index out of range stops the program: `index -7 is out of range: the length is 5`. A literal out
+  of the range of a `T[N]` is an error (P2): "`count[26]` is out of range: `count` has 26 elements.".
+- A text cannot be changed by position: `content[0] = 'x'` is an error (P2): "a text does not change one character at a
+  time: change `letters is content as char[]`, or build another text.".
 - Reading `map[key]` panics when the key is missing; `map.get(key)` returns a `V?`. Assigning `map[key] = value`
   inserts or replaces. Updating through `map[key]` (compound assignment, field assignment, mutating method call) first
   inserts the default value of `V` when the key is missing, if `V` has one: `0`, `0.0`, `false`, `""`, empty
@@ -1033,6 +1056,8 @@ Members come in any order.
 | `static init` | `static init` | runs once, before the first use of the type (10.4) |
 | static function | `public static fn parse(text: text): Money ! ParseError` | called on the type: `Money.parse(s)` |
 | static `lazy` property | `private static lazy table: u16[256] is build_table()` | computed once for the whole program, on first use |
+| static `readonly` field | `public static readonly limits: float[] is load_limits()` | one for the whole program, set by its initializer or in `static init` |
+| static `atomic` or `shared` field | `public static atomic requests: int is 0` | one for the whole program, which changes (section 13) |
 | constant | `public const MAX is 10` | `RingBuffer.MAX` |
 | `shared`, `atomic` fields | see section 13 | written by many tasks at the same time |
 
@@ -1044,6 +1069,11 @@ evaluated at each read, also when its initializer reads no member. `lazy` comput
 the value. The value of a `lazy` or static member cannot need itself (P2 reports it).
 A property's value is an expression or a `match` expression. A property cannot have parameters: use
 a method. `=>` is left to lambdas and `match` arms; `total: int => e` gives `property-arrow`.
+
+Every task can reach a static field, so one that changes is `static atomic` (an integer or a `bool`) or `static shared`
+(any type, changed under `lock`); their cost is visible where they are declared (13.4, 13.5). `static readonly` never
+changes after its first value, nor does what it holds, an object of a class included; it is read without a lock. A
+static field without one of these words is as `static readonly`, and changing it is an error (17, rule 2).
 
 A computation that needs statements, or a property that is written, has accessors: an indented block under the field
 line (decision 0065).
@@ -1378,8 +1408,9 @@ A class object has exactly one owner: a variable, a field, or a collection eleme
 - The compiler implements a copy as a Rust move when the original is not used afterwards, and as a borrow (`&`,
   `&mut`) when nothing is changed through it. Only when neither works does it make a real copy (`clone`). In one line
   that changes what it is still using, it makes no copy: that is an error (17, rule 36).
-- No hidden cost: every real copy, every `Box` the compiler adds and every indirect call through a parent class is
-  reported by `race check --costs` and shown greyed out in the editor (P2, P6).
+- No hidden cost: every real copy, every `Box` the compiler adds, every indirect call through a parent class, every walk
+  of a text (17, rule 47) and every index that may be negative (17, rule 12) is reported by `race check --costs` and
+  shown greyed out in the editor (P2, P6).
 - There is no null, no garbage collector and no dangling reference.
 
 How parameters are passed (the first matching row wins):
@@ -1488,14 +1519,16 @@ private class AlarmLog
 - Writing it is allowed only inside `lock name`, which waits until no other task reads or writes it.
 - `lock a, b` locks several values, always in the order of their declaration, whatever order they are written in:
   two tasks can never wait for each other forever (deadlock).
+- A `static shared` field follows the same rules, for the whole program. `lock` takes a bare name, so only its own type
+  changes it; another one reads it as `Units.cache`, when it is visible.
 - Calling a function that may block (a lock, a Python call, a static value that takes a lock when it is computed)
   while holding a lock is a warning.
 
 ### 13.5 `atomic`
 
-An `atomic` variable or field holds an integer or a `bool` that many tasks update without a lock: `checked += 1`,
-`total -= n`, reads, and `=` are each one indivisible operation. Use `shared` and `lock` when several values must
-change together.
+An `atomic` variable or field holds an integer of at most 64 bits or a `bool` that many tasks update without a lock:
+`checked += 1`, `total -= n`, reads, and `=` are each one indivisible operation. Use `shared` and `lock` when several
+values must change together. A `static atomic` field does the same for the whole program: `Units.requests += 1`.
 
 ### 13.6 What the compiler checks
 
@@ -1587,8 +1620,10 @@ Only what is listed here exists in v0. Names follow Rust's standard library, wit
 
 | Member | Result | Notes |
 |--------|--------|-------|
-| `length` | `int` | property; number of bytes (UTF-8), not characters |
+| `length` | `int` | property; number of characters |
+| `byte_length` | `int` | property; number of bytes, in UTF-8 |
 | `is_empty` | `bool` | property |
+| `char_at(i)` | `char?` | the character `content[i]`, or `none` out of range |
 | `lines()` | `text[]` | |
 | `split(separator)` | `text[]` | separator is a `text` or a `char` |
 | `split_whitespace()` | `text[]` | |
@@ -1599,7 +1634,27 @@ Only what is listed here exists in v0. Names follow Rust's standard library, wit
 | `replace(from, to)`, `to_lowercase()`, `to_uppercase()`, `repeat(n)` | `text` | |
 | `c.is_alphabetic()`, `c.is_numeric()`, `c.is_whitespace()` | `bool` | on a `char` |
 
-The characters and the bytes of a text are conversions: `s as char[]`, `s as u8[]` (5.4).
+A text counts in characters, the Unicode scalar values that Python counts: `content[i]` is a `char`, `content[a:b]` a
+text, and `"été".length` is 3. An accent that is a character of its own, as Unicode allows, counts one more.
+
+```race
+first is content[0]
+last is content[-1]
+mut spaces is 0
+for i in range(content.length)
+    if content[i] == ' '
+        spaces += 1
+letters is content as char[]
+```
+
+- The characters and the bytes of a text are also conversions: `s as char[]`, `s as u8[]` (5.4).
+- A text is stored in UTF-8, where a character takes 1 to 4 bytes. So `length`, `content[i]`, `char_at(i)` and a slice
+  walk it, from its start, or from its end for a negative position: `content[0]` and `content[-1]` read one character.
+  `is_empty` and `byte_length` walk nothing.
+- The compiler turns the loop above into one walk. Where it cannot, the walk at each turn is a reported cost, which
+  suggests `content as char[]`: its elements are read directly (17, rule 47).
+- No other member of a text, and no stage of section 8, gives or takes a position in it. `lines()`, `split(...)` and the
+  stages give texts, characters or counts.
 
 ### 15.4 Lists and arrays
 
@@ -1609,9 +1664,10 @@ Lists (`T[]`) and arrays (`T[N]`) share the reading members. Collection operatio
 |--------|--------|
 | `length`, `is_empty` | properties: `int`, `bool` |
 | `last` | property: `T?` |
-| `push(x)`, `insert(i, x)`, `extend(list)`, `clear()` | modifies the list (lists only) |
+| `xs[i]`, `xs[a:b]` | 7.11 and 7.8: a negative index counts from the end |
+| `push(x)`, `insert(i, x)`, `extend(list)`, `clear()` | modifies the list (lists only); `i` is a bound of a slice: the length adds at the end, `-1` before the last |
 | `pop()` | removes and returns the last element: `T?` (lists only) |
-| `remove(i)` | removes and returns the element at `i` (lists only) |
+| `remove(i)` | removes and returns the element `xs[i]` (lists only) |
 | `sort()`, `sort_by(key)` | sorts in place |
 
 ### 15.5 Map and Set
@@ -1651,6 +1707,8 @@ A regular expression literal (2.4) is a `Regex`, compiled once for the whole pro
 | `replace(text, with)` | `text`: every match replaced; `$1` and `${year}` in `with` insert a group |
 | `split(text)` | `text[]`: the parts between the matches |
 
+None of them gives a position in the text. The number of a group is not a position either: it is never negative.
+
 ## 16. Documentation comments
 
 `///` and `//!` comments are RaceDoc: Markdown with tags (`@param`, `@returns`, `@fails`, `@example`...) and links
@@ -1672,9 +1730,13 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
    inherited ones first; and, for an error, by `race_std::error_class!` (41). A `partial` class is one struct and one
    `impl` block per part. A static member becomes a module `static TYPE_MEMBER` placed before its type. `static lazy` is
    a `LazyLock<T>`; `static readonly` is a `T` when Rust can compute it at compile time, else a `LazyLock<T>`;
-   `static atomic` is an `AtomicI64` (or the matching size); `static shared` is a `RwLock<T>` (15), inside a `LazyLock`
-   when its first value cannot be computed at compile time. With a `static init`, the static members that are not
-   `static lazy` are instead the fields of a struct `TypeStatics`, placed before its type with
+   `static atomic` is an `AtomicI64` (or the matching size) or an `AtomicBool`; `static shared` is a `RwLock<T>` (15),
+   inside a `LazyLock` when its first value cannot be computed at compile time. A static field without a word is as
+   `static readonly`. When it changes, P2 refuses it, as Rust does: "`Units.requests` is static, so every task can
+   change it: write `static atomic requests`.", or, for a type that cannot be `atomic`, "`Units.cache` is static, so
+   every task can change it: write `static shared cache`, and change it under `lock cache`.". Each read of a `LazyLock`
+   tests that it is computed: a reported cost, where a `T` costs nothing. With a `static init`, the static members that
+   are not `static lazy` are instead the fields of a struct `TypeStatics`, placed before its type with
    `static TYPE: LazyLock<TypeStatics>`, and read as `TYPE.member`. Each `init` and static function of the type starts
    with `LazyLock::force(&TYPE);`, and such a type that is built from its fields gets a `new` with all of them, which
    starts in the same way. A child does the same, with the statics of its nearest parent that has a `static init`; its
@@ -1746,10 +1808,42 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
     `return Err(...)` with the error and its place (43). `return try e` is `e.at(place)`, and `return x else fail e` is
     `x.map_err(|_| e)`, or `x.ok_or_else(|| e)` for an optional, both without `?` (the `match` of 19 when `e` holds a
     `try`). On an optional, `return try x` is `x`.
-12. `int` indexes are cast `as usize`. A local variable used only as an index or a bound compared with `length` (like
-    `for i in range(xs.length)`, or `cutoff is (...) as int` used only to index) is emitted as `usize`, without casts.
-    `.length` becomes `len()`, cast `as i64` only where an `int` is required. A cast before `<` or `<<` is
-    parenthesized.
+12. Indexes. An index is proven when the compiler sees that it is never negative. A proven `xs[i]` is `xs[i as usize]`.
+    Any other index, the literal `-1` included, goes through `race-std`:
+    - `*race_std::item(&xs, i)` reads, `race_std::item(&xs, i)` lends, and `race_std::item_mut` changes:
+      `*race_std::item_mut(&mut xs, i) = v`, `race_std::item_mut(&mut tasks, i).done = true`.
+    - Its first test is the one of Rust: `i as usize` against the length. Only when that fails, it adds the length,
+      once, and tests again. When that fails too, the program stops: `index -7 is out of range: the length is 5`.
+    - A literal costs what `xs[xs.length - 1]` costs. An index that is not proven is a reported cost (decision
+      [0068](../decisions/0068-text-in-characters.md)). The words of P2 in `race check --costs`: "`i` may be negative,
+      so `xs[i]` may count from the end: this can slow a loop. If `i` is never negative, write `assert i >= 0` before.".
+    - An index that reads the list it changes makes a block (36). `xs[xs.length - 2] = 3` is
+      `{ let __arg0: i64 = xs.len() as i64 - 2; *race_std::item_mut(&mut xs, __arg0) = 3; }`.
+    - The positions of `insert` and `remove` are bounds (17).
+    - These are proven:
+      - A literal or a constant that is not negative. A `length`, a `byte_length`, a `count()`, the number of an
+        `enumerate()`. A `u8`, a `u16`, a `u32` or a `char` that becomes an `int`; not a `u64`, which may become
+        negative. The variable of a `range` that starts at a proven value.
+      - `a + b`, `a * b`, `a / b`, `min(a, b)` and `a if c else b`, when both are proven. `a % b`, when `a` is. `a & b`
+        and `max(a, b)`, when one is. An overflow stops the program (28), so none of them turns negative. A `float` made
+        in the same way that becomes an `int`.
+      - `a`, where the code around shows that it is not negative: inside `if a >= 0`, on the right of `a >= 0 and`,
+        after an `if a < 1` that leaves or an `assert a >= 0`, inside `for i in range(a)`. Nothing changes `a` in
+        between.
+      - `a - b`, where the code around shows in the same way that `a` is at least `b`: `i - 1` inside
+        `for i in range(1, n)`, `n - 1 - i` inside `for i in range(n)`, `frame.length - 2` after an
+        `if frame.length < 8` that leaves.
+      - A variable, or a `private` field, whose first values and assignments are all proven, that is not `atomic`, and
+        that no `original` lends. The proof supposes what it proves: `next = (next + 1) % capacity` keeps `next` proven.
+      - A parameter of a `private` function, when every call gives it a proven value, and the result of a `private`
+        function, when every `return` gives one. The function is never passed as a value, and is not one version of a
+        method that has several.
+    - A proven variable is a `usize`, without casts, when it is used only as an index of a list or an array, or as a
+      bound compared with `length`: the `i` of `for i in range(xs.length)`, or `cutoff is (...) as int` used only to
+      index. Every index made from it must be proven too. With `xs[i - 1]` in it, `for i in range(xs.length)` keeps an
+      `i64`, since `xs[-1]` is the last element. `.length` becomes `len()`, or `chars().count()` on a text (47). It is
+      cast `as i64` only where an `int` is required, as where the result may be negative: `sorted.len() as i64 - 1`. A
+      cast before `<` or `<<` is parenthesized.
 13. A pipeline becomes a single iterator chain with one `collect()`, or none when the result is consumed directly
     (`sum`, `count`, `max_by`, `join`, `for`). `sorted`, `sorted_by` on a bound value become
     `let mut name = ...; name.sort...();`. Floats are compared with `total_cmp`; `max()` on floats is
@@ -1759,14 +1853,18 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
     and `|*>` become `std::thread::scope` with one `spawn` per statement or function, joined in order. The crate then
     depends on `rayon`.
 15. A `shared` value is a `std::sync::RwLock<T>`: a read is `.read().unwrap()`, `lock x` is
-    `let mut x = self.x.write().unwrap();` for the block. `lock a, b` takes the locks in declaration order. An
-    `atomic` integer is `AtomicI64` (or the matching size); `x += n` is `fetch_add(n, Ordering::SeqCst)`, a read is
-    `load(Ordering::SeqCst)`. A `lazy` property is a `OnceLock` field.
+    `let mut x = self.x.write().unwrap();` for the block. `lock a, b` takes the locks in declaration order. An `atomic`
+    integer is `AtomicI64` (or the matching size), a `bool` an `AtomicBool`; `x += n` is
+    `fetch_add(n, Ordering::SeqCst)`, `x = v` is `store(v, Ordering::SeqCst)`, a read is `load(Ordering::SeqCst)`. A
+    static one is the same on its `static` (2): `lock cache` is `let mut cache = UNITS_CACHE.write().unwrap();`. A
+    `lazy` property is a `OnceLock` field.
 16. A `for` over a named list consumes it (`for x in xs`) when the list is not used afterwards, and borrows it
     (`for x in &xs`) otherwise. Borrowed elements of a small type bind with a `&` pattern (`for &byte in data`). When
     the body modifies the elements, the loop is `for x in xs.iter_mut()`.
 17. `range(a, b)` is `a..b`, `range(n)` is `0..n`, `range(a, b, s)` is `(a..b).step_by(s as usize)`. A `range`
-    pattern is `a..b`. A slice `xs[a:b]` is `&xs[a..b]`.
+    pattern is `a..b`. A slice `xs[a:b]` of a list or an array is `&xs[a..b]`, where a bound that is not proven (12) is
+    `race_std::bound(a, xs.len())`, which also takes the length itself: `xs[-2:]` is
+    `&xs[race_std::bound(-2, xs.len())..]`. A slice of a text is in 47.
 18. Map: reading `m[k]` is `m[&k]`; `m[k] = v` is `m.insert(k, v)`, or a block with `v` first where the order shows
     (36): `m[next()] = next()` is `{ let __arg0: i64 = next(); m.insert(next(), __arg0); }`. An update is
     `*m.entry(k).or_default() op= v`, `m.entry(k).or_default().method(...)`, or `m.get_mut(&k).unwrap()` when `V` has
@@ -1787,8 +1885,9 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
     `a ^ b` on `bool`.
 22. `a ** b` is `pow`, `powi` or `powf`. `max(a, b)` is `a.max(b)`. `x as T` between numbers, from a `char` to an
     integer and from a `u8` to a `char` is Rust's `as`; `x as text` is `x.to_string()`, `s as u8[]` is `s.as_bytes()`
-    (or `s.bytes()` where it is walked), `s as char[]` is `s.chars()`; a conversion that a type declares with `from` is
-    `T::from(x)` (`impl From`), except to an error (44). A value is narrowed to a class by a pattern (38), not by `as`.
+    (or `s.bytes()` where it is walked), `s as char[]` is `s.chars().collect::<Vec<char>>()` (or `s.chars()` where it is
+    walked); a conversion that a type declares with `from` is `T::from(x)` (`impl From`), except to an error (44). A
+    value is narrowed to a class by a pattern (38), not by `as`.
     `t[0]` on a tuple is `t.0`. `a + b` on lists is `[&a[..], &b[..]].concat()`.
 23. A list literal is `vec![...]`, or an array when it is written directly after `for ... in` or passed directly to a
     slice parameter. `[v] * n` is `vec![v; n]`, or `[v; N]` for a `T[N]`. A map literal is `HashMap::from([...])`, an
@@ -1889,6 +1988,8 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
       plain: `current[index(x - 1, y)]`. A call or a property is not a place: it is computed first, as in Python.
       - The block holds the place and the field or the method that is read on it: `m[next_key()]`, `xs[start():stop()]`,
         `tokens[advance()].text`, `tokens[advance()].name()`. `next_key() in m` is such a block too.
+      - The indexes of these examples are proven (12). Another one is `race_std::item(&self.tokens, __arg0)`, also where
+        it is checked: `_ = race_std::item(&self.grid, __arg0);`.
       - Each index and each argument has a name, in the written order. An index out of range stops the program at its
         own place: an index that other calls follow is checked before them. `grid[row()][column()]` is
         `{ let __arg0: i64 = self.row(); _ = &self.grid[__arg0 as usize]; let __arg1: i64 = self.column();` then
@@ -1907,8 +2008,9 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
     - Each name has the type of its parameter or of what is assigned (`__arg0: Vec<Box<dyn AnimalClass>>`), except an
       `Iterator` or a function value, whose type Rust finds.
     - A place that is lent, as an argument, as a hole of a text or as a side of an operator, is read at the end, when no
-      later call of the line may change it. The block is around that call, text or operator. The other values have
-      names, in the written order, and so have the indexes of the place, which are checked in their place.
+      later call of the line may change it, nor what holds it, nor anything that it reads. The block is around that
+      call, text or operator. The other values have names, in the written order, and so have the indexes of the place,
+      which are checked in their place.
       - `print("{name} rolls {roll()}")` is
         `{ let __arg0: i64 = self.roll(); println!("{} rolls {}", self.name, __arg0); }`.
       - `expected == next_word()` is `{ let __arg0: String = self.next_word(); self.expected == __arg0 }`.
@@ -1988,9 +2090,9 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
     another class, `Option<&dyn Pet>` for an interface. An object that is changed takes `as_dog_mut`. One that is moved
     is first tested: `if x.as_dog().is_some()`, then `x.into_dog().unwrap()`, from
     `fn into_dog(self: Box<Self>) -> Option<Box<dyn DogClass>>`; `*x.into_cat().unwrap()` is the object itself. An `x`
-    that is a call runs in its place, once each time that the test is evaluated. In a condition, also in a `while` or
-    after an `and`, it stays where it is: `while let Some(d) = take(pets).as_dog()`, with `as_dog_mut` when `d` is
-    changed, or `into_dog` when `d` is moved. A `match` gives it a name first, in a block in its place:
+    that is or holds a call runs in its place, once each time that the test is evaluated. In a condition, also in a
+    `while` or after an `and`, it stays where it is: `while let Some(d) = take(pets).as_dog()`, with `as_dog_mut` when
+    `d` is changed, or `into_dog` when `d` is moved. A `match` gives it a name first, in a block in its place:
     `{ let __arg0: Box<dyn Pet> = take(pets); ... }`. For an element, such as `tokens[advance()]`, only the index has
     a name (36). A `match` on type patterns is a chain of `if let`, with guards in
     let chains. A pattern names a generic class where the type of `x` gives its arguments: from a `Shelf<int>` to a
@@ -2008,8 +2110,9 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
     that calls it, through which a list is used as a `Summed`. The type or the interface is of the package, as Rust
     requires (P2). On a value without inheritance, `copyof x` is `x`, `cloneof x` is `x.clone()` (`.to_string()` or
     `.to_vec()` on a lent text or list), and `original x` is `&mut x`, or `x` when it is not used again.
-41. Error classes. `race-std` is the Rust side of the Race library: a small crate on which a crate with errors depends,
-    and no other. It is in `packages/race-std/`, and the golden examples depend on it by path:
+41. Error classes. `race-std` is the Rust side of the Race library: a small crate on which a crate with errors, with
+    an index that is not proven (12) or with the positions of a text (47) depends, and no other. It is in
+    `packages/race-std/`, and the golden examples depend on it by path:
     `race-std = { path = "../../../packages/race-std" }`, with `features = ["python"]` for a program that calls Python.
     A program and its packages share one version of it, and a Race library that Rust code uses needs it on crates.io.
     An error class is a struct (33) whose innermost `base` is `race_std::Error`, the class `Error`, built by
@@ -2064,12 +2167,32 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
     gives a hidden closure `(|| -> Result<(), race_std::Failure> { ... })()` and
     `assert!(result.is_err_and(|error| error.is::<OutOfStock>()));`. A `try` in an example is `?` alone, and the last
     hidden line stays `Ok::<(), Box<dyn std::error::Error>>(())`.
+47. Texts count in characters. `s.length` is `s.chars().count()` and `s.byte_length` is `s.len()`. `s[i]` is
+    `race_std::character(&s, i)` and `s.char_at(i)` is `race_std::char_at(&s, i)`. `s[a:b]` is
+    `race_std::slice(&s, a..b)`, with `a..` or `..b` where a bound is left out: it lends a `&str`, without a copy. A
+    negative position is counted from the end of the text.
+    - One pass. `for i in range(s.length)`, with `s[i]` in its body, is `for (i, __char0) in s.chars().enumerate()`, and
+      `s[i]` is `__char0` (`__char1` in a loop inside it). Where nothing else reads `i`, it is
+      `for __char0 in s.chars()`. Other positions, such as `s[i + 1]`, stay as they are. The loop is rewritten when:
+      - its range is the whole text: `range(s.length)`, `range(0, s.length)`, or `range(n)` after `n is s.length`, where
+        `n` is not `mut` and `s` has not changed since;
+      - `s` is a variable, a parameter or a field, and the body changes neither `s` nor what holds it;
+      - when `s` is a field, the body calls no method that changes its object, since Rust would refuse the call;
+      - it is not a `parallel for`, and holds no `yield`. (The body never assigns `i`: Race refuses it, 6.5.)
+    - Once. A loop that reads `s.length`, in its condition or its body, and changes neither `s` nor what holds it, reads
+      a local set before the loop: `let __length0 = s.chars().count() as i64;`.
+    - No loop becomes quadratic in silence. P2 reports each walk as a cost, except that of a literal position outside a
+      loop. For a walk that a loop repeats: "`content[j]` walks `content` at each turn of this loop: write
+      `letters is content as char[]` before the loop, and read `letters[j]`.". Where the loop changes the text:
+      "`content[j]` walks `content` at each turn of this loop, which changes it: work on a `char[]` instead.".
 
-A case of each of rules 2 to 4, 7, 8, 10, 11, 16 to 19, 22, 25, 29 and 32 to 46 was compiled and run, not every
-combination of them. Not proven at all: the errors marked P2, and a package of several files (P2); a generated name that
-takes `_`, the place of an extension, and two `from` whose types share a name (P3); a Python object as the type argument
-of a class with children (P5); an error of a Rust crate other than `std` (P8); `race-std` on crates.io, its name and its
-versions (P11).
+A case of each of rules 2 to 4, 7, 8, 10 to 12, 15 to 19, 22, 25, 29 and 32 to 47 was compiled and run, not every
+combination of them. Not proven at all: the errors marked P2, and a package of several files (P2); the proofs of rule 12
+and the detection of the loops of rule 47, on more than the golden examples (P3); the end of a `range` that is
+`xs.length - 1`, as in example 29: `len() - 1` stops the program on an empty list, where the loop of Race runs no turn
+(P3); a generated name that takes `_`, the place of an extension, and two `from` whose types share a name (P3); a Python
+object as the type argument of a class with children (P5); an error of a Rust crate other than `std` (P8); `race-std` on
+crates.io, its name and its versions (P11).
 
 Rules 41 to 45 at work, on the errors of example 07:
 

@@ -49,7 +49,7 @@ fn load() -> Vec<Task> {
         .lines()
         .map(|line| Task {
             done: line.starts_with("[x]"),
-            title: line[4..].to_string(),
+            title: race_std::slice(line, 4..).to_string(),
         })
         .collect()
 }

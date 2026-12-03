@@ -344,8 +344,10 @@ letters is content as char[]
   such as a random index inside a loop, is reported as a cost that suggests `content as char[]`, which then gives
   direct access.
 - Negative indexes count from the end, as in Python: `xs[-1]`, `content[-1]`, `xs[-2:]`, on lists, arrays and text.
-  A negative literal costs nothing; a variable index adds a sign check unless the compiler proves it is not negative.
-  This replaces "negative indexes are not supported" (spec 7.8).
+  A negative literal costs nothing, and neither does a variable index that the compiler proves not negative. Another
+  variable index is a reported cost: nothing in most loops, about 10% in some, and 3.5 times the time in a plain scan of
+  whole numbers (decision [0068](../decisions/0068-text-in-characters.md)). With `i` at 0, `xs[i - 1]` reads the last
+  element, as in Python. This replaces "negative indexes are not supported" (spec 7.8).
 - Lists, arrays, `Map` and `Set` are otherwise unchanged.
 
 ## 9. Concurrency
@@ -459,4 +461,5 @@ P2.
   parent's package does not know; whether such objects can always cross tasks; what `protected` becomes; an interface
   that another package implements, or narrows with a type pattern.
 - The layout rule that reopens indentation after `=>` inside brackets, and how the formatter writes it.
-- The detection of the loops over indexes that read text, and the wording of each cost.
+- The loops over indexes that read text, the words of each cost, and the indexes that the compiler proves not negative:
+  written in spec 17, rules 12 and 47.
