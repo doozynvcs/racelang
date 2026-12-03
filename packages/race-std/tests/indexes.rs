@@ -1,7 +1,7 @@
 //! Indexes and bounds that count from the end, and the characters of a text: every place of small lists and texts,
 //! against what their meaning says.
 
-use race_std::{bound, char_at, character, item, item_mut, slice};
+use race_std::{bound, char_at, character, item, item_mut, position, slice};
 use std::fmt::Debug;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
@@ -57,10 +57,10 @@ fn an_index_reads_and_writes_from_both_ends() {
     }
 }
 
-/// The `unsafe` line promises that a position is in range. The list is the middle of a larger one, so a position that
-/// got past it would be seen: it reads or changes a 7, or it is another place than the one expected.
+/// The list is the middle of a larger one, so that an index which leaves it would be seen: it would change a 7, or
+/// give another place than the one expected.
 #[test]
-fn no_position_out_of_range_gets_past_the_unsafe_line() {
+fn no_index_leaves_its_list() {
     for length in 0..4 {
         let around = [7; 12];
         let list = 4..4 + length;
@@ -87,6 +87,46 @@ fn no_position_out_of_range_gets_past_the_unsafe_line() {
             }
         }
     }
+}
+
+#[test]
+fn a_position_to_remove_is_an_index() {
+    for length in 0..4 {
+        for index in (-6..6).chain(FAR) {
+            match place(index, length) {
+                Some(place) => assert_eq!(position(index, length), place),
+                None => assert_eq!(
+                    stops(|| position(index, length)),
+                    format!("index {index} is out of range: the length is {length}")
+                ),
+            }
+        }
+    }
+}
+
+/// Only a list of elements without size can be as long as an `int` counts: no index far below its start may wrap around
+/// to a valid place.
+#[test]
+fn the_longest_list_has_no_wrong_place() {
+    let length = i64::MAX as usize;
+    let mut list = vec![(); length];
+    for index in [0, 1, i64::MAX - 1, -1, -i64::MAX] {
+        assert_eq!(Some(position(index, length)), place(index, length));
+        *item_mut(&mut list, index) = *item(&list, index);
+    }
+    for index in [i64::MAX, i64::MIN] {
+        assert_eq!(place(index, length), None);
+        let message = format!("index {index} is out of range: the length is {length}");
+        assert_eq!(stops(|| position(index, length)), message);
+        assert_eq!(stops(|| *item(&list, index)), message);
+        assert_eq!(stops(|| *item_mut(&mut list, index)), message);
+    }
+    assert_eq!(bound(i64::MAX, length), length);
+    assert_eq!(bound(-i64::MAX, length), 0);
+    assert_eq!(
+        stops(|| bound(i64::MIN, length)),
+        format!("index {} is out of range: the length is {length}", i64::MIN)
+    );
 }
 
 #[test]

@@ -4,7 +4,8 @@
 //! the bytes of two texts walked together with `zip`, conversions with `as`, and `all`.
 
 /// Whether `t` is an anagram of `s`: the same letters, as many times each. Both hold lowercase ASCII letters, `a` to
-/// `z`. Any other byte stops the program: below `a`, a `u8` cannot be negative; above `z`, the counts end.
+/// `z`. Another byte that is counted stops the program: below `a`, the `u8` would be negative; above `z`, the counts
+/// end. Texts of two lengths are not counted.
 fn is_anagram(s: &str, t: &str) -> bool {
     if s.chars().count() != t.chars().count() {
         return false;

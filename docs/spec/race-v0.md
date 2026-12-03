@@ -830,9 +830,10 @@ start is content[:3]
 - Any other bound that is out of range stops the program, as an index does, and so does a slice that ends before it
   starts (`xs[3:1]`). Python shortens such a slice without a word.
 - A trap, as in Python: with `i` at 0, `xs[i - 1]` reads the last element. The program does not stop.
-- A variable index or bound that the compiler cannot prove not negative (17, rule 12) is a reported cost: nothing in
-  most loops, about 10% in some, and 3.5 times the time in a plain scan of whole numbers. To avoid it, loop with
-  `for x in xs` or over a `range`, or write `assert i >= 0` before.
+- An index or a bound that is neither proven not negative (17, rule 12) nor a literal is a reported cost: nothing in
+  many loops, 10 to 40% in some, and more in a few. A plain scan of whole numbers takes about 3.5 times as long, and the
+  loop of example 20 took 2.4 times as long in some runs on Windows. To avoid the cost, loop with `for x in xs` or over
+  a `range`, or write `assert i >= 0` before, on a variable that never changes.
 
 ### 7.9 Lambdas and function values
 
@@ -1409,8 +1410,9 @@ A class object has exactly one owner: a variable, a field, or a collection eleme
   `&mut`) when nothing is changed through it. Only when neither works does it make a real copy (`clone`). In one line
   that changes what it is still using, it makes no copy: that is an error (17, rule 36).
 - No hidden cost: every real copy, every `Box` the compiler adds, every indirect call through a parent class, every walk
-  of a text (17, rule 47) and every index that may be negative (17, rule 12) is reported by `race check --costs` and
-  shown greyed out in the editor (P2, P6).
+  of a text (17, rule 47), every index that is neither proven nor a literal (17, rule 12) and every read of a static
+  value that is computed at its first use (17, rule 2) is reported by `race check --costs` and shown greyed out in the
+  editor (P2, P6).
 - There is no null, no garbage collector and no dangling reference.
 
 How parameters are passed (the first matching row wins):
@@ -1814,36 +1816,51 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
       `*race_std::item_mut(&mut xs, i) = v`, `race_std::item_mut(&mut tasks, i).done = true`.
     - Its first test is the one of Rust: `i as usize` against the length. Only when that fails, it adds the length,
       once, and tests again. When that fails too, the program stops: `index -7 is out of range: the length is 5`.
-    - A literal costs what `xs[xs.length - 1]` costs. An index that is not proven is a reported cost (decision
-      [0068](../decisions/0068-text-in-characters.md)). The words of P2 in `race check --costs`: "`i` may be negative,
-      so `xs[i]` may count from the end: this can slow a loop. If `i` is never negative, write `assert i >= 0` before.".
-    - An index that reads the list it changes makes a block (36). `xs[xs.length - 2] = 3` is
+    - A literal costs what `xs[xs.length - 1]` costs. An index that is neither proven nor a literal is a reported cost
+      (decision [0068](../decisions/0068-text-in-characters.md)). The words of P2 in `race check --costs`: "`i` may be
+      negative, so `xs[i]` may count from the end: this can slow a loop. If `i` is never negative, write `assert i >= 0`
+      before, on a variable that never changes.".
+    - An index that reads the list it changes, or what holds the list, makes a block (36). `xs[xs.length - 2] = 3` is
       `{ let __arg0: i64 = xs.len() as i64 - 2; *race_std::item_mut(&mut xs, __arg0) = 3; }`.
-    - The positions of `insert` and `remove` are bounds (17).
-    - These are proven:
-      - A literal or a constant that is not negative. A `length`, a `byte_length`, a `count()`, the number of an
-        `enumerate()`. A `u8`, a `u16`, a `u32` or a `char` that becomes an `int`; not a `u64`, which may become
-        negative. The variable of a `range` that starts at a proven value.
-      - `a + b`, `a * b`, `a / b`, `min(a, b)` and `a if c else b`, when both are proven. `a % b`, when `a` is. `a & b`
-        and `max(a, b)`, when one is. An overflow stops the program (28), so none of them turns negative. A `float` made
-        in the same way that becomes an `int`.
-      - `a`, where the code around shows that it is not negative: inside `if a >= 0`, on the right of `a >= 0 and`,
-        after an `if a < 1` that leaves or an `assert a >= 0`, inside `for i in range(a)`. Nothing changes `a` in
-        between.
-      - `a - b`, where the code around shows in the same way that `a` is at least `b`: `i - 1` inside
-        `for i in range(1, n)`, `n - 1 - i` inside `for i in range(n)`, `frame.length - 2` after an
-        `if frame.length < 8` that leaves.
-      - A variable, or a `private` field, whose first values and assignments are all proven, that is not `atomic`, and
-        that no `original` lends. The proof supposes what it proves: `next = (next + 1) % capacity` keeps `next` proven.
-      - A parameter of a `private` function, when every call gives it a proven value, and the result of a `private`
-        function, when every `return` gives one. The function is never passed as a value, and is not one version of a
-        method that has several.
-    - A proven variable is a `usize`, without casts, when it is used only as an index of a list or an array, or as a
-      bound compared with `length`: the `i` of `for i in range(xs.length)`, or `cutoff is (...) as int` used only to
-      index. Every index made from it must be proven too. With `xs[i - 1]` in it, `for i in range(xs.length)` keeps an
-      `i64`, since `xs[-1]` is the last element. `.length` becomes `len()`, or `chars().count()` on a text (47). It is
-      cast `as i64` only where an `int` is required, as where the result may be negative: `sorted.len() as i64 - 1`. A
-      cast before `<` or `<<` is parenthesized.
+    - The position of `remove` is an index: `xs.remove(race_std::position(i, xs.len()))`. That of `insert` is a bound
+      (17).
+    - Only these integers are proven. Anything else goes through `race-std`:
+      - A literal, a `const`, or an operation on these, whose value is not negative: `WIDTH - 1`.
+      - The variable of a `for` over a `range` that starts at a proven value, without a step or with a positive literal
+        as its step. In a `for` over `xs |> enumerate()`, the number.
+      - A `u8`, a `u16` or a `u32` that becomes an `int`.
+      - The `length` of a list, an array, a text, a `Map` or a `Set`. What the stage `count()` gives.
+      - `a + b`, `a * b`, `a / b` and `a >> b`, when both are proven. `a % b`, when `a` is. `a & b`, when one is. An
+        overflow stops the program (28), so none of them turns negative.
+      - A local variable, or a `private` field, when every value it is ever given is proven, in a lambda too, and
+        nothing lends it to be changed. The proof supposes what it proves: `next = (next + 1) % capacity` keeps `next`
+        proven.
+      - `i`, after `assert i >= k`, or after an `if i < k` that leaves, alone or in an `or`. `k` is a literal that is
+        not negative. `i` is a local variable or a parameter that never changes, or the `length` of one. The use is in
+        the same block as that line, or in a block inside it.
+      - `i - n`, where `n` is a literal, and the line above shows that `i` is at least `n`, or `i` is the variable of a
+        `for` over a `range` that starts at a literal of at least `n`, without a step or with a positive literal as its
+        step.
+      - `n - 1 - i`, where `i` is the variable of a `for` over `range(n)` or `range(0, n)`, and `n` is a local variable
+        or a parameter that never changes, or the `length` of a list, an array or a text. That one is a local variable,
+        a parameter or a field of `self`, and the loop does not change it in any way, also through a call or a lambda. A
+        generator lends or owns it as long as it lives, so nothing else changes it between two `yield`.
+      - A call of a `private` function that is not `virtual`, that cannot fail, and whose body is one `return e`. `e`
+        has only parameters, `const`s, literals and the operators of the lines above, and it is proven with the
+        arguments of this call in place of the parameters (the default of one that is left out). The Rust keeps the
+        call: `current[index(x - 1, y) as usize]`.
+      - A variable or a field of these lines is neither `shared` nor `atomic`, and a property is not a field.
+    - The variable of a `for` over a `range` is a `usize`, without casts, when:
+      - the `range` ends at a `length`, and starts at a literal, or at such a variable plus a literal;
+      - the variable is used only in indexes of lists and arrays, as `i`, as `i + k` with `k` a literal, or as the
+        proven `n - 1 - i` where `n` is a `length`, and in the start of such a `range`. A local variable that never
+        changes may hold such an index, and is a `usize` too. These literals are not negative.
+    - Any other variable of such a `for` is an `i64`. In `for i in range(xs.length)` with `xs[max(i - 1, 0)]`, `i - 1`
+      may be negative. In `range(1, xs.length - 1)`, so may the end. The number of an `enumerate()` is a `usize`, cast
+      `as i64` in what is not proven.
+    - `.length` becomes `len()`, or `chars().count()` on a text (47). It is cast `as i64` where an `int` is required, as
+      in `sorted.len() as i64 - 1`. It is not cast where every part is proven, as in `frame[frame.len() - 2]`. A cast
+      before `<` or `<<` is parenthesized.
 13. A pipeline becomes a single iterator chain with one `collect()`, or none when the result is consumed directly
     (`sum`, `count`, `max_by`, `join`, `for`). `sorted`, `sorted_by` on a bound value become
     `let mut name = ...; name.sort...();`. Floats are compared with `total_cmp`; `max()` on floats is
@@ -1856,8 +1873,9 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
     `let mut x = self.x.write().unwrap();` for the block. `lock a, b` takes the locks in declaration order. An `atomic`
     integer is `AtomicI64` (or the matching size), a `bool` an `AtomicBool`; `x += n` is
     `fetch_add(n, Ordering::SeqCst)`, `x = v` is `store(v, Ordering::SeqCst)`, a read is `load(Ordering::SeqCst)`. A
-    static one is the same on its `static` (2): `lock cache` is `let mut cache = UNITS_CACHE.write().unwrap();`. A
-    `lazy` property is a `OnceLock` field.
+    static one is the same on its `static` (2). In a class `Units`, `lock cache` is
+    `let mut cache = UNITS_CACHE.write().unwrap();`; in a `static class`, it is `CACHE.write()`, and with a
+    `static init`, `UNITS.cache.write()`. A `lazy` property is a `OnceLock` field.
 16. A `for` over a named list consumes it (`for x in xs`) when the list is not used afterwards, and borrows it
     (`for x in &xs`) otherwise. Borrowed elements of a small type bind with a `&` pattern (`for &byte in data`). When
     the body modifies the elements, the loop is `for x in xs.iter_mut()`.
@@ -1983,20 +2001,21 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
     - An index or an argument may change the object, but not the very thing that the line reads. A place is a variable,
       a field or an element. It is read after its indexes are computed, and what a method is called on is read after the
       arguments are computed. When one of them may change the object, the line is a block too, even where Rust would
-      take the plain line: `tokens[advance()]` is `{ let __arg0: i64 = self.advance(); self.tokens[__arg0 as usize] }`,
-      and `name_of(next_id())` is `{ let __arg0: i64 = self.next_id(); self.name_of(__arg0) }`. Otherwise the line stays
-      plain: `current[index(x - 1, y)]`. A call or a property is not a place: it is computed first, as in Python.
+      take the plain line: `tokens[advance()]` is
+      `{ let __arg0: i64 = self.advance(); *race_std::item(&self.tokens, __arg0) }`, and `name_of(next_id())` is
+      `{ let __arg0: i64 = self.next_id(); self.name_of(__arg0) }`. Otherwise the line stays plain:
+      `current[index(x - 1, y)]`. A call or a property is not a place: it is computed first, as in Python.
       - The block holds the place and the field or the method that is read on it: `m[next_key()]`, `xs[start():stop()]`,
         `tokens[advance()].text`, `tokens[advance()].name()`. `next_key() in m` is such a block too.
-      - The indexes of these examples are proven (12). Another one is `race_std::item(&self.tokens, __arg0)`, also where
-        it is checked: `_ = race_std::item(&self.grid, __arg0);`.
       - Each index and each argument has a name, in the written order. An index out of range stops the program at its
         own place: an index that other calls follow is checked before them. `grid[row()][column()]` is
-        `{ let __arg0: i64 = self.row(); _ = &self.grid[__arg0 as usize]; let __arg1: i64 = self.column();` then
-        `self.grid[__arg0 as usize][__arg1 as usize] }`.
-      - A value that is kept ends with `.clone()` when Rust cannot copy it. One that is lent to a variable or a `for`
-        starts with `&`, and is lent from the list, not from the block: `for n in grid[advance()]` goes over
-        `{ let __arg0: i64 = self.advance(); &self.grid[__arg0 as usize] }`.
+        `{ let __arg0: i64 = self.row(); _ = race_std::item(&self.grid, __arg0); let __arg1: i64 = self.column();` then
+        `*race_std::item(race_std::item(&self.grid, __arg0), __arg1) }`. A proven index (12) is checked by
+        `_ = &self.grid[__arg0 as usize];`.
+      - A value that is kept ends with `.clone()` when Rust cannot copy it. One that is lent to a variable or a `for` is
+        lent from the list, not from the block: `for n in grid[advance()]` goes over
+        `{ let __arg0: i64 = self.advance(); race_std::item(&self.grid, __arg0) }`, or `&self.grid[__arg0 as usize]`
+        when the index is proven.
       - A `shared` place has such a block also when the index only reads it, since a plain line would take the lock
         twice.
       - The block is in parentheses when it starts a line of Rust and an operator or an `as` follows it.
@@ -2015,8 +2034,8 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
         `{ let __arg0: i64 = self.roll(); println!("{} rolls {}", self.name, __arg0); }`.
       - `expected == next_word()` is `{ let __arg0: String = self.next_word(); self.expected == __arg0 }`.
       - `show(words[advance()], advance())` is
-        `{ let __arg0: i64 = self.advance(); _ = &self.words[__arg0 as usize]; let __arg1: i64 = self.advance();` then
-        `show(&self.words[__arg0 as usize], __arg1) }`.
+        `{ let __arg0: i64 = self.advance(); _ = race_std::item(&self.words, __arg0); let __arg1: i64 = self.advance();`
+        then `show(race_std::item(&self.words, __arg0), __arg1) }`.
       - What the library lends from a place is read at the end too: `name.trim()`, `xs[1:]`. The value of a call has a
         name, and is lent from it: `read_name().trim()` is `let __arg0: String = read_name();`, then `__arg0.trim()` at
         the end.
@@ -2171,28 +2190,25 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
     `race_std::character(&s, i)` and `s.char_at(i)` is `race_std::char_at(&s, i)`. `s[a:b]` is
     `race_std::slice(&s, a..b)`, with `a..` or `..b` where a bound is left out: it lends a `&str`, without a copy. A
     negative position is counted from the end of the text.
-    - One pass. `for i in range(s.length)`, with `s[i]` in its body, is `for (i, __char0) in s.chars().enumerate()`, and
-      `s[i]` is `__char0` (`__char1` in a loop inside it). Where nothing else reads `i`, it is
-      `for __char0 in s.chars()`. Other positions, such as `s[i + 1]`, stay as they are. The loop is rewritten when:
-      - its range is the whole text: `range(s.length)`, `range(0, s.length)`, or `range(n)` after `n is s.length`, where
-        `n` is not `mut` and `s` has not changed since;
-      - `s` is a variable, a parameter or a field, and the body changes neither `s` nor what holds it;
-      - when `s` is a field, the body calls no method that changes its object, since Rust would refuse the call;
-      - it is not a `parallel for`, and holds no `yield`. (The body never assigns `i`: Race refuses it, 6.5.)
-    - Once. A loop that reads `s.length`, in its condition or its body, and changes neither `s` nor what holds it, reads
-      a local set before the loop: `let __length0 = s.chars().count() as i64;`.
-    - No loop becomes quadratic in silence. P2 reports each walk as a cost, except that of a literal position outside a
-      loop. For a walk that a loop repeats: "`content[j]` walks `content` at each turn of this loop: write
+    - One pass and once, below, are for a text `s` that is a local variable or a parameter, declared before the loop,
+      and that the loop neither changes, nor assigns, nor moves, nor lends to be changed. They are never for a field, a
+      property, a static or a `shared` value.
+    - One pass. `for i in range(s.length)`, with `s[i]` in its body, is `for (i, __char0) in (0_i64..).zip(s.chars())`,
+      and `s[i]` is `__char0` (`__char1` in a loop inside it). Where nothing else reads `i`, it is
+      `for __char0 in s.chars()`. Other positions, such as `s[i + 1]`, stay as they are. It is not for a `parallel for`,
+      nor for a loop with a `yield`.
+    - Once. Where a loop reads `s.length`, a local is set before it: `let __length0 = s.chars().count() as i64;`.
+    - No loop becomes quadratic in silence. Everything else keeps its plain form, and P2 reports each walk as a cost.
+      For a walk that a loop repeats: "`content[j]` walks `content` at each turn of this loop: write
       `letters is content as char[]` before the loop, and read `letters[j]`.". Where the loop changes the text:
       "`content[j]` walks `content` at each turn of this loop, which changes it: work on a `char[]` instead.".
 
 A case of each of rules 2 to 4, 7, 8, 10 to 12, 15 to 19, 22, 25, 29 and 32 to 47 was compiled and run, not every
 combination of them. Not proven at all: the errors marked P2, and a package of several files (P2); the proofs of rule 12
-and the detection of the loops of rule 47, on more than the golden examples (P3); the end of a `range` that is
-`xs.length - 1`, as in example 29: `len() - 1` stops the program on an empty list, where the loop of Race runs no turn
-(P3); a generated name that takes `_`, the place of an extension, and two `from` whose types share a name (P3); a Python
-object as the type argument of a class with children (P5); an error of a Rust crate other than `std` (P8); `race-std` on
-crates.io, its name and its versions (P11).
+and the detection of the loops of rule 47, on more than the golden examples (P3); a generated name that takes `_`, the
+place of an extension, and two `from` whose types share a name (P3); a Python object as the type argument of a class
+with children (P5); an error of a Rust crate other than `std` (P8); `race-std` on crates.io, its name and its versions
+(P11).
 
 Rules 41 to 45 at work, on the errors of example 07:
 
