@@ -397,6 +397,7 @@ public sealed class ParserTests
     [InlineData("try:\n    try:\n        take()\n    except* (A, B):\n        pass\nexcept A: pass")]
     [InlineData("try\n    take()\ncatch e\n    print(e)")]
     [InlineData("try: take()")]
+    [InlineData("try {\n    take()\n} catch (E e)")]
     [InlineData("try {\n    xs |> each(lambda x =>\n        print(x)\n    )\n} catch (E e) {\n    print(e)\n}")]
     [InlineData(
         "try\n{\n    xs |> each(lambda x =>\n        print(x)\n    )\n}\ncatch (E e)\n{\n    xs |> each(lambda x =>\n        print(x)\n    )\n}"
@@ -581,8 +582,8 @@ public sealed class ParserTests
         Assert.Contains(tree.Root.Declarations, declaration => declaration is ConstDeclarationSyntax { Name.Text: "Y" });
     }
 
-    // Words that decision 0063 made keywords, in every place where a name goes; `base` is also an expression. Then
-    // older keywords at the start of a statement.
+    // Words that decisions 0063 and 0066 made keywords, in every place where a name goes; `base` is also an expression.
+    // Then older keywords at the start of a statement.
     public static TheoryData<string, string> KeywordNames()
     {
         string[] words =
