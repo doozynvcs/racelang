@@ -13,9 +13,9 @@ at the bracket that closes the one around the lambda, wherever it stands. Joinin
 starts with that closing bracket or with a comma.
 
 **Errors.** One mistake gives one error. A line after the block that starts with neither is read by its indentation: no
-deeper than the line that opened the bracket, the bracket was never closed (`unclosed-bracket`); deeper, it is still
-inside and its comma was forgotten (`missing-comma`). A comma at the end of the block's last line, as in Python and
-JavaScript, is `comma-in-lambda-block`: no statement ends with a comma. A block that is not deeper is `expected-block`.
+deeper than the line that opened the outermost open bracket, the brackets were never closed (`unclosed-bracket`);
+deeper, it is still inside and its comma was forgotten (`missing-comma`). A comma at the end of the block's last line,
+as in Python and JavaScript, is `comma-in-lambda-block`: no statement ends with a comma. A block that is not deeper is `expected-block`.
 
 **Canonical form.** The block is one level deeper than the line of its `=>`, the closing bracket starts the next line at
 the indentation of the line that opened it, and a comma starts it at that of the `=>`. A comma with a comment above it

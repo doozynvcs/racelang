@@ -1,10 +1,11 @@
 # Syntax v1
 
 For the maintainer and contributors who will rewrite the specification, the parser and the examples: the final syntax
-of Race and the reasons behind it, settled theme by theme before P2. Status: approved on 2026-12-02, every section
-settled with the maintainer (decision [0054](../decisions/0054-syntax-before-p2.md)). Nothing here is implemented yet:
-each change becomes a numbered decision in [decisions/](../decisions/), and the specification, the grammar, the parser,
-the formatter, the tests and the examples follow it.
+of Race and the reasons behind it, settled theme by theme before P2. Status: applied on 2026-12-03, every section
+settled with the maintainer (decision [0054](../decisions/0054-syntax-before-p2.md)) and written as the decisions
+[0055](../decisions/0055-result-after-colon.md) to [0069](../decisions/0069-evaluation-order-and-classes.md): the
+specification, the grammar, the parser, the formatter, the tests and the 35 examples follow them. This page keeps the
+design as it was approved, in `text` blocks; the decisions and the specification say what Race is today.
 
 ## 1. Principles
 

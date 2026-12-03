@@ -21,9 +21,9 @@ for static functions that are not constructors.
 stays a name: it starts a constructor only at the start of a member, after its modifiers, when `(` follows (with no
 modifier, only if a block follows the line, so a variant `init(x: int)` keeps its meaning), or as `static init` alone
 on its line. `public init: int`, `init is 3`, `f(init: 1)` and `base.init(name)` are unchanged. `init(...)` states its
-visibility like every member: `missing-visibility` once. `static init()` or `static init(x)` (parentheses), `static
-init:` (a header colon), a result type (`public init(): Dog`) and an `init` without a block each give one error, from
-`unexpected-token`, `header-colon` and `expected-block`, and a whole tree. P2 checks the rest, as for every
+visibility like every member: `missing-visibility` once. `static init()` or `static init(x)` (parentheses),
+`static init:` (a header colon), a result type (`public init(): Dog`) and an `init` without a block each give one error,
+from `unexpected-token`, `header-colon` and `expected-block`, and a whole tree. P2 checks the rest, as for every
 combination of modifiers: a visibility on a `static init`, `readonly` outside `init`, `base.init` first. A doc comment
 before an `init` documents it (`@param`, `@fails`).
 

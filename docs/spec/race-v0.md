@@ -284,8 +284,9 @@ f(lambda x =>            IDENT ( LAMBDA IDENT => NEWLINE
   inside a bracket is indented one level deeper than the line of the bracket, and its closing bracket goes back to
   that level; a chain line is indented one level deeper than its expression. Comments keep their line, and a comment
   at the end of a line keeps the spaces before it.
-- A lambda's block is indented one level deeper than the line of its `=>`. Its closing bracket starts the next line, at
-  the indentation of the line that opened it; a comma after the block starts the next line at that of the `=>`. Alone,
+- A lambda's block is indented one level deeper than the line of its `=>`. When the block is the last
+  element, the closing bracket starts the next line, at the indentation of the line that opened it; when another
+  element follows, a comma starts the next line, at that of the `=>`. Alone,
   the lines of the block do not make the list around it one of several lines; a comment above its comma does.
 - Modifiers in this order: visibility, `static`, `abstract`, `sealed`, `virtual`, `override`, `partial`, `readonly`,
   `lazy`, `shared`, `atomic`.
@@ -688,7 +689,7 @@ From lowest to highest:
 | 4 | `xor` | left |
 | 5 | `and` | left |
 | 6 | `not` | prefix |
-| 7 | `==` `!=` `<` `<=` `>` `>=` `in` `not in` `is` `is not` | left, and a chain that goes one way is read as one (7.3): `0 <= x < 10` |
+| 7 | `==` `!=` `<` `<=` `>` `>=` `in` `not in` `is` `is not` | left, and a chain that goes one way is read as one (7.3): `0 <= x < 10`; `is` and `is not` never repeat |
 | 8 | `else` (fallback) | right |
 | 9 | `\|` | left |
 | 10 | `^` | left |
@@ -847,7 +848,8 @@ items |> sorted_by(lambda item: Item => item.sku)
   list: in a lambda's parameters `:` starts a type. Inside a call, the body ends where the argument ends.
 - The body is a single expression, on the line of the `=>`.
 - Inside brackets, a `=>` that ends its line is followed by a block instead (3.4). `return` gives the lambda's value,
-  and leaves the lambda only, not the function around it.
+  and leaves the lambda only, not the function around it. A block in which no `return` runs gives no value, as a function
+  without a result does; P2 checks it where a value is needed.
 
 ```race
 totals is orders |> map(lambda order =>
@@ -1422,7 +1424,7 @@ How parameters are passed (the first matching row wins):
 | modifies it (fields, elements) | `&mut T`, `&mut [T]` |
 | changes its length or calls a mutating method | `&mut Vec<T>`, `&mut T` |
 | stores or returns it | `T` (moved, or copied when the caller uses it afterwards) |
-| receives a small value (number, `bool`, `char`, or a tuple, struct or record made only of those) | `T`, by value |
+| receives a small value (12.4) | `T`, by value |
 | only reads it | `&T`, `&str`, `&[T]`, `&HashMap<K, V>`, `&dyn I` |
 
 The same rules decide how a method receives `self`: `&mut self`, `self` for small values, else `&self`. A method that
@@ -1852,11 +1854,12 @@ edition 2024, formatted with rustfmt. The golden examples follow these rules exa
         call: `current[index(x - 1, y) as usize]`.
       - A variable or a field of these lines is neither `shared` nor `atomic`, and a property is not a field.
     - The variable of a `for` over a `range` is a `usize`, without casts, when:
-      - the `range` ends at the `length` of a list, an array or a text, and starts at a literal, or at such a variable
+      - the `range` ends at the `length` of a list or an array, and starts at a literal, or at such a variable
         plus a literal;
       - the variable is used only in indexes of lists and arrays, as `i`, as `i + k` with `k` a literal, or as the
         proven `n - 1 - i` where `n` is a `length`, and in the start of such a `range`. A local variable that never
-        changes may hold such an index, when it is itself used only as an index, as it is, and it is a `usize` too.
+        changes may hold such an index, when it is itself used only as an index of a list or an array, as it is, and
+        it is a `usize` too.
         These literals are not negative.
     - Any other variable of such a `for` is an `i64`. In `for i in range(xs.length)` with `xs[max(i - 1, 0)]`, `i - 1`
       may be negative. In `range(1, xs.length - 1)`, so may the end.

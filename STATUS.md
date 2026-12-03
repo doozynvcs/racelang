@@ -2,6 +2,14 @@
 
 Three lines every time: what works, what blocks, next step (roadmap rule 7).
 
+## 2026-12-03 (syntax v1: closed)
+
+- Works: the syntax of Race is final (decisions 0055 to 0069): the specification, the grammar, the parser, `race fmt`,
+  the 35 examples and their Rust follow it; `just test` passes (1805 tests, one skipped on Windows).
+- Blocks: nothing. The small defects left are one table in `IDEAS.md`; `race fmt` on a bracket that spans lines in a
+  hole of a triple-quoted text can damage a file, and comes first.
+- Next: `samples/`, the highlighting, then P2.
+
 ## 2026-12-03 (syntax v1: text in characters, negative indexes)
 
 - Works: a text counts in characters, a negative index counts from the end, and a static field that changes is `atomic`

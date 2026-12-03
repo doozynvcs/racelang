@@ -791,8 +791,8 @@ steps is [
 Code: `4205`. Severity: error. Status: implemented (P1).
 
 A chain of comparisons goes one way: `<` with `<=`, or `>` with `>=`, as in `0 <= x < 10`. `low < x > high`, `a == b ==
-c` and `a < b in xs` have no such reading, and Race does not guess one. Join the comparisons with `and`: `low < x and x
-> high`.
+c` and `a < b in xs` have no such reading, and Race does not guess one. Join the comparisons with `and`: `low < x and
+high < x`.
 
 Wrong:
 
@@ -1067,7 +1067,7 @@ else
 
 Code: `4404`. Severity: error. Status: implemented (P1).
 
-The error of a `Result` always has a name, as the value of `ok` or `some` can: `err e => print(e.message)`. `err` alone
+The error of a `T ! E` always has a name, as the value of `ok` or `some` can: `err e => print(e.message)`. `err` alone
 and `err _` would drop it, and a `match` must handle every error. Name it, and give its class after a `:` to match one
 class: `err e: OutOfStock =>`. `ok =>` alone is fine when the value is not used.
 
@@ -1630,7 +1630,7 @@ no conversion, since `as` never fails: `"42" as int` would read a number from te
 
 Code: `9101`. Severity: error. Status: planned (P2).
 
-A class object is used after it moved to another owner (spec 12.2); `cloneof a` keeps a copy.
+A class object is used after it moved to another owner (spec 12.2); `cloneof` the object before it moves keeps a copy.
 
 ## F Bugs in race
 

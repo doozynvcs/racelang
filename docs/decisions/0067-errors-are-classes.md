@@ -2,9 +2,9 @@
 
 Date: 2026-12-03. Status: accepted (before P2). Amends [0022](0022-errors-fail-try-else.md), whose errors were enums;
 [0026](0026-racedoc.md) and [0029](0029-racedoc-examples-are-doctests.md), whose `@fails` and `fails(...)` named a
-variant, and which asked for a doc comment on every `public` member; [0028](0028-python-calls-use-try.md), whose
-`PyError` had no trace of the `.race` lines; and [0064](0064-constructors.md), which built every type without an `init`
-from its fields.
+variant (and [RaceDoc](../spec/racedoc.md), which asks a doc comment on every `public` member, now spares an
+`override`); [0028](0028-python-calls-use-try.md), whose `PyError` had no trace of the `.race` lines; and
+[0064](0064-constructors.md), which built every type without an `init` from its fields.
 
 **Context.** [Syntax v1](../design/syntax.md) (section 5, decision [0054](0054-syntax-before-p2.md)): an enum of errors
 printed as code (`BadNumber { key: "workers", value: "many" }`), could not grow in another file, did not convert, and

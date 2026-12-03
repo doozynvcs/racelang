@@ -13,7 +13,7 @@ source text
   │  Lexer           tokens with their trivia (spaces, comments, line breaks); lexical errors
   ▼
 tokens
-  │  Layout          adds NEWLINE, INDENT and DEDENT (spec 3.3, 3.4); indentation errors
+  │  Layout          adds NEWLINE, INDENT and DEDENT (spec 3.3, 3.4), the blocks of lambdas included; indentation errors
   ▼
 tokens with layout
   │  Parser          recursive descent over grammar.ebnf; syntax errors, never stopping at the first
@@ -65,7 +65,9 @@ tree is internal.
 Each node of the tree is declared once in `Syntax.xml`: its fields, their types and the token kinds they accept. The
 generator turns each node into a red class with one documented property per field (`VariableStatementSyntax.Binding`)
 and the constant of its slot (`BindingSlot`, which the formatter reads), and a green factory that the parser calls;
-debug builds assert that every child has the kind the schema gives it.
+debug builds assert that every child has the kind the schema gives it. Syntax v1 added the nodes `InitDeclaration`,
+`ExtendDeclaration`, `ExtendsClause`, `AccessorBlock`, `AccessorDeclaration`, `JumpExpression`, `FieldPattern` and
+`TypedPattern`, and a block body for `LambdaExpression`.
 
 ### Race.Cli
 

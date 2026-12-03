@@ -203,7 +203,7 @@ pattern         = single_pattern { "|" single_pattern } ;
 single_pattern  = "_" | "none"
                 | ( "some" | "err" ) single_pattern
                 | "ok" [ single_pattern ]                           (* bare "ok" only where a pattern is tested *)
-                | IDENT ":" type                                    (* typed: only where a pattern is tested *)
+                | IDENT ":" value_type                              (* typed: only where a pattern is tested *)
                 | literal_pattern
                 | "range" "(" literal_pattern "," literal_pattern ")"
                 | IDENT [ "(" [ field_pattern { "," field_pattern } [ "," ] ] ")" ] (* Uppercase: variant. lowercase: binding *)
@@ -232,8 +232,10 @@ literal_pattern = [ "-" ] ( INT | FLOAT ) | CHAR | STRING | "true" | "false" ;
 (*    line would be an expr_stmt that does nothing, so `name is value` at the start of a statement   *)
 (*    always declares.                                                                               *)
 (* 9. The lexer reads "/" as the start of a REGEX where a value is expected, and as division after   *)
-(*    a value: an IDENT, a literal, ")", "]", "}", "true", "false", "none", "self", "base", "copyof", "cloneof" or "original".  *)
-(* 10. A typed pattern `IDENT ":" type` is read where a pattern is tested (a match arm, an `is`), never *)
-(*    where it declares names (var_stmt, for_stmt). A ":" that ends its line is a block header's, and *)
-(*    in a map key, a slice bound or a text hole it belongs to the bracket: ( ) allows a typed pattern. *)
-(*    "err" alone or with "_" is the error `error-needs-name`; "ok" alone is a pattern.               *)
+(*    a value: an IDENT, a literal, ")", "]", "}", "true", "false", "none", "self", "base", "copyof", *)
+(*    "cloneof" or "original".                                                                       *)
+(* 10. A typed pattern `IDENT ":" value_type` is read where a pattern is tested (a match arm, an `is`), *)
+(*    never where it declares names (var_stmt, for_stmt), and its type has no "!". A ":" that ends its *)
+(*    line is a block header's, and in a map key, a slice bound or a text hole it belongs to the     *)
+(*    bracket: ( ) allows a typed pattern. "err" alone or with "_" is the error `error-needs-name`;  *)
+(*    "ok" alone is a pattern.                                                                       *)

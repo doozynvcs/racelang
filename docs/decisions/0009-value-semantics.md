@@ -1,7 +1,8 @@
 # 0009. Value semantics in layer 1
 
 Date: 2026-11-27. Status: accepted (P0); amended by [0021](0021-struct-record-class-interface.md): a class object has
-one owner, and by [0066](0066-copy-words.md): `copyof`, `cloneof` and `original` say what happens to a value.
+one owner, by [0066](0066-copy-words.md): `copyof`, `cloneof` and `original` say what happens to a value, and by
+[0069](0069-evaluation-order-and-classes.md): the order of evaluation and the lines P2 refuses.
 
 **Context.** Layer 1 promises that the compiler decides memory, prudently: copy when in doubt, and always report it.
 

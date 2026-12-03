@@ -797,7 +797,7 @@ Code : `4205`. Gravité : erreur. Statut : implémenté (P1).
 
 Une chaîne de comparaisons va dans un seul sens : `<` avec `<=`, ou `>` avec `>=`, comme dans `0 <= x < 10`. `low < x >
 high`, `a == b == c` et `a < b in xs` n'ont pas de telle lecture, et Race n'en devine pas une. Reliez les comparaisons
-par `and` : `low < x and x > high`.
+par `and` : `low < x and high < x`.
 
 Faux :
 
@@ -1075,7 +1075,7 @@ else
 
 Code : `4404`. Gravité : erreur. Statut : implémenté (P1).
 
-L'erreur d'un `Result` a toujours un nom, comme la valeur de `ok` ou de `some` peut en avoir un : `err e =>
+L'erreur d'un `T ! E` a toujours un nom, comme la valeur de `ok` ou de `some` peut en avoir un : `err e =>
 print(e.message)`. `err` seul et `err _` la perdraient, et un `match` doit traiter toutes les erreurs. Donnez-lui un
 nom, et sa classe après un `:` pour ne retenir qu'une classe : `err e: OutOfStock =>`. `ok =>` seul convient quand la
 valeur ne sert pas.
@@ -1643,7 +1643,8 @@ peut échouer ; écrivez `int.parse("42")`.
 
 Code : `9101`. Gravité : erreur. Statut : prévu (P2).
 
-Un objet de classe est utilisé après être passé à un autre propriétaire (spec 12.2) ; `cloneof a` en garde une copie.
+Un objet de classe est utilisé après être passé à un autre propriétaire (spec 12.2) ; `cloneof` sur l'objet avant son
+passage en garde une copie.
 
 ## F Bugs de race
 
