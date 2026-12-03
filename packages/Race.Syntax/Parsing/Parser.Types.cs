@@ -41,11 +41,7 @@ internal sealed partial class Parser
             case var kind when kind == IdentifierToken || SyntaxFacts.IsFormerName(kind):
                 return ParseNamedType();
             case OpenParenToken:
-                return GreenFactory.TupleType(
-                    Eat(),
-                    InBrackets(() => ParseSeparated(ParseType, CloseParenToken)),
-                    Expect(CloseParenToken)
-                );
+                return GreenFactory.TupleType(Eat(), ParseTupleElements(ParseType), Expect(CloseParenToken));
             case FnKeyword:
                 return GreenFactory.FunctionType(
                     Eat(),

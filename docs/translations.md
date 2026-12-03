@@ -10,4 +10,4 @@ explains how to translate Race.
 |---|---:|---:|
 | `apps/Race.Cli/Resources/Strings.resx` | 62/62 | 62/62 |
 | `packages/Race.Syntax/Resources/Explanations.resx` | 130/130 | 130/130 |
-| `packages/Race.Syntax/Resources/Messages.resx` | 98/98 | 98/98 |
+| `packages/Race.Syntax/Resources/Messages.resx` | 101/101 | 101/101 |

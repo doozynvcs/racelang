@@ -69,11 +69,7 @@ internal sealed partial class Parser
             case IdentifierToken:
                 return GreenFactory.NamePattern(Eat());
             case OpenParenToken:
-                return GreenFactory.TuplePattern(
-                    Eat(),
-                    InBrackets(() => ParseSeparated(ParsePattern, CloseParenToken)),
-                    Expect(CloseParenToken)
-                );
+                return GreenFactory.TuplePattern(Eat(), ParseTupleElements(ParsePattern), Expect(CloseParenToken));
             case MinusToken
             or IntLiteralToken
             or FloatLiteralToken

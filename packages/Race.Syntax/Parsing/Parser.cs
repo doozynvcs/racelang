@@ -32,6 +32,9 @@ internal sealed partial class Parser
     // In an interface, a function without a body is a required method.
     bool inInterface;
 
+    // In a class, a struct or a record, what looks like a variant with a block is a constructor of another language.
+    bool inConstructed;
+
     // Statements at the top of a file are reported once per run of lines, not once per line.
     bool strayCodeReported;
 
@@ -224,13 +227,14 @@ internal sealed partial class Parser
         || SyntaxFacts.IsPredefinedType(kind)
         || SyntaxFacts.IsFormerName(kind);
 
-    // A statement or a declaration ends with its line: what is left on it is reported once and skipped.
-    GreenToken ExpectNewLine()
+    // A statement or a declaration ends with its line: what is left on it is reported once and skipped. So are the arms
+    // of a `match` where none can stand, `x else return match y`, but not the block of a header.
+    GreenToken ExpectNewLine(bool header = false)
     {
         if (CurrentKind is not (NewLineToken or EndOfFileToken))
         {
             Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.LineShouldEnd, Describe("found", Current));
-            return SkipRestOfLine();
+            return CurrentKind == MatchKeyword && !header ? SkipLineAndBlock() : SkipRestOfLine();
         }
         return Expect(NewLineToken);
     }

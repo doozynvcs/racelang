@@ -29,6 +29,20 @@ internal sealed partial class Parser
         return List(elements);
     }
 
+    // The elements of a tuple pattern or of a tuple type. `(a,)` is no tuple, as in ParseParenthesized.
+    GreenNode? ParseTupleElements(Func<GreenNode> parseElement) =>
+        InBrackets(() =>
+        {
+            var elements = ParseSeparated(parseElement, CloseParenToken);
+            return
+                elements is { SlotCount: 2 }
+                && elements.GetSlot(0) is { FullWidth: > 0 } first
+                && elements.GetSlot(1) is { } comma
+                && Current is { Kind: CloseParenToken, Text.Length: > 0 }
+                ? List([first, comma, parseElement()])
+                : elements;
+        });
+
     // A token that can start an expression, a type, a pattern or a parameter: what follows a forgotten comma.
     static bool StartsElement(SyntaxKind kind) =>
         SyntaxFacts.IsPredefinedType(kind)
@@ -50,7 +64,10 @@ internal sealed partial class Parser
                 or TildeToken
                 or NotKeyword
                 or FnKeyword
-                or LambdaKeyword;
+                or LambdaKeyword
+                or CopyofKeyword
+                or CloneofKeyword
+                or OriginalKeyword;
 
     // Elements separated by commas, up to the end of the line: `lock a, b`.
     GreenNode? ParseSeparatedOnLine(Func<GreenNode> parseElement)
@@ -107,7 +124,7 @@ internal sealed partial class Parser
         }
         else if (CurrentKind == EqualsToken)
             Report(DiagnosticCatalog.EqualsInCondition, CurrentSpan, MessageId.EqualsInCondition);
-        var newLine = ExpectNewLine();
+        var newLine = ExpectNewLine(header: true);
         // An error on the header line already explains a missing block.
         if (CurrentKind != IndentToken && diagnostics.Count > errors)
             return (newLine, Missing(IndentToken), null, Missing(DedentToken));

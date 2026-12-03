@@ -130,6 +130,9 @@ public enum MessageId
     /// <summary><c>expected-declaration</c></summary>
     ExpectedDeclaration,
 
+    /// <summary><c>expected-declaration, python-def</c></summary>
+    WriteInit,
+
     /// <summary><c>expected-type</c></summary>
     ExpectedType,
 
@@ -153,6 +156,9 @@ public enum MessageId
 
     /// <summary><c>expected-arrow</c></summary>
     ExpectedArrow,
+
+    /// <summary><c>expected-arrow</c></summary>
+    PatternNameFirst,
 
     /// <summary><c>python-lambda</c></summary>
     PythonLambda,
@@ -210,6 +216,9 @@ public enum MessageId
 
     /// <summary><c>expected-pattern</c></summary>
     ExpectedPattern,
+
+    /// <summary><c>expected-pattern</c></summary>
+    PatternCase,
 
     /// <summary><c>missing-comma</c></summary>
     MissingComma,

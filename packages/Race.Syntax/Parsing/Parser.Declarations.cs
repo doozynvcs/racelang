@@ -174,13 +174,7 @@ internal sealed partial class Parser
         if (init)
             return ParseInit(list, modifiers.Any(modifier => modifier.Kind == StaticKeyword));
         if (extend)
-            return GreenFactory.ExtendDeclaration(
-                list,
-                Eat(),
-                ParseValueType(),
-                ParseImplementsIfAny(),
-                ParseTypeBody(isInterface: false)
-            );
+            return GreenFactory.ExtendDeclaration(list, Eat(), ParseValueType(), ParseImplementsIfAny(), ParseTypeBody(None));
         switch (CurrentKind)
         {
             case ConstKeyword:
@@ -223,13 +217,13 @@ internal sealed partial class Parser
                     while (CurrentKind is not (NewLineToken or EndOfFileToken))
                         Skip();
                 }
-                var body = ParseTypeBody(isInterface: keyword.Kind == InterfaceKeyword);
+                var body = ParseTypeBody(keyword.Kind);
                 return GreenFactory.TypeDeclaration(list, keyword, name, generics, extends, implements, body);
             }
             case PassKeyword:
                 return GreenFactory.PassMember(list, Eat(), ExpectNewLine());
             // Spec 2.2: a variant starts with an uppercase letter.
-            case IdentifierToken when char.IsUpper(Current.Text[0]):
+            case IdentifierToken when char.IsUpper(Current.Text[0]) && !AtOtherConstructor():
                 return GreenFactory.EnumVariant(
                     list,
                     Eat(),
@@ -237,7 +231,7 @@ internal sealed partial class Parser
                     ExpectNewLine()
                 );
             default:
-                ReportMisplacedLine();
+                ReportMisplacedLine(hasModifiers: list is not null);
                 var incomplete = GreenFactory.IncompleteMember(list, SkipRestOfLine());
                 SkipBlock();
                 return incomplete;
@@ -245,6 +239,10 @@ internal sealed partial class Parser
     }
 
     bool IsInit => Current is { Kind: IdentifierToken, Text: "init" };
+
+    // `public Dog(name: text)` of C# and its block, or an `init` without parentheses and its block.
+    bool AtOtherConstructor() =>
+        inConstructed && CurrentKind == IdentifierToken && (IsInit || char.IsUpper(Current.Text[0])) && HasBlockAfterLine();
 
     // The line that starts here is followed by an indented block.
     bool HasBlockAfterLine()
@@ -306,18 +304,19 @@ internal sealed partial class Parser
     GreenNode? ParseImplementsIfAny() =>
         CurrentKind == ImplementsKeyword ? GreenFactory.ImplementsClause(Eat(), ParseSeparatedNamedTypes(CommaToken)) : null;
 
-    // The members of a type or an extension.
-    GreenNode ParseTypeBody(bool isInterface)
+    // The members of a type, which starts with `keyword`, or of an extension.
+    GreenNode ParseTypeBody(SyntaxKind keyword)
     {
-        var outer = inInterface;
-        inInterface = isInterface;
+        var outer = (inInterface, inConstructed);
+        (inInterface, inConstructed) = (keyword == InterfaceKeyword, keyword is ClassKeyword or StructKeyword or RecordKeyword);
         var body = ParseMemberBlock();
-        inInterface = outer;
+        (inInterface, inConstructed) = outer;
         return body;
     }
 
     // A line that is not a declaration, at the top of a file or in a type: explain the habit it most likely comes from.
-    void ReportMisplacedLine()
+    // After a modifier, it was meant as a declaration, not as code.
+    void ReportMisplacedLine(bool hasModifiers)
     {
         if (Current is { Kind: IdentifierToken, Text: "import" or "from" })
         {
@@ -335,21 +334,26 @@ internal sealed partial class Parser
         }
         else if (Current is { Kind: IdentifierToken, Text: "def" } && AtName(1) && Peek(2) == OpenParenToken)
             ReportPythonDef();
+        else if (AtOtherConstructor())
+            Report(DiagnosticCatalog.ExpectedDeclaration, CurrentSpan, MessageId.WriteInit);
         else if (
-            CurrentKind
-                is MutKeyword
-                    or IfKeyword
-                    or ForKeyword
-                    or WhileKeyword
-                    or MatchKeyword
-                    or ReturnKeyword
-                    or AssertKeyword
-                    or ParallelKeyword
-                    or LockKeyword
-                    or TryKeyword
-                    or YieldKeyword
-                    or BaseKeyword
-            || CurrentKind == IdentifierToken && char.IsLower(Current.Text[0])
+            !hasModifiers
+            && (
+                CurrentKind
+                    is MutKeyword
+                        or IfKeyword
+                        or ForKeyword
+                        or WhileKeyword
+                        or MatchKeyword
+                        or ReturnKeyword
+                        or AssertKeyword
+                        or ParallelKeyword
+                        or LockKeyword
+                        or TryKeyword
+                        or YieldKeyword
+                        or BaseKeyword
+                || CurrentKind == IdentifierToken && char.IsLower(Current.Text[0])
+            )
         )
         {
             if (!strayCodeReported)
@@ -365,9 +369,14 @@ internal sealed partial class Parser
             );
     }
 
-    // A Python habit: `def greet(name):`, at the top of a file or inside a function.
-    void ReportPythonDef() =>
-        Report(DiagnosticCatalog.PythonDef, CurrentSpan, MessageId.PythonDef, ("name", TokenAt(index + 1).Text));
+    // A Python habit: `def greet(name):`, at the top of a file or inside a function. `__init__` is no Race name.
+    void ReportPythonDef()
+    {
+        if (TokenAt(index + 1).Text == "__init__")
+            Report(DiagnosticCatalog.PythonDef, CurrentSpan, MessageId.WriteInit);
+        else
+            Report(DiagnosticCatalog.PythonDef, CurrentSpan, MessageId.PythonDef, ("name", TokenAt(index + 1).Text));
+    }
 
     // The start of a declaration, to show it with its visibility: `fn main()`, `extend text`, `debug: ...`.
     string Head(List<GreenElement> modifiers)
