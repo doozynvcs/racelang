@@ -2,9 +2,8 @@
 
 For contributors who will build the interop of Race, and for anyone who wants to know how Race will reach the libraries
 of Python, Rust and Lua, and maybe code in C, C++ and assembly: the design settled at the end of P1, its sources, and
-the decisions it leaves open. Nothing here is implemented; Python comes in P5, Rust in P8, Lua after the stable release,
-and C, C++ and assembly are an idea for after layer 3 ([roadmap](../roadmap.md), decision
-[0052](../decisions/0052-interop-backends.md)).
+the decisions it leaves open. Nothing here is implemented: lot 4 of the [roadmap](../roadmap.md) embeds Python, and
+the rest waits until after it (decision [0052](../decisions/0052-interop-backends.md)).
 
 ## Two levels
 
@@ -38,8 +37,7 @@ A backend gives the compiler:
    `race.lock`;
 2. `extract`: the API of each package as one JSON model shared by every language (modules, functions, types,
    documentation), cached per package version;
-3. `map`: the Race type of each foreign type, and the cost of the conversion, which the editor shows (roadmap: no hidden
-   cost);
+3. `map`: the Race type of each foreign type, and the cost of the conversion, which the editor shows (no hidden cost);
 4. `diagnose`: the diagnostics of category `D` (interop, [diagnostics.md](../diagnostics.md)) for what the compiler
    finds, and the mapping of a run-time error back to the `.race` line that called;
 5. `emit`: the Rust that loads the runtime and makes each call, and the build steps of the foreign files (below).
@@ -57,8 +55,8 @@ What the specification and the golden examples fix already:
 - Examples 28 to 30 show the generated Rust: PyO3 0.30 with its feature `auto-initialize`, `Python::attach` around
   `main`, `py.import("pandas")`, `call_method1`, and `extract()` to turn a Python list into a `Vec<f64>` once, before
   the loop. CI checks them with `cargo check` against the CPython of `.python-version`.
-- The interpreter is CPython 3.15 free-threaded (decision [0040](../decisions/0040-pinned-toolchains.md); the original
-  plan named 3.14t).
+- The interpreter is the free-threaded CPython that `.python-version` pins
+  (decision [0040](../decisions/0040-pinned-toolchains.md); the original plan named 3.14t).
 
 The runtime comes from [python-build-standalone](https://github.com/astral-sh/python-build-standalone), which Astral
 maintains and which uv installs as its managed Pythons ([uv](https://docs.astral.sh/uv/concepts/python-versions/)). Its
@@ -69,7 +67,7 @@ release of 2026-12-01 has a free-threaded CPython 3.15.2 for the five platforms 
 The GIL fallback is CPython's own behavior: importing an extension module that does not declare free-threading support
 turns the GIL back on, with a warning, and `PYTHON_GIL` or `-X gil` forces either mode
 ([free-threading HOWTO](https://docs.python.org/3/howto/free-threading-python.html)). `race add python` imports each new
-package once in the managed runtime and reports the ones that turn the GIL on (roadmap P5).
+package once in the managed runtime and reports the ones that turn the GIL on.
 
 To verify in P5:
 
@@ -86,9 +84,9 @@ To verify in P5:
 
 `use rust` adds a crate with cargo; the generated Rust calls it directly, with no runtime and no conversion beyond the
 type mapping. The API comes from the JSON output of rustdoc (`--output-format json`), which is still unstable: its
-[tracking issue](https://github.com/rust-lang/rust/issues/76578) is open, and the output exists on nightly only. As the
-roadmap already plans, a nightly toolchain pinned for extraction alone produces the JSON, which is cached per crate
-version; the toolchain that builds programs stays stable.
+[tracking issue](https://github.com/rust-lang/rust/issues/76578) is open, and the output exists on nightly only. A
+nightly toolchain pinned for extraction alone produces the JSON, which is cached per crate version; the toolchain that
+builds programs stays stable.
 
 ## Lua (after the stable release)
 

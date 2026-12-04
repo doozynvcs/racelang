@@ -36,7 +36,7 @@ repository, as the golden examples do today.
   attestation of the `race` archive (decision [0050](../decisions/0050-github-workflow.md)) proves where the manifest
   comes from.
 - **`race.lock`** records the version of Race, hence its toolchain; the lockfiles of cargo and uv record the crates and
-  the Python packages, as the roadmap plans.
+  the Python packages.
 
 ## Everything in one archive, or downloads on demand
 
@@ -83,10 +83,9 @@ diagnostic of category `C` ([diagnostics.md](../diagnostics.md)).
 
 ## Python
 
-[python-build-standalone](https://github.com/astral-sh/python-build-standalone) provides CPython for uv, which Race
-already drives for Python packages (roadmap). Its release of 2026-12-01 has free-threaded CPython 3.15.2 for the five
-platforms of Race, 24 to 38 MB each when stripped. Installing it through uv, rather than unpacking it, matters: uv fixes
-the absolute paths written into the build
+[python-build-standalone](https://github.com/astral-sh/python-build-standalone) provides CPython for uv. Its release
+of 2026-12-01 has free-threaded CPython 3.15.2 for the five platforms of Race, 24 to 38 MB each when stripped.
+Installing it through uv, rather than unpacking it, matters: uv fixes the absolute paths written into the build
 ([quirks](https://gregoryszorc.com/docs/python-build-standalone/main/quirks.html)). So the toolchain carries uv, and uv
 installs the pinned CPython. What P5 must check before relying on it is in [interop.md](interop.md#python-p5): the
 shared libpython that PyO3 embeds, and the license texts of the stripped archives.
