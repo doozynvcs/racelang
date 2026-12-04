@@ -1,8 +1,7 @@
 # The race command
 
 For people who run `race`: its commands, its options, the language of its messages and its exit codes. The `race
---help` of each command shows the same, in your language. Race programs do not run yet; the last section says how
-their exit codes are planned.
+--help` of each command shows the same, in your language.
 
 ## Commands
 
@@ -11,14 +10,14 @@ their exit codes are planned.
 | `race fmt [--check] [<paths>...]` | Formats `.race` files in their canonical layout (spec 3.5), in place. Folders are searched recursively for `.race` files, in any case, skipping those whose name starts with a dot; the default path is the current folder. A file with errors, or one that is not UTF-8, is left unchanged and reported. A symbolic link is formatted through, and a file keeps its permissions. With `--check`, nothing changes and the command fails if a file is not in canonical form. |
 | `race explain <diagnostic>` | Explains a diagnostic: what happened, why, and how to fix it, with an example. Takes its name, `declare-with-is`, or its code, `4501` or `0x4501`, in any case. [diagnostics.md](diagnostics.md) lists them all. |
 
-`new`, `build`, `run`, `check`, `test` and `clean` come with P4 ([roadmap](roadmap.md)).
+`race run` is planned ([roadmap](roadmap.md)).
 
 ## Options
 
 | Option | Meaning |
 |--------|---------|
 | `-h`, `--help` | Shows the usage, the commands, the options and the exit codes. |
-| `--version` | Shows the version of `race`, the configuration and the commit it was built from: `race 2026.11.0-dev (release, 1a2b3c4)`. |
+| `--version` | Shows the version of `race`, the configuration and the commit it was built from: `race 0.1.0-alpha.1 (release, 1a2b3c4)`. |
 | `--lang <en\|fr>` | The language of the messages; it works with every command. It takes a BCP 47 tag, which falls back to its language: `fr-CA` gives French. |
 
 ## Messages
@@ -40,7 +39,6 @@ The language of the messages is, in order (decision 0045):
 4. English.
 
 Numbers follow the formats of the language asked for, with its region: `fr-CA` writes French with Canadian formats.
-[translating.md](translating.md) explains how to add a language.
 
 ## Exit codes
 
@@ -54,15 +52,3 @@ Numbers follow the formats of the language asked for, with its region: `fr-CA` w
 The codes are defined once, in `apps/Race.Cli/ExitCode.cs` (decision 0035), and kept within 0 to 255, so that every
 shell receives them whole. `race` does not use the codes of `sysexits.h` (64 to 78): cargo and rustc, which Race users
 meet too, use 0, 1 and 101.
-
-## Exit codes of Race programs (P3)
-
-A Race program runs as the Rust that Race generates. The [golden examples](../examples/) fix what it does:
-
-- `private fn main()` ends: code `0`.
-- `private fn main() ! Error` fails: standard error gets `error: ` and the message, the `.race` lines the error left,
-  then each cause in the same way, and the code is `1` (spec 4.5 and 11, rule 7 of spec 17).
-- A Python call fails and its `PyError` reaches the end of `main`: the same, with the Python traceback after the `.race`
-  lines, and the code is `1` (spec 14, rule 8 of spec 17).
-- The program panics: Rust prints the panic message and the code is `101`. With `panic = "abort"`, which the `prod`
-  profile plans (roadmap, project layout), the process is stopped by `SIGABRT` instead: a POSIX shell reports `134`.
