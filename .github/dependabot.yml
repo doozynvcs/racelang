@@ -1,15 +1,15 @@
-# Weekly pull requests for every pinned version (decision 0040), with Conventional Commits messages: `build(deps):` or
-# `ci(deps):`, and the label `dependencies`. In each ecosystem, minor versions and patches come together in one pull
-# request and each major version alone; a version waits a few days after its release, so that a broken or malicious
-# release is caught by others first. The crates of the golden examples, and those of race-std in the same lock file,
-# are not updated: the expected Rust is frozen on purpose (decision 0016). CONTRIBUTING.md says when to group and when
-# to combine pull requests.
+# Monthly pull requests for the actions of the workflows and the NuGet packages, with Conventional Commits messages:
+# `ci(deps):` or `build(deps):`, and the label `dependencies`. In each ecosystem, minor versions and patches come
+# together in one pull request and each major version alone; a version waits a few days after its release, so that a
+# broken or malicious release is caught by others first. The other pinned versions (the .NET SDK, Rust, the tools of
+# eng/, the dev container) are updated by hand, and the crates of the golden examples not at all: the expected Rust is
+# frozen on purpose.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     commit-message:
       prefix: ci
       include: scope
@@ -23,7 +23,7 @@ updates:
   - package-ecosystem: nuget
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     commit-message:
       prefix: build
       include: scope
@@ -36,80 +36,3 @@ updates:
     ignore:
       # The source generator builds against the Roslyn of the .NET SDK, never a newer one (Directory.Packages.props).
       - dependency-name: Microsoft.CodeAnalysis.CSharp
-
-  # The SDK of global.json, within .NET 10: moving to another major version is a decision of its own.
-  - package-ecosystem: dotnet-sdk
-    directory: /
-    schedule:
-      interval: weekly
-    commit-message:
-      prefix: build
-      include: scope
-    labels: [dependencies]
-    cooldown:
-      default-days: 7
-    groups:
-      minor-and-patch:
-        update-types: [minor, patch]
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-
-  # The Rust of rust-toolchain.toml.
-  - package-ecosystem: rust-toolchain
-    directory: /
-    schedule:
-      interval: weekly
-    commit-message:
-      prefix: build
-      include: scope
-    labels: [dependencies]
-    cooldown:
-      default-days: 7
-    groups:
-      minor-and-patch:
-        update-types: [minor, patch]
-
-  # The command-line tools of eng/pyproject.toml and eng/uv.lock.
-  - package-ecosystem: uv
-    directory: /eng
-    schedule:
-      interval: weekly
-    commit-message:
-      prefix: build
-      include: scope
-    labels: [dependencies]
-    cooldown:
-      default-days: 7
-    groups:
-      minor-and-patch:
-        update-types: [minor, patch]
-
-  # The images of the dev container's Dockerfile, and the features of devcontainer.json.
-  - package-ecosystem: docker
-    directory: /.devcontainer
-    schedule:
-      interval: weekly
-    commit-message:
-      prefix: build
-      include: scope
-    labels: [dependencies]
-    cooldown:
-      default-days: 7
-    groups:
-      minor-and-patch:
-        update-types: [minor, patch]
-
-  - package-ecosystem: devcontainers
-    directory: /
-    schedule:
-      interval: weekly
-    commit-message:
-      prefix: build
-      include: scope
-    labels: [dependencies]
-    cooldown:
-      default-days: 7
-    groups:
-      minor-and-patch:
-        update-types: [minor, patch]
