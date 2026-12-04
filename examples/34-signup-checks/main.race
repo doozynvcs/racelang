@@ -1,7 +1,7 @@
 //! Sign-up checks: regular expression literals, a flag, captures and replacement.
 
 private const EMAIL is /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/
-private const PHONE is /^\+?[0-9 ]{7,15}$/
+private const PHONE is /^\+?[0-9]( ?[0-9]){6,14}$/
 private const DATE is /^(\d{4})-(\d{2})-(\d{2})$/
 
 private record SignUp
@@ -9,6 +9,15 @@ private record SignUp
     public email: text
     public phone: text
     public born: text
+
+/// The number of days of `month` in `year`.
+private fn days_in_month(year: int, month: int): int
+    leap is year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+    return match month
+        2 if leap => 29
+        2 => 28
+        4 | 6 | 9 | 11 => 30
+        _ => 31
 
 /// The fields of `entry` that are not valid.
 private fn problems(entry: SignUp): text[]
@@ -18,8 +27,10 @@ private fn problems(entry: SignUp): text[]
     if not PHONE.matches(entry.phone)
         found.push("phone")
     if DATE.captures(entry.born) is some parts
+        year is int.parse(parts[1]) else 0
         month is int.parse(parts[2]) else 0
-        if month < 1 or month > 12
+        day is int.parse(parts[3]) else 0
+        if month < 1 or month > 12 or day < 1 or day > days_in_month(year, month)
             found.push("born")
     else
         found.push("born")
@@ -29,6 +40,7 @@ private fn main()
     entries is [
         SignUp(name: "Ada   Lovelace", email: "ada@example.org", phone: "+44 20 7946 0958", born: "1815-12-10"),
         SignUp(name: "Bob", email: "bob@", phone: "12", born: "1990-13-01"),
+        SignUp(name: "Carol", email: "carol@example.org", phone: "06 12 34", born: "1990-02-30"),
     ]
     for entry in entries
         name is /\s+/.replace(entry.name, " ")

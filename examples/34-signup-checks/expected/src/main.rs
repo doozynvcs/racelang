@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 
 static EMAIL: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$").unwrap());
-static PHONE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\+?[0-9 ]{7,15}$").unwrap());
+static PHONE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\+?[0-9]( ?[0-9]){6,14}$").unwrap());
 static DATE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(\d{4})-(\d{2})-(\d{2})$").unwrap());
 static REGEX_1: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\s+").unwrap());
 static REGEX_2: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)hello").unwrap());
@@ -20,6 +20,17 @@ struct SignUp {
     born: String,
 }
 
+/// The number of days of `month` in `year`.
+fn days_in_month(year: i64, month: i64) -> i64 {
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    match month {
+        2 if leap => 29,
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        _ => 31,
+    }
+}
+
 /// The fields of `entry` that are not valid.
 fn problems(entry: &SignUp) -> Vec<String> {
     let mut found: Vec<String> = Vec::new();
@@ -30,12 +41,22 @@ fn problems(entry: &SignUp) -> Vec<String> {
         found.push("phone".to_string());
     }
     if let Some(parts) = DATE.captures(&entry.born) {
+        let year = parts
+            .get(1)
+            .map_or("", |group| group.as_str())
+            .parse::<i64>()
+            .unwrap_or(0);
         let month = parts
             .get(2)
             .map_or("", |group| group.as_str())
             .parse::<i64>()
             .unwrap_or(0);
-        if month < 1 || month > 12 {
+        let day = parts
+            .get(3)
+            .map_or("", |group| group.as_str())
+            .parse::<i64>()
+            .unwrap_or(0);
+        if month < 1 || month > 12 || day < 1 || day > days_in_month(year, month) {
             found.push("born".to_string());
         }
     } else {
@@ -57,6 +78,12 @@ fn main() {
             email: "bob@".to_string(),
             phone: "12".to_string(),
             born: "1990-13-01".to_string(),
+        },
+        SignUp {
+            name: "Carol".to_string(),
+            email: "carol@example.org".to_string(),
+            phone: "06 12 34".to_string(),
+            born: "1990-02-30".to_string(),
         },
     ];
     for entry in entries {

@@ -1,3 +1,4 @@
 Ada Lovelace   ok
 Bob            check email, phone, born
+Carol          check phone, born
 3 greetings
