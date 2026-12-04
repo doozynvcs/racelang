@@ -86,7 +86,7 @@ internal sealed partial class Parser
     }
 
     // What a declaration may start with (decision 0063): P2 checks which modifiers go together, and where.
-    static bool IsModifier(SyntaxKind kind) =>
+    internal static bool IsModifier(SyntaxKind kind) =>
         IsVisibility(kind)
         || kind
             is StaticKeyword

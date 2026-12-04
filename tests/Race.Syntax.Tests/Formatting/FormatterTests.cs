@@ -211,6 +211,23 @@ public sealed class FormatterTests
         Assert.Equal(source, Format(source));
     }
 
+    // Format checks its text against its source: spaces, a last comma, the order of modifiers and CRLF in a text may
+    // change, a token or a comment may not.
+    [Theory]
+    [InlineData("private const X is f(a,)\n", "private const X is f(a)\n", true)]
+    [InlineData("static private const X is 1\n", "private static const X is 1\n", true)]
+    [InlineData("private const X is \"\"\"\r\n    a\r\n    \"\"\"\r\n", "private const X is \"\"\"\n    a\n    \"\"\"\n", true)]
+    [InlineData(
+        "/// @param a  The a.\nprivate fn f(a: int)\n    pass\n",
+        "/// @param a The a.\nprivate fn f(a: int)\n    pass\n",
+        true
+    )]
+    [InlineData("private const X is \"{ {a: b} }\"\n", "private const X is \"{{a: b}}\"\n", false)]
+    [InlineData("private const X is f(a, b)\n", "private const X is f(b, a)\n", false)]
+    [InlineData("private const X is 1 // one\n", "private const X is 1\n", false)]
+    public void Format_checks_that_its_text_reads_as_the_source(string source, string formatted, bool same) =>
+        Assert.Equal(same, Formatter.SameCode(SyntaxTree.Parse(source), SyntaxTree.Parse(formatted)));
+
     [Fact]
     public void A_file_with_errors_is_not_formatted() =>
         Assert.Null(Formatter.Format(SyntaxTree.Parse("private fn main()\n    x: int = 1\n")));
