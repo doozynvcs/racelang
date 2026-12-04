@@ -118,11 +118,6 @@ race *args:
     dotnet run --project apps/Race.Cli -- {{ args }}
 
 [group("release")]
-[doc("Write CHANGELOG.md from the commit messages, with git-cliff and cliff.toml.")]
-changelog:
-    {{ tool }} git-cliff --output CHANGELOG.md
-
-[group("release")]
 [doc("Publish race with Native AOT for a platform into artifacts/, as a release does: just publish linux-x64")]
 publish rid:
     dotnet publish apps/Race.Cli --configuration Release --runtime {{ rid }} --output artifacts/{{ rid }}
