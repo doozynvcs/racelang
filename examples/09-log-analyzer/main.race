@@ -22,7 +22,8 @@ private fn status_kind(status: int): text
         range(200, 300) => "success"
         range(300, 400) => "redirect"
         range(400, 500) => "client error"
-        _ => "server error"
+        range(500, 600) => "server error"
+        _ => "other"
 
 private fn percentile(sorted: int[], p: float): int
     return sorted[((sorted.length - 1) as float * p) as int]
