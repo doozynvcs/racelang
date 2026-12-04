@@ -286,6 +286,16 @@ public sealed class GoldenExamplesTests
         Assert.Equal(list, after);
     }
 
+    // Example 10 leaves out a line of todo.txt too short to be a task, such as a blank one, rather than stop.
+    [Fact]
+    [Trait("Requires", "cargo")]
+    public async Task Todo_list_leaves_out_lines_too_short_to_be_tasks()
+    {
+        var (code, output, errors, _) = await RunTodo("[x] Buy milk\n\n[ ] Call the bank\n"u8.ToArray(), "list");
+        Assert.True(code == 0, errors);
+        Assert.Equal("1. [x] Buy milk\n2. [ ] Call the bank\n", output);
+    }
+
     // Runs example 10 on a todo.txt: its exit code, standard output and standard error, and the todo.txt it leaves.
     static async Task<(int Code, string Output, string Errors, byte[] List)> RunTodo(byte[] list, params string[] arguments)
     {

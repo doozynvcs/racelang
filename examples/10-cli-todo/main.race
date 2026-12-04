@@ -29,7 +29,10 @@ private fn load(): Task[] ! IoError
     if not fs.exists(DB)
         return []
     content is try fs.read_text(DB)
-    return content.lines() |> map(lambda line => Task(done: line.starts_with("[x]"), title: line[4:]))
+    // A line shorter than the mark "[x] ", such as a blank one, holds no task.
+    return content.lines()
+        |> filter(lambda line => line.length >= 4)
+        |> map(lambda line => Task(done: line.starts_with("[x]"), title: line[4:]))
 
 private fn save(tasks: Task[]) ! IoError
     mut content is ""
