@@ -178,9 +178,17 @@ Files are rewritten in place. A file with errors is left unchanged and its error
     <value>the system could not read or write it</value>
     <comment>why race fmt could not read or write a file, for any other reason</comment>
   </data>
+  <data name="FmtInternalError" xml:space="preserve">
+    <value>internal error</value>
+    <comment>why race fmt could not format a file: a bug in race, which it reports before it formats the next files</comment>
+  </data>
   <data name="FmtNoFile" xml:space="preserve">
     <value>No .race file to format.</value>
     <comment>race fmt on a folder without .race files</comment>
+  </data>
+  <data name="SummaryInternalErrors" xml:space="preserve">
+    <value>{count, plural, one {# file stopped by a bug in race} other {# files stopped by a bug in race}}</value>
+    <comment>a part of the summary of race fmt: count is a number of files</comment>
   </data>
   <data name="SummaryFailed" xml:space="preserve">
     <value>{count, plural, one {# file could not be read or written} other {# files could not be read or written}}</value>

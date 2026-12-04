@@ -17,4 +17,7 @@ internal enum FileOutcome
 
     /// <summary>Could not be read or written, for example without the permission to: left as it is.</summary>
     Failed,
+
+    /// <summary>Stopped by a bug in race, reported: left as it is, and the next files are formatted.</summary>
+    InternalError,
 }
