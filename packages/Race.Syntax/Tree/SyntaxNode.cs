@@ -65,13 +65,18 @@ public abstract partial class SyntaxNode
     /// <summary>Every token of the node, in source order, layout tokens and tokens missing from the source included.</summary>
     public IEnumerable<SyntaxToken> DescendantTokens()
     {
-        for (var slot = 0; slot < Green.SlotCount; slot++)
+        // Each node being read and its next slot are on a stack, not in a recursion: a long chain is a deep tree.
+        var stack = new Stack<(SyntaxNode Node, int Slot)>([(this, 0)]);
+        while (stack.TryPop(out var top))
         {
-            if (Green.GetSlot(slot) is GreenToken)
-                yield return GetTokenSlot(slot);
-            else if (GetNodeSlot(slot) is { } child)
-                foreach (var token in child.DescendantTokens())
-                    yield return token;
+            var (node, slot) = top;
+            if (slot == node.Green.SlotCount)
+                continue;
+            stack.Push((node, slot + 1));
+            if (node.Green.GetSlot(slot) is GreenToken)
+                yield return node.GetTokenSlot(slot);
+            else if (node.GetNodeSlot(slot) is { } child)
+                stack.Push((child, 0));
         }
     }
 

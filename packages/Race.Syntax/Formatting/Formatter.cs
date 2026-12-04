@@ -145,8 +145,20 @@ public sealed partial class Formatter
             WriteSlots(node, 1);
             return;
         }
+        // A chain nests on its left, `a + b + c` or `a.b().c()`, as deep as it is long: its links are written from the
+        // first one out, in a loop, each its first slot then the others, as a recursion would.
+        var links = new Stack<GreenNode>();
+        for (; node.GetSlot(0) is GreenNode first && WritesItsSlots(first); node = first)
+            links.Push(node);
         WriteSlots(node, 0);
+        while (links.TryPop(out var link))
+            WriteSlots(link, 1);
     }
+
+    // A node that Write writes slot by slot, from the first: none of the kinds above.
+    static bool WritesItsSlots(GreenNode node) =>
+        node.Kind is not (List or CompilationUnit or MemberBlock or AccessorBlock or Block or MatchExpression)
+        && !IsMember(node.Kind);
 
     void WriteSlots(GreenNode node, int from)
     {

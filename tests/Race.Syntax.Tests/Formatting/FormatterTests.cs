@@ -201,6 +201,16 @@ public sealed class FormatterTests
     public void A_hole_that_starts_with_a_map_stays_a_hole(string line, string expected) =>
         Assert.Equal($"private fn f()\n    {expected}\n", Format($"private fn f()\n    {line}\n"));
 
+    // A chain is a tree as deep as it is long, and generated code writes chains of thousands of links.
+    [Theory]
+    [InlineData(" + 1")]
+    [InlineData(".b()")]
+    public void A_long_chain_is_formatted(string link)
+    {
+        var source = $"private const X is a{string.Concat(Enumerable.Repeat(link, 20_000))}\n";
+        Assert.Equal(source, Format(source));
+    }
+
     [Fact]
     public void A_file_with_errors_is_not_formatted() =>
         Assert.Null(Formatter.Format(SyntaxTree.Parse("private fn main()\n    x: int = 1\n")));
