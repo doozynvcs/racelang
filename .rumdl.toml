@@ -16,7 +16,6 @@ allowed-elements = ["b", "details", "div", "img", "p", "picture", "source", "sum
 [per-file-ignores]
 # These start with the logo; CLAUDE.md is one line that imports AGENTS.md.
 "README.md" = ["MD041"]
-"README.fr.md" = ["MD041"]
 "branding/README.md" = ["MD041"]
 "docs/README.md" = ["MD041"]
 "CLAUDE.md" = ["MD041"]

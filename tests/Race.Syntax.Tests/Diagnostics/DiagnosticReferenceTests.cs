@@ -6,67 +6,38 @@ using Xunit;
 namespace Race.Syntax.Tests;
 
 /// <summary>
-/// Writes the reference of the diagnostics, docs/diagnostics.md and its translations, from the catalog and its
-/// explanations (decision 0042), and checks that the documents of the repository are up to date: change the catalog,
-/// then run <c>just update-expected</c>.
+/// Writes the reference of the diagnostics, docs/diagnostics.md, from the catalog and its English explanations
+/// (decision 0042), and checks that the document of the repository is up to date: change the catalog, then run
+/// <c>just update-expected</c>. <c>race explain</c> shows the same explanations in every language.
 /// </summary>
 public sealed class DiagnosticReferenceTests
 {
     const int Width = 120;
 
-    // The words of the document in each language; the rest comes from the catalog and Explanations.resx.
-    static readonly Dictionary<string, Labels> Words = new()
-    {
-        ["en"] = new(
-            "Diagnostics",
-            "Every error and warning of Race has a name that never changes, such as `declare-with-is`, which the output "
-                + "shows, `error[declare-with-is]`, and a code of four hexadecimal digits that files it, such as `4501`: "
-                + "category, subcategory and number (decision 0042). `race explain` takes either and shows the explanation "
-                + "in your language; links to this page use the name. A planned entry belongs to a later phase: Race does "
-                + "not report it yet. A category without entries keeps its digit for its phase.",
-            ["Category", "Name", "Phase", "Entries"],
-            "Code",
-            "Severity",
-            "Status",
-            "error",
-            "warning",
-            "implemented",
-            "planned",
-            "removed in",
-            "Wrong:",
-            "Right:"
-        ),
-        ["fr"] = new(
-            "Diagnostics",
-            "Chaque erreur et chaque avertissement de Race a un nom qui ne change jamais, comme `declare-with-is`, que "
-                + "la sortie affiche, `erreur[declare-with-is]`, et un code de quatre chiffres hexadécimaux qui le range, "
-                + "comme `4501` : catégorie, sous-catégorie et numéro (décision 0042). `race explain` prend l'un ou l'autre "
-                + "et affiche l'explication dans votre langue ; les liens vers cette page utilisent le nom. Une entrée "
-                + "prévue appartient à une phase suivante : Race ne la signale pas encore. Une catégorie sans entrée garde "
-                + "son chiffre pour sa phase.",
-            ["Catégorie", "Nom", "Phase", "Entrées"],
-            "Code",
-            "Gravité",
-            "Statut",
-            "erreur",
-            "avertissement",
-            "implémenté",
-            "prévu",
-            "retiré en",
-            "Faux :",
-            "Juste :"
-        ),
-    };
+    // The words of the document; the rest comes from the catalog and Explanations.resx.
+    static readonly Labels Words = new(
+        "Diagnostics",
+        "Every error and warning of Race has a name that never changes, such as `declare-with-is`, which the output "
+            + "shows, `error[declare-with-is]`, and a code of four hexadecimal digits that files it, such as `4501`: "
+            + "category, subcategory and number (decision 0042). `race explain` takes either and shows the explanation "
+            + "in your language; links to this page use the name. A planned entry belongs to a later phase: Race does "
+            + "not report it yet. A category without entries keeps its digit for its phase.",
+        ["Category", "Name", "Phase", "Entries"],
+        "Code",
+        "Severity",
+        "Status",
+        "error",
+        "warning",
+        "implemented",
+        "planned",
+        "removed in",
+        "Wrong:",
+        "Right:"
+    );
 
-    public static TheoryData<string> Cultures() => new(Languages.Supported.Select(language => language.Name));
-
-    [Theory]
-    [MemberData(nameof(Cultures))]
-    public void The_reference_of_the_diagnostics_is_up_to_date(string language)
-    {
-        var name = language == "en" ? "diagnostics.md" : $"diagnostics.{language}.md";
-        Expected.Match(Path.Combine("docs", name), Write(CultureInfo.GetCultureInfo(language), Words[language]));
-    }
+    [Fact]
+    public void The_reference_of_the_diagnostics_is_up_to_date() =>
+        Expected.Match(Path.Combine("docs", "diagnostics.md"), Write(CultureInfo.GetCultureInfo("en"), Words));
 
     static string Write(CultureInfo culture, Labels words)
     {
@@ -115,8 +86,8 @@ public sealed class DiagnosticReferenceTests
         text.Append(CultureInfo.InvariantCulture, $"\n#### `{entry.Slug}`\n\n");
         text.Append(
             CultureInfo.InvariantCulture,
-            $"{words.CodeTitle}{words.Colon}`{entry.Code}`. {words.SeverityTitle}{words.Colon}{severity}. "
-                + $"{words.StatusTitle}{words.Colon}{status} ({entry.Phase}).\n\n"
+            $"{words.CodeTitle}: `{entry.Code}`. {words.SeverityTitle}: {severity}. "
+                + $"{words.StatusTitle}: {status} ({entry.Phase}).\n\n"
         );
         Paragraph(text, entry.Explain(culture));
         var language = entry.Category.Slug == "command-line" ? "sh" : "race";
@@ -156,9 +127,5 @@ public sealed class DiagnosticReferenceTests
         string RemovedIn,
         string Wrong,
         string Right
-    )
-    {
-        // French puts a space before a colon, as its `Wrong` label shows.
-        public string Colon => Wrong.EndsWith(" :", StringComparison.Ordinal) ? " : " : ": ";
-    }
+    );
 }
