@@ -278,6 +278,10 @@
     <value>A chain of comparisons goes one way: write `{chain} and {middle} {next} {right}`.</value>
     <comment>comparison-chain-direction: the chain so far, its last operand, the operator that breaks it, its right operand</comment>
   </data>
+  <data name="NestingTooDeep" xml:space="preserve">
+    <value>This is nested more than {depth} deep: give a part of it a name, with a variable or a function.</value>
+    <comment>nesting-too-deep: the most constructs one inside another</comment>
+  </data>
   <data name="NamedArgumentEquals" xml:space="preserve">
     <value>Race names an argument with `:`, not `=`: write `{name}: ...`.</value>
     <comment>named-argument-equals: name</comment>

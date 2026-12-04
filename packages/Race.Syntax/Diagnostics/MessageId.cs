@@ -202,6 +202,9 @@ public enum MessageId
     /// <summary><c>comparison-chain-direction</c></summary>
     ComparisonChainDirection,
 
+    /// <summary><c>nesting-too-deep</c></summary>
+    NestingTooDeep,
+
     /// <summary><c>named-argument-equals</c></summary>
     NamedArgumentEquals,
 

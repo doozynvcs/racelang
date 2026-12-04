@@ -13,7 +13,7 @@ digit for its phase.
 | `1` | The command line | P1 | 7 |
 | `2` | Files and projects | P1 | 2 |
 | `3` | Lexical structure and layout | P1 | 25 |
-| `4` | Syntax | P1 | 41 |
+| `4` | Syntax | P1 | 42 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Names, scopes, modules and visibility | P2 | 0 |
 | `7` | Types and inference | P2 | 1 |
@@ -807,6 +807,15 @@ Right:
 if low < x and x > high
     pass
 ```
+
+#### `nesting-too-deep`
+
+Code: `4206`. Severity: error. Status: implemented (P1).
+
+Brackets, text holes, blocks, types and patterns nest at most 128 deep, counted together, and so do the operators that
+nest on their right, as `not`, a sign, `**` and `else`. Deeper, Race skips the construct and reports the first one: no
+program needs that much, and it would overflow the stack of the compiler. Give a part of it a name, with a variable, a
+function or a type alias.
 
 ### 43 Declarations and types
 

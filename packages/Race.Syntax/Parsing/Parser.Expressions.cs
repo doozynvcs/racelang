@@ -8,6 +8,9 @@ internal sealed partial class Parser
 {
     GreenNode ParseExpression()
     {
+        using var nesting = Nest();
+        if (TooDeep)
+            return SkipNested(GreenFactory.NameExpression(Missing(IdentifierToken)));
         if (CurrentKind == LambdaKeyword)
             return ParseLambda();
         if (AtOldLambda())
@@ -122,9 +125,9 @@ internal sealed partial class Parser
         {
             Report(DiagnosticCatalog.UseNot, CurrentSpan, MessageId.UseNot);
             Skip();
-            return GreenFactory.UnaryExpression(Missing(NotKeyword), ParseNot());
+            return GreenFactory.UnaryExpression(Missing(NotKeyword), ParseDeeper(ParseNot));
         }
-        return CurrentKind == NotKeyword ? GreenFactory.UnaryExpression(Eat(), ParseNot()) : ParseComparison();
+        return CurrentKind == NotKeyword ? GreenFactory.UnaryExpression(Eat(), ParseDeeper(ParseNot)) : ParseComparison();
     }
 
     // A comparison, a chain of them (decision 0060) or an `is` test. `<` with `<=` and `>` with `>=` chain, left-nested;
@@ -193,7 +196,7 @@ internal sealed partial class Parser
             FailKeyword => GreenFactory.FailExpression(Eat(), ParseExpression()),
             ReturnKeyword => GreenFactory.JumpExpression(Eat(), AtJumpEnd() ? null : ParseExpression()),
             BreakKeyword or ContinueKeyword => GreenFactory.JumpExpression(Eat(), null),
-            _ => AtThrow() ? ParseThrow() : ParseFallback(),
+            _ => AtThrow() ? ParseThrow() : ParseDeeper(ParseFallback),
         };
         return GreenFactory.BinaryExpression(left, null, elseKeyword, right);
     }
@@ -248,11 +251,11 @@ internal sealed partial class Parser
     GreenNode ParseUnary()
     {
         if (CurrentKind is MinusToken or TildeToken)
-            return GreenFactory.UnaryExpression(Eat(), ParseUnary());
+            return GreenFactory.UnaryExpression(Eat(), ParseDeeper(ParseUnary));
         if (CurrentKind is not (CopyofKeyword or CloneofKeyword or OriginalKeyword))
             return ParsePower();
         if (StartsOperand())
-            return GreenFactory.UnaryExpression(Eat(), ParseUnary());
+            return GreenFactory.UnaryExpression(Eat(), ParseDeeper(ParseUnary));
         // A word that starts a larger expression, `cloneof try f()`: one error, and the rest of the line is still read.
         if (
             Peek(1) is TryKeyword or LambdaKeyword or FailKeyword or MatchKeyword
@@ -298,7 +301,7 @@ internal sealed partial class Parser
     GreenNode ParsePower()
     {
         var left = ParsePostfix();
-        return CurrentKind == StarStarToken ? GreenFactory.BinaryExpression(left, null, Eat(), ParseUnary()) : left;
+        return CurrentKind == StarStarToken ? GreenFactory.BinaryExpression(left, null, Eat(), ParseDeeper(ParseUnary)) : left;
     }
 
     GreenNode ParseLeftAssociative(Func<GreenNode> parseOperand, Func<SyntaxKind, bool> isOperator)

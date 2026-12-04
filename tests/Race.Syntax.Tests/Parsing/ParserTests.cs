@@ -1116,4 +1116,63 @@ public sealed class ParserTests
     [InlineData("    \n  x\n")]
     [InlineData("| ||> |*> => -> ! ?\n")]
     public void Broken_sources_still_give_back_their_text(string source) => Parse(source);
+
+    // Constructs nest at most 128 deep (spec 1): in a constant, the value is one and each parenthesis one more.
+    [Fact]
+    public void A_constant_holds_127_parentheses_one_inside_another()
+    {
+        static string Nested(int count) => $"private const X is {new string('(', count)}1{new string(')', count)}\n";
+        Assert.Empty(Parse(Nested(127)).Diagnostics);
+        Assert.Equal(["nesting-too-deep"], Parse(Nested(128)).Diagnostics.Select(diagnostic => diagnostic.Slug));
+    }
+
+    // `{0}` is the opening of a construct, written n times, and `{1}` its closing: 100 deep reads, and 10,000 deep is one
+    // error, the rest of the file read on, where a recursion would overflow the stack.
+    [Theory]
+    [InlineData("private const X is {0}1{1}\n", "(", ")")]
+    [InlineData("private const X is {0}1{1}\n", "[", "]")]
+    [InlineData("private const X is {0}1{1}\n", "f(", ")")]
+    [InlineData("private const X is {0}1{1}\n", "\"{", "}\"")]
+    [InlineData("private const X is {0}1{1}\n", "-", "")]
+    [InlineData("private const X is {0}true{1}\n", "not ", "")]
+    [InlineData("private const X is {0}2{1}\n", "2 ** ", "")]
+    [InlineData("private const X is {0}b{1}\n", "a else ", "")]
+    [InlineData("private const X is {0}b{1}\n", "a if c else ", "")]
+    [InlineData("private const X is {0}x{1}\n", "lambda x => ", "")]
+    [InlineData("private const X is {0}f(){1}\n", "try ", "")]
+    [InlineData("private const X: {0}int{1} is 0\n", "Map<text, ", ">")]
+    [InlineData("private fn f()\n    match x\n        {0}y{1} => 1\n", "some ", "")]
+    public void Nesting_deeper_than_128_is_one_error(string shape, string open, string close)
+    {
+        string Nested(int count) =>
+            string.Format(
+                CultureInfo.InvariantCulture,
+                shape + "private const Y is 2\n",
+                string.Concat(Enumerable.Repeat(open, count)),
+                string.Concat(Enumerable.Repeat(close, count))
+            );
+        Assert.Empty(Parse(Nested(100)).Diagnostics);
+        var tree = Parse(Nested(10_000));
+        Assert.Equal(["nesting-too-deep"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+        Assert.Equal("Y", Assert.IsType<ConstDeclarationSyntax>(tree.Root.Declarations[^1]).Name.Text);
+    }
+
+    [Fact]
+    public void Blocks_count_in_the_nesting()
+    {
+        static string Nested(int count) =>
+            "private fn f()\n"
+            + string.Concat(Enumerable.Range(1, count).Select(level => new string(' ', level) + "if true\n"))
+            + new string(' ', count + 1)
+            + "pass\n";
+        Assert.Empty(Parse(Nested(100)).Diagnostics);
+        Assert.Equal(["nesting-too-deep"], Parse(Nested(300)).Diagnostics.Select(diagnostic => diagnostic.Slug));
+    }
+
+    // The layout closes them at the end of the line and reports each one, which explains the nesting too.
+    [Fact]
+    public void Ten_thousand_parentheses_left_open_are_read() =>
+        Assert.All(Parse($"private const X is {new string('(', 10_000)}\n").Diagnostics, diagnostic =>
+            Assert.Equal("unclosed-bracket", diagnostic.Slug)
+        );
 }
