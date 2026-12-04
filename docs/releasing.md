@@ -1,84 +1,57 @@
 # Releasing RaceLang
 
-For maintainers who publish a release, and for users who check what they downloaded: how versions are numbered and
-how a release is published (decision 0037). Releases are listed on the
-[Releases page](https://github.com/kp2rn/racelang/releases).
+For the maintainer: how versions are numbered, what the release workflow does today, and how the rules of `main` and
+of the release tags are applied on GitHub.
 
 ## Versions
 
-Race uses CalVer: `YEAR.MONTH.PATCH`, then `-STAGE.NUMBER` before a stable release.
+The version is `0.1.0-alpha.N`, set once in [Directory.Build.props](../Directory.Build.props): N counts the releases,
+and the commit that prepares a release raises it. `race --version` adds the configuration and the commit of the build:
+`race 0.1.0-alpha.1 (release, 1a2b3c4)`.
+[CHANGELOG.md](../CHANGELOG.md) is written by hand, in the commit that prepares the release.
 
-| Stage | Meaning | Example |
-|-------|---------|---------|
-| `alpha` | For testers: anything can change | `2026.11.0-alpha.1` |
-| `beta` | Features complete for the milestone; fixes and polish | `2026.11.0-beta.1` |
-| `rc` | A release candidate: only blocking fixes before the stable release | `2026.11.0-rc.1` |
-| stable | The release itself | `2026.11.0` |
+## The release workflow
 
-- A month starts at patch 0. Each release of a stage takes the next number of that stage: `alpha.1`, `alpha.2`...
-- Once `YEAR.MONTH.PATCH` is released stable, the next release of the same month is `PATCH + 1`.
-- A stage never goes back: after `2026.11.0-beta.1`, an alpha of `2026.11.0` is refused.
-- A local build is a dev build of its month: `2026.11.0-dev`. `race --version` shows the version, the configuration
-  and the commit: `race 2026.11.0-dev (debug, 1a2b3c4)`.
+Nothing is published yet: the workflow creates no tag and no GitHub release, until the maintainer decides to publish
+one. It builds and checks what a release would ship, and keeps it with the run.
 
-`just next-version <stage>` prints the version a release of that stage would get, from the tags of the repository.
+1. On GitHub, open Actions > Release > Run workflow, with `main` selected. On another branch, every job is skipped.
+2. [release.yml](../.github/workflows/release.yml) runs the jobs of [ci.yml](../.github/workflows/ci.yml), then builds
+   `race` with Native AOT for `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64` and `osx-arm64`, each on a machine of
+   its platform.
+3. It checks each binary alone, as it ships: [eng/smoke.py](../eng/smoke.py) runs it in English and French, formats,
+   explains and checks its exit codes, then `race fmt --check examples` reads every example.
+4. It uploads one archive per platform as an artifact of the run: `race-PLATFORM.zip` on Windows, `.tar.gz` elsewhere.
+   Each holds `race` (or `race.exe`), `LICENSE-MIT`, `LICENSE-APACHE`, `README.md`, and `THIRD-PARTY-NOTICES.md`, the
+   licenses of the .NET runtime and of the libraries compiled into `race`.
 
-The product name, the author, the copyright, the license and the version properties are set in one place,
-[Directory.Build.props](../Directory.Build.props), for every assembly and package.
+The binary needs no .NET installed: Native AOT compiles the French texts into it. On Linux, it needs glibc 2.35 or
+later, the version of the Ubuntu 22.04 it is built on, and the system's ICU library (`libicu`) for languages and number
+formats. It is not signed: Windows SmartScreen and macOS Gatekeeper warn on first run.
 
-## Publishing a release
-
-1. Make sure `main` holds what the release should contain and that CI passes on it.
-2. On GitHub, open Actions > Release > Run workflow, choose the stage and run it. From a terminal with the
-   [GitHub CLI](https://cli.github.com): `just release alpha` (or `beta`, `rc`, `stable`).
-3. The workflow ([release.yml](../.github/workflows/release.yml)):
-   1. computes the next version from the tags (`eng/next-version.py`), after its self-test;
-   2. runs every check of CI on Windows, Linux and macOS;
-   3. builds `race` with Native AOT for `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64` and `osx-arm64`, and checks
-      each binary alone, as it ships, with `eng/smoke.py`: it starts, speaks English and French, formats, explains and
-      gives its exit codes;
-   4. attests where each archive was built (`actions/attest-build-provenance`), then tags the commit `vVERSION` and
-      publishes the release, marked as a pre-release before stable, with the archives, their `SHA256SUMS`, and notes
-      that git-cliff writes from the commit messages since the last release, grouped as in `CHANGELOG.md`.
-
-Nothing is changed in the repository: the version lives in the tag only, and only this workflow creates `v*` tags
-(the ruleset of [maintaining.md](maintaining.md)). Only one release runs at a time. `CHANGELOG.md` is rewritten from
-the same commits by `just changelog`, in a pull request of its own after a release.
-
-When to release: an `alpha` when `main` holds a change users can try, a `beta` when a phase of the roadmap is complete
-and its features no longer change, an `rc` when nothing is left but fixes, then `stable`. A `stable` release before
-1.0 does not exist yet: P1 to P6 publish pre-releases.
-
-macOS on Intel (`osx-x64`) is not built: Apple stopped selling Intel Macs, and its last macOS supports them for a few
-more years. Binaries are not signed yet: Windows SmartScreen and macOS Gatekeeper warn on first run until the release
-signs them, which needs a certificate of each platform. The toolchains a later phase embeds (Rust, CPython, section 15
-of the roadmap) will be downloaded and checked on first use rather than packed in the archives.
-
-## What a release contains
-
-One archive per platform, `race-VERSION-PLATFORM.zip` on Windows and `.tar.gz` elsewhere, with:
-
-- `race` (or `race.exe`), one native binary that needs no .NET installed: Native AOT compiles the French texts into
-  it, and the release checks it alone;
-- `LICENSE-MIT`, `LICENSE-APACHE`, `README.md`, and `THIRD-PARTY-NOTICES.md`, the licenses of the .NET runtime and of
-  the libraries compiled into `race`.
-
-On Linux, `race` uses the system's ICU library for languages and number formats (`libicu`, installed on most
-distributions; decision 0045 explains why it is not shipped with the binary). Check a download before using it:
-
-```sh
-sha256sum --check --ignore-missing SHA256SUMS
-gh attestation verify race-VERSION-linux-x64.tar.gz --repo kp2rn/racelang
-```
-
-The second command checks with GitHub that the archive was built by the release workflow of this repository.
+CI also builds the Native AOT binary of Linux and runs `eng/smoke.py` on it, for every pull request.
 
 ## Building a release binary locally
 
 ```sh
-just publish linux-x64      # or win-x64, osx-arm64...: into artifacts/<platform>/
+just publish linux-x64               # or win-x64, osx-arm64...: into artifacts/<platform>/
+just smoke artifacts/linux-x64/race  # the checks of eng/smoke.py
 ```
 
-Native AOT cannot build for another operating system: each system needs its own linker (Visual Studio's C++ tools on
-Windows, `clang` on Linux, Xcode's command line tools on macOS). This is why the release workflow builds each
-platform on a machine of that platform.
+Native AOT cannot build for another operating system: each needs its own linker (Visual Studio's C++ tools on Windows,
+`clang` on Linux, Xcode's command line tools on macOS).
+
+## Rulesets
+
+The rules of `main` and of the release tags are kept as files in [.github/rulesets/](../.github/rulesets/). To apply
+one, open Settings > Rules > Rulesets on GitHub, choose New ruleset > Import a ruleset, and pick the file. To change
+one, edit its file, then delete the ruleset on GitHub and import the file again.
+
+- [main.json](../.github/rulesets/main.json): changes reach `main` only through a pull request, merged by squash or by
+  rebase into a linear history, once the checks `just ci (windows-latest)` and `just ci (ubuntu-latest)` pass and every
+  review thread is resolved. No approval is required, nobody bypasses these rules, and `main` cannot be deleted or
+  force-pushed.
+- [release-tags.json](../.github/rulesets/release-tags.json): only GitHub Actions creates, moves or deletes a `v*` tag.
+
+A required check is named after its job: when a job of `ci.yml` is renamed, update `main.json` and the ruleset on
+GitHub in the same change.

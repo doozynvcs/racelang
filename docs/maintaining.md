@@ -1,65 +1,9 @@
 # Maintaining the repository
 
-What a maintainer of RaceLang sets up once on GitHub, and does from time to time (decision
-[0050](decisions/0050-github-workflow.md)). The settings below live on GitHub, not in a file: each comes with the
-[GitHub CLI](https://cli.github.com) command that applies it, to run from a clone with `gh auth login` done.
-[CONTRIBUTING.md](../CONTRIBUTING.md) describes the work of every contributor; [releasing.md](releasing.md) the
-releases.
+How a release is made today, and how the rulesets of `main` and of the release tags are applied, is now in
+[releasing.md](releasing.md). One setting remains here.
 
 ## Settings
 
-```sh
-# Squash merges only, titled after the pull request; branches deleted once merged; Discussions for questions.
-gh repo edit kp2rn/racelang --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false \
-  --delete-branch-on-merge --enable-discussions
-gh api -X PATCH repos/kp2rn/racelang -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY
-
-# Private reports of vulnerabilities (SECURITY.md), Dependabot alerts and security updates.
-gh api -X PUT repos/kp2rn/racelang/private-vulnerability-reporting
-gh api -X PUT repos/kp2rn/racelang/vulnerability-alerts
-gh api -X PUT repos/kp2rn/racelang/automated-security-fixes
-
-# Workflows read the repository by default.
-gh api -X PUT repos/kp2rn/racelang/actions/permissions/workflow -f default_workflow_permissions=read
-```
-
-The image of the link cards has no command: in Settings > General > Social preview, upload
+The image of the link cards is uploaded by hand: in Settings > General > Social preview, upload
 [racelang-social.png](../branding/social/racelang-social.png) (GitHub does not take the SVG).
-
-## Rulesets
-
-Two rulesets, kept as files in [.github/rulesets/](../.github/rulesets/) and applied with the API:
-
-```sh
-gh api -X POST repos/kp2rn/racelang/rulesets --input .github/rulesets/main.json
-gh api -X POST repos/kp2rn/racelang/rulesets --input .github/rulesets/release-tags.json
-```
-
-- **main**: no deletion and no force push; a pull request with one approval, its threads resolved, merged by squash into
-  a linear history; CI green on Windows, Linux and macOS, and a Conventional Commits title. An administrator may merge
-  their own pull request without the approval, but never push to `main` directly. Signed commits are not required yet:
-  GitHub refuses to merge a pull request that holds an unsigned commit, even by squash, and the commits of the
-  repository are not signed. Once every contributor signs, add `{ "type": "required_signatures" }` to `main.json`.
-- **release tags**: `v*` tags are created, moved or deleted only by GitHub Actions (the app 15368), so only the release
-  workflow tags a release. If the first release cannot create its tag, check in Settings > Rules that the bypass names
-  GitHub Actions.
-
-To change a ruleset, edit its file, then update it: `gh api repos/kp2rn/racelang/rulesets` lists their ids, and
-`gh api -X PUT repos/kp2rn/racelang/rulesets/ID --input .github/rulesets/main.json` replaces one. A merge queue can
-be added to `main.json` later: CI already runs on `merge_group`.
-
-## Dependencies
-
-Dependabot ([dependabot.yml](../.github/dependabot.yml)) opens its pull requests every week, each ecosystem apart:
-GitHub Actions, NuGet, the .NET SDK, the Rust toolchain, the tools of `eng/` (uv), the image and the features of the dev
-container. In an ecosystem, minor versions and patches come together in one pull request, a major version alone, and a
-version waits 7 days after its release. Its titles follow Conventional Commits through the prefix of each ecosystem,
-such as `build(deps): bump ...`; CI does not check them, since the title of a group passes 72 characters. A change of a
-pinned version reaches CI, the dev container and the documents at once, since they all read the same files (decision
-0040).
-
-Groups cover most cases. To merge several pull requests that are not in one group, for example the updates of two
-ecosystems, combine them locally with [gh-combine](https://github.com/github/gh-combine), an extension of the GitHub
-CLI, rather than one by one; `github/combine-prs`, its workflow form, is not set up, since groups make it rarely useful.
-`bobvanderlinden/combine-pull-requests` is not used: its last change is from 2023. Multi-ecosystem groups of Dependabot
-are not used either: an update of the .NET SDK and one of the Rust toolchain are reviewed apart.
