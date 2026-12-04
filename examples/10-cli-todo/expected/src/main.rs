@@ -47,6 +47,7 @@ fn load() -> Result<Vec<Task>, Failure> {
     let content = fs::read_to_string(DB).at("load (main.race:31)")?;
     Ok(content
         .lines()
+        .filter(|line| line.chars().count() >= 4)
         .map(|line| Task {
             done: line.starts_with("[x]"),
             title: race_std::slice(line, 4..).to_string(),
@@ -60,7 +61,7 @@ fn save(tasks: &[Task]) -> Result<(), Failure> {
         let mark = if task.done { "x" } else { " " };
         content += &format!("[{mark}] {}\n", task.title);
     }
-    fs::write(DB, content).at("save (main.race:39)")?;
+    fs::write(DB, content).at("save (main.race:42)")?;
     Ok(())
 }
 
@@ -72,25 +73,25 @@ fn main() {
 }
 
 fn __race_main() -> Result<(), Failure> {
-    let mut tasks = load().at("main (main.race:42)")?;
+    let mut tasks = load().at("main (main.race:45)")?;
     match parse_command(&env::args().skip(1).collect::<Vec<String>>()) {
         Command::Add { title } => {
             tasks.push(Task {
                 done: false,
                 title: title.clone(),
             });
-            save(&tasks).at("main (main.race:46)")?;
+            save(&tasks).at("main (main.race:49)")?;
             println!("Added #{}: {title}", tasks.len());
         }
         Command::Done { id } => {
             if id < 1 || id > tasks.len() as i64 {
                 return Err(
                     Failure::from(Error::new(format!("There is no task #{id}"), None))
-                        .at("main (main.race:50)"),
+                        .at("main (main.race:53)"),
                 );
             }
             tasks[(id - 1) as usize].done = true;
-            save(&tasks).at("main (main.race:52)")?;
+            save(&tasks).at("main (main.race:55)")?;
             println!("Completed #{id}: {}", tasks[(id - 1) as usize].title);
         }
         Command::List => {
