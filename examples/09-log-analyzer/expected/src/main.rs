@@ -38,7 +38,8 @@ fn status_kind(status: i64) -> String {
         200..300 => "success".to_string(),
         300..400 => "redirect".to_string(),
         400..500 => "client error".to_string(),
-        _ => "server error".to_string(),
+        500..600 => "server error".to_string(),
+        _ => "other".to_string(),
     }
 }
 
@@ -54,7 +55,7 @@ fn main() {
 }
 
 fn __race_main() -> Result<(), Failure> {
-    let content = fs::read_to_string("access.log").at("main (main.race:31)")?;
+    let content = fs::read_to_string("access.log").at("main (main.race:32)")?;
     let requests: Vec<Request> = content.lines().filter_map(parse).collect();
     let mut by_kind: HashMap<String, i64> = HashMap::new();
     let mut hits: HashMap<String, i64> = HashMap::new();
