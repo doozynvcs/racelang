@@ -309,7 +309,8 @@ f(lambda x =>            IDENT ( LAMBDA IDENT => NEWLINE
 - One space around binary operators, pipes, `=`, `is` and `=>`; none inside brackets; `name: Type` with no
   space before `:`; no spaces around `.`, nor around `:` in slices.
 - A multi-line bracketed list has one element per line and a trailing comma.
-- A multi-line text is kept as written, and so is a hole in it that spans lines, whose lines belong to the text.
+- A multi-line text is kept as written, and so is a hole in it that spans lines, whose lines belong to the text; their
+  line breaks are LF, as everywhere.
 
 ## 4. Program structure
 
