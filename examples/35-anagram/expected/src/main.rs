@@ -3,16 +3,15 @@
 //! Anagrams: a Python function (original.py) rewritten line for line, with letters counted in a fixed array of 26,
 //! the bytes of two texts walked together with `zip`, conversions with `as`, and `all`.
 
-/// Whether `t` is an anagram of `s`: the same letters, as many times each. Both hold lowercase ASCII letters, `a` to
-/// `z`. Another byte that is counted stops the program: below `a`, the `u8` would be negative; above `z`, the counts
-/// end. Texts of two lengths are not counted.
+/// Whether `t` is an anagram of `s`: the same letters, as many times each, in either case. Both hold ASCII letters
+/// only: any other character stops the program. Texts of two lengths are not anagrams.
 fn is_anagram(s: &str, t: &str) -> bool {
     if s.chars().count() != t.chars().count() {
         return false;
     }
 
     let mut count: [i64; 26] = [0; 26];
-    for (a, b) in s.bytes().zip(t.bytes()) {
+    for (a, b) in s.to_lowercase().bytes().zip(t.to_lowercase().bytes()) {
         count[(a - 'a' as u8) as usize] += 1;
         count[(b - 'a' as u8) as usize] -= 1;
     }
@@ -21,7 +20,7 @@ fn is_anagram(s: &str, t: &str) -> bool {
 }
 
 fn main() {
-    for (s, t) in [("anagram", "nagaram"), ("rat", "car")] {
+    for (s, t) in [("anagram", "nagaram"), ("rat", "car"), ("Listen", "Silent")] {
         println!("{s} / {t}: {}", is_anagram(s, t));
     }
 }
