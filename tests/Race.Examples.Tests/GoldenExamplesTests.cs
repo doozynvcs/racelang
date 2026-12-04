@@ -256,7 +256,7 @@ public sealed class GoldenExamplesTests
     public async Task Expected_program_prints_its_expected_output(string name)
     {
         if (PythonCrates.Contains(name[3..]) && !RunsPython)
-            Assert.Skip("This program calls Python: set RACE_PYTHON_EXAMPLES=1 where it links, as CI on Linux does.");
+            Assert.Skip("This program calls Python: it runs only with RACE_PYTHON_EXAMPLES=1 (tests/README.md).");
         var folder = Directory.CreateTempSubdirectory("race-example-").FullName;
         try
         {
@@ -313,8 +313,8 @@ public sealed class GoldenExamplesTests
         }
     }
 
-    // The programs that call Python link only where Python and its libraries are installed: CI on Linux sets
-    // RACE_PYTHON_EXAMPLES=1. They are built apart, so that the feature `python` of race-std stays off for the others.
+    // The programs that call Python link only where Python and its libraries are installed, which RACE_PYTHON_EXAMPLES=1
+    // says. They are built apart, so that the feature `python` of race-std stays off for the others.
     static readonly string[] PythonCrates = ["pandas-best-trade", "numpy-fft", "matplotlib-chart"];
     static readonly bool RunsPython = Environment.GetEnvironmentVariable("RACE_PYTHON_EXAMPLES") == "1";
 
