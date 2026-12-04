@@ -145,7 +145,7 @@ public sealed partial class Formatter
                 return;
             // The lines of a hole that spans lines belong to its multi-line text, whose indentation is the author's.
             case Interpolation when Tokens(node).Any(lineStarts.Contains):
-                output.Append(node.ToFullString());
+                output.Append(node.ToFullString().Replace("\r\n", "\n", StringComparison.Ordinal));
                 previous = Role.TextInner;
                 return;
         }

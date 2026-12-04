@@ -186,11 +186,15 @@ public sealed class FormatterTests
             Format("private fn f()\n    x is g( ) else  return 0\n    y is h()  else break\n")
         );
 
-    // A hole that spans lines is kept too: its lines belong to the text.
+    // A hole that spans lines is kept too: its lines belong to the text. CRLF is read as LF there as anywhere.
     [Theory]
     [InlineData("private fn f(): text\n    return \"\"\"\n        a  {x}\n\n          b\n        \"\"\"\n")]
     [InlineData("private fn main()\n    x is \"\"\"\n        a {f(\n            1,\n            2)} b\n        \"\"\"\n")]
-    public void Multi_line_text_is_kept_as_written(string source) => Assert.Equal(source, Format(source));
+    public void Multi_line_text_is_kept_as_written(string source)
+    {
+        Assert.Equal(source, Format(source));
+        Assert.Equal(source, Format(source.Replace("\n", "\r\n", StringComparison.Ordinal)));
+    }
 
     // `{{` and `}}` are braces of the text: a hole that starts or ends with a map keeps a space there.
     [Theory]

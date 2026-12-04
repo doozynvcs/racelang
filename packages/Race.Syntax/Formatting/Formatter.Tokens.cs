@@ -42,7 +42,8 @@ public sealed partial class Formatter
         }
         else if (Spaced(previous, role) || BracesTouch(token, role))
             output.Append(' ');
-        output.Append(token.Text);
+        // The lines of a multi-line text end with LF, as the others: CRLF is read as LF (spec 1).
+        output.Append(token.Kind == StringTextToken ? token.Text.Replace("\r\n", "\n", StringComparison.Ordinal) : token.Text);
         previous = role;
 
         // Lines inside a bracket are indented from the line of the bracket.
