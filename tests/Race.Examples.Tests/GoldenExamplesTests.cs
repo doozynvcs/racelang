@@ -36,6 +36,10 @@ public sealed class GoldenExamplesTests
         var expected = Path.Combine(ExamplesDirectory, name, "expected");
         Assert.True(File.Exists(Path.Combine(expected, "Cargo.toml")), $"{name}: missing expected/Cargo.toml");
         Assert.True(File.Exists(Path.Combine(expected, "src", "main.rs")), $"{name}: missing expected/src/main.rs");
+        // No compiler generates them yet: each file says that it is written by hand.
+        Assert.All(Directory.GetFiles(Path.Combine(expected, "src")), file =>
+            Assert.StartsWith("// Written by hand: ", File.ReadAllText(file))
+        );
     }
 
     // Spec 3.5: every example is in canonical form, so race fmt gives it back unchanged.
