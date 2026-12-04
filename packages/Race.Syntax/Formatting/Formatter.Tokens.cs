@@ -40,7 +40,7 @@ public sealed partial class Formatter
             atLineStart = false;
             pendingIndent = null;
         }
-        else if (Spaced(previous, role))
+        else if (Spaced(previous, role) || BracesTouch(token, role))
             output.Append(' ');
         output.Append(token.Text);
         previous = role;
@@ -63,6 +63,11 @@ public sealed partial class Formatter
             mustBreak = true;
         }
     }
+
+    // In a hole, `{{` and `}}` would be braces of the text: a map at the start or at the end of a hole keeps a space.
+    bool BracesTouch(GreenToken token, Role role) =>
+        token.Kind == OpenBraceToken && role == Role.Open && previous == Role.TextInner
+        || token.Kind == CloseBraceToken && role == Role.TextInner && previous == Role.Close && output[^1] == '}';
 
     // A line break the author wrote inside a bracket or before a chain line: a closing bracket goes back to the
     // bracket's line, a chain line one level deeper than its expression, any other line one level inside the bracket.

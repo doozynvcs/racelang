@@ -193,6 +193,14 @@ public sealed class FormatterTests
         Assert.Equal(source, Format(source));
     }
 
+    // `{{` and `}}` are braces of the text: a hole that starts or ends with a map keeps a space there.
+    [Theory]
+    [InlineData("print(\"user: { {name: age} }\")", "print(\"user: { {name: age} }\")")]
+    [InlineData("x is \"{ {1: 2}[1] }\"", "x is \"{ {1: 2}[1]}\"")]
+    [InlineData("x is \"a{{{ b }}}\"", "x is \"a{{{b}}}\"")]
+    public void A_hole_that_starts_with_a_map_stays_a_hole(string line, string expected) =>
+        Assert.Equal($"private fn f()\n    {expected}\n", Format($"private fn f()\n    {line}\n"));
+
     [Fact]
     public void A_file_with_errors_is_not_formatted() =>
         Assert.Null(Formatter.Format(SyntaxTree.Parse("private fn main()\n    x: int = 1\n")));
