@@ -5,8 +5,7 @@
 
 The first line is `type(scope): subject` or `type: subject`, at most 72 characters, with `!` before the colon for a
 breaking change; a blank line separates it from the body. Merge, revert and fixup messages written by git pass as
-they are. The commit-msg hook of .githooks/ runs this script on every commit, and CI checks the title of each pull
-request, which becomes the commit of main.
+they are. The commit-msg hook of .githooks/ runs this script on every commit.
 
     uv run eng/commit-message.py .git/COMMIT_EDITMSG   check a message file; exit 1 with the problems
     uv run eng/commit-message.py --test                the self-test

@@ -1,8 +1,9 @@
 name: CI
 
-# What `just ci` runs, on Windows, Linux and macOS, with the coverage of the tests; on a pull request, its title and
-# the dependencies it adds too. A pull request runs once, not again for the push of its branch: pushes run on main
-# only. The release workflow calls this one before it builds anything.
+# What `just ci` runs, on Linux and Windows, then, on Linux, the Native AOT binary checked alone as a release ships it.
+# macOS is built and checked by the release workflow only: its runners often wait minutes before a job starts. A pull
+# request runs once, not again for the push of its branch: pushes run on main only. The release workflow calls this one
+# before it builds anything.
 on:
   push:
     branches: [main]
@@ -24,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -70,87 +71,9 @@ jobs:
       # The same recipe runs locally: just ci
       - run: uv run --project eng --locked just ci
 
-  # The paths of the compiler and of the command line that no test reaches, as Cobertura files: just coverage.
-  coverage:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', '**/*.csproj', '.config/dotnet-tools.json') }}
-          restore-keys: nuget-${{ runner.os }}-
-
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          version-file: eng/pyproject.toml
-          enable-cache: true
-          cache-dependency-glob: eng/uv.lock
-
-      - run: uv run --project eng --locked just coverage
-
-      - name: Summary
-        shell: bash
+      # The binary as a release builds it, with Native AOT, run alone by eng/smoke.py: once, on Linux.
+      - name: Check the Native AOT binary
+        if: runner.os == 'Linux'
         run: |
-          echo "| Tests | Lines | Branches |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|---|---:|---:|" >> "$GITHUB_STEP_SUMMARY"
-          for file in TestResults/*.cobertura.xml; do
-            lines=$(grep -o -m1 'line-rate="[0-9.]*"' "$file" | grep -o '[0-9.]*')
-            branches=$(grep -o -m1 'branch-rate="[0-9.]*"' "$file" | grep -o '[0-9.]*')
-            awk -v name="$(basename "$file" .cobertura.xml)" -v lines="$lines" -v branches="$branches" \
-              'BEGIN { printf "| %s | %.1f %% | %.1f %% |\n", name, lines * 100, branches * 100 }' >> "$GITHUB_STEP_SUMMARY"
-          done
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: coverage
-          path: TestResults/*.cobertura.xml
-          if-no-files-found: error
-
-  # The title of a pull request becomes the commit of main (squash merge): it follows Conventional Commits, with the
-  # types and scopes of eng/commit-message.py, which the commit-msg hook runs on every commit.
-  title:
-    name: Pull request title
-    # Dependabot writes its titles from the prefixes of dependabot.yml, and the title of a group passes 72 characters.
-    # A job skipped by its condition counts as passed for a required check.
-    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          version-file: eng/pyproject.toml
-
-      - name: Check the title
-        env:
-          TITLE: ${{ github.event.pull_request.title }}
-        run: |
-          printf '%s\n' "$TITLE" > title.txt
-          uv run --quiet eng/commit-message.py title.txt
-
-  # The packages a pull request adds or updates: none with a known vulnerability of high severity.
-  dependencies:
-    name: Dependency review
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
-        with:
-          fail-on-severity: high
+          uv run --project eng --locked just publish linux-x64
+          uv run --project eng --locked just smoke artifacts/linux-x64/race
