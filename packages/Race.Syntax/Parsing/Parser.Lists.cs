@@ -133,6 +133,13 @@ internal sealed partial class Parser
             Report(DiagnosticCatalog.ExpectedBlock, new TextSpan(PreviousEnd(), 0), MessageId.ExpectedBlock);
             return (newLine, Missing(IndentToken), null, Missing(DedentToken));
         }
+        using var nesting = Nest();
+        if (TooDeep)
+        {
+            ReportNesting(SpanOf(index + 1));
+            SkipBlock();
+            return (newLine, Missing(IndentToken), null, Missing(DedentToken));
+        }
         var indent = Eat();
         var (items, dedent) = ParseItems(parseItem);
         return (newLine, indent, items, dedent);

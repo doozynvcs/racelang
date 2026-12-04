@@ -25,6 +25,9 @@ internal sealed partial class Parser
     // a pattern declares names (a variable, `for`), they are plain names.
     GreenNode ParseSinglePattern()
     {
+        using var nesting = Nest();
+        if (TooDeep)
+            return SkipNested(GreenFactory.NamePattern(Missing(IdentifierToken)), pattern: true);
         switch (CurrentKind)
         {
             case IdentifierToken

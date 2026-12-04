@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using System.Globalization;
+using System.Runtime.CompilerServices;
 using Race.Syntax.Green;
 using static Race.Syntax.SyntaxKind;
 
@@ -37,6 +39,14 @@ internal sealed partial class Parser
 
     // Statements at the top of a file are reported once per run of lines, not once per line.
     bool strayCodeReported;
+
+    // Constructs inside one another, at most MaxDepth: brackets, text holes, blocks, types, patterns, and the operators
+    // that nest on their right, as `not`, a sign, `**` and `else`. Deeper, each construct is skipped and the first one
+    // reported, so that no file overflows the stack of the parser or of a walk of its tree. A stack that runs short
+    // first, on a thread smaller than the main one, gives the same error.
+    const int MaxDepth = 128;
+    int depth;
+    bool nestingReported;
 
     Parser(ImmutableArray<GreenToken> tokens)
     {
@@ -164,6 +174,69 @@ internal sealed partial class Parser
                 depth--;
             Skip();
         } while (depth > 0 && CurrentKind is not (NewLineToken or EndOfFileToken));
+    }
+
+    // One construct deeper, up to the end of the `using` that holds the result.
+    Nesting Nest()
+    {
+        depth++;
+        return new(this);
+    }
+
+    bool TooDeep => depth > MaxDepth || !RuntimeHelpers.TryEnsureSufficientExecutionStack();
+
+    readonly ref struct Nesting(Parser parser)
+    {
+        public void Dispose() => parser.depth--;
+    }
+
+    // The operand of an operator that nests on its right, as after `not` or `**`.
+    GreenNode ParseDeeper(Func<GreenNode> parse)
+    {
+        using var nesting = Nest();
+        return TooDeep ? SkipNested(GreenFactory.NameExpression(Missing(IdentifierToken))) : parse();
+    }
+
+    // A construct nested too deep, which `missing` replaces: skipped up to the end of its line or to the bracket that
+    // closes the one around it, the blocks of its lambdas included. In a type `<` and `>` are brackets too, and a
+    // pattern ends before its `=>`.
+    GreenNode SkipNested(GreenNode missing, bool type = false, bool pattern = false)
+    {
+        ReportNesting(CurrentSpan);
+        for (var level = 0; CurrentKind is not (NewLineToken or DedentToken or EndOfFileToken); )
+        {
+            level += CurrentKind switch
+            {
+                OpenParenToken or OpenBracketToken or OpenBraceToken => 1,
+                LessThanToken when type => 1,
+                CloseParenToken or CloseBracketToken or CloseBraceToken => -1,
+                GreaterThanToken when type => -1,
+                _ => 0,
+            };
+            if (level < 0 || pattern && level == 0 && CurrentKind == FatArrowToken)
+                break;
+            var arrow = CurrentKind == FatArrowToken;
+            Skip();
+            if (arrow && CurrentKind == NewLineToken && Peek(1) == IndentToken)
+            {
+                Skip();
+                SkipBlock();
+            }
+        }
+        return missing;
+    }
+
+    // The first construct nested too deep explains the others.
+    void ReportNesting(TextSpan span)
+    {
+        if (!nestingReported)
+            Report(
+                DiagnosticCatalog.NestingTooDeep,
+                span,
+                MessageId.NestingTooDeep,
+                ("depth", MaxDepth.ToString(CultureInfo.InvariantCulture))
+            );
+        nestingReported = true;
     }
 
     // The current token and the next one touch, with no space between them.

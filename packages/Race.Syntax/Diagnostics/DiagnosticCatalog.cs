@@ -308,6 +308,9 @@ public static class DiagnosticCatalog
             "if low < x and x > high\n    pass"
         );
 
+    /// <summary><c>nesting-too-deep</c></summary>
+    public static DiagnosticDescriptor NestingTooDeep { get; } = Reported(Expressions, 0x06, "nesting-too-deep");
+
     // Declarations and types
 
     /// <summary><c>expected-declaration</c></summary>
@@ -630,6 +633,7 @@ public static class DiagnosticCatalog
             ChainedComparison,
             CommaInLambdaBlock,
             ComparisonChainDirection,
+            NestingTooDeep,
             ExpectedDeclaration,
             MissingVisibility,
             CodeOutsideFunction,

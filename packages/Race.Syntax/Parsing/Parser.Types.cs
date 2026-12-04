@@ -8,6 +8,9 @@ internal sealed partial class Parser
 {
     GreenNode ParseType()
     {
+        using var nesting = Nest();
+        if (TooDeep)
+            return SkipNested(MissingType(), type: true);
         var type = ParseValueType();
         return CurrentKind == BangToken ? GreenFactory.ResultType(type, Eat(), ParseValueType()) : type;
     }
@@ -52,9 +55,12 @@ internal sealed partial class Parser
                 );
             default:
                 Report(DiagnosticCatalog.ExpectedType, CurrentSpan, MessageId.ExpectedType, Describe("found", Current));
-                return GreenFactory.NamedType(GreenFactory.Path(GreenFactory.List(Missing(IdentifierToken))), null);
+                return MissingType();
         }
     }
+
+    static GreenNode MissingType() =>
+        GreenFactory.NamedType(GreenFactory.Path(GreenFactory.List(Missing(IdentifierToken))), null);
 
     GreenNode ParseTypeArgument() => CurrentKind == IntLiteralToken ? GreenFactory.LiteralType(Eat()) : ParseType();
 }

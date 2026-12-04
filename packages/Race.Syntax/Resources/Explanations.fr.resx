@@ -319,6 +319,10 @@
     <value>Une chaîne de comparaisons va dans un seul sens : `&lt;` avec `&lt;=`, ou `&gt;` avec `&gt;=`, comme dans `0 &lt;= x &lt; 10`. `low &lt; x &gt; high`, `a == b == c` et `a &lt; b in xs` n'ont pas de telle lecture, et Race n'en devine pas une. Reliez les comparaisons par `and` : `low &lt; x and high &lt; x`.</value>
     <comment>the explanation of comparison-chain-direction: what happened, why, how to fix it</comment>
   </data>
+  <data name="nesting-too-deep" xml:space="preserve">
+    <value>Crochets, trous de texte, blocs, types et motifs s'imbriquent sur 128 niveaux au plus, comptés ensemble, de même que les opérateurs qui s'imbriquent sur leur droite, comme `not`, un signe, `**` et `else`. Au-delà, Race saute la construction et signale la première : aucun programme n'en a besoin, et elle ferait déborder la pile du compilateur. Nommez-en une partie, avec une variable, une fonction ou un alias de type.</value>
+    <comment>the explanation of nesting-too-deep: what happened, why, how to fix it</comment>
+  </data>
   <data name="comma-in-lambda-block" xml:space="preserve">
     <value>Une instruction ne finit jamais par une `,` : la virgule qui suit le bloc d'une lambda commence donc la ligne d'après, sous le bloc. Race termine le bloc à la virgule mal placée pour continuer.</value>
     <comment>the explanation of comma-in-lambda-block: what happened, why, how to fix it</comment>
