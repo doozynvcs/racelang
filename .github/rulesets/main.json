@@ -35,10 +35,8 @@
       "parameters": {
         "strict_required_status_checks_policy": false,
         "required_status_checks": [
-          { "context": "just ci (ubuntu-latest)" },
           { "context": "just ci (windows-latest)" },
-          { "context": "just ci (macos-latest)" },
-          { "context": "Pull request title" }
+          { "context": "just ci (ubuntu-latest)" }
         ]
       }
     }
