@@ -1,0 +1,4 @@
+Hello, Ada! Welcome to Race.
+Hello, Linus! Welcome to Race.
+Hello, Grace! Welcome to Race.
+3 people greeted.

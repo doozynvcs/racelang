@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 using System.Text.RegularExpressions;
 using Race.Syntax;
 using Race.Tests;
@@ -8,8 +9,9 @@ namespace Race.Examples.Tests;
 
 /// <summary>
 /// Freezes the golden examples (spec, section 19): each source parses without errors, gives back its exact text and is
-/// in canonical form, and each expected Rust crate compiles without warnings, passes its doctests and names the places
-/// of its traces right. P3 adds the comparison of the emitted crate with <c>expected/</c>.
+/// in canonical form, and each expected Rust crate compiles without warnings, passes its doctests, names the places of
+/// its traces right, and prints what its <c>expected/stdout.txt</c> holds. P3 adds the comparison of the emitted crate
+/// with <c>expected/</c>.
 /// </summary>
 public sealed class GoldenExamplesTests
 {
@@ -234,50 +236,93 @@ public sealed class GoldenExamplesTests
     [Fact]
     [Trait("Requires", "cargo")]
     public Task Expected_doc_examples_pass() =>
-        RunCargo(
-            "test",
-            "--workspace",
-            "--doc",
-            "--quiet",
-            "--exclude=pandas-best-trade",
-            "--exclude=numpy-fft",
-            "--exclude=matplotlib-chart"
-        );
+        RunCargo(["test", "--workspace", "--doc", "--quiet", .. PythonCrates.Select(crate => $"--exclude={crate}")]);
 
     // The crate that the expected crates with errors depend on (spec, section 17, rule 41).
     [Fact]
     [Trait("Requires", "cargo")]
     public Task Race_std_passes_its_tests() => RunCargo("test", "--package=race-std", "--tests", "--quiet");
 
-    static async Task RunCargo(params string[] arguments)
+    // Each expected program runs in a folder of its own, with a copy of the files of its example, and prints what
+    // expected/stdout.txt holds: `just update-expected` rewrites it. A program that reads the clock prints how long it
+    // ran, which changes at each run: the number of milliseconds is masked.
+    [Theory]
+    [MemberData(nameof(Examples))]
+    [Trait("Requires", "cargo")]
+    public async Task Expected_program_prints_its_expected_output(string name)
     {
-        var token = TestContext.Current.CancellationToken;
-        var start = new ProcessStartInfo("cargo")
-        {
-            WorkingDirectory = ExamplesDirectory,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        foreach (var argument in arguments)
-            start.ArgumentList.Add(argument);
-        start.Environment["RUSTFLAGS"] = "-D warnings";
-
-        Process? started = null;
+        if (PythonCrates.Contains(name[3..]) && !RunsPython)
+            Assert.Skip("This program calls Python: set RACE_PYTHON_EXAMPLES=1 where it links, as CI on Linux does.");
+        var folder = Directory.CreateTempSubdirectory("race-example-").FullName;
         try
         {
-            started = Process.Start(start);
+            foreach (var file in Directory.GetFiles(Path.Combine(ExamplesDirectory, name)))
+                File.Copy(file, Path.Combine(folder, Path.GetFileName(file)));
+            var (code, output, errors) = await RunProgram(name, folder);
+            Assert.True(code == 0, errors);
+            if (File.ReadAllText(Path.Combine(ExamplesDirectory, name, "main.race")).Contains("\nuse std.time\n"))
+                output = Regex.Replace(output, @"\b\d+ ms\b", "<elapsed> ms");
+            Expected.Match(Path.Combine("examples", name, "expected", "stdout.txt"), output);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    // The programs that call Python link only where Python and its libraries are installed: CI on Linux sets
+    // RACE_PYTHON_EXAMPLES=1. They are built apart, so that the feature `python` of race-std stays off for the others.
+    static readonly string[] PythonCrates = ["pandas-best-trade", "numpy-fft", "matplotlib-chart"];
+    static readonly bool RunsPython = Environment.GetEnvironmentVariable("RACE_PYTHON_EXAMPLES") == "1";
+
+    // One cargo command builds the programs, the first time one of them runs; another one builds those that call Python.
+    static readonly Lazy<Task> Programs = new(() =>
+        RunCargo(["build", "--workspace", "--quiet", .. PythonCrates.Select(crate => $"--exclude={crate}")])
+    );
+    static readonly Lazy<Task> PythonPrograms = new(() =>
+        RunCargo(["build", "--quiet", .. PythonCrates.Select(crate => $"--package={crate}")])
+    );
+
+    // Runs the expected program of an example in a folder: its exit code, standard output and standard error.
+    static async Task<(int Code, string Output, string Errors)> RunProgram(
+        string name,
+        string folder,
+        params string[] arguments
+    )
+    {
+        await (PythonCrates.Contains(name[3..]) ? PythonPrograms : Programs).Value;
+        var program = Path.Combine(ExamplesDirectory, "target", "debug", name[3..]);
+        return await Run(new ProcessStartInfo(program, arguments) { WorkingDirectory = folder });
+    }
+
+    static async Task RunCargo(params string[] arguments)
+    {
+        var start = new ProcessStartInfo("cargo", arguments) { WorkingDirectory = ExamplesDirectory };
+        start.Environment["RUSTFLAGS"] = "-D warnings";
+        try
+        {
+            var (code, output, errors) = await Run(start);
+            Assert.True(code == 0, output + errors);
         }
         catch (System.ComponentModel.Win32Exception)
         {
             // No cargo on the PATH: the crates cannot be checked here; CI and the dev container have it.
-        }
-        if (started is null)
             Assert.Skip("cargo is not installed: install Rust with rustup (rust-toolchain.toml) to check the expected crates.");
-        using var cargo = started;
-        var output = cargo.StandardOutput.ReadToEndAsync(token);
-        var errors = cargo.StandardError.ReadToEndAsync(token);
-        await cargo.WaitForExitAsync(token);
+        }
+    }
 
-        Assert.True(cargo.ExitCode == 0, await output + await errors);
+    static async Task<(int Code, string Output, string Errors)> Run(ProcessStartInfo start)
+    {
+        var token = TestContext.Current.CancellationToken;
+        start.RedirectStandardOutput = true;
+        start.RedirectStandardError = true;
+        // Rust writes UTF-8, whatever the code page of the console.
+        start.StandardOutputEncoding = Encoding.UTF8;
+        start.StandardErrorEncoding = Encoding.UTF8;
+        using var process = Process.Start(start)!;
+        var output = process.StandardOutput.ReadToEndAsync(token);
+        var errors = process.StandardError.ReadToEndAsync(token);
+        await process.WaitForExitAsync(token);
+        return (process.ExitCode, await output, await errors);
     }
 }

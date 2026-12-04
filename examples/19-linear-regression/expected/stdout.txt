@@ -1,0 +1,5 @@
+energy = 15.10 x temperature + 220.1
+R² = 0.9984
+forecast at 10.0 °C:  371.1 kWh
+forecast at 25.0 °C:  597.5 kWh
+forecast at 38.0 °C:  793.8 kWh

@@ -1,0 +1,4 @@
+Run order: checkout, install, build, integration-tests, lint, unit-tests, package, deploy
+One worker: 32 min
+Unlimited workers: 22 min
+Cycle between: a, b, c

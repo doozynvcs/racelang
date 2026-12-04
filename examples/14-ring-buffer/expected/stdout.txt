@@ -1,0 +1,4 @@
+t= 6: spike 27.9 (window mean 20.34)
+t=12: spike 14.2 (window mean 20.56)
+Final window: [20.5, 20.7, 20.6, 20.8, 20.9], mean 20.70
+Last events: ["run", "pause", "run"]

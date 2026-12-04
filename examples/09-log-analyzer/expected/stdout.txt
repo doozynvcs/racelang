@@ -1,0 +1,11 @@
+17 requests, 2 server errors (11.8%)
+  client error    2
+  redirect        1
+  server error    2
+  success        12
+Latency p50 37 ms, p95 1530 ms
+SLO breached
+Slow endpoints: /api/reports/monthly, /api/payments
+  203.0.113.9       6 requests
+  198.51.100.4      5 requests
+  192.0.2.77        3 requests

@@ -1,0 +1,5 @@
+Sun      0.031 AU from the origin
+Earth    1.003 AU from the origin
+Mars     1.551 AU from the origin
+Jupiter  5.177 AU from the origin
+Relative energy drift: 4.15e-8

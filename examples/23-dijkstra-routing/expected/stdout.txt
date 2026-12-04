@@ -1,0 +1,3 @@
+Hospital   20.0 min  Depot -> Station -> Harbor -> Hospital
+School     20.0 min  Depot -> Station -> School
+Airport   unreachable

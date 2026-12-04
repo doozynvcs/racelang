@@ -1,0 +1,2 @@
+Loaded: ServerConfig { host: "10.0.0.7", port: 9000, workers: 4, debug: true }
+Invalid number for workers: "many"

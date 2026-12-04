@@ -1,0 +1,5 @@
+Sold 2 Keyboard, 1 left, available: true
+Not enough Keyboard (asked 5)
+Not enough Mouse (asked 1)
+Unknown product: Monitor
+Stock value: 49.90

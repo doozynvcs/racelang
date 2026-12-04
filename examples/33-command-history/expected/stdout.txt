@@ -1,0 +1,4 @@
+git commit
+git diff
+git status
+3 of them use git

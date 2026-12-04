@@ -1,0 +1,2 @@
+Processed 512x512 pixels in <elapsed> ms
+Edge pixels: 8008

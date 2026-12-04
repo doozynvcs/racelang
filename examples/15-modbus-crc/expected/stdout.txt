@@ -1,0 +1,3 @@
+TX: 11 03 00 6B 00 03 76 87
+RX ok: ReadRequest { slave: 17, start: 107, count: 3 }
+RX error: bad CRC: expected 0x8776, computed 0x4277

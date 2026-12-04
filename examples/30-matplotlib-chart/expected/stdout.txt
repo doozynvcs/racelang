@@ -1,0 +1,4 @@
+damping 0.2: overshoot 52.6%
+damping 0.5: overshoot 16.2%
+damping 1.0: overshoot 0.0%
+Saved step-response.png

@@ -1,0 +1,7 @@
+trade: buyer #5 seller #2 200 @ 101.25
+trade: buyer #5 seller #4 50 @ 101.25
+trade: buyer #3 seller #6 500 @ 100.75
+resting ask #6: 100 @ 100.50
+resting ask #4: 50 @ 101.25
+resting ask #1: 300 @ 101.50
+resting bids: 0

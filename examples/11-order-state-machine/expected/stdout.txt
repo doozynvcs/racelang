@@ -1,0 +1,10 @@
+rejected wrong amount: 12000 cents instead of 12900
+ok       Paid { amount_cents: 12900 }
+rejected Deliver is not allowed in the state Paid { amount_cents: 12900 }
+ok       Shipped { tracking: "1Z999AA10123456784" }
+rejected Cancel { reason: "customer request" } is not allowed in the state Shipped { tracking: "1Z999AA10123456784" }
+ok       Delivered
+Order #1042 history:
+  Created -> Paid { amount_cents: 12900 }
+  Paid { amount_cents: 12900 } -> Shipped { tracking: "1Z999AA10123456784" }
+  Shipped { tracking: "1Z999AA10123456784" } -> Delivered

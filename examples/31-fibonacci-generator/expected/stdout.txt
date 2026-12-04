@@ -1,0 +1,3 @@
+The first ten Fibonacci numbers: [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+The first one above a thousand: 1597
+Sum of the even ones below four million: 4613732

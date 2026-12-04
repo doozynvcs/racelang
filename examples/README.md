@@ -1,9 +1,9 @@
 # Golden examples
 
 For readers who learn Race from programs, and for the tests of the compiler: thirty-five Race programs, each with the
-Rust crate the compiler must generate for it (`expected/`). Together with the [specification](../docs/spec/race-v0.md)
-they define Race v0. Layout and checks are described in
-[section 19 of the spec](../docs/spec/race-v0.md#19-golden-examples).
+Rust crate the compiler must generate for it, written by hand (`expected/`), and what that crate prints
+(`expected/stdout.txt`). Together with the [specification](../docs/spec/race-v0.md) they define Race v0. Layout and
+checks are described in [section 19 of the spec](../docs/spec/race-v0.md#19-golden-examples).
 
 | # | Example | Field | Shows |
 |---|---------|-------|-------|
@@ -50,6 +50,9 @@ cd examples/08-csv-sales-report
 cargo run --manifest-path expected/Cargo.toml
 ```
 
+It prints what `expected/stdout.txt` holds. A program that reads the clock prints how long it ran: there, the number of
+milliseconds is `<elapsed>`.
+
 The examples that can fail, or that need its indexes or its text, depend on [race-std](../packages/race-std/), the Rust
 side of the Race library. Check every expected crate at once, then run the doc examples and the tests of `race-std`, as
 the test suite does. The programs that call Python have no doc example: without them, the doc examples need no Python
@@ -61,3 +64,8 @@ RUSTFLAGS="-D warnings" cargo check --workspace
 cargo test --workspace --doc --exclude pandas-best-trade --exclude numpy-fft --exclude matplotlib-chart
 cargo test --package race-std
 ```
+
+The test suite then builds every program once and runs each one in a temporary folder, with a copy of the files of its
+example, and compares what it prints with `expected/stdout.txt`; `just update-expected` rewrites those files. The
+programs that call Python run only where `RACE_PYTHON_EXAMPLES=1`: they need the CPython of `.python-version` as a
+library, with numpy, pandas and matplotlib. Elsewhere the tests report them as skipped.
