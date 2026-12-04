@@ -1,12 +1,12 @@
 name: Bug
-description: race does something the specification or the documentation says it should not.
+description: race does something the documentation says it should not, or an error message does not help.
 labels: ["type: bug", "status: needs triage"]
 body:
   - type: markdown
     attributes:
       value: >
         Thank you for the report. For a security problem, do not open an issue: report it privately, as SECURITY.md
-        explains. For an error message that is correct but unclear, use the form "Unclear error message".
+        explains.
   - type: textarea
     id: what
     attributes:
