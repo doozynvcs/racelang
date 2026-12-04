@@ -103,22 +103,6 @@ The tests read `Languages.Supported`: they check the new language with no change
 from right to left, check the output in a real terminal as well: Windows Terminal, the terminals of GNOME and macOS,
 and the terminal of VS Code each show bidirectional text their own way.
 
-## Translated documents
-
-Three documents are translated in the repository, beside their English: [README.fr.md](../README.fr.md),
-[CONTRIBUTING.fr.md](../CONTRIBUTING.fr.md) and [cli.fr.md](cli.fr.md) (decision
-[0051](decisions/0051-documentation.md)); [diagnostics.fr.md](diagnostics.fr.md) is generated from the resource files.
-Near its top, a translation names the version of the English it translates, the first 12 digits of its SHA-256:
-
-```markdown
-<!-- Translates README.md at sha256 1a2b3c4d5e6f: when the English changes, translate the change, then write its new
-sha256, which the test TranslatedDocumentsTests gives. -->
-```
-
-When the English changes, `TranslatedDocumentsTests` fails and names the translation left behind, with the new
-version: translate the change (`git diff` shows it), then write that version in the comment. Like a resource file, a
-translated document changes in every language in the same pull request.
-
 ## Pseudo-languages
 
 Two pseudo-languages run in the tests of the command line, `tests/Race.Cli.Tests/Expected/*.en-XA.txt` and

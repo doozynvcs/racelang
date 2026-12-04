@@ -1,7 +1,5 @@
 # Contributing to RaceLang
 
-English · [Français](CONTRIBUTING.fr.md)
-
 For anyone who wants to change RaceLang: thank you for helping. This guide follows a change from an idea to a release;
 the rules of the code are in [AGENTS.md](AGENTS.md), which applies to people and AI agents alike, and the tests in
 [tests/README.md](tests/README.md). Everyone follows the [code of conduct](CODE_OF_CONDUCT.md).

@@ -9,8 +9,6 @@
 
 > **The simplicity of Python. The speed and safety of Rust. Their libraries in one language.**
 
-English · [Français](README.fr.md)
-
 </div>
 
 Race is a programming language that compiles to Rust. You write clean, readable code that feels like Python. Race turns
