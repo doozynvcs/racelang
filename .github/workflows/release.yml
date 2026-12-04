@@ -1,14 +1,14 @@
-# Publishes a release of race (decision 0037; docs/releasing.md). Start it from Actions > Release > Run workflow, or
-# with `just release <stage>`: it computes the next CalVer version from the tags, runs every check, builds race with
-# Native AOT for each platform, checks each binary alone, then tags the commit and publishes the release with its
-# notes, its checksums and an attestation of where each archive was built.
+# Builds and checks what a release would ship, and publishes nothing yet (docs/releasing.md). Start it from Actions >
+# Release > Run workflow, on main: it computes the next CalVer version from the tags, runs every check, builds race
+# with Native AOT for each platform, checks each binary alone, and keeps each archive as an artifact of the run. It
+# creates no tag and no GitHub release.
 name: Release
 
 on:
   workflow_dispatch:
     inputs:
       stage:
-        description: "alpha, beta and rc publish a pre-release; stable publishes the release itself"
+        description: "The stage of the version the binaries get"
         type: choice
         options: [alpha, beta, rc, stable]
         default: alpha
@@ -24,6 +24,8 @@ concurrency:
 jobs:
   version:
     name: Next version
+    # Only main is released: on another branch, every job is skipped.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -54,6 +56,7 @@ jobs:
 
   checks:
     name: Checks
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/ci.yml # zizmor: ignore[self-repository] the documented syntax of a local reusable workflow
 
   build:
@@ -64,8 +67,9 @@ jobs:
         include:
           - { rid: win-x64, os: windows-latest }
           - { rid: win-arm64, os: windows-11-arm }
-          - { rid: linux-x64, os: ubuntu-latest }
-          - { rid: linux-arm64, os: ubuntu-24.04-arm }
+          # A binary needs the glibc of the machine that built it, or a later one: Ubuntu 22.04 sets the floor at 2.35.
+          - { rid: linux-x64, os: ubuntu-22.04 }
+          - { rid: linux-arm64, os: ubuntu-22.04-arm }
           - { rid: osx-arm64, os: macos-latest }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -119,66 +123,9 @@ jobs:
           cp LICENSE-MIT LICENSE-APACHE THIRD-PARTY-NOTICES.md README.md "$NAME"/
           if [ "$RUNNER_OS" = "Windows" ]; then 7z a -tzip "$NAME.zip" "$NAME" > /dev/null; else tar -czf "$NAME.tar.gz" "$NAME"; fi
 
+      # The archive as a release would publish it, kept with the run.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.rid }}
           path: ${{ env.NAME }}.*
           if-no-files-found: error
-
-  release:
-    name: Publish ${{ needs.version.outputs.tag }}
-    needs: [version, build]
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      TAG: ${{ needs.version.outputs.tag }}
-      VERSION: ${{ needs.version.outputs.version }}
-      PRERELEASE: ${{ needs.version.outputs.prerelease }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          path: dist
-          merge-multiple: true
-
-      - name: Checksums
-        working-directory: dist
-        run: sha256sum race-* > SHA256SUMS
-
-      # Where and how each archive was built, signed by GitHub: `gh attestation verify` checks a download.
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-path: dist/race-*
-
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          version-file: eng/pyproject.toml
-
-      # The changes since the last release, grouped by type as in CHANGELOG.md (cliff.toml), then how to check a
-      # download.
-      - name: Release notes
-        run: |
-          uv run --project eng --locked git-cliff --unreleased --tag "$TAG" --strip header > notes.md
-          {
-            echo
-            echo "Check a download with \`sha256sum --check --ignore-missing SHA256SUMS\`, and where it was built with"
-            echo "\`gh attestation verify <archive> --repo $GITHUB_REPOSITORY\`."
-          } >> notes.md
-          cat notes.md
-
-      # Named files only: dist/ also holds the artifacts of the checks job, such as the coverage of ci.yml.
-      - name: Tag and publish
-        run: |
-          prerelease=()
-          if [ "$PRERELEASE" = "true" ]; then prerelease=(--prerelease); fi
-          gh release create "$TAG" dist/race-* dist/SHA256SUMS --target "$GITHUB_SHA" --title "RaceLang $VERSION" \
-            --notes-file notes.md "${prerelease[@]}"
