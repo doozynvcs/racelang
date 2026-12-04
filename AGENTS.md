@@ -2,12 +2,12 @@
 
 For anyone who changes this repository, people and AI agents alike: how it is built, the commands, the rules and the
 traps. The same rules apply to every contribution, whoever or whatever wrote it; [CONTRIBUTING.md](CONTRIBUTING.md)
-follows a change from its branch to its release.
+says how to propose a change.
 
 ## What this is
 
 Race is a typed, indentation-based language that will compile to Rust. The compiler is written in C# on the Roslyn
-model; today it reads, checks and formats Race (`race fmt`), and no Race program runs yet. The phases are in
+model; today it reads, checks and formats Race (`race fmt`), and no Race program runs yet. The plan is in
 [docs/roadmap.md](docs/roadmap.md), the design in [docs/spec/](docs/spec/), the reasons in
 [docs/decisions/](docs/decisions/), and the code in [docs/architecture.md](docs/architecture.md).
 
@@ -17,8 +17,8 @@ model; today it reads, checks and formats Race (`race fmt`), and no Race program
 | `packages/Race.Syntax.Generator/` | The source generator of the syntax tree |
 | `packages/race-std/` | A Rust crate: the Rust side of the Race library, in the cargo workspace of `examples/` |
 | `apps/Race.Cli/` | The `race` command, published with Native AOT |
-| `tests/` | One test project per project; `tests/errors/` holds broken files and the exact errors they give |
-| `examples/` | 35 golden examples: `main.race` and the Rust crate the compiler must generate for it |
+| `tests/` | The tests ([tests/README.md](tests/README.md)); `tests/errors/` holds broken files and the exact errors they give |
+| `examples/` | Golden examples: `main.race` and the Rust crate, written by hand, that the compiler should generate for it |
 | `branding/` | Logos, icons and colors; `branding/README.md` has the rules for using them |
 | `eng/` | Scripts (Python, run with `uv run`) and the pinned command-line tools (`pyproject.toml`, `uv.lock`) |
 
@@ -34,7 +34,6 @@ just test             # every test, the golden examples included (they need carg
                       # test-examples, test-scripts run one family (tests/README.md)
 just format           # format C#, the expected Rust, race-std and the scripts of eng/
 just update-expected  # rewrite the expected outputs (tests/errors, snapshots), then review them with git diff
-just coverage         # the .NET tests with coverage, in TestResults/
 just smoke artifacts/win-x64/race.exe   # check a published binary, after just publish win-x64
 just race fmt --check examples
 ```
@@ -42,31 +41,49 @@ just race fmt --check examples
 ## Rules
 
 - Read before writing: behavior comes from the code, not from a file name or a document that may be stale.
-- A change of the language, the command line, a diagnostic or a file format is a decision: one short record in
-  `docs/decisions/`, numbered in order, never renumbered or deleted. A later decision supersedes or amends an earlier
-  one, which says so in its status line.
-- A language feature starts with `.race` examples and their expected Rust (roadmap rule 3). The expected crates of
-  `examples/*/expected/` are frozen: change them only when a decision asks for it.
-- Update every place a change reaches in the same change: code, tests, `tests/errors`, spec, grammar, docs, both
-  languages of the resource files and of the translated documents (`README.fr.md`, `CONTRIBUTING.fr.md`,
-  `docs/cli.fr.md`: a test names the one left behind).
-- A diagnostic is an entry of `DiagnosticCatalog` (decision 0042): its slug is never renamed or reused, its code comes
-  from the digits of its category and subcategory, its explanation is in `Resources/Explanations.resx` in every
-  language, and `just update-expected` writes `docs/diagnostics.md` and every output that shows codes.
-- Ideas outside the current phase go to `IDEAS.md`; `STATUS.md` gets three lines at each step.
-- Commits follow Conventional Commits, with the types and scopes of `eng/commit-message.py`; the commit-msg hook and
-  CI check them. Branches are `<type>/<topic>`. Never skip the hooks (`--no-verify`).
+- `just ci` passes before a pull request. Commits follow Conventional Commits with the types and scopes of
+  `eng/commit-message.py`; branches are `<type>/<topic>`; never skip the hooks (`--no-verify`).
+- A decision record (`docs/decisions/`) is written only for a choice that is costly to reverse and has held for a
+  week, and a decision on a topic that already has a record edits that record. Until then, the spec states the rule
+  and the commit message gives the reason.
+- The spec is frozen until five outside users have given feedback: no feature is added before then, and after that a
+  feature starts with `.race` examples and their expected Rust. The expected crates of `examples/*/expected/` change
+  only when a decision asks.
+- A document describes what exists; there is no status file, and ideas for later go to `IDEAS.md`.
+- One fact, one place: no counts of tests, examples or diagnostics in prose, and no decision number in a text a user
+  reads.
+- A change updates the code, tests, `tests/errors`, spec and grammar it reaches, and only the documents its reader
+  needs.
+- Every text a user reads is a `.resx` key, in English and in French, in the same change ([Texts](#texts)).
 
 ## Code
 
 - C#: CSharpier formats; `.editorconfig` and the analyzers of `Directory.Build.props` run in every build, and a
   warning fails it. One type per file, partial classes by topic, models as records, comments that say why.
 - Nothing that Native AOT cannot compile: no reflection over types, no code generated at run time.
-- Code, comments and docs are in English. Every text a user reads is a key of a `.resx` file, in English and French,
-  written as one ICU MessageFormat template: never joined from translated pieces ([translating.md](docs/translating.md)).
+- Code, comments and docs are in English.
 - An invalid input gives a diagnostic, never an exception; exceptions are bugs or environment failures.
+- A diagnostic is an entry of `DiagnosticCatalog`: its slug is never renamed or reused, its code comes from the digits
+  of its category and subcategory, its explanation is in `Resources/Explanations.resx`, and `just update-expected`
+  writes `docs/diagnostics.md` and every output that shows codes.
 - Python scripts in `eng/`: a PEP 723 header, type annotations, PEP 257 docstrings, a `--test` self-test; ruff and
   mypy check them.
+
+## Texts
+
+Race speaks English and French. The texts are in `packages/Race.Syntax/Resources/Messages.resx` (the compiler),
+`Explanations.resx` beside it (`race explain`) and `apps/Race.Cli/Resources/Strings.resx` (the `race` command).
+English is the `.resx` file; French is the `.fr.resx` file beside it, with the same keys. Each key has a comment: where
+the text appears and what each hole holds.
+
+Each text of `Messages.resx` and `Strings.resx` is one ICU MessageFormat template; `Explanations.resx` holds plain
+text. A plural lists the CLDR categories of its language, and `other` is required. Each branch is a whole sentence,
+`{count, plural, one {# file formatted} other {# files formatted}}`, never `# file{count, plural, ...}`: a text is
+never joined from pieces. Code, options, paths, keywords and diagnostic names are never translated.
+
+To add a text, add its key and comment to the English file, to `MessageId` (compiler) or `UiText` (command line), and
+to the French file; then run `just update-expected` and review the new outputs with `git diff`. Tests check that both
+languages have every key, with the same holes, and that each template is valid.
 
 ## Traps
 
