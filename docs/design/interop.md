@@ -140,10 +140,8 @@ errors of the C compiler show in the format of Race.
 
 ## Foreign files
 
-The roadmap plans the Python packages of a project (`.race/obj/python/`), not its own `.py` files; nor does it plan Lua
-files. A new stage of the pipeline handles the files of a project written in another language, after the generation of
-Rust and before packaging ([architecture](../architecture.md#what-later-phases-add)). A sketch of `race.toml`, settled
-in P5:
+A new stage of the pipeline handles the files of a project written in another language, after the generation of Rust
+and before packaging. A sketch of `race.toml`, settled in P5:
 
 ```toml
 [foreign.python]

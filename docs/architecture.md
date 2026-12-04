@@ -1,7 +1,7 @@
 # Architecture
 
-For contributors to the compiler: how it is built at the end of P1, and where each later phase adds to it. The
-reasons behind each choice are in the [decision log](decisions/); the plan is in the [roadmap](roadmap.md).
+For contributors to the compiler: how it is built today. The reasons behind each choice are in the
+[decision log](decisions/); the plan is in the [roadmap](roadmap.md).
 
 ## The pipeline
 
@@ -21,13 +21,13 @@ tokens with layout
 green tree           immutable, without positions: shared and reused (decision 0030)
   │  SyntaxTree      wraps it in a red tree: typed nodes, parents and positions, created on demand
   ▼
-red tree  ──►  Formatter (race fmt)  ·  DocComment (RaceDoc reader)  ·  semantic analysis (P2)
+red tree  ──►  Formatter (race fmt)  ·  DocComment (RaceDoc reader)  ·  semantic analysis (planned)
 ```
 
 Three properties hold at every step:
 
 - **Lossless.** Every character of the source is in exactly one token or trivia, errors included, so
-  `tree.Root.ToFullString()` gives back the file. The formatter, automatic fixes and incremental reparsing rely on it.
+  `tree.Root.ToFullString()` gives back the file. The formatter relies on it.
 - **Whole trees.** An error never stops the parser: a missing token is created empty, a token that fits nowhere is
   kept as trivia of the next one, and the rest of the file is read. Each mistake gives one error.
 - **Errors in Race terms.** Each diagnostic has a name and a code (`declare-with-is`, `4501`, decision 0042), says
@@ -42,7 +42,7 @@ Three properties hold at every step:
 | [packages/Race.Syntax.Generator](../packages/Race.Syntax.Generator/) | Source generator: writes the typed tree classes from [Syntax.xml](../packages/Race.Syntax/Syntax.xml) at build time (decision 0031) |
 | [packages/race-std](../packages/race-std/) | A Rust crate, not used by the compiler: the Rust side of the Race library, on which a generated crate with errors depends (decision 0067, [spec 17](spec/race-v0.md#17-lowering-to-rust), rule 41) |
 | [apps/Race.Cli](../apps/Race.Cli/) | The `race` command (decision 0035) |
-| [tests/](../tests/) | One test project per .NET project, and the golden examples |
+| [tests/](../tests/) | The tests of `Race.Syntax`, of the command and of the golden examples |
 
 ### Race.Syntax
 
@@ -102,7 +102,7 @@ too, and gives the previous one back at the end.
   (`Theme.WriteParts`) and writes code from left to right (`Theme.WriteCode`).
 - Widths on screen come from `DisplayWidth`: the marks under a diagnostic and the columns of the command line.
 
-[translating.md](translating.md) explains the format and how to add a language; the tests read `Languages.Supported`,
+[AGENTS.md](../AGENTS.md#texts) explains the format and how to add a text; the tests read `Languages.Supported`,
 so they check a new language with no change of their own, and run the pseudo-languages `en-XA` and `ar-XB`.
 
 ## Conventions
@@ -122,32 +122,9 @@ so they check a new language with no change of their own, and run the pseudo-lan
 |--------------|----------------|
 | `Race.Syntax.Tests` | The lexer, layout, parser, tree, formatter, RaceDoc reader, diagnostics and languages, one folder each; the file cases of [tests/errors](../tests/errors/), `tests/syntax` and `tests/format`; properties of every source; the `race` blocks of the documentation |
 | `Race.Cli.Tests` | The `race` command, run in the test process with plain output, in English, French and two pseudo-languages |
-| `Race.Examples.Tests` | The 35 golden examples: each parses without errors, gives back its text, is in canonical form, and its expected Rust passes `cargo check` and its doctests, with the places of the source in its traces. It also runs the tests of `race-std`, a member of the cargo workspace of the examples |
+| `Race.Examples.Tests` | The golden examples: each parses without errors, gives back its text, is in canonical form, and its expected Rust passes `cargo check` and its doctests, with the places of the source in its traces. It also runs the tests of `race-std`, a member of the cargo workspace of the examples |
 
 [tests/README.md](../tests/README.md) gives the role and the command of each family, how to accept a changed expected
 output, and the tools some tests need. Every test project runs in English with invariant number formats, whatever the
 language of the machine ([tests/TestCulture.cs](../tests/TestCulture.cs)). `eng/smoke.py` checks the published binary,
 and each script of `eng/` has a self-test, run by `just test`.
-
-## What later phases add
-
-The pipeline grows by one stage per phase, each in a project of its own. The names of the projects are proposals,
-settled when their phase starts; [design/interop.md](design/interop.md) and [design/toolchain.md](design/toolchain.md)
-describe the interop backends, the foreign files and the toolchain.
-
-| Phase | Stage | Project | Adds |
-|-------|-------|---------|------|
-| P2 | Analysis | `Race.Semantics` | Modules and names, symbols, types, ownership inference, the RaceDoc checks, on top of the red tree |
-| P3 | Generation | `Race.Emit.Rust` | The Rust emitter and its source maps, which lead rustc errors back to `.race` lines |
-| P3, P4 | Toolchain | `Race.Toolchain` | Downloading, checking and running the pinned cargo, rustc, linker and uv, never from the `PATH` (decision 0053); it knows nothing of Race |
-| P4 | Commands | `Race.Cli` | The other commands under `Commands/`: `new`, `build`, `run`, `check`, `test`, `clean` |
-| P5 | Interop, foreign files | `Race.Interop.Python` | The Python runtime through uv, API extraction, the PyO3 glue, the Python files of a project |
-| P6 | Editor | `Race.LanguageServer` | A language server on the same packages, so the editor and the command line give the same answers |
-| P8 | Interop | `Race.Interop.Rust` | `use rust`: crates, and their API from the JSON of rustdoc |
-| P12 | Packaging | `Race.Cli` | Cross-compilation, the embedded Python runtime, installers, the offline bundle of the toolchain |
-| P13 | Interop | `Race.Interop.Lua` | `use lua` on mlua, with Luau and its sandbox for mods (decision 0052) |
-
-Dependencies go one way, from the command line down to `Race.Syntax`: the semantic analysis reads red trees, the
-emitter reads symbols and types, and no phase reaches into the internals of another. Diagnostics and languages stay in
-`Race.Syntax`, which every later project depends on; they move to a project of their own the day one must report
-diagnostics without a syntax tree.
