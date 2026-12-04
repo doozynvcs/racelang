@@ -351,6 +351,7 @@ public sealed class ParserTests
     [InlineData("def greet(name):\n    pass", "python-def", "write `private fn greet()`")]
     [InlineData("ratio is float(done) / 2.0", "convert-with-as", "write `done as float`")]
     [InlineData("low is u8(crc & 0xFF)", "convert-with-as", "write `(crc & 0xFF) as u8`")]
+    [InlineData("ratio is float(\n    done,\n)", "convert-with-as", "write `done as float`")]
     public void Declaration_habits_of_other_languages(string source, string code, string fix)
     {
         var diagnostic = Assert.Single(Parse($"private fn f()\n    {source.Replace("\n", "\n    ")}\n").Diagnostics);

@@ -377,14 +377,15 @@ internal sealed partial class Parser
         return GreenFactory.SliceExpression(start, colon, end);
     }
 
-    // A Python habit: `float(n)`. Race converts with `as`: `n as float` (decision 0049).
+    // A Python habit: `float(n)`. Race converts with `as`: `n as float` (decision 0049). A trailing comma, as `race fmt`
+    // writes over several lines, changes nothing.
     void ReportConversionCall(GreenNode callee, GreenNode arguments, int start)
     {
         if (
             callee.Kind != NameExpression
             || callee.GetSlot(NameExpressionSyntax.NameSlot) is not GreenToken type
             || !SyntaxFacts.IsPredefinedType(type.Kind)
-            || arguments.GetSlot(ArgumentListSyntax.ArgumentsSlot) is not GreenNode { SlotCount: 1 } list
+            || arguments.GetSlot(ArgumentListSyntax.ArgumentsSlot) is not GreenNode { SlotCount: 1 or 2 } list
             || list.GetSlot(0) is not GreenNode argument
             || argument.GetSlot(ArgumentSyntax.NameSlot) is not null
             || argument.GetSlot(ArgumentSyntax.ValueSlot) is not GreenNode value
