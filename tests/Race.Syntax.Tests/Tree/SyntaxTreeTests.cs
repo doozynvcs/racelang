@@ -51,6 +51,16 @@ public sealed class SyntaxTreeTests
         Assert.Equal(["use", "python", "pandas", "as", "pd", "", ""], root.DescendantTokens().Select(t => t.Text));
     }
 
+    // A sum of 20,000 terms is a tree 20,000 deep: its walks do not recurse.
+    [Fact]
+    public void A_deep_tree_gives_back_its_text_and_its_tokens()
+    {
+        var source = $"private const X is 1{string.Concat(Enumerable.Repeat(" + 1", 20_000))}\n";
+        var root = SyntaxTree.Parse(source).Root;
+        Assert.Equal(source, root.ToFullString());
+        Assert.Equal(source, string.Concat(root.DescendantTokens().Select(token => token.ToFullString())));
+    }
+
     [Fact]
     public void A_separated_list_alternates_nodes_and_separators()
     {

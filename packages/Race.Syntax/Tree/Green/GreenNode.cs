@@ -16,9 +16,18 @@ internal sealed class GreenNode(SyntaxKind kind, ImmutableArray<GreenElement?> s
 
     public override int FullWidth { get; } = slots.Sum(slot => slot?.FullWidth ?? 0);
 
+    // The elements left to write are on a stack, not in a recursion: a long chain is a deep tree.
     public override void WriteTo(StringBuilder builder)
     {
-        foreach (var slot in slots)
-            slot?.WriteTo(builder);
+        var stack = new Stack<GreenElement>([this]);
+        while (stack.TryPop(out var element))
+        {
+            if (element is not GreenNode node)
+                element.WriteTo(builder);
+            else
+                for (var i = node.SlotCount - 1; i >= 0; i--)
+                    if (node.GetSlot(i) is { } slot)
+                        stack.Push(slot);
+        }
     }
 }

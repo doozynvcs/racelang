@@ -102,20 +102,19 @@ public sealed partial class Formatter
     static bool HasComment(GreenToken token) =>
         token.LeadingTrivia.Any(trivia => trivia.Kind is CommentTrivia or DocCommentTrivia or ModuleDocCommentTrivia);
 
-    // The tokens of an element, with or without those of the blocks of its lambdas.
+    // The tokens of an element, with or without those of the blocks of its lambdas. The elements left to read are on a
+    // stack, not in a recursion: a long chain is a deep tree.
     static IEnumerable<GreenToken> Tokens(GreenElement element, bool blocks = true)
     {
-        if (element is GreenToken token)
+        var stack = new Stack<GreenElement>([element]);
+        while (stack.TryPop(out var top))
         {
-            yield return token;
-            yield break;
+            if (top is GreenToken token)
+                yield return token;
+            else if (top is GreenNode node && (blocks || node.Kind != Block))
+                for (var i = node.SlotCount - 1; i >= 0; i--)
+                    if (node.GetSlot(i) is { } child)
+                        stack.Push(child);
         }
-        var node = (GreenNode)element;
-        if (node.Kind == Block && !blocks)
-            yield break;
-        for (var i = 0; i < node.SlotCount; i++)
-            if (node.GetSlot(i) is { } child)
-                foreach (var descendant in Tokens(child, blocks))
-                    yield return descendant;
     }
 }
