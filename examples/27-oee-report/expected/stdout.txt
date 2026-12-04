@@ -1,0 +1,11 @@
+# OEE report: Lyon plant, week 47
+
+| Machine  | Avail. | Perf.  | Qual.  | OEE    | Rating |
+|----------|-------:|-------:|-------:|-------:|--------|
+| Press-01 | 95.0% | 91.7% | 99.1% | 86.3% | world class |
+| CNC-04   | 82.2% | 89.7% | 99.3% | 73.2% | acceptable |
+| Weld-02  | 98.9% | 96.0% | 99.5% | 94.5% | world class |
+| Pack-07  | 75.0% | 87.2% | 97.6% | 63.8% | acceptable |
+
+Site average: **79.4%** (acceptable).
+Below world class: CNC-04, Pack-07

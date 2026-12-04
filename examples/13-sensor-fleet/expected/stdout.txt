@@ -1,0 +1,5 @@
+TT-101      75.64 °C     ok
+TT-102     419.68 °C     ALARM
+PT-201       7.01 bar    ok
+FT-301      24.00 L/min  ok
+1 alarm(s) on 4 sensors: TT-102

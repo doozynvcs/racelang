@@ -1,0 +1,2 @@
+5000 steps on a 64x64 grid in <elapsed> ms
+Middle row:  200.0 154.3 114.6  83.3  59.8  42.0  27.7  15.3

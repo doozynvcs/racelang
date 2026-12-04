@@ -1,0 +1,9 @@
+43 distinct words, top 8:
+the         20
+line         8
+checks       4
+is           4
+a            3
+shift        3
+that         3
+and          2

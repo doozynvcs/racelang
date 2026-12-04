@@ -1,0 +1,7 @@
+Equities EU           4000000 EUR  vol 1.2%
+Equities US           3500000 EUR  vol 1.1%
+Corporate bonds       2000000 EUR  vol 0.4%
+Gold                   500000 EUR  vol 0.9%
+1-day VaR 99%:            144899 EUR
+Expected shortfall:       165922 EUR
+1000000 scenarios in <elapsed> ms

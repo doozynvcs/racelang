@@ -1,0 +1,3 @@
+Ada Lovelace   ok
+Bob            check email, phone, born
+3 greetings

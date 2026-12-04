@@ -1,0 +1,7 @@
+12 sales, 1 rejected line(s)
+East       21450.00  26.7%
+North      27071.00  33.7%
+South      16594.50  20.7%
+West       15218.20  18.9%
+TOTAL      80333.70
+Best sale: 12 x Hydraulic pump in North

@@ -1,0 +1,11 @@
+t=    0s  level 0.506 m  valve  76.5%
+t=   60s  level 1.361 m  valve 100.0%
+t=  120s  level 2.056 m  valve  93.0%
+t=  180s  level 2.289 m  valve  56.9%
+t=  240s  level 2.085 m  valve  40.5%
+t=  300s  level 1.904 m  valve  50.3%
+t=  360s  level 1.926 m  valve  61.3%
+t=  420s  level 2.014 m  valve  61.2%
+t=  480s  level 2.038 m  valve  56.2%
+t=  540s  level 2.008 m  valve  54.4%
+t=  600s  level 1.986 m  valve  55.9%

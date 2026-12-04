@@ -1,0 +1,2 @@
+peak at   50.0 Hz, magnitude 255.7
+peak at  157.0 Hz, magnitude 76.7

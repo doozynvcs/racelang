@@ -1,0 +1,11 @@
+t=0.00s mobile-app   cost 1  allowed
+t=0.05s mobile-app   cost 1  allowed
+t=0.10s mobile-app   cost 1  allowed
+t=0.12s partner-api  cost 3  allowed
+t=0.15s mobile-app   cost 1  allowed
+t=0.20s mobile-app   cost 1  429 Too Many Requests
+t=0.30s partner-api  cost 3  429 Too Many Requests
+t=1.40s mobile-app   cost 1  allowed
+t=2.00s partner-api  cost 3  allowed
+mobile-app: 1 rejected
+partner-api: 1 rejected
