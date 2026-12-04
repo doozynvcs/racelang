@@ -16,7 +16,7 @@ Each foreign language is reached at two levels, which live in different places:
 | Program | The generated Rust | Loads the foreign runtime, calls it, converts values both ways, turns a foreign error at run time into a Race error |
 
 The compiler never runs foreign code to type a program, except the API extraction of a package, which runs once per
-package version and is cached in `~/.race/` ([roadmap, project layout](../roadmap.md#project-layout)).
+package version and is cached in `~/.race/`.
 
 ## One backend per language
 

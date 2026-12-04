@@ -5,7 +5,7 @@ these terms in another sense has a bug.
 
 | Term | Meaning |
 |------|---------|
-| Alpha | The first release for testers, at the end of P5: a slow Python program, rewritten in Race, keeps its libraries and runs natively ([roadmap](roadmap.md#milestones-and-versions)). |
+| Alpha | The first release for testers, at the end of P5: a slow Python program, rewritten in Race, keeps its libraries and runs natively ([roadmap](roadmap.md)). |
 | CalVer | How versions are numbered: `YEAR.MONTH.PATCH`, with a stage and a number before a stable release, such as `2026.12.0-alpha.1` ([releasing.md](releasing.md)). |
 | Canonical form | The one layout `race fmt` gives a file: indentation, spaces, blank lines, trailing commas and the order of modifiers ([spec 3.5](spec/race-v0.md#35-canonical-form)). |
 | Category, subcategory | The first and the second digit of the code of a diagnostic: the area that reports it and its part of that area, such as `4`, syntax, and `5`, habits from other languages, in `4501`. |
@@ -32,7 +32,7 @@ these terms in another sense has a bug.
 | Layout pass | The step after the lexer that turns indentation into `NEWLINE`, `INDENT` and `DEDENT` tokens ([spec 3](spec/race-v0.md#3-lines-and-indentation)). Not the canonical form. |
 | Lowering | How a construct of Race becomes Rust ([spec 17](spec/race-v0.md#17-lowering-to-rust)). |
 | Member | A declaration inside a type or an extension: a field, a property, a method, a constant or an enum variant. |
-| Milestone | A release that opens Race to more people: Alpha, Preview, Services, Ecosystem, Stable ([roadmap](roadmap.md#milestones-and-versions)). |
+| Milestone | A release that opens Race to more people: Alpha, Preview, Services, Ecosystem, Stable ([roadmap](roadmap.md)). |
 | Phase | A step of the [roadmap](roadmap.md), P0 to P12, which ends with a demo. One phase is active at a time. |
 | Pseudo-language | A language made for the tests: `en-XA` accents English and lengthens it, `ar-XB` writes it from right to left ([translating.md](translating.md)). |
 | Race, RaceLang | Race is the language, `race` its command and `.race` its files; RaceLang is the product and the project (decision [0039](decisions/0039-product-name-racelang.md)). |
