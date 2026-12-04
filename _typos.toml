@@ -11,8 +11,7 @@ extend-exclude = [
 # The short hashes of commits, as CHANGELOG.md writes them: (da9ba65).
 extend-ignore-re = ['\([0-9a-f]{7}\)']
 
-# French words that tests and the translators' glossary hold, and the "nd" of English ordinals ("2nd").
+# A French word that tests hold, and the "nd" of English ordinals ("2nd").
 [default.extend-words]
 Commandes = "Commandes"
-formater = "formater"
 nd = "nd"

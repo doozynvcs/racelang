@@ -15,7 +15,7 @@ them by domain. Three documents are translated into French, in the repository, b
 `CONTRIBUTING.fr.md` and `docs/cli.fr.md`; the reference of the diagnostics is already generated in both languages.
 Each translation names the version of the English it translates, the start of its SHA-256, and a test fails when the
 English changes after it: like a resource file, a translated document changes in both languages in the same pull
-request ([translating.md](../translating.md)).
+request (translating.md).
 
 **Rejected.** Merging the decisions into a few files by domain: every link to a decision, from the specification, the
 roadmap, the code and the commits, would land in a long file, and a decision could no longer be superseded by a file
