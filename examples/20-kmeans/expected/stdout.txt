@@ -1,4 +1,4 @@
-converged after 2 iterations
+converged after 4 iterations
 depot 0: (2.12, 3.10) serves 4 stops
-depot 1: (8.07, 8.40) serves 3 stops
-depot 2: (5.10, 1.20) serves 3 stops
+depot 1: (5.10, 1.20) serves 3 stops
+depot 2: (8.07, 8.40) serves 3 stops

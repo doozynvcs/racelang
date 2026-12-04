@@ -67,13 +67,13 @@ fn main() {
         Point { x: 2.0, y: 3.1 },
         Point { x: 2.4, y: 2.8 },
         Point { x: 1.9, y: 3.5 },
-        Point { x: 8.1, y: 8.4 },
-        Point { x: 7.7, y: 8.9 },
-        Point { x: 8.4, y: 7.9 },
+        Point { x: 2.2, y: 3.0 },
         Point { x: 4.9, y: 1.2 },
         Point { x: 5.3, y: 0.8 },
         Point { x: 5.1, y: 1.6 },
-        Point { x: 2.2, y: 3.0 },
+        Point { x: 8.1, y: 8.4 },
+        Point { x: 7.7, y: 8.9 },
+        Point { x: 8.4, y: 7.9 },
     ];
     let (depots, labels) = kmeans(&stops, 3, 20);
     for (c, depot) in depots.into_iter().enumerate() {

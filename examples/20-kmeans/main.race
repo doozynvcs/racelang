@@ -41,17 +41,18 @@ private fn kmeans(points: Point[], k: int, max_iterations: int): (Point[], int[]
     return (centers, labels)
 
 private fn main()
+    // The first guesses, stops 0, 3 and 6, lie in two of the three groups: the loop has to move them.
     stops is [
         Point(2.0, 3.1),
         Point(2.4, 2.8),
         Point(1.9, 3.5),
-        Point(8.1, 8.4),
-        Point(7.7, 8.9),
-        Point(8.4, 7.9),
+        Point(2.2, 3.0),
         Point(4.9, 1.2),
         Point(5.3, 0.8),
         Point(5.1, 1.6),
-        Point(2.2, 3.0),
+        Point(8.1, 8.4),
+        Point(7.7, 8.9),
+        Point(8.4, 7.9),
     ]
     (depots, labels) is kmeans(stops, 3, 20)
     for (c, depot) in depots |> enumerate()
