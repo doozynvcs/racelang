@@ -12,7 +12,7 @@ protection of `main` written down.
 **Decision.** Work is trunk-based: short branches `<type>/<topic>`, pull requests merged by squash, their Conventional
 Commits title checked by `eng/commit-message.py`, `main` protected by a ruleset kept in `.github/rulesets/` (pull
 request, one approval, green CI, linear history), `v*` tags created by the release workflow only
-([CONTRIBUTING.md](../../CONTRIBUTING.md), [maintaining.md](../maintaining.md)). CI runs on pushes to `main`, pull
+([CONTRIBUTING.md](../../CONTRIBUTING.md), maintaining.md). CI runs on pushes to `main`, pull
 requests and the merge queue, cancels an outdated run of a pull request, caches NuGet packages, compiled crates and uv,
 gives each job its least permissions and a timeout, and pins every action to the commit of a release, which Dependabot
 updates. `just lint` checks the workflows with actionlint and zizmor. Pull requests also get a dependency review, CodeQL

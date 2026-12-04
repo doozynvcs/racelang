@@ -49,7 +49,7 @@ Each logo, icon and link card is an **SVG**, to use whenever possible, and a **P
 | [racelang-icon.svg](icon/racelang-icon.svg) | Light backgrounds. **This is the main icon.** |
 | [racelang-icon-white.svg](icon/racelang-icon-white.svg) | Race Blue, dark, colored or photo backgrounds. |
 | [racelang-icon-ink.svg](icon/racelang-icon-ink.svg) | Single-color print. |
-| [racelang-social.png](social/racelang-social.png) | Link cards, and the social preview of GitHub ([maintaining.md](../docs/maintaining.md#settings)). |
+| [racelang-social.png](social/racelang-social.png) | Link cards, and the social preview of GitHub: upload it in Settings > General > Social preview, since GitHub does not take the SVG. |
 
 An app icon has no transparent background: put the white icon on a Race Blue tile, or the main icon on a white tile.
 
@@ -147,4 +147,4 @@ tutorials, talks, videos, community libraries and tools that work with Race. Ple
 - do not use the logo, or something that looks like it, as part of the logo or the name of your own product;
 - follow the rules of this page.
 
-If you are not sure that your use is fine, ask in the Discussions ([SUPPORT.md](../SUPPORT.md)).
+If you are not sure that your use is fine, ask in an [issue](https://github.com/kp2rn/racelang/issues).
