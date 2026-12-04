@@ -1,6 +1,6 @@
 # Syntax v1
 
-For the maintainer and contributors who will rewrite the specification, the parser and the examples: the final syntax
+For the maintainer and contributors who will rewrite the specification, the parser and the examples: the syntax
 of Race and the reasons behind it, settled theme by theme before P2. Status: applied on 2026-12-03, every section
 settled with the maintainer (decision [0054](../decisions/0054-syntax-before-p2.md)) and written as the decisions
 [0055](../decisions/0055-result-after-colon.md) to [0069](../decisions/0069-evaluation-order-and-classes.md): the
@@ -21,8 +21,8 @@ design as it was approved, in `text` blocks; the decisions and the specification
 4. **Nothing is null.** An absence is a `T?` that must be handled; there is no `?.` that would skip it.
 5. **Errors are values.** `fail`, `try` and `else` stay; there is no `throw` and no `catch` (section 5).
 6. **Complexity on demand, no hidden cost.** The compiler picks the cheapest Rust. Every cost it cannot avoid (an
-   allocation, an indirect call, a copy) is shown greyed in the editor and listed by `race check --costs`. It is not a
-   warning, which would repeat at every use.
+   allocation, an indirect call, a copy) will be shown greyed in the editor and listed by `race check --costs`. It is
+   not a warning, which would repeat at every use.
 7. **Memory is said only when it matters.** Without a word, the compiler moves, lends or copies; three words state it
    explicitly (section 4).
 
@@ -395,13 +395,13 @@ New decisions: the result type after `:` with parentheses always written; `copyo
 Sections of [the specification](../spec/race-v0.md) to rewrite: 2.3 (keywords), 3.4 (line joining), 4 (functions,
 imports, visibility), 5.4 (conversions), 6.3, 7.3, 7.7 to 7.11, 9, 10, 11, 12, 15.3 and 17 (lowering to Rust); the
 grammar, the parser, the formatter, `tests/errors`, the catalog of diagnostics in both languages, RaceDoc where it
-names members, and the examples, which `samples/` replaces.
+names members, and the examples.
 
 ## Approaches
 
 Three ways to apply this syntax to the repository were weighed:
 
-- **Specification, then samples, then code**, in the order of roadmap rule 3. Each step has a reference, but for weeks
+- **Specification, then samples, then code**. Each step has a reference, but for weeks
   the parser reads no example, so CI is red or tests are switched off.
 - **Vertical slices, one decision at a time** (chosen). Each decision crosses the whole stack in one commit: the
   decision, the specification, the grammar, the parser, the formatter, `tests/errors`, the diagnostics in both
@@ -410,10 +410,6 @@ Three ways to apply this syntax to the repository were weighed:
   change of meaning (errors as classes, inheritance) changes their expected Rust, as its decision allows.
 - **The parser first, in one block**, then the specification and the decisions: the fastest way to see code, but one
   huge commit, and a specification that trails the code.
-
-After the syntax come, in order: new examples in `samples/` written in this syntax, which replace `examples/`; the
-highlighting (a TextMate grammar, the files GitHub Linguist asks for, colored excerpts in the errors of `race`); then
-P2.
 
 ## Calls made while writing
 
