@@ -3,8 +3,8 @@ def isAnagram(s: str, t: str) -> bool:
   if len(s) != len(t):
     return False
 
-  sb = s.encode("ascii")
-  tb = t.encode("ascii")
+  sb = s.lower().encode("ascii")
+  tb = t.lower().encode("ascii")
   count = [0] * 26
 
   for a, b in zip(sb, tb):

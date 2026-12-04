@@ -1,2 +1,3 @@
 anagram / nagaram: true
 rat / car: false
+Listen / Silent: true
