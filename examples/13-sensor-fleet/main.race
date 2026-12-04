@@ -26,7 +26,7 @@ private class Thermocouple implements Sensor
 
 private class PressureGauge implements Sensor
     public name: text
-    public raw: int                     // 12-bit ADC count on a 4-20 mA loop
+    public raw: int                     // 12-bit ADC count: 0 is 0 bar, 4095 is full scale
     public full_scale_bar: float
 
     public fn tag(): text
