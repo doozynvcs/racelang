@@ -3,10 +3,20 @@
 For people who write Race and for those who build its compiler: what Race v0 is, rule by rule. The
 [getting started](../getting-started.md) guide comes first for a newcomer.
 
-Status: frozen at the end of phase P0, 2026-11-28. Extended in P1: variables declared with `is` (6.1, decision 0034),
-generators (6.8, decision 0033) and the layout rules of `race fmt` (3.5); then `is` for every value, `a if c else b`
-and `xor` (decision 0043), regular expression literals (2.4, decision 0044), ASCII names (2.2, decision 0046) and
-conversions with `as` (5.4, decision 0049). The syntax became final on 2026-12-03, before P2 (decisions 0055 to 0069).
+Status: frozen until five outside users have given feedback. Until then, these features are deferred: the reader
+keeps them, and the compiler will neither analyze them nor emit Rust for them.
+
+- Class inheritance (10.8): `extends` on a class, `abstract`, `virtual`, `override`, `sealed`, `protected` and `base`.
+- `static` and `partial` (10.8), `internal` (4.2), `record` (10.3), and `readonly`, `lazy`, `const`, `get` and `set` in
+  a type (10.1).
+- Extensions with `extend` (10.9), type aliases with `type` (4.4) and the `module` line (4.1).
+- Generators and `yield` (6.8), lambda blocks (7.9), `xor` (7.3), and `else return`, `else break` and `else continue`
+  (7.6).
+- Type patterns and field patterns (section 9).
+- The `parallel` block (13.1), `|*>` (8.3), `shared` and `lock` (13.4), and `atomic` (13.5).
+- `copyof` and `original` (12.4), and regular expression literals (2.4, 15.7).
+- The types `decimal`, `i8`, `i16`, `i32`, `i64`, `i128`, `u128`, `f32` and `f64` (5.1).
+- In doc comments, everything beyond `///` text and one `@example` ([racedoc.md](racedoc.md)).
 
 Scope: layer 1 (the compiler manages memory), structured concurrency and `use python`. `use rust`, async, attributes,
 packages and layer 3 are out of scope (see [section 18](#18-out-of-scope-for-v0)).
@@ -14,7 +24,7 @@ packages and layer 3 are out of scope (see [section 18](#18-out-of-scope-for-v0)
 - The formal grammar is in [grammar.ebnf](grammar.ebnf).
 - Documentation comments are specified in [racedoc.md](racedoc.md).
 - Design choices and what was rejected are in [docs/decisions/](../decisions/).
-- The 35 golden examples in [examples/](../../examples/) are normative. When this document and an example disagree,
+- The golden examples in [examples/](../../examples/) are normative. When this document and an example disagree,
   one of them is a bug: fix it, do not keep both.
 
 Contents:

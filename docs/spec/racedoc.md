@@ -3,8 +3,8 @@
 For people who document Race code, and for those who build its checks: the format of doc comments and what the
 compiler verifies in them. Companion of [race-v0.md](race-v0.md).
 
-Status: frozen at the end of phase P0, 2026-11-28; examples written with `x is y` since P1, 2026-11-29 (decisions
-0034, 0043).
+Status: frozen with [race-v0.md](race-v0.md) until five outside users have given feedback. Until then, everything
+beyond `///` text and one `@example` is deferred.
 
 RaceDoc takes rustdoc as its base, because it is the most readable format and already has runnable examples and
 resolved links. It adds the strict tag structure of TSDoc and the compiler validation of C# XML documentation. A doc
@@ -15,7 +15,7 @@ Race compiles entirely to Rust, doc comments included: every RaceDoc comment bec
 example becomes a Rust doctest. `cargo doc` renders the documentation and `cargo test` runs the examples; Race adds
 no documentation tool of its own until `race doc` (P11), which renders the same comments with Race code.
 
-[Example 12](../../examples/12-inventory/main.race) uses every feature described here; its generated
+[Example 12](../../examples/12-inventory/main.race) uses every feature described here; its expected
 [lib.rs](../../examples/12-inventory/expected/src/lib.rs) shows the Rust output.
 
 ## 1. Where doc comments go
