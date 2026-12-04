@@ -19,12 +19,8 @@ gh api -X PUT repos/kp2rn/racelang/private-vulnerability-reporting
 gh api -X PUT repos/kp2rn/racelang/vulnerability-alerts
 gh api -X PUT repos/kp2rn/racelang/automated-security-fixes
 
-# Workflows read the repository by default, and may open pull requests (Crowdin without its own token).
-gh api -X PUT repos/kp2rn/racelang/actions/permissions/workflow \
-  -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true
-
-# The labels of .github/labels.yml.
-gh workflow run labels.yml
+# Workflows read the repository by default.
+gh api -X PUT repos/kp2rn/racelang/actions/permissions/workflow -f default_workflow_permissions=read
 ```
 
 The image of the link cards has no command: in Settings > General > Social preview, upload
@@ -52,20 +48,6 @@ To change a ruleset, edit its file, then update it: `gh api repos/kp2rn/racelang
 `gh api -X PUT repos/kp2rn/racelang/rulesets/ID --input .github/rulesets/main.json` replaces one. A merge queue can
 be added to `main.json` later: CI already runs on `merge_group`.
 
-## Secrets and variables
-
-| Name | Kind | For |
-|------|------|-----|
-| `CROWDIN_PROJECT_ID` | variable | the Crowdin workflow; it does nothing without it ([translating.md](translating.md)) |
-| `CROWDIN_PERSONAL_TOKEN` | secret | a personal access token of Crowdin |
-| `CROWDIN_GITHUB_TOKEN` | secret | a fine-grained token with write access to the contents and the pull requests of this repository, so that CI runs on the pull requests of Crowdin |
-
-```sh
-gh variable set CROWDIN_PROJECT_ID --body 123456
-gh secret set CROWDIN_PERSONAL_TOKEN
-gh secret set CROWDIN_GITHUB_TOKEN
-```
-
 ## Dependencies
 
 Dependabot ([dependabot.yml](../.github/dependabot.yml)) opens its pull requests every week, each ecosystem apart:
@@ -81,10 +63,3 @@ ecosystems, combine them locally with [gh-combine](https://github.com/github/gh-
 CLI, rather than one by one; `github/combine-prs`, its workflow form, is not set up, since groups make it rarely useful.
 `bobvanderlinden/combine-pull-requests` is not used: its last change is from 2023. Multi-ecosystem groups of Dependabot
 are not used either: an update of the .NET SDK and one of the Rust toolchain are reviewed apart.
-
-## Labels
-
-[.github/labels.yml](../.github/labels.yml) lists every label: its workflow applies a change of the file on `main`, and
-deletes a label the file does not list. Pull requests get their area labels from the paths they change
-([.github/labeler.yml](../.github/labeler.yml)); a maintainer sets the type, phase, priority and status of issues when
-triaging them.
