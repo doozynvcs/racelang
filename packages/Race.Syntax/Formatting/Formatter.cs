@@ -143,6 +143,11 @@ public sealed partial class Formatter
                         Write(child, node.Kind);
                 }
                 return;
+            // The lines of a hole that spans lines belong to its multi-line text, whose indentation is the author's.
+            case Interpolation when Tokens(node).Any(lineStarts.Contains):
+                output.Append(node.ToFullString());
+                previous = Role.TextInner;
+                return;
         }
         // Every member starts with its modifiers (Syntax.xml, Member).
         if (IsMember(node.Kind) && node.GetSlot(0) is GreenNode { Kind: List } modifiers)
