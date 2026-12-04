@@ -67,6 +67,9 @@ public sealed partial class Formatter
     /// <summary>The canonical text of a file (spec 3.5): what <c>race fmt</c> writes.</summary>
     /// <param name="tree">A parsed file.</param>
     /// <returns>The canonical text, with one final line break; null when the tree has errors, never formatted.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// The canonical text does not read as the tree: a bug of the formatter, checked before the text is given.
+    /// </exception>
     /// <example>
     /// <code>
     /// var text = Formatter.Format(SyntaxTree.Parse("private fn  main( )\n  print( 1 )\n"));
@@ -80,7 +83,10 @@ public sealed partial class Formatter
         var formatter = new Formatter(tree.Root.Green);
         formatter.Write(tree.Root.Green, None);
         var text = formatter.output.ToString().TrimEnd('\n');
-        return text.Length == 0 ? "" : text + "\n";
+        text = text.Length == 0 ? "" : text + "\n";
+        if (text != tree.Text && !SameCode(tree, SyntaxTree.Parse(text)))
+            throw new InvalidOperationException("the formatted text does not read as its source");
+        return text;
     }
 
     void Write(GreenElement element, SyntaxKind owner)
