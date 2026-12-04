@@ -1,0 +1,18 @@
+name: Idea or question
+description: A feature of race, a change of the Race language, or a question about either.
+labels: ["status: needs triage"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Your idea or question
+      description: >
+        What you are trying to do, and what stops you today. For a change of the language, show the Race code before
+        and after.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Other ways to solve it, and how other languages or tools do it.
