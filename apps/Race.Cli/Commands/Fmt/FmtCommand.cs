@@ -35,30 +35,31 @@ internal static class FmtCommand
         return command;
     }
 
-    static int Run(Terminal terminal, string[] paths, bool check)
+    // `format` is Formatter.Format, which a test replaces by a formatter that fails.
+    internal static int Run(Terminal terminal, string[] paths, bool check, Func<SyntaxTree, string?>? format = null)
     {
         var clock = Stopwatch.StartNew();
         var files = new List<FormattedFile>();
         foreach (var path in SourceFiles.Find(paths))
         {
-            var file = Format(path, check);
+            var file = Format(path, check, format ?? Formatter.Format);
             FmtReport.WriteFile(terminal, file);
             files.Add(file);
         }
         FmtReport.WriteSummary(terminal, files, clock.Elapsed);
-        return files.Any(file => file.Outcome is not (FileOutcome.Unchanged or FileOutcome.Formatted))
-            ? ExitCode.Failure
+        return files.Any(file => file.Outcome == FileOutcome.InternalError) ? ExitCode.InternalError
+            : files.Any(file => file.Outcome is not (FileOutcome.Unchanged or FileOutcome.Formatted)) ? ExitCode.Failure
             : ExitCode.Success;
     }
 
-    static FormattedFile Format(string path, bool check)
+    static FormattedFile Format(string path, bool check, Func<SyntaxTree, string?> format)
     {
         var shown = SourceFiles.Display(path);
         try
         {
             var text = ReadUtf8(path);
             var tree = SyntaxTree.Parse(text);
-            var formatted = Formatter.Format(tree);
+            var formatted = format(tree);
             var outcome =
                 formatted is null ? FileOutcome.HasErrors
                 : formatted == text ? FileOutcome.Unchanged
@@ -91,6 +92,18 @@ internal static class FmtCommand
                 FileOutcome.Failed,
                 [],
                 (DiagnosticCatalog.FileAccess, Ui.Text(Reason(exception)))
+            );
+        }
+        // Any other exception is a bug in race: the file is left as it is and reported, and the next ones are formatted.
+        catch (Exception exception)
+        {
+            return new FormattedFile(
+                shown,
+                "",
+                FileOutcome.InternalError,
+                [],
+                (DiagnosticCatalog.InternalError, Ui.Text(UiText.FmtInternalError)),
+                $"{exception.GetType().Name}: {exception.Message}"
             );
         }
     }

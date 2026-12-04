@@ -123,8 +123,14 @@ internal enum UiText
     /// <summary>Why race fmt could not read or write a file, for any other reason.</summary>
     FmtIoError,
 
+    /// <summary>Why race fmt could not format a file: a bug in race, which it reports before it formats the next files.</summary>
+    FmtInternalError,
+
     /// <summary>Race fmt on a folder without .race files.</summary>
     FmtNoFile,
+
+    /// <summary>A part of the summary of race fmt: count is a number of files.</summary>
+    SummaryInternalErrors,
 
     /// <summary>A part of the summary of race fmt: count is a number of files.</summary>
     SummaryFailed,

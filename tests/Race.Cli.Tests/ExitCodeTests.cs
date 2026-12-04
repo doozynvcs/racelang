@@ -1,4 +1,5 @@
 using System.Text;
+using Race.Cli.Commands.Fmt;
 using Race.Cli.Output;
 using Race.Syntax;
 using Xunit;
@@ -21,25 +22,33 @@ public sealed class ExitCodeTests : RaceRunner
         Assert.Contains("InvalidOperationException: the output is broken", error.ToString());
     }
 
-    // A bracket over several lines in a hole of a triple-quoted text: a known bug of the formatter. Its text is never
-    // written, and --check does not call such a file formatted, nor one to format.
+    // A bug of the formatter on one file, such as a text that does not read as its source: that file is reported and
+    // never written, and --check does not call it formatted, nor one to format; the next files are formatted, and race
+    // exits with 101 at the end. A formatter that fails stands for the bug, since none is known.
     [Theory]
-    [InlineData("fmt")]
-    [InlineData("fmt", "--check")]
-    public void A_formatted_text_that_does_not_parse_is_a_bug_and_is_not_written(params string[] command)
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_bug_on_one_file_is_reported_there_and_the_next_files_are_formatted(bool check)
     {
-        const string source =
-            "private fn main()\n    x is \"\"\"\n        a {f(\n            1,\n            2)} b\n        \"\"\"\n";
-        Assert.Empty(SyntaxTree.Parse(source).Diagnostics);
-        var file = Write("main.race", source);
-        var (code, output, error) = Race([.. command, file]);
+        string[] files = [.. "abc".Select(name => Write($"{name}.race", $"private fn  {name}()\n    pass\n"))];
+        var (output, error) = (new StringWriter(), new StringWriter());
+        var code = FmtCommand.Run(Terminal.ForWriters(output, error), [Folder], check, tree =>
+            tree.Text.Contains("b()", StringComparison.Ordinal)
+                ? throw new InvalidOperationException("a bug")
+                : Formatter.Format(tree)
+        );
         Assert.Equal(ExitCode.InternalError, code);
-        Assert.Contains("error[internal-error]: race stopped on an internal error.", error);
-        Assert.Contains(RaceApp.IssuesUrl, error);
-        Assert.Contains($"InvalidOperationException: the formatted text of {file} does not parse", error);
-        Assert.Empty(output);
-        Assert.Equal(source, File.ReadAllText(file));
-        Assert.Equal([file], Directory.GetFiles(Folder));
+        Assert.Contains($"error[internal-error]: cannot format {files[1]}: internal error", error.ToString());
+        Assert.Contains($"This is a bug in race: please report it at {RaceApp.IssuesUrl}.", error.ToString());
+        Assert.Contains("InvalidOperationException: a bug", error.ToString());
+        Assert.Contains(
+            $"1 file stopped by a bug in race, 2 files {(check ? "not formatted" : "formatted")}",
+            output.ToString()
+        );
+        string[] expected = check
+            ? ["private fn  a()\n    pass\n", "private fn  b()\n    pass\n", "private fn  c()\n    pass\n"]
+            : ["private fn a()\n    pass\n", "private fn  b()\n    pass\n", "private fn c()\n    pass\n"];
+        Assert.Equal(expected, files.Select(File.ReadAllText));
     }
 
     // Another process holds the file: race fmt reports it, changes nothing, and exits with 1.

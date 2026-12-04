@@ -25,7 +25,7 @@ internal static class FmtReport
                 foreach (var diagnostic in file.Diagnostics)
                     DiagnosticView.Write(terminal.Error, diagnostic, file.Text, file.Path);
                 break;
-            case FileOutcome.Failed when file.Failure is (var code, var reason):
+            case FileOutcome.Failed or FileOutcome.InternalError when file.Failure is (var code, var reason):
                 terminal.Error.WriteError(
                     code,
                     Theme.Template(
@@ -35,6 +35,11 @@ internal static class FmtReport
                         ("reason", reason, Theme.Strong)
                     )
                 );
+                if (file.Bug is { } bug)
+                {
+                    terminal.Error.WriteParts((Ui.Text(UiText.InternalErrorReport, ("url", RaceApp.IssuesUrl)), Theme.Plain));
+                    terminal.Error.WriteParts((bug, Theme.Muted));
+                }
                 break;
         }
     }
@@ -49,7 +54,8 @@ internal static class FmtReport
             return;
         }
         int Count(FileOutcome outcome) => files.Count(file => file.Outcome == outcome);
-        var (failed, errors, notFormatted, formatted, unchanged) = (
+        var (bugs, failed, errors, notFormatted, formatted, unchanged) = (
+            Count(FileOutcome.InternalError),
             Count(FileOutcome.Failed),
             Count(FileOutcome.HasErrors),
             Count(FileOutcome.NotFormatted),
@@ -58,6 +64,7 @@ internal static class FmtReport
         );
         string?[] parts =
         [
+            bugs > 0 ? Ui.Text(UiText.SummaryInternalErrors, ("count", bugs)) : null,
             failed > 0 ? Ui.Text(UiText.SummaryFailed, ("count", failed)) : null,
             errors > 0 ? Ui.Text(UiText.SummaryErrors, ("count", errors)) : null,
             notFormatted > 0 ? Ui.Text(UiText.SummaryNotFormatted, ("count", notFormatted)) : null,
@@ -67,7 +74,7 @@ internal static class FmtReport
             : null,
         ];
         var seconds = elapsed.TotalSeconds.ToString("0.00", CultureInfo.CurrentCulture);
-        var problem = failed + errors + notFormatted > 0;
+        var problem = bugs + failed + errors + notFormatted > 0;
         terminal.Out.WriteTemplate(
             UiText.SummaryLine,
             Theme.Plain,
