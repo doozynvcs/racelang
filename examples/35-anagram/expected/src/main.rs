@@ -3,8 +3,8 @@
 //! Anagrams: a Python function (original.py) rewritten line for line, with letters counted in a fixed array of 26,
 //! the bytes of two texts walked together with `zip`, conversions with `as`, and `all`.
 
-/// Whether `t` is an anagram of `s`: the same letters, as many times each, in either case. Both hold ASCII letters
-/// only: any other character stops the program. Texts of two lengths are not anagrams.
+/// Whether `t` is an anagram of `s`: the same letters, as many times each, in either case. Texts of two lengths are
+/// not anagrams; otherwise both hold ASCII letters only, and any other character stops the program.
 fn is_anagram(s: &str, t: &str) -> bool {
     if s.chars().count() != t.chars().count() {
         return false;
