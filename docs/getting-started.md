@@ -6,14 +6,15 @@ Race program runs yet: the compiler reads Race, explains its errors and formats 
 
 ## Install
 
-Download the archive of your platform from the [Releases page](https://github.com/kp2rn/racelang/releases),
-extract it, and put the folder that holds `race` (`race.exe` on Windows) on your `PATH`. The binary needs nothing
-else; [releasing.md](releasing.md) explains how to check a download. To try `main` between two releases, build `race`
-from the sources ([README](../README.md#building-from-source)) and write `just race` where this page writes `race`.
+There is no release yet: `race` runs from the sources, with the .NET SDK of [global.json](../global.json). Clone the
+repository and check that `race` starts:
 
 ```sh
-race --version
+git clone https://github.com/kp2rn/racelang
+dotnet run --project racelang/apps/Race.Cli -- --version
 ```
+
+Where this page writes `race`, write `dotnet run --project racelang/apps/Race.Cli --`, with the path of your clone.
 
 ## A first file
 
