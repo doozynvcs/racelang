@@ -51,7 +51,7 @@ Numbers follow the formats of the language asked for, with its region: `fr-CA` w
 | `0` | Success. | none |
 | `1` | A problem was found: an error in a file, a file that could not be read or written, or, with `--check`, a file to format. | categories `2` to `D` |
 | `2` | The command line is wrong: an unknown command or option, a path that does not exist, an unknown code for `race explain`. | category `1` |
-| `101` | A bug in `race`: please report it at <https://github.com/doozynvcs/racelang/issues>. | category `F` |
+| `101` | A bug in `race`: please report it at <https://github.com/kp2rn/racelang/issues>. | category `F` |
 
 The codes are defined once, in `apps/Race.Cli/ExitCode.cs` (decision 0035), and kept within 0 to 255, so that every
 shell receives them whole. `race` does not use the codes of `sysexits.h` (64 to 78): cargo and rustc, which Race users

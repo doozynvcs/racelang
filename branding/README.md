@@ -140,7 +140,7 @@ the root of the repository:
 
 ## Community use
 
-RaceLang™ is a trademark of Permasoft Co. LLC. You are welcome to use the logo to talk about RaceLang: articles,
+You are welcome to use the logo to talk about RaceLang: articles,
 tutorials, talks, videos, community libraries and tools that work with Race. Please:
 
 - use the logo only to refer to RaceLang, without suggesting that your project is official or endorsed unless it is;

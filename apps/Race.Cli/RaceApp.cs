@@ -18,7 +18,7 @@ namespace Race.Cli;
 /// </summary>
 internal static class RaceApp
 {
-    public const string IssuesUrl = "https://github.com/doozynvcs/racelang/issues";
+    public const string IssuesUrl = "https://github.com/kp2rn/racelang/issues";
 
     const string LanguageOption = "--lang";
 

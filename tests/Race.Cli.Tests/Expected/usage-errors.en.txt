@@ -20,7 +20,7 @@ Exit codes:
   0     success
   1     a file has errors, or a check failed
   2     the command line is wrong
-  101   a bug in race: please report it at https://github.com/doozynvcs/racelang/issues
+  101   a bug in race: please report it at https://github.com/kp2rn/racelang/issues
 
 Run race <command> --help for the options of a command.
 

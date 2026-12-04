@@ -1655,4 +1655,4 @@ avant son passage pour en garder une copie.
 Code : `F101`. Gravité : erreur. Statut : implémenté (P1).
 
 race s'est arrêté sur une exception : c'est un bug de race, jamais de votre code. Signalez-le sur
-<https://github.com/doozynvcs/racelang/issues> avec la commande et le message.
+<https://github.com/kp2rn/racelang/issues> avec la commande et le message.

@@ -34,10 +34,9 @@
 
   <PropertyGroup Label="Product identity">
     <Product>RaceLang</Product>
-    <Company>Permasoft Co. LLC</Company>
+    <Company>Killian Pierron</Company>
     <Authors>$(Company)</Authors>
     <Copyright>Copyright © $([System.DateTime]::UtcNow.Year) $(Company)</Copyright>
-    <Trademark>$(Product)™ is a trademark of $(Company)</Trademark>
     <NeutralLanguage>en-US</NeutralLanguage>
   </PropertyGroup>
 
@@ -72,8 +71,8 @@
 
   <PropertyGroup Label="Package metadata">
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/doozynvcs/racelang</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/doozynvcs/racelang.git</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/kp2rn/racelang</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/kp2rn/racelang.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>

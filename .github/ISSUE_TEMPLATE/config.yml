@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Question
-    url: https://github.com/doozynvcs/racelang/discussions
+    url: https://github.com/kp2rn/racelang/discussions
     about: Ask how to do something with Race, or discuss an idea before proposing it.
   - name: Security problem
-    url: https://github.com/doozynvcs/racelang/security/advisories/new
+    url: https://github.com/kp2rn/racelang/security/advisories/new
     about: Report a vulnerability privately, as SECURITY.md explains. Never in a public issue.

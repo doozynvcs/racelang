@@ -1642,4 +1642,4 @@ keep a copy.
 Code: `F101`. Severity: error. Status: implemented (P1).
 
 race stopped on an exception: it is a bug in race, never in your code. Please report it at
-<https://github.com/doozynvcs/racelang/issues> with the command and the message.
+<https://github.com/kp2rn/racelang/issues> with the command and the message.

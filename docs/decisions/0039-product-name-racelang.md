@@ -1,6 +1,7 @@
 # 0039. The product is RaceLang, the language is Race
 
-Date: 2026-11-29. Status: accepted (P1). Amends [0001](0001-name-race.md).
+Date: 2026-11-29. Status: accepted (P1). Amends [0001](0001-name-race.md). Amended by
+[0070](0070-author-and-name.md): RaceLang is not a trademark.
 
 **Context.** 0001 named the language Race and the repository RaceLang, but not the product: the name that the
 assemblies, the trademark notice and the releases carry. `Directory.Build.props` set it to `Race`.

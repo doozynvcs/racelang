@@ -1,7 +1,8 @@
 # 0037. CalVer versions, released from one workflow
 
 Date: 2026-11-29. Status: accepted (P1). Amended by [0050](0050-github-workflow.md): a release checks each binary
-alone, ships its notices, writes its notes with git-cliff and attests its archives.
+alone, ships its notices, writes its notes with git-cliff and attests its archives; by
+[0070](0070-author-and-name.md): the author is Killian Pierron.
 
 **Context.** Race needed one place for its identity and versions, and a way to publish a release that cannot go
 wrong by hand: compute the version, build every platform, tag the commit, write what changed. The roadmap named its

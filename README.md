@@ -125,7 +125,7 @@ Race is not ready for production yet. Watch the repository to follow its progres
 
 ## Install
 
-Releases are published on the [Releases page](https://github.com/doozynvcs/racelang/releases), with one archive per
+Releases are published on the [Releases page](https://github.com/kp2rn/racelang/releases), with one archive per
 platform: Windows and Linux on x64 and Arm, and macOS on Apple silicon. Each holds `race`, one native binary that needs
 nothing else installed, with its licenses and the notices of the libraries compiled into it. Versions are CalVer, such
 as `2026.11.0-alpha.1`; [docs/releasing.md](docs/releasing.md) explains them and how to check a download.
@@ -344,6 +344,6 @@ just --list                         # every command; `just ci` runs what CI runs
 
 ## License
 
-RaceLang is developed by Permasoft Co. LLC and available under either the [MIT license](LICENSE-MIT) or the
-[Apache License 2.0](LICENSE-APACHE), at your option ([decision 0036](docs/decisions/0036-dual-license.md)). RaceLang™
-is a trademark of Permasoft Co. LLC ([decision 0039](docs/decisions/0039-product-name-racelang.md)).
+RaceLang is created and developed by Killian Pierron (<contact@kp2rn.cloud>) and available under either the
+[MIT license](LICENSE-MIT) or the [Apache License 2.0](LICENSE-APACHE), at your option (decisions
+[0036](docs/decisions/0036-dual-license.md) and [0070](docs/decisions/0070-author-and-name.md)).

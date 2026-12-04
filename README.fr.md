@@ -13,7 +13,7 @@
 
 </div>
 
-<!-- Translates README.md at sha256 9c41cf2bd6c4: when the English changes, translate the change, then write its new
+<!-- Translates README.md at sha256 50ae7afe83af: when the English changes, translate the change, then write its new
 sha256, which the test TranslatedDocumentsTests gives. -->
 
 Race est un langage de programmation qui se compile en Rust. Vous écrivez un code propre et lisible, qui ressemble à du
@@ -137,7 +137,7 @@ Race n'est pas encore prêt pour la production. Suivez le dépôt pour voir ses 
 
 ## Installer
 
-Les releases sont publiées sur la [page des releases](https://github.com/doozynvcs/racelang/releases), avec une archive
+Les releases sont publiées sur la [page des releases](https://github.com/kp2rn/racelang/releases), avec une archive
 par plateforme : Windows et Linux sur x64 et Arm, et macOS sur Apple silicon. Chacune contient `race`, un seul binaire
 natif qui n'a besoin de rien d'autre, avec ses licences et les notices des bibliothèques compilées dedans. Les versions
 suivent CalVer, comme `2026.11.0-alpha.1` ; [docs/releasing.md](docs/releasing.md) les explique, ainsi que la
@@ -366,6 +366,6 @@ just --list                         # toutes les commandes ; `just ci` lance ce 
 
 ## Licence
 
-RaceLang est développé par Permasoft Co. LLC et disponible sous la [licence MIT](LICENSE-MIT) ou la
-[licence Apache 2.0](LICENSE-APACHE), au choix ([décision 0036](docs/decisions/0036-dual-license.md)). RaceLang™ est une
-marque de Permasoft Co. LLC ([décision 0039](docs/decisions/0039-product-name-racelang.md)).
+RaceLang est créé et développé par Killian Pierron (<contact@kp2rn.cloud>) et disponible sous la
+[licence MIT](LICENSE-MIT) ou la [licence Apache 2.0](LICENSE-APACHE), au choix (décisions
+[0036](docs/decisions/0036-dual-license.md) et [0070](docs/decisions/0070-author-and-name.md)).
