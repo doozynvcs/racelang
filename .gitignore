@@ -23,3 +23,9 @@ examples/30-matplotlib-chart/*.png
 # Test results and IDE settings
 TestResults/
 .idea/
+
+# The work folders and local settings of AI agents
+.claude/worktrees/
+.claude/settings.local.json
+.superpowers/
+docs/superpowers/
