@@ -7,9 +7,9 @@ Date: 2026-12-01. Status: accepted (P1).
 every document in English only. The hardening of P1 asked to merge the decisions into a few files by domain, to
 translate the documentation into French and to consider a site generator.
 
-**Decision.** [docs/README.md](../README.md) lists the documents by what the reader wants to do: use Race, learn the
+**Decision.** docs/README.md lists the documents by what the reader wants to do: use Race, learn the
 language, contribute, follow the project, maintain the repository. Each document says first who it is for and what it
-gives them, and uses the terms of [glossary.md](../glossary.md) in their one sense; `getting-started.md` shows what
+gives them, and uses the terms of glossary.md in their one sense; `getting-started.md` shows what
 `race` does today. The decision log keeps one file per decision, numbered and linked as before, and its index groups
 them by domain. Three documents are translated into French, in the repository, beside their English: `README.fr.md`,
 `CONTRIBUTING.fr.md` and `docs/cli.fr.md`; the reference of the diagnostics is already generated in both languages.

@@ -12,7 +12,7 @@ namespace Race.Syntax.Tests;
 /// </summary>
 public sealed partial class DocCodeBlocksTests
 {
-    static readonly string[] Excluded = ["docs/decisions/", "docs/background/", "docs/diagnostics"];
+    static readonly string[] Excluded = ["docs/decisions/", "docs/diagnostics"];
 
     public static TheoryData<string> Documents() =>
         new(

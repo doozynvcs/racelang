@@ -4,7 +4,6 @@
 extend-exclude = [
     "*.fr.*",         # French translations: typos knows English words only
     "*.pdf",
-    "docs/background/", # an archive, mostly in French, kept as it was written
     "examples/28-pandas-best-trade/trades.csv",
 ]
 
