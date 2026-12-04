@@ -274,6 +274,35 @@ public sealed class GoldenExamplesTests
         }
     }
 
+    // Example 10 reports a todo.txt that it cannot read and leaves it as it is, rather than save an empty list over it.
+    [Fact]
+    [Trait("Requires", "cargo")]
+    public async Task Todo_list_that_cannot_be_read_is_reported_and_kept()
+    {
+        byte[] list = [0xFF, (byte)'\n'];
+        var (code, output, errors, after) = await RunTodo(list, "add", "Call the bank");
+        Assert.Equal((1, ""), (code, output));
+        Assert.StartsWith("error: stream did not contain valid UTF-8\n  at load (main.race:", errors);
+        Assert.Equal(list, after);
+    }
+
+    // Runs example 10 on a todo.txt: its exit code, standard output and standard error, and the todo.txt it leaves.
+    static async Task<(int Code, string Output, string Errors, byte[] List)> RunTodo(byte[] list, params string[] arguments)
+    {
+        var folder = Directory.CreateTempSubdirectory("race-example-").FullName;
+        try
+        {
+            var file = Path.Combine(folder, "todo.txt");
+            File.WriteAllBytes(file, list);
+            var (code, output, errors) = await RunProgram("10-cli-todo", folder, arguments);
+            return (code, output, errors, File.ReadAllBytes(file));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     // The programs that call Python link only where Python and its libraries are installed: CI on Linux sets
     // RACE_PYTHON_EXAMPLES=1. They are built apart, so that the feature `python` of race-std stays off for the others.
     static readonly string[] PythonCrates = ["pandas-best-trade", "numpy-fft", "matplotlib-chart"];
