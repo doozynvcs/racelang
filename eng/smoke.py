@@ -88,7 +88,7 @@ def self_test() -> None:
     """Check `resource` and `expect` without a binary; raise AssertionError on the first wrong answer."""
     assert resource("HelpCommands") == "Commands:", resource("HelpCommands")
     assert resource("HelpCommands", "fr") not in ("", "Commands:")
-    good = Run(0, "race 2026.11.0\n", "")
+    good = Run(0, "race 0.1.0-alpha.1\n", "")
     assert not expect("good", good, 0, "race ")
     assert expect("code", good, 1)
     assert expect("text", good, 0, "missing")

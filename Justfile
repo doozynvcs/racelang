@@ -38,7 +38,7 @@ format-check:
 [doc("Lint the scripts of eng/ (ruff, mypy), the spelling (typos), the Markdown (rumdl) and the workflows (actionlint, zizmor).")]
 lint:
     {{ tool }} ruff check eng
-    {{ tool }} mypy --config-file eng/pyproject.toml eng/next-version.py eng/commit-message.py eng/smoke.py
+    {{ tool }} mypy --config-file eng/pyproject.toml eng/commit-message.py eng/smoke.py
     {{ tool }} typos
     {{ tool }} rumdl check .
     {{ tool }} actionlint
@@ -67,7 +67,6 @@ test-examples:
 [group("checks")]
 [doc("The self-tests of the scripts of eng/.")]
 test-scripts:
-    uv run --quiet eng/next-version.py --test
     uv run --quiet eng/commit-message.py --test
     uv run --quiet eng/smoke.py --test
 
@@ -119,11 +118,6 @@ race *args:
     dotnet run --project apps/Race.Cli -- {{ args }}
 
 [group("release")]
-[doc("Print the version the next release of a stage would get (alpha, beta, rc or stable): just next-version alpha")]
-next-version stage:
-    uv run --quiet eng/next-version.py {{ stage }}
-
-[group("release")]
 [doc("Write CHANGELOG.md from the commit messages, with git-cliff and cliff.toml.")]
 changelog:
     {{ tool }} git-cliff --output CHANGELOG.md
@@ -132,8 +126,3 @@ changelog:
 [doc("Publish race with Native AOT for a platform into artifacts/, as a release does: just publish linux-x64")]
 publish rid:
     dotnet publish apps/Race.Cli --configuration Release --runtime {{ rid }} --output artifacts/{{ rid }}
-
-[group("release")]
-[doc("Start the release workflow on GitHub for a stage (needs the gh command): just release alpha")]
-release stage="alpha":
-    gh workflow run release.yml --field stage={{ stage }}

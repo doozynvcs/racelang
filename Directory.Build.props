@@ -41,32 +41,13 @@
   </PropertyGroup>
 
   <!--
-    CalVer (decision 0037): YEAR.MONTH.PATCH, then -STAGE.NUMBER before a stable release: 2026.11.0-alpha.2.
-    The release workflow computes the next version from the tags (eng/next-version.py) and sets the five properties
-    below; a local build is a dev build of the current month, such as 2026.11.0-dev.
+    The one version of every assembly, 0.1.0-alpha.N: N counts the releases, and the commit that prepares a release
+    raises it (docs/releasing.md). The SDK derives the assembly and file versions, 0.1.0.0, from it.
   -->
   <PropertyGroup Label="Versioning">
-    <VersionYear Condition="'$(VersionYear)' == ''">$([System.DateTime]::UtcNow.Year)</VersionYear>
-    <VersionMonth Condition="'$(VersionMonth)' == ''">$([System.DateTime]::UtcNow.Month)</VersionMonth>
-    <VersionPatch Condition="'$(VersionPatch)' == ''">0</VersionPatch>
-    <VersionPrefix>$(VersionYear).$(VersionMonth).$(VersionPatch)</VersionPrefix>
-
-    <!-- dev, alpha, beta, rc or stable. The number counts the releases of a stage: alpha.1, alpha.2... -->
-    <VersionStage Condition="'$(VersionStage)' == ''">dev</VersionStage>
-    <VersionStageNumber Condition="'$(VersionStageNumber)' == ''">0</VersionStageNumber>
-    <VersionSuffix Condition="'$(VersionSuffix)' == '' And '$(VersionStage)' != 'stable' And '$(VersionStageNumber)' != '0'"
-      >$(VersionStage).$(VersionStageNumber)</VersionSuffix>
-    <VersionSuffix Condition="'$(VersionSuffix)' == '' And '$(VersionStage)' != 'stable'">$(VersionStage)</VersionSuffix>
-    <Version>$(VersionPrefix)</Version>
-    <Version Condition="'$(VersionSuffix)' != ''">$(VersionPrefix)-$(VersionSuffix)</Version>
-
+    <Version>0.1.0-alpha.1</Version>
     <!-- InformationalVersion adds the configuration (Directory.Build.targets), then the SDK adds the commit. -->
     <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
-
-    <!-- The run number of the release workflow; 0 for a local build. -->
-    <BuildNumber Condition="'$(BuildNumber)' == ''">0</BuildNumber>
-    <AssemblyVersion>$(VersionPrefix).$(BuildNumber)</AssemblyVersion>
-    <FileVersion>$(AssemblyVersion)</FileVersion>
   </PropertyGroup>
 
   <PropertyGroup Label="Package metadata">
