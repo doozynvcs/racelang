@@ -1,7 +1,7 @@
 <Project>
   <!-- Here rather than in Directory.Build.props: the SDK sets Configuration after the props are read. -->
   <PropertyGroup Label="Versioning">
-    <!-- 2026.11.0-dev+debug, to which the SDK adds the commit: 2026.11.0-dev+debug.1a2b3c4... -->
+    <!-- 0.1.0-alpha.1+debug, to which the SDK adds the commit: 0.1.0-alpha.1+debug.1a2b3c4... -->
     <InformationalVersion>$(Version)+$(Configuration.ToLowerInvariant())</InformationalVersion>
   </PropertyGroup>
 </Project>

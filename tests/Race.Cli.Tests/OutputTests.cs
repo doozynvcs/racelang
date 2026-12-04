@@ -87,8 +87,8 @@ public sealed partial class OutputTests : RaceRunner
         return Time().Replace(text, "(<time>)").Replace("\u2068", "<FSI>").Replace("\u2069", "<PDI>");
     }
 
-    // `2026.11.0-dev (debug, 1a2b3c4)`, the version of the build.
-    [GeneratedRegex(@"\d{4}\.\d+\.\d+(-[0-9A-Za-z.]+)? \([^)]*\)")]
+    // `0.1.0-alpha.1 (debug, 1a2b3c4)`, the version of the build.
+    [GeneratedRegex(@"\d+\.\d+\.\d+(-[0-9A-Za-z.]+)? \([^)]*\)")]
     private static partial Regex Version();
 
     // `(0.18s)` in English, `(0,18 s)` in French, `(0.18š)` accented, with FSI and PDI around the number right to left.

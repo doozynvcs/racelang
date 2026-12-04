@@ -1,67 +1,30 @@
 # Builds and checks what a release would ship, and publishes nothing yet (docs/releasing.md). Start it from Actions >
-# Release > Run workflow, on main: it computes the next CalVer version from the tags, runs every check, builds race
-# with Native AOT for each platform, checks each binary alone, and keeps each archive as an artifact of the run. It
-# creates no tag and no GitHub release.
+# Release > Run workflow, on main: it runs every check, builds race with Native AOT for each platform, with the version
+# of Directory.Build.props, checks each binary alone, and keeps each archive as an artifact of the run. It creates no
+# tag and no GitHub release.
 name: Release
 
 on:
   workflow_dispatch:
-    inputs:
-      stage:
-        description: "The stage of the version the binaries get"
-        type: choice
-        options: [alpha, beta, rc, stable]
-        default: alpha
 
 permissions:
   contents: read
 
-# One release at a time: two runs would compute the same version.
+# One run at a time.
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
-  version:
-    name: Next version
-    # Only main is released: on another branch, every job is skipped.
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      version: ${{ steps.next.outputs.version }}
-      tag: ${{ steps.next.outputs.tag }}
-      year: ${{ steps.next.outputs.year }}
-      month: ${{ steps.next.outputs.month }}
-      patch: ${{ steps.next.outputs.patch }}
-      stage: ${{ steps.next.outputs.stage }}
-      number: ${{ steps.next.outputs.number }}
-      prerelease: ${{ steps.next.outputs.prerelease }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          version-file: eng/pyproject.toml
-
-      - run: uv run eng/next-version.py --test
-
-      - id: next
-        env:
-          STAGE: ${{ inputs.stage }}
-        run: uv run eng/next-version.py "$STAGE" --github-output
-
   checks:
     name: Checks
+    # Only main is released: on another branch, every job is skipped.
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/ci.yml # zizmor: ignore[self-repository] the documented syntax of a local reusable workflow
 
   build:
     name: Build ${{ matrix.rid }}
-    needs: [version, checks]
+    needs: checks
     strategy:
       matrix:
         include:
@@ -74,13 +37,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
-      NAME: race-${{ needs.version.outputs.version }}-${{ matrix.rid }}
+      NAME: race-${{ matrix.rid }}
       RID: ${{ matrix.rid }}
-      VERSION_YEAR: ${{ needs.version.outputs.year }}
-      VERSION_MONTH: ${{ needs.version.outputs.month }}
-      VERSION_PATCH: ${{ needs.version.outputs.patch }}
-      VERSION_STAGE: ${{ needs.version.outputs.stage }}
-      VERSION_NUMBER: ${{ needs.version.outputs.number }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -92,14 +50,7 @@ jobs:
 
       - name: Publish with Native AOT
         shell: bash
-        run: >
-          dotnet publish apps/Race.Cli --configuration Release --runtime "$RID" --output publish
-          -p:VersionYear="$VERSION_YEAR"
-          -p:VersionMonth="$VERSION_MONTH"
-          -p:VersionPatch="$VERSION_PATCH"
-          -p:VersionStage="$VERSION_STAGE"
-          -p:VersionStageNumber="$VERSION_NUMBER"
-          -p:BuildNumber="$GITHUB_RUN_NUMBER"
+        run: dotnet publish apps/Race.Cli --configuration Release --runtime "$RID" --output publish
 
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:

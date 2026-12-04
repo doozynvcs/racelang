@@ -33,8 +33,8 @@ public sealed class CommandLineTests : RaceRunner
     {
         var (code, output, _) = Race("--version");
         Assert.Equal(ExitCode.Success, code);
-        // CalVer (decision 0037): a test build is a dev build of its month, with its configuration and maybe its commit.
-        Assert.Matches(@"^race \d{4}\.\d{1,2}\.\d+-dev \(debug(, [0-9a-f]{7})?\)\n$", output);
+        // The version of Directory.Build.props, 0.1.0-alpha.N, with the configuration and maybe the commit of the build.
+        Assert.Matches(@"^race 0\.1\.0-alpha\.\d+ \(debug(, [0-9a-f]{7})?\)\n$", output);
     }
 
     [Fact]
