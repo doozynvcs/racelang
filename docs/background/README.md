@@ -14,5 +14,4 @@ maintained: where they disagree with the [specification](../spec/race-v0.md), th
 | [review-ambition-and-open-questions.txt](review-ambition-and-open-questions.txt) | An AI-generated review of the project on 2026-11-29: positioning against Mojo, Codon, Cython and PyO3, free-threaded Python, scope, and 18 questions to the author | `articles/1.txt` |
 | [review-python-first-compiler.txt](review-python-first-compiler.txt) | A shorter AI-generated review of the same day, with 6 questions on the Python boundary, memory inference and the solo schedule | `articles/2.txt` |
 
-The two reviews were written by AI assistants from the repository, to see the project as a newcomer would. The
-[FAQ of the README](../../README.md#faq) answers their questions.
+The two reviews were written by AI assistants from the repository, to see the project as a newcomer would.

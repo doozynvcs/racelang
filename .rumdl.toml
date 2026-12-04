@@ -10,8 +10,8 @@ line-length = 120
 code-blocks = false
 
 [MD033]
-# Logos are centered and follow the theme of the reader; the README folds the answers of its FAQ.
-allowed-elements = ["b", "details", "div", "img", "p", "picture", "source", "summary"]
+# Logos are centered and follow the theme of the reader.
+allowed-elements = ["img", "p", "picture", "source"]
 
 [per-file-ignores]
 # These start with the logo; CLAUDE.md is one line that imports AGENTS.md.
