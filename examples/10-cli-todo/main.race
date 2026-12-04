@@ -25,10 +25,10 @@ private fn parse_command(args: text[]): Command
         return List
     return Help
 
-private fn load(): Task[]
+private fn load(): Task[] ! IoError
     if not fs.exists(DB)
         return []
-    content is fs.read_text(DB) else ""
+    content is try fs.read_text(DB)
     return content.lines() |> map(lambda line => Task(done: line.starts_with("[x]"), title: line[4:]))
 
 private fn save(tasks: Task[]) ! IoError
@@ -39,7 +39,7 @@ private fn save(tasks: Task[]) ! IoError
     try fs.write_text(DB, content)
 
 private fn main() ! Error
-    mut tasks is load()
+    mut tasks is try load()
     match parse_command(env.args())
         Add(title)
             tasks.push(Task(done: false, title: title))

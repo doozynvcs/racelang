@@ -40,18 +40,18 @@ fn parse_command(args: &[String]) -> Command {
     Command::Help
 }
 
-fn load() -> Vec<Task> {
+fn load() -> Result<Vec<Task>, Failure> {
     if !Path::new(DB).exists() {
-        return Vec::new();
+        return Ok(Vec::new());
     }
-    let content = fs::read_to_string(DB).unwrap_or_default();
-    content
+    let content = fs::read_to_string(DB).at("load (main.race:31)")?;
+    Ok(content
         .lines()
         .map(|line| Task {
             done: line.starts_with("[x]"),
             title: race_std::slice(line, 4..).to_string(),
         })
-        .collect()
+        .collect())
 }
 
 fn save(tasks: &[Task]) -> Result<(), Failure> {
@@ -72,7 +72,7 @@ fn main() {
 }
 
 fn __race_main() -> Result<(), Failure> {
-    let mut tasks = load();
+    let mut tasks = load().at("main (main.race:42)")?;
     match parse_command(&env::args().skip(1).collect::<Vec<String>>()) {
         Command::Add { title } => {
             tasks.push(Task {
