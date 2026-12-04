@@ -10,17 +10,17 @@ releases.
 
 ```sh
 # Squash merges only, titled after the pull request; branches deleted once merged; Discussions for questions.
-gh repo edit doozynvcs/racelang --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false \
+gh repo edit kp2rn/racelang --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false \
   --delete-branch-on-merge --enable-discussions
-gh api -X PATCH repos/doozynvcs/racelang -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY
+gh api -X PATCH repos/kp2rn/racelang -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY
 
 # Private reports of vulnerabilities (SECURITY.md), Dependabot alerts and security updates.
-gh api -X PUT repos/doozynvcs/racelang/private-vulnerability-reporting
-gh api -X PUT repos/doozynvcs/racelang/vulnerability-alerts
-gh api -X PUT repos/doozynvcs/racelang/automated-security-fixes
+gh api -X PUT repos/kp2rn/racelang/private-vulnerability-reporting
+gh api -X PUT repos/kp2rn/racelang/vulnerability-alerts
+gh api -X PUT repos/kp2rn/racelang/automated-security-fixes
 
 # Workflows read the repository by default, and may open pull requests (Crowdin without its own token).
-gh api -X PUT repos/doozynvcs/racelang/actions/permissions/workflow \
+gh api -X PUT repos/kp2rn/racelang/actions/permissions/workflow \
   -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true
 
 # The labels of .github/labels.yml.
@@ -35,8 +35,8 @@ The image of the link cards has no command: in Settings > General > Social previ
 Two rulesets, kept as files in [.github/rulesets/](../.github/rulesets/) and applied with the API:
 
 ```sh
-gh api -X POST repos/doozynvcs/racelang/rulesets --input .github/rulesets/main.json
-gh api -X POST repos/doozynvcs/racelang/rulesets --input .github/rulesets/release-tags.json
+gh api -X POST repos/kp2rn/racelang/rulesets --input .github/rulesets/main.json
+gh api -X POST repos/kp2rn/racelang/rulesets --input .github/rulesets/release-tags.json
 ```
 
 - **main**: no deletion and no force push; a pull request with one approval, its threads resolved, merged by squash into
@@ -48,8 +48,8 @@ gh api -X POST repos/doozynvcs/racelang/rulesets --input .github/rulesets/releas
   workflow tags a release. If the first release cannot create its tag, check in Settings > Rules that the bypass names
   GitHub Actions.
 
-To change a ruleset, edit its file, then update it: `gh api repos/doozynvcs/racelang/rulesets` lists their ids, and
-`gh api -X PUT repos/doozynvcs/racelang/rulesets/ID --input .github/rulesets/main.json` replaces one. A merge queue can
+To change a ruleset, edit its file, then update it: `gh api repos/kp2rn/racelang/rulesets` lists their ids, and
+`gh api -X PUT repos/kp2rn/racelang/rulesets/ID --input .github/rulesets/main.json` replaces one. A merge queue can
 be added to `main.json` later: CI already runs on `merge_group`.
 
 ## Secrets and variables

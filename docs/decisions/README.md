@@ -111,9 +111,10 @@ The name, the license, the releases, the work on GitHub and the documents.
 | # | Decision | Status |
 |---|----------|--------|
 | [0001](0001-name-race.md) | The language is called Race | amended by 0039, 0042 |
-| [0036](0036-dual-license.md) | Licensed under MIT or Apache-2.0 | accepted |
-| [0037](0037-calver-and-releases.md) | CalVer versions, released from one workflow | amended by 0050 |
-| [0039](0039-product-name-racelang.md) | The product is RaceLang, the language is Race | accepted |
+| [0036](0036-dual-license.md) | Licensed under MIT or Apache-2.0 | amended by 0070 |
+| [0037](0037-calver-and-releases.md) | CalVer versions, released from one workflow | amended by 0050, 0070 |
+| [0039](0039-product-name-racelang.md) | The product is RaceLang, the language is Race | amended by 0070 |
 | [0050](0050-github-workflow.md) | Trunk-based work on GitHub, hardened workflows, attested releases | accepted |
 | [0051](0051-documentation.md) | Documents by reader, a glossary, three documents in French | accepted |
 | [0054](0054-syntax-before-p2.md) | The syntax takes its final form before P2 | accepted |
+| [0070](0070-author-and-name.md) | Killian Pierron holds RaceLang, which is not a trademark | accepted |

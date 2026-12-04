@@ -20,7 +20,7 @@ Exit codes:
   0     success
   1     a file has errors, or a check failed
   2     the command line is wrong
-  101   a bug in race: please report it at <FSI>https://github.com/doozynvcs/racelang/issues<PDI>
+  101   a bug in race: please report it at <FSI>https://github.com/kp2rn/racelang/issues<PDI>
 
 Run <FSI>race <command> --help<PDI> for the options of a command.
 

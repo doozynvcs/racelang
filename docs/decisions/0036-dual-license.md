@@ -1,6 +1,7 @@
 # 0036. Licensed under MIT or Apache-2.0
 
-Date: 2026-11-29. Status: accepted (P1).
+Date: 2026-11-29. Status: accepted (P1); amended by [0070](0070-author-and-name.md): Killian Pierron holds the
+copyright.
 
 **Context.** The repository is public but had no license, so nobody had the right to use, change or contribute to
 the code. Race generates Rust and is meant to be used by Rust developers.

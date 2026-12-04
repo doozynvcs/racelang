@@ -2,7 +2,7 @@
 
 For maintainers who publish a release, and for users who check what they downloaded: how versions are numbered and
 how a release is published (decision 0037). Releases are listed on the
-[Releases page](https://github.com/doozynvcs/racelang/releases).
+[Releases page](https://github.com/kp2rn/racelang/releases).
 
 ## Versions
 
@@ -23,7 +23,7 @@ Race uses CalVer: `YEAR.MONTH.PATCH`, then `-STAGE.NUMBER` before a stable relea
 
 `just next-version <stage>` prints the version a release of that stage would get, from the tags of the repository.
 
-The product name, the company, the copyright, the license and the version properties are set in one place,
+The product name, the author, the copyright, the license and the version properties are set in one place,
 [Directory.Build.props](../Directory.Build.props), for every assembly and package.
 
 ## Publishing a release
@@ -68,7 +68,7 @@ distributions; decision 0045 explains why it is not shipped with the binary). Ch
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
-gh attestation verify race-VERSION-linux-x64.tar.gz --repo doozynvcs/racelang
+gh attestation verify race-VERSION-linux-x64.tar.gz --repo kp2rn/racelang
 ```
 
 The second command checks with GitHub that the archive was built by the release workflow of this repository.

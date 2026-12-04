@@ -535,7 +535,7 @@
     <comment>the explanation of use-after-move: what happened, why, how to fix it</comment>
   </data>
   <data name="internal-error" xml:space="preserve">
-    <value>race stopped on an exception: it is a bug in race, never in your code. Please report it at &lt;https://github.com/doozynvcs/racelang/issues&gt; with the command and the message.</value>
+    <value>race stopped on an exception: it is a bug in race, never in your code. Please report it at &lt;https://github.com/kp2rn/racelang/issues&gt; with the command and the message.</value>
     <comment>the explanation of internal-error: what happened, why, how to fix it</comment>
   </data>
 </root>

@@ -2,7 +2,7 @@
 
 [English](cli.md) · Français
 
-<!-- Translates cli.md at sha256 04239226aa36: when the English changes, translate the change, then write its new
+<!-- Translates cli.md at sha256 e8573ae7e5d4: when the English changes, translate the change, then write its new
 sha256, which the test TranslatedDocumentsTests gives. -->
 
 Pour les personnes qui lancent `race` : ses commandes, ses options, la langue de ses messages et ses codes de sortie.
@@ -54,7 +54,7 @@ canadiens. [translating.md](translating.md) explique comment ajouter une langue.
 | `0` | Succès. | aucun |
 | `1` | Un problème a été trouvé : une erreur dans un fichier, un fichier impossible à lire ou à écrire, ou, avec `--check`, un fichier à formater. | catégories `2` à `D` |
 | `2` | La ligne de commande est incorrecte : une commande ou une option inconnue, un chemin qui n'existe pas, un code inconnu pour `race explain`. | catégorie `1` |
-| `101` | Un bug de `race` : signalez-le sur <https://github.com/doozynvcs/racelang/issues>. | catégorie `F` |
+| `101` | Un bug de `race` : signalez-le sur <https://github.com/kp2rn/racelang/issues>. | catégorie `F` |
 
 Les codes sont définis une seule fois, dans `apps/Race.Cli/ExitCode.cs` (décision 0035), et restent entre 0 et 255,
 pour que chaque shell les reçoive entiers. `race` n'utilise pas les codes de `sysexits.h` (64 à 78) : cargo et rustc,

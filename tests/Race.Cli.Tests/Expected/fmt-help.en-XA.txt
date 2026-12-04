@@ -19,7 +19,7 @@ Fîléš àŕé ŕéwŕîttéñ îñ plàçé. À fîlé wîth éŕŕöŕš îš
   0     šüççéšš··
   1     à fîlé hàš éŕŕöŕš, öŕ à çhéçk fàîléd············
   2     thé çömmàñd lîñé îš wŕöñg········
-  101   à büg îñ ŕàçé: pléàšé ŕépöŕt ît àt https://github.com/doozynvcs/racelang/issues············
+  101   à büg îñ ŕàçé: pléàšé ŕépöŕt ît àt https://github.com/kp2rn/racelang/issues············
 
 --- stderr
 

@@ -7,9 +7,9 @@ version = "0.1.0"
 edition = "2024"
 workspace = "../../examples"
 description = "The Rust side of the Race library: error classes and their traces, the errors of the system and of Python, indexes and text."
-authors = ["Permasoft Co. LLC"]
+authors = ["Killian Pierron <contact@kp2rn.cloud>"]
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/doozynvcs/racelang"
+repository = "https://github.com/kp2rn/racelang"
 publish = false
 
 [features]
