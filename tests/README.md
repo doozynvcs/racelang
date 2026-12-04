@@ -2,7 +2,7 @@
 
 For contributors who change the compiler or its tests: what each family of tests checks, how to run it, and how to
 accept a changed output. Each family of tests has one role and one command (decision [0048](../docs/decisions/0048-tests.md)). `just test` runs
-them all; CI runs `just ci` on Windows, Linux and macOS, and measures coverage on Linux.
+them all; CI runs `just ci` on Windows and Linux.
 
 | Family | What it checks | Where | Command |
 |--------|----------------|-------|---------|
@@ -15,7 +15,7 @@ them all; CI runs `just ci` on Windows, Linux and macOS, and measures coverage o
 | Published binary | The binary as it ships: it starts, speaks its languages, formats, explains, gives its exit codes | `eng/smoke.py` | `just smoke <binary>` |
 | Golden examples | The 35 examples read without errors, give back their text, are canonical; their expected Rust passes `cargo check` and its doctests, its traces name the lines of the source, and each program prints its `expected/stdout.txt`; the crate `race-std` passes its tests | `Race.Examples.Tests`, `packages/race-std/tests` | `just test-examples` |
 | Scripts | The self-test of each script of `eng/` | `eng/*.py --test` | `just test-scripts` |
-| Coverage | The paths no test reaches, as Cobertura files in `TestResults/` and a summary in CI | all .NET tests | `just coverage` |
+| Coverage | The paths no test reaches, as Cobertura files in `TestResults/` | all .NET tests | `just coverage` |
 
 ## Expected outputs
 

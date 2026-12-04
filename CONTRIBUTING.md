@@ -19,4 +19,4 @@ users have given feedback.
 5. CI must pass. Then the maintainer reviews the pull request and merges it.
 
 The rules of the code, for people and AI agents alike, are in [AGENTS.md](AGENTS.md), and the tests in
-[tests/README.md](tests/README.md). Only the maintainer releases ([docs/releasing.md](docs/releasing.md)).
+[tests/README.md](tests/README.md). Versions and the release workflow are in [docs/releasing.md](docs/releasing.md).
