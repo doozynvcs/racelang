@@ -1,8 +1,8 @@
 # Getting started
 
 For people who try Race for the first time: what `race` does today, how to install it and use it on a first file. No
-Race program runs yet: the compiler reads Race, explains its errors and formats it, and emitting Rust comes in P3
-([roadmap](roadmap.md)).
+Race program runs yet: the compiler reads Race, explains its errors and formats it, and the [roadmap](roadmap.md) says
+what comes next.
 
 ## Install
 
@@ -29,8 +29,8 @@ private fn main()
 
 A program starts at `main`, which states its visibility like every function. `is` gives a name its value, a block is
 the indented lines under its header, and every text in quotes can hold `{expressions}`. The
-[specification](spec/race-v0.md) describes the whole language, and the [golden examples](../examples/) show it in 35
-programs.
+[specification](spec/race-v0.md) describes the whole language, and the [golden examples](../examples/) show it in
+whole programs.
 
 ## Format
 
@@ -103,6 +103,6 @@ race --lang fr fmt .
 ## Next
 
 - [cli.md](cli.md): every command, option and exit code.
-- [spec/race-v0.md](spec/race-v0.md): the language; [glossary.md](glossary.md): the terms of these documents.
+- [spec/race-v0.md](spec/race-v0.md): the language.
 - [roadmap.md](roadmap.md): what comes next, and when Race programs will run.
-- [SUPPORT.md](../SUPPORT.md): where to ask a question or report a problem.
+- [Issues](https://github.com/kp2rn/racelang/issues): where to ask a question or report a problem.
