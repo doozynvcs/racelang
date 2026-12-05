@@ -23,7 +23,7 @@ package version and is cached in `~/.race/`.
 Every language implements the same backend, so that the semantic analysis, the emitter and the editor do not know which
 language they call:
 
-| Part of the backend | Python (P5) | Rust (P8) | Lua (after Stable) | C, C++, assembly (idea) |
+| Part of the backend | Python (P5) | Rust (P8) | Lua (after step 4) | C, C++, assembly (idea) |
 |---------------------|-------------|-----------|--------------------|-------------------------|
 | Packages | uv, `uv.lock` | cargo, `Cargo.lock` | LuaRocks | the files of the project |
 | API and documentation | stubs `.pyi`, else inspection; docstrings | the JSON of rustdoc | LuaCATS annotations, or the types of Luau | headers, read by bindgen; a cxx bridge for C++; a signature written in Race for assembly |
@@ -89,7 +89,7 @@ type mapping. The API comes from the JSON output of rustdoc (`--output-format js
 nightly toolchain pinned for extraction alone produces the JSON, which is cached per crate version; the toolchain that
 builds programs stays stable.
 
-## Lua (after the stable release)
+## Lua (after step 4)
 
 The target is the modding of games: a program written in Race loads mods written in Lua, which may come from anyone.
 

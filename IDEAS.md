@@ -1,10 +1,11 @@
 # Ideas parking lot
 
-Ideas that wait for later, each with the phase of the earlier plan where it would fit ([roadmap](docs/roadmap.md)).
+Ideas that wait for later, each with the phase of the earlier plan or the step of the [roadmap](docs/roadmap.md) where
+it would fit.
 
 | Idea | Phase |
 |------|-------|
-| A maximum line width enforced by `race fmt`, with rules for wrapping long conditions and calls (moved from P1: `race fmt` keeps the author's line breaks) | after the alpha |
+| A maximum line width enforced by `race fmt`, with rules for wrapping long conditions and calls (moved from P1: `race fmt` keeps the author's line breaks) | after step 4 |
 | Raw strings for Windows paths (moved from P1: paths work with `/` or `\\`) | P8 |
 | `SyntaxNode.Span` walks the tokens of its node at each call: cache it if the analysis of P2 measures it slow | P2 |
 | `race fmt --check=maybe` reads `maybe` as a path that does not exist: say that `--check` takes no value | P4 |
@@ -21,9 +22,9 @@ Ideas that wait for later, each with the phase of the earlier plan where it woul
 | A default language for the output read by AI tools (MCP server, JSON diagnostics), separate from the user's | P7 |
 | `@alias` tag for search aliases in the docs (rustdoc `#[doc(alias)]`) | P11 |
 | Calling code in C, C++ and assembly from a project, as `use python` and `use rust` do: `use c`, `use cpp`, `use asm`, built by the `cc` crate, typed from headers with bindgen or cxx, unsafe in Rust (decision 0052, [design/interop.md](docs/design/interop.md#c-c-and-assembly-idea)) | after P10 (layer 3) |
-| Pipelines distributed over several machines, as NeuraLang planned | after the stable release |
-| List comprehensions `[x * 2 for x in xs if x > 0]`, if the alpha's testers ask for them | after the alpha |
-| More languages for the messages, from what users ask; a right-to-left one would check the right alignment for real | after the alpha |
+| Pipelines distributed over several machines, as NeuraLang planned | after step 4 |
+| List comprehensions `[x * 2 for x in xs if x > 0]`, if the outside users of step 4 ask for them | after step 4 |
+| More languages for the messages, from what users ask; a right-to-left one would check the right alignment for real | after step 4 |
 | Rare mistakes of syntax v1 that still give two or three errors where one would do: the rows of the section below | any time |
 
 ## Small defects left by syntax v1
