@@ -62,28 +62,32 @@ public sealed class SourcePropertiesTests
         "\u202E",
     ];
 
-    static IEnumerable<(string Name, string Text)> Sources()
+    // The path of each source from the root of the repository. The examples are the main.race of each folder of examples/,
+    // whose target/ holds the thousands of files that cargo builds.
+    static IEnumerable<string> Sources()
     {
         var root = Expected.RepositoryRoot;
-        var examples = Directory.GetFiles(Path.Combine(root, "examples"), "main.race", SearchOption.AllDirectories);
+        var examples = Directory
+            .GetDirectories(Path.Combine(root, "examples"))
+            .Select(folder => Path.Combine(folder, "main.race"))
+            .Where(File.Exists);
         var cases = CaseFolders.SelectMany(folder => Directory.GetFiles(Path.Combine(root, "tests", folder), "*.race"));
-        return examples
-            .Concat(cases)
-            .Order(StringComparer.Ordinal)
-            .Select(path => (Path.GetRelativePath(root, path), File.ReadAllText(path)));
+        return examples.Concat(cases).Order(StringComparer.Ordinal).Select(path => Path.GetRelativePath(root, path));
     }
 
-    public static TheoryData<string> SourceNames() => new(Sources().Select(source => source.Name));
+    static string Read(string name) => File.ReadAllText(Path.Combine(Expected.RepositoryRoot, name));
+
+    public static TheoryData<string> SourceNames() => new(Sources());
 
     public static TheoryData<string> ExampleNames() =>
-        new(Sources().Select(source => source.Name).Where(name => name.StartsWith("examples", StringComparison.Ordinal)));
+        new(Sources().Where(name => name.StartsWith("examples", StringComparison.Ordinal)));
 
     // Every other variant keeps a source valid: when the source reads without errors, the variant reaches the formatter.
     [Theory]
     [MemberData(nameof(SourceNames))]
     public void Any_variation_of_a_source_reads_shows_its_errors_and_formats(string name)
     {
-        var (_, text) = Sources().Single(source => source.Name == name);
+        var text = Read(name);
         var random = new Random(StableSeed(name));
         var valid = Check(text);
         for (var i = 0; i < VariantsPerSource; i++)
@@ -103,7 +107,7 @@ public sealed class SourcePropertiesTests
     [MemberData(nameof(ExampleNames))]
     public void Spaces_do_not_change_the_canonical_form_of_an_example(string name)
     {
-        var (_, text) = Sources().Single(source => source.Name == name);
+        var text = Read(name);
         Assert.Equal(text, Formatter.Format(SyntaxTree.Parse(WidenSpaces(text))));
     }
 
