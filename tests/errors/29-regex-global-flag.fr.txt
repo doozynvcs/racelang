@@ -1,5 +1,5 @@
 erreur[invalid-regex-flag] : Race n'a pas de drapeau `g` : la méthode dit combien de correspondances vous voulez, `find` pour la première et `find_all` pour toutes.
- --> 29-regex-global-flag.race:4:21  330C
+ --> 29-regex-global-flag.race:5:21  330C
   |
-4 |     codes is /\d{3}/g.find_all(line)
+5 |     codes is /\d{3}/g.find_all(line)
   |                     ^

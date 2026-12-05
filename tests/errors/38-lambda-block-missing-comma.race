@@ -1,3 +1,4 @@
+// expect: missing-comma missing-comma missing-comma
 // A comma forgotten after a lambda's block: the next line is still inside the bracket.
 private fn main()
     f(

@@ -1,3 +1,4 @@
+// expect: expected-arrow expected-arrow expected-arrow expected-pattern expected-pattern
 // An arm is a pattern, then `=>`: no `case`, and the name comes before its type.
 private fn area(shape: Shape): float
     return match shape

@@ -1,3 +1,4 @@
+// expect: reserved-word reserved-word reserved-word reserved-word reserved-word reserved-word reserved-word reserved-word
 // Words that are keywords of Race: each use as a name is one error.
 private struct Account
     public base: int

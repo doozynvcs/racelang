@@ -29,7 +29,9 @@ accept a change:
 3. commit the files with the change that made them.
 
 Adding a case is adding a file: a `.race` file in `errors/`, `syntax/` or `format/`, then `just update-expected`
-writes its expected output beside it.
+writes its expected output beside it. A case of `errors/` starts with a line that a person writes, such as
+`// expect: declare-with-is`: the slugs of the errors it must give, in order. The test checks them, and
+`just update-expected` never changes that line.
 
 ## Teaching errors
 

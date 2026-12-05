@@ -1,3 +1,4 @@
+// expect: invalid-format-spec
 // A Python habit: the type letter of a format.
 private fn main()
     price is 9.5

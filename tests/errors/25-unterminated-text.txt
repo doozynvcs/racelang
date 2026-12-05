@@ -1,5 +1,5 @@
 error[unterminated-text]: This text has no closing `"` on its line. For text over several lines, use `"""`.
- --> 25-unterminated-text.race:3:11  3304
+ --> 25-unterminated-text.race:4:11  3304
   |
-3 |     print("Hello)
+4 |     print("Hello)
   |           ^

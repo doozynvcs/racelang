@@ -1,3 +1,4 @@
+// expect: use-and use-not use-or
 // A C, C#, Rust and JavaScript habit: `&&`, `||` and `!`.
 private fn main()
     a is true
