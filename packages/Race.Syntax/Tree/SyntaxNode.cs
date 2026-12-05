@@ -11,6 +11,10 @@ public abstract partial class SyntaxNode
     // Child nodes are created on first access and kept, so that reading a child twice gives the same object.
     readonly SyntaxNode?[] children;
 
+    // Where each slot of a node with many slots, a long list, starts: built on its first read, as adding up the widths
+    // before a slot at each read made reading every element quadratic. Two threads may both build it, equal.
+    int[]? slotPositions;
+
     private protected SyntaxNode(GreenNode green, SyntaxNode? parent, int position)
     {
         Green = green;
@@ -34,13 +38,33 @@ public abstract partial class SyntaxNode
     public TextSpan FullSpan => new(Position, Green.FullWidth);
 
     /// <summary>The node's text without the trivia around it, from its first to its last token that has text.</summary>
-    public TextSpan Span
+    public TextSpan Span =>
+        TextEdge(Green, last: false) is { } start
+            ? new(Position + start, TextEdge(Green, last: true)!.Value - start)
+            : new(Position, 0);
+
+    // From the start of a node: where its first token with text starts, or where its last one ends; null when no token
+    // has text. The walk goes down from one end and stops at that token, rather than read the whole node.
+    static int? TextEdge(GreenNode node, bool last)
     {
-        get
+        var offset = last ? node.FullWidth : 0;
+        var stack = new Stack<GreenElement>([node]);
+        while (stack.TryPop(out var element))
         {
-            var tokens = DescendantTokens().Where(token => token.Text.Length > 0).Select(token => token.Span).ToList();
-            return tokens.Count == 0 ? new(Position, 0) : new(tokens[0].Start, tokens[^1].End - tokens[0].Start);
+            if (element is GreenNode inner)
+            {
+                // The slot at the end the walk starts from goes on the stack last, to come off first.
+                for (var i = 0; i < inner.SlotCount; i++)
+                    if (inner.GetSlot(last ? i : inner.SlotCount - 1 - i) is { FullWidth: > 0 } slot)
+                        stack.Push(slot);
+                continue;
+            }
+            var token = (GreenToken)element;
+            if (token.Text.Length > 0)
+                return last ? offset - (token.FullWidth - token.LeadingWidth - token.Text.Length) : offset + token.LeadingWidth;
+            offset += last ? -token.FullWidth : token.FullWidth;
         }
+        return null;
     }
 
     /// <summary>The exact source of the node, trivia included.</summary>
@@ -99,10 +123,24 @@ public abstract partial class SyntaxNode
     // A child starts after the full text of the children before it.
     int SlotPosition(int slot)
     {
+        if (Green.SlotCount > 16)
+            return (slotPositions ??= SlotPositions())[slot];
         var position = Position;
         for (var i = 0; i < slot; i++)
             position += Green.GetSlot(i)?.FullWidth ?? 0;
         return position;
+    }
+
+    int[] SlotPositions()
+    {
+        var positions = new int[Green.SlotCount];
+        var position = Position;
+        for (var i = 0; i < positions.Length; i++)
+        {
+            positions[i] = position;
+            position += Green.GetSlot(i)?.FullWidth ?? 0;
+        }
+        return positions;
     }
 
     // Accessors of the generated properties.
