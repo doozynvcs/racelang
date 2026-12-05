@@ -2,7 +2,7 @@
 
 Indentation makes the blocks, as in Python. A header does not end with `:`, a statement ends with its line, and there is
 no `;` and no `\` to continue a line. Inside brackets, lines join freely, except in the block of a lambda ([functions
-and lambdas](functions-and-lambdas.md)). Indentation is spaces only, and `race fmt` writes 4 per level.
+and lambdas](functions-and-lambdas.md)). Indentation is spaces only, and `cartable fmt` writes 4 per level.
 
 A comment starts with `//`. `///` documents what follows it and `//!` the module, one to one with Rust's doc comments.
 There are no block comments.

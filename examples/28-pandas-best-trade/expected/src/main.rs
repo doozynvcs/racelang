@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! The alpha demo: a slow Python script (original.py) rewritten almost word for word, keeping
 //! pandas. pandas still reads the CSV; the double loop now runs as native code.

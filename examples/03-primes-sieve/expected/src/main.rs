@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! Sieve of Eratosthenes: a tight loop over a `bool[]`, timed with `std.time`.
 //! The same loop takes seconds in CPython; compiled Race takes milliseconds.

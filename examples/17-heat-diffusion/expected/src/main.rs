@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! 2D heat diffusion with explicit finite differences: flat grids, nested loops, raw speed.
 

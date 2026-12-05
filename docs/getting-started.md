@@ -1,20 +1,21 @@
 # Getting started
 
-For people who try Race for the first time: what `race` does today, how to install it and use it on a first file. No
+For people who try Race for the first time: what `cartable` does today, how to install it and use it on a first file. No
 Race program runs yet: the compiler reads Race, explains its errors and formats it, and the [roadmap](roadmap.md) says
 what comes next.
 
 ## Install
 
-There is no release yet: `race` runs from the sources, with the .NET SDK of [global.json](../global.json). Clone the
-repository and check that `race` starts:
+There is no release yet: `cartable` runs from the sources, with the .NET SDK of [global.json](../global.json). Clone the
+repository and check that `cartable` starts:
 
 ```sh
 git clone https://github.com/kp2rn/racelang
 dotnet run --project racelang/apps/Cartable.Cli -- --version
 ```
 
-Where this page writes `race`, write `dotnet run --project racelang/apps/Cartable.Cli --`, with the path of your clone.
+Where this page writes `cartable`, write `dotnet run --project racelang/apps/Cartable.Cli --`, with the path of your
+clone.
 
 ## A first file
 
@@ -35,20 +36,20 @@ whole programs.
 
 ## Format
 
-Each file has one canonical form ([spec 3.5](spec/race-v0.md#35-canonical-form)). `race fmt --check` says which files
-are not in it, and changes nothing:
+Each file has one canonical form ([spec 3.5](spec/race-v0.md#35-canonical-form)). `cartable fmt --check` says which
+files are not in it, and changes nothing:
 
 ```text
-$ race fmt --check .
+$ cartable fmt --check .
   not formatted  hello.race
 error: 1 file not formatted (0.11s)
-Run race fmt to format it.
+Run cartable fmt to format it.
 ```
 
-`race fmt` rewrites them in place:
+`cartable fmt` rewrites them in place:
 
 ```text
-$ race fmt .
+$ cartable fmt .
   formatted      hello.race
 ok: 1 file formatted (0.11s)
 ```
@@ -75,7 +76,7 @@ private fn main()
 ```
 
 ```text
-$ race fmt .
+$ cartable fmt .
 error[declare-with-is]: Race declares a name with `is`, not `=`: write `mut total: float is ...`. `=` gives a new value to a name declared with `mut`.
  --> total.race:2:22  4501
   |
@@ -85,20 +86,20 @@ error[declare-with-is]: Race declares a name with `is`, not `=`: write `mut tota
 error: 1 file with errors left unchanged, 1 already formatted (0.15s)
 ```
 
-`declare-with-is` is the name of the error, and `4501` its code. `race explain` takes either and shows why the rule
+`declare-with-is` is the name of the error, and `4501` its code. `cartable explain` takes either and shows why the rule
 exists, with a wrong and a right example; [diagnostics.md](diagnostics.md) lists every error.
 
 ```sh
-race explain declare-with-is
+cartable explain declare-with-is
 ```
 
 ## In French
 
-`race` writes its messages in the language of the system when it speaks it, English or French, and in English
-otherwise. `--lang` or the variable `RACE_LANG` chooses ([cli.md](cli.md#language)):
+`cartable` writes its messages in the language of the system when it speaks it, English or French, and in English
+otherwise. `--lang` or the variable `CARTABLE_LANG` chooses ([cli.md](cli.md#language)):
 
 ```sh
-race --lang fr fmt .
+cartable --lang fr fmt .
 ```
 
 ## Next

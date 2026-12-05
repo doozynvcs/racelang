@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! Batching with a generator: orders leave for the warehouse in groups of a fixed size, the last group taking what
 //! is left. Each group is cut only when the loop asks for it.

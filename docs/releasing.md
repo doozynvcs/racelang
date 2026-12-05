@@ -6,8 +6,8 @@ of the release tags are applied on GitHub.
 ## Versions
 
 The version is `0.1.0-alpha.N`, set once in [Directory.Build.props](../Directory.Build.props): N counts the releases,
-and the commit that prepares a release raises it. `race --version` adds the configuration and the commit of the build:
-`race 0.1.0-alpha.1 (release, 1a2b3c4)`.
+and the commit that prepares a release raises it. `cartable --version` adds the configuration and the commit of the
+build: `cartable 0.1.0-alpha.1 (release, 1a2b3c4)`.
 [CHANGELOG.md](../CHANGELOG.md) is written by hand, in the commit that prepares the release.
 
 ## The release workflow
@@ -17,13 +17,13 @@ one. It builds and checks what a release would ship, and keeps it with the run.
 
 1. On GitHub, open Actions > Release > Run workflow, with `main` selected. On another branch, every job is skipped.
 2. [release.yml](../.github/workflows/release.yml) runs the jobs of [ci.yml](../.github/workflows/ci.yml), then builds
-   `race` with Native AOT for `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64` and `osx-arm64`, each on a machine of
-   its platform.
+   `cartable` with Native AOT for `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64` and `osx-arm64`, each on a machine
+   of its platform.
 3. It checks each binary alone, as it ships: [eng/smoke.py](../eng/smoke.py) runs it in English and French, formats,
-   explains and checks its exit codes, then `race fmt --check examples` reads every example.
+   explains and checks its exit codes, then `cartable fmt --check examples` reads every example.
 4. It uploads one archive per platform as an artifact of the run: `race-PLATFORM.zip` on Windows, `.tar.gz` elsewhere.
-   Each holds `race` (or `race.exe`), `LICENSE-MIT`, `LICENSE-APACHE`, `README.md`, and `THIRD-PARTY-NOTICES.md`, the
-   licenses of the .NET runtime and of the libraries compiled into `race`.
+   Each holds `cartable` (or `cartable.exe`), `LICENSE-MIT`, `LICENSE-APACHE`, `README.md`, and
+   `THIRD-PARTY-NOTICES.md`, the licenses of the .NET runtime and of the libraries compiled into `cartable`.
 
 The binary needs no .NET installed: Native AOT compiles the French texts into it. On Linux, it needs glibc 2.35 or
 later, the version of the Ubuntu 22.04 it is built on, and the system's ICU library (`libicu`) for languages and number
@@ -36,8 +36,8 @@ CI also builds the Native AOT binary of Linux and runs `eng/smoke.py` on it, for
 ## Building a release binary locally
 
 ```sh
-just publish linux-x64               # or win-x64, osx-arm64...: into artifacts/<platform>/
-just smoke artifacts/linux-x64/race  # the checks of eng/smoke.py
+just publish linux-x64                   # or win-x64, osx-arm64...: into artifacts/<platform>/
+just smoke artifacts/linux-x64/cartable  # the checks of eng/smoke.py
 ```
 
 Native AOT cannot build for another operating system: each needs its own linker (Visual Studio's C++ tools on Windows,

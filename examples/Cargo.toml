@@ -1,6 +1,6 @@
 # Groups the expected crates of the golden examples, and race-std, on which those that fail depend, so that one
 # `cargo check` verifies them all.
-# The race compiler never reads this file.
+# Cartable never reads this file.
 [workspace]
 resolver = "3"
 members = ["*/expected", "../packages/race-std"]

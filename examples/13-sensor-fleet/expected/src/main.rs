@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! Industrial sensors behind a common interface: dynamic dispatch, default methods, a parallel
 //! pipeline that keeps the order of its results, and a parallel scan that counts readings

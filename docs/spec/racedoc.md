@@ -13,7 +13,7 @@ not a stale comment.
 
 Race compiles entirely to Rust, doc comments included: every RaceDoc comment becomes a rustdoc comment, and every
 example becomes a Rust doctest. `cargo doc` renders the documentation and `cargo test` runs the examples; Race adds
-no documentation tool of its own until `race doc` (P11), which renders the same comments with Race code.
+no documentation tool of its own until `cartable doc` (P11), which renders the same comments with Race code.
 
 [Example 12](../../examples/12-inventory/main.race) uses every feature described here; its expected
 [lib.rs](../../examples/12-inventory/expected/src/lib.rs) shows the Rust output.
@@ -69,7 +69,7 @@ public fn take(name: text, quantity: int): Product ! StockError
 | `@inheritdoc` | `@inheritdoc` | members that implement an interface member | copies the interface member's documentation; text after it is added |
 | `@example` | `@example [options] [title]` | anything public | an example, followed by its code (section 4) |
 
-Tags are aligned with spaces after the name or the parameter, as above; `race fmt` aligns them (P1).
+Tags are aligned with spaces after the name or the parameter, as above; `cartable fmt` aligns them (P1).
 
 ## 4. Examples
 
@@ -98,7 +98,7 @@ program that uses the package from the outside, and RaceDoc follows the same mod
   standard output is exactly that text, followed by a line break.
 - `//` comments inside an example are documentation: they are copied to the doctest.
 
-`race test` (P4) runs `cargo test`, which runs every doctest of the package; a failing example reports its `.race`
+`cartable test` (P4) runs `cargo test`, which runs every doctest of the package; a failing example reports its `.race`
 file and line through the source map.
 
 ### 4.2 Options
@@ -110,7 +110,7 @@ Options come before the title and change how the example runs. A title is any te
 | `setup` | Not an example: code that runs before every other example of the module. Only in the `//!` comment, at most once, without title. |
 | `no_run` | Compiled, not run. For examples that write files, read input, wait or touch the network. |
 | `ignore("reason")` | Neither compiled nor run, nor translated: the code may be a sketch with `...`. The reason is required. |
-| `compile_fail(slug)` | Must fail to compile with the diagnostic `slug` (for example `use-after-move`). `race check` verifies the slug (P2). |
+| `compile_fail(slug)` | Must fail to compile with the diagnostic `slug` (for example `use-after-move`). `cartable check` verifies the slug (P2). |
 | `fails(Class)` | Must end with an error of this class or of a subclass, through `try` or `fail`. |
 | `panics` | Must panic. |
 | `timeout(1s)` | Fails if it runs longer than the duration (`ms`, `s`). The time is checked when the example ends: a stuck example is stopped by the test runner's own limits, not by this option. |
@@ -235,7 +235,7 @@ Options map to rustdoc's code block attributes or to more hidden lines:
 | `setup` | shown once as the first example of the module, titled `Setup, run before every example of this module`; hidden lines in every other example |
 | `no_run` | ```` ```no_run ```` |
 | `ignore("reason")` | the Race code in a ```` ```race ```` block, which rustdoc shows and never compiles; the title gets `(not run: reason)` |
-| `compile_fail(slug)` | ```` ```compile_fail,E0382 ```` with the rustc error code of the slug (`use-after-move` is `E0382`; rustdoc checks the code on nightly only). A slug without a rustc counterpart (a Race-only error) gives a ```` ```race ```` block, checked by `race check` alone |
+| `compile_fail(slug)` | ```` ```compile_fail,E0382 ```` with the rustc error code of the slug (`use-after-move` is `E0382`; rustdoc checks the code on nightly only). A slug without a rustc counterpart (a Race-only error) gives a ```` ```race ```` block, checked by `cartable check` alone |
 | `fails(OutOfStock)` | the visible code runs in a hidden closure returning `Result<(), race_std::Failure>`, followed by `assert!(result.is_err_and(\|error\| error.is::<OutOfStock>()))` |
 | `panics` | ```` ```should_panic ```` |
 | `timeout(1s)` | a hidden `Instant::now()` before the code and an `assert!` on the elapsed time after it |

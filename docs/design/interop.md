@@ -11,11 +11,11 @@ Each foreign language is reached at two levels, which live in different places:
 
 | Level | Where | What it does |
 |-------|-------|--------------|
-| Compiler | C#, a project `Race.Interop.<Language>` | Resolves and installs packages, extracts their API and documentation, types each call, reports errors as diagnostics before anything runs |
+| Compiler | C#, a project `Cartable.Interop.<Language>` | Resolves and installs packages, extracts their API and documentation, types each call, reports errors as diagnostics before anything runs |
 | Program | The generated Rust | Loads the foreign runtime, calls it, converts values both ways, turns a foreign error at run time into a Race error |
 
 The compiler never runs foreign code to type a program, except the API extraction of a package, which runs once per
-package version and is cached in `~/.race/`.
+package version and is cached in `~/.cartable/`.
 
 ## One backend per language
 
@@ -33,8 +33,8 @@ language they call:
 
 A backend gives the compiler:
 
-1. `resolve`: from the `use` lines and `race add`, the exact versions, written to the lockfile of its tool and to
-   `race.lock`;
+1. `resolve`: from the `use` lines and `cartable add`, the exact versions, written to the lockfile of its tool and to
+   `cartable.lock`;
 2. `extract`: the API of each package as one JSON model shared by every language (modules, functions, types,
    documentation), cached per package version;
 3. `map`: the Race type of each foreign type, and the cost of the conversion, which the editor shows (no hidden cost);
@@ -67,8 +67,8 @@ release of 2026-12-01 has a free-threaded CPython 3.15.2 for the five platforms 
 
 The GIL fallback is CPython's own behavior: importing an extension module that does not declare free-threading support
 turns the GIL back on, with a warning, and `PYTHON_GIL` or `-X gil` forces either mode
-([free-threading HOWTO](https://docs.python.org/3/howto/free-threading-python.html)). `race add python` imports each new
-package once in the managed runtime and reports the ones that turn the GIL on.
+([free-threading HOWTO](https://docs.python.org/3/howto/free-threading-python.html)). `cartable add python` imports each
+new package once in the managed runtime and reports the ones that turn the GIL on.
 
 To verify in P5:
 
@@ -140,7 +140,7 @@ errors of the C compiler show in the format of Race.
 ## Foreign files
 
 A new stage of the pipeline handles the files of a project written in another language, after the generation of Rust
-and before packaging. A sketch of `race.toml`, settled in P5:
+and before packaging. A sketch of `cartable.toml`, settled in P5:
 
 ```toml
 [foreign.python]

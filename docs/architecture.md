@@ -7,7 +7,7 @@ For contributors to the compiler: how it is built today. The reasons behind each
 
 ```text
 .race file
-  │  Reading         strict UTF-8, by the command (race fmt); a file that is not UTF-8 is an error (file-not-utf8)
+  │  Reading         strict UTF-8, by the command (cartable fmt); a file that is not UTF-8 is an error (file-not-utf8)
   ▼
 source text
   │  Lexer           tokens with their trivia (spaces, comments, line breaks); lexical errors
@@ -21,7 +21,7 @@ tokens with layout
 green tree           immutable, without positions: shared and reused
   │  SyntaxTree      wraps it in a red tree: typed nodes, parents and positions, created on demand
   ▼
-red tree  ──►  Formatter (race fmt)  ·  DocComment (RaceDoc reader)  ·  semantic analysis (planned)
+red tree  ──►  Formatter (cartable fmt)  ·  DocComment (RaceDoc reader)  ·  semantic analysis (planned)
 ```
 
 Three properties hold at every step:
@@ -41,7 +41,7 @@ Three properties hold at every step:
 | [packages/Cartable.Syntax](../packages/Cartable.Syntax/) | Source text to syntax tree, and back: lexer, layout, parser, trees, formatter, RaceDoc reader |
 | [packages/Cartable.Syntax.Generator](../packages/Cartable.Syntax.Generator/) | Source generator: writes the typed tree classes from [Syntax.xml](../packages/Cartable.Syntax/Syntax.xml) at build time |
 | [packages/race-std](../packages/race-std/) | A Rust crate, not used by the compiler: the Rust side of the Race library, on which a generated crate with errors depends ([spec 17](spec/race-v0.md#17-lowering-to-rust), rule 41) |
-| [apps/Cartable.Cli](../apps/Cartable.Cli/) | The `race` command |
+| [apps/Cartable.Cli](../apps/Cartable.Cli/) | The `cartable` command |
 | [tests/](../tests/) | The tests of `Cartable.Syntax`, of the command and of the golden examples |
 
 ### Cartable.Syntax
@@ -50,7 +50,7 @@ Three properties hold at every step:
 |--------|---------|
 | `Text/` | `TextSpan`, and `DisplayWidth`, the columns a text takes on screen |
 | `Diagnostics/` | `DiagnosticCatalog`, every diagnostic with its slug, its code from the digits of its category and subcategory, its severity, phase and status, each one explained in `Resources/Explanations.resx`; `Diagnostic` (an entry of the catalog, a message key and its arguments, a span); the messages (`MessageId`, `Messages`); and `DiagnosticFormatter`, the one layout of an error, as styled pieces |
-| `Localization/` | `Languages`: the languages Race speaks and how a template is written in each (ICU MessageFormat, CLDR) |
+| `Localization/` | `Languages`: the languages Cartable speaks and how a template is written in each (ICU MessageFormat, CLDR) |
 | `Resources/` | `Messages.resx`, the English text of every message, and `Explanations.resx`, the explanation of every diagnostic, each with its French translation beside it (`.fr.resx`) |
 | `Lexing/` | `Lexer` (partial by topic: numbers, text, punctuation) and `Layout` |
 | `Parsing/` | `Parser`, partial by area of the grammar: declarations, types, statements, expressions, patterns, lists |
@@ -85,7 +85,7 @@ freezes.
 
 ## Languages
 
-Race speaks English and French. The language is `race --lang`, else `RACE_LANG`, else the
+Cartable speaks English and French. The language is `cartable --lang`, else `CARTABLE_LANG`, else the
 system's: `CartableApp.Run` sets it before anything is parsed or written, so System.CommandLine writes its own errors
 in it too, and gives the previous one back at the end.
 
@@ -110,10 +110,10 @@ so they check a new language with no change of their own, and run the pseudo-lan
 - One type per file, named after it; a large class is split into partial files by topic (`Parser.Expressions.cs`).
 - Models are records (`Diagnostic`, `DocComment`, `FormattedFile`); behavior lives in classes that build or read them.
 - Nothing in the compiler and the command line that Native AOT cannot compile, such as discovering types or
-  generating code at run time: `race` is published with Native AOT, and the AOT analyzers run on
+  generating code at run time: `cartable` is published with Native AOT, and the AOT analyzers run on
   every build.
 - Comments say why, not what. Code, comments and documentation are in English; what a user reads comes from the
-  resource files, in every language Race speaks.
+  resource files, in every language Cartable speaks.
 - `just format` formats C# with CSharpier; CI fails on a file that is not formatted, and on any compiler warning.
 
 ## Tests
@@ -121,8 +121,8 @@ so they check a new language with no change of their own, and run the pseudo-lan
 | Test project | What it checks |
 |--------------|----------------|
 | `Cartable.Syntax.Tests` | The lexer, layout, parser, tree, formatter, RaceDoc reader, diagnostics and languages; the file cases of [tests/errors](../tests/errors/), `tests/syntax` and `tests/format`; properties of every source; the `race` blocks of the documentation |
-| `Cartable.Cli.Tests` | The `race` command, run in the test process with plain output, in English, French and two pseudo-languages |
-| `Cartable.Examples.Tests` | The golden examples: each parses without errors, gives back its text, is in canonical form, and its expected Rust passes `cargo check` and its doctests, with the places of the source in its traces; each expected program runs and prints its `expected/stdout.txt`, those that call Python only with `RACE_PYTHON_EXAMPLES=1`. It also runs the tests of `race-std`, a member of the cargo workspace of the examples |
+| `Cartable.Cli.Tests` | The `cartable` command, run in the test process with plain output, in English, French and two pseudo-languages |
+| `Cartable.Examples.Tests` | The golden examples: each parses without errors, gives back its text, is in canonical form, and its expected Rust passes `cargo check` and its doctests, with the places of the source in its traces; each expected program runs and prints its `expected/stdout.txt`, those that call Python only with `CARTABLE_PYTHON_EXAMPLES=1`. It also runs the tests of `race-std`, a member of the cargo workspace of the examples |
 
 [tests/README.md](../tests/README.md) gives the role and the command of each family, how to accept a changed expected
 output, and the tools some tests need. Every test project runs in English with invariant number formats, whatever the

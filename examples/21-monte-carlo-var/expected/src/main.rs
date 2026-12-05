@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! Monte Carlo Value-at-Risk: a reproducible random generator, normal samples, a parallel pipeline
 //! that spreads a million scenarios over every core, sorting the losses.
