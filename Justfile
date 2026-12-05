@@ -60,7 +60,7 @@ test-cli:
     dotnet test --project tests/Race.Cli.Tests
 
 [group("checks")]
-[doc("The golden examples: each source reads and is canonical, each expected crate passes cargo check and its doctests; and the tests of race-std.")]
+[doc("The golden examples: each source reads and is canonical; each expected crate passes cargo check and its doctests, and its program is built, run, and its output compared with expected/stdout.txt (the three that call Python run only when RACE_PYTHON_EXAMPLES is 1); and the tests of race-std.")]
 test-examples:
     dotnet test --project tests/Race.Examples.Tests
 
