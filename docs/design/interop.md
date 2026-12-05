@@ -106,7 +106,7 @@ The target is the modding of games: a program written in Race loads mods written
 - **Hot reload.** Reloading a mod is running its chunk again in a fresh environment; what state survives is the game's
   choice. mlua says nothing more.
 
-Settled at the end of P1: Luau for mods, for its sandbox and its types, which also give the API of a mod to the editor;
+Proposed: Luau for mods, for its sandbox and its types, which also give the API of a mod to the editor;
 Lua 5.5 or LuaJIT for a program's own trusted scripts. Open: the limits of memory and time per mod, the API that a game
 exposes, and whether LuaRocks serves Luau.
 
