@@ -8,8 +8,8 @@ namespace Race.Syntax.Tests;
 /// The teaching syntax errors: each file of tests/errors holds one kind of mistake, and the .txt beside it what the
 /// user sees, in English; the .fr.txt holds the same in French. <c>just update-expected</c> rewrites
 /// both from the current compiler, to review with git diff. The first line of each file, which a person writes and
-/// <c>just update-expected</c> never changes, names the errors that the file must give, in order:
-/// <c>// expect: declare-with-is</c>.
+/// <c>just update-expected</c> never changes, gives the slugs of the errors that the file must give, in order, and the
+/// message of an error whose slug also has a generic message: <c>// expect: unexpected-token:ExtendsFirst</c>.
 /// </summary>
 public sealed class SyntaxErrorTests
 {
@@ -35,7 +35,14 @@ public sealed class SyntaxErrorTests
         Assert.Equal(text, tree.Root.ToFullString());
         var expect = text.Split('\n')[0];
         Assert.StartsWith(Expect, expect);
-        Assert.Equal(expect[Expect.Length..].Split(' '), tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+        var entries = expect[Expect.Length..].Split(' ');
+        Assert.Equal(
+            entries,
+            tree.Diagnostics.Select(
+                (diagnostic, i) =>
+                    i < entries.Length && entries[i].Contains(':') ? $"{diagnostic.Slug}:{diagnostic.Message}" : diagnostic.Slug
+            )
+        );
 
         var culture = CultureInfo.GetCultureInfo(language);
         var actual = string.Join("\n", tree.Diagnostics.Select(d => DiagnosticFormatter.Format(d, text, file, culture)));
