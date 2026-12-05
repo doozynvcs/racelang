@@ -7,8 +7,8 @@ them all; CI runs `just ci` on Windows and Linux.
 | Family | What it checks | Where | Command |
 |--------|----------------|-------|---------|
 | Unit | The lexer, layout, parser, tree, formatter, RaceDoc reader, diagnostics and languages | `Race.Syntax.Tests` | `just test-syntax` |
-| File cases | A broken file and the errors it gives in each language; a source and its tokens and tree; a messy source and its canonical form | `errors/`, `syntax/`, `format/` | `just test-syntax` |
-| Properties | Any variation of any source reads without an exception and gives back its text, its errors show in every language, and formatting is stable and changes only spaces, line breaks, trailing commas and the order of modifiers | `Race.Syntax.Tests/Properties` | `just test-syntax` |
+| File cases | A broken file gives the errors its first line names, shown as its expected output holds them in each language; a source and its tokens and tree; a messy source and its canonical form | `errors/`, `syntax/`, `format/` | `just test-syntax` |
+| Properties | Variations of the examples and of the cases of `tests/`, made from a fixed seed, read without an exception and give back their text, and their errors show in every language; those made to keep a valid source valid read without errors; formatting is stable and changes only spaces, line breaks, trailing commas and the order of modifiers | `Race.Syntax.Tests/Properties` | `just test-syntax` |
 | Catalog and languages | Every diagnostic is explained in every language and reached by a test; every text exists in every language with the same arguments and is a valid template; plurals follow CLDR | `Race.Syntax.Tests/Diagnostics`, `Race.Cli.Tests/LanguageTests.cs` | `just test-syntax`, `just test-cli` |
 | Documentation | Every `race` block of the documentation reads | `Race.Syntax.Tests/Documentation` | `just test-syntax` |
 | Command line | The whole output of `race` in English, French and two pseudo-languages, with its exit codes, run inside the test process | `Race.Cli.Tests` | `just test-cli` |
