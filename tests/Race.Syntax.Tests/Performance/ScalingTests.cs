@@ -1,0 +1,69 @@
+using System.Diagnostics;
+using Xunit;
+
+namespace Race.Syntax.Tests;
+
+/// <summary>
+/// Paths whose time once grew as the square of their input. Each test times its work at two sizes, n and 2n: twice the
+/// input takes twice the time on a linear path and four times on a quadratic one, whatever the speed of the machine.
+/// </summary>
+[Collection(nameof(RunsAlone))]
+public sealed class ScalingTests
+{
+    // Halfway between the 2 of a linear path and the 4 of a quadratic one: the noise of a loaded machine stays below it,
+    // and the quadratic paths that these tests guard measured 3.5 and more at these sizes.
+    const double Bound = 3;
+
+    // Each run reads a new red tree: one already read keeps its nodes.
+    [Fact]
+    public void Reading_every_token_of_a_long_list_through_the_red_tree_is_linear() => AssertLinear(10_000, size =>
+        {
+            var green = SyntaxTree.Parse($"private const X is [{string.Join(", ", Enumerable.Repeat(1, size))}]\n").Root.Green;
+            return () =>
+            {
+                foreach (var token in SyntaxNode.CreateRed(green, null, 0).DescendantTokens())
+                    _ = token.Span;
+            };
+        });
+
+    [Fact]
+    public void Reading_every_declaration_of_a_long_file_is_linear() => AssertLinear(10_000, size =>
+        {
+            var green = SyntaxTree.Parse(string.Concat(Enumerable.Repeat("private const X is 1\n", size))).Root.Green;
+            return () =>
+            {
+                foreach (var declaration in ((CompilationUnitSyntax)SyntaxNode.CreateRed(green, null, 0)).Declarations)
+                    _ = declaration.Span;
+            };
+        });
+
+    // The work of each size is built first, untimed; then the two sizes are timed in turn, so that a change of load on
+    // the machine reaches both, and the best run of each counts. A ratio over the bound is measured again, twice at most,
+    // before it fails: noise does not last, a quadratic path does.
+    static void AssertLinear(int n, Func<int, Action> prepare)
+    {
+        var (small, large) = (prepare(n), prepare(2 * n));
+        var (bestSmall, bestLarge) = (double.MaxValue, double.MaxValue);
+        var ratio = double.MaxValue;
+        for (var attempt = 0; attempt < 3 && ratio >= Bound; attempt++)
+        {
+            for (var run = 0; run < 3; run++)
+            {
+                bestSmall = Math.Min(bestSmall, Time(small));
+                bestLarge = Math.Min(bestLarge, Time(large));
+            }
+            ratio = bestLarge / bestSmall;
+        }
+        Assert.True(
+            ratio < Bound,
+            $"twice the input took {ratio:F2} times as long ({bestSmall:F2} ms, then {bestLarge:F2} ms)"
+        );
+    }
+
+    static double Time(Action work)
+    {
+        var clock = Stopwatch.StartNew();
+        work();
+        return clock.Elapsed.TotalMilliseconds;
+    }
+}
