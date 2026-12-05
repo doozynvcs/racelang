@@ -120,7 +120,7 @@ so they check a new language with no change of their own, and run the pseudo-lan
 
 | Test project | What it checks |
 |--------------|----------------|
-| `Race.Syntax.Tests` | The lexer, layout, parser, tree, formatter, RaceDoc reader, diagnostics and languages, one folder each; the file cases of [tests/errors](../tests/errors/), `tests/syntax` and `tests/format`; properties of every source; the `race` blocks of the documentation |
+| `Race.Syntax.Tests` | The lexer, layout, parser, tree, formatter, RaceDoc reader, diagnostics and languages; the file cases of [tests/errors](../tests/errors/), `tests/syntax` and `tests/format`; properties of every source; the `race` blocks of the documentation |
 | `Race.Cli.Tests` | The `race` command, run in the test process with plain output, in English, French and two pseudo-languages |
 | `Race.Examples.Tests` | The golden examples: each parses without errors, gives back its text, is in canonical form, and its expected Rust passes `cargo check` and its doctests, with the places of the source in its traces. It also runs the tests of `race-std`, a member of the cargo workspace of the examples |
 
