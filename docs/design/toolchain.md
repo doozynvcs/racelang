@@ -109,12 +109,12 @@ the text of the Build Tools license, which Microsoft's site did not serve to a s
 
 ## Security fixes
 
-A flaw in a tool of the manifest is fixed by a patch release of Race, such as `2027.3.1`, whose manifest names the fixed
-version: a release can be made at any time ([releasing.md](../releasing.md)), and nothing else changes for the user, who
-updates `race`. Dependabot already proposes each new Rust and each new version of the tools of `eng/`; a scheduled check
-of the new file of pins covers python-build-standalone, uv and Zig. A program built before the fix keeps the flaw if it
-is in the Rust standard library, which is compiled in, and must be rebuilt; a flaw in CPython is fixed by the new
-runtime alone, since programs load libpython. Advisories follow [SECURITY.md](../../SECURITY.md).
+A flaw in a tool of the manifest is fixed by a new release of Race, whose manifest names the fixed version
+([releasing.md](../releasing.md)); nothing else changes for the user, who updates `race`. Rust and the tools of `eng/`
+are updated by hand today; a scheduled check of the new file of pins covers python-build-standalone, uv and Zig. A
+program built before the fix keeps the flaw if it is in the Rust standard library, which is compiled in, and must be
+rebuilt; a flaw in CPython is fixed by the new runtime alone, since programs load libpython. Advisories follow
+[SECURITY.md](../../SECURITY.md).
 
 ## Open decisions
 
