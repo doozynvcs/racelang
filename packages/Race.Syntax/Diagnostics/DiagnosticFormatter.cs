@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 namespace Race.Syntax;
 
@@ -16,6 +17,18 @@ public static class DiagnosticFormatter
 
     // The most UTF-16 code units of a source line shown under a diagnostic, as rustc's 140 columns.
     const int Window = 140;
+
+    // Where the lines of each text start, found once per text and kept while the text lives: counting the line breaks
+    // before each diagnostic made laying out the errors of a file cost the size of the file for each one.
+    static readonly ConditionalWeakTable<string, int[]> LineStarts = [];
+
+    static int[] LineStartsOf(string text)
+    {
+        List<int> starts = [0];
+        for (var at = text.IndexOf('\n'); at >= 0; at = text.IndexOf('\n', at + 1))
+            starts.Add(at + 1);
+        return [.. starts];
+    }
 
     /// <summary>
     /// <code>
@@ -35,8 +48,12 @@ public static class DiagnosticFormatter
     {
         culture ??= CultureInfo.CurrentUICulture;
         var start = Math.Min(diagnostic.Span.Start, text.Length);
-        var lineStart = start == 0 ? 0 : text.LastIndexOf('\n', start - 1) + 1;
-        var lineEnd = text.IndexOf('\n', start) is >= 0 and var end ? end : text.Length;
+        var starts = LineStarts.GetValue(text, LineStartsOf);
+        // The line of the place: the last one that starts at or before it.
+        var found = Array.BinarySearch(starts, start);
+        var lineIndex = found >= 0 ? found : ~found - 1;
+        var lineStart = starts[lineIndex];
+        var lineEnd = lineIndex + 1 < starts.Length ? starts[lineIndex + 1] - 1 : text.Length;
         if (lineEnd < text.Length && lineEnd > lineStart && text[lineEnd - 1] == '\r')
             lineEnd--;
         // A line longer than the window shows the part around the place, cut with `...`: a line of 100 KB is not printed
@@ -56,7 +73,7 @@ public static class DiagnosticFormatter
         var marked = at < line.Length ? line.AsSpan(at, Math.Min(diagnostic.Span.Length, line.Length - at)) : [];
         var indent = DisplayWidth.Of(shown) + Math.Max(0, at - line.Length);
         var marks = Math.Max(1, DisplayWidth.Of(marked));
-        var number = (text.AsSpan(0, lineStart).Count('\n') + 1).ToString(CultureInfo.InvariantCulture);
+        var number = (lineIndex + 1).ToString(CultureInfo.InvariantCulture);
         var gutter = new string(' ', number.Length);
         var label = Languages.Format(Messages.Template(MessageId.ErrorLabel, culture), culture, ("slug", diagnostic.Slug));
         var header = Languages.FormatParts(
