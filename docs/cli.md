@@ -49,6 +49,6 @@ Numbers follow the formats of the language asked for, with its region: `fr-CA` w
 | `2` | The command line is wrong: an unknown command or option, a path that does not exist, an unknown code for `race explain`. | category `1` |
 | `101` | A bug in `race`: please report it at <https://github.com/kp2rn/racelang/issues>. `race fmt` reports it on the file, which it leaves unchanged, and formats the next ones. | category `F` |
 
-The codes are defined once, in `apps/Race.Cli/ExitCode.cs`, and kept within 0 to 255, so that every
+The codes are defined once, in `apps/Cartable.Cli/ExitCode.cs`, and kept within 0 to 255, so that every
 shell receives them whole. `race` does not use the codes of `sysexits.h` (64 to 78): cargo and rustc, which Race users
 meet too, use 0, 1 and 101.

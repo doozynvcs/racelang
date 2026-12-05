@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The syntax of the Race language: lexer, parser, lossless syntax trees, formatter and RaceDoc reader.</Description>
+    <!-- The race command is published with Native AOT: the analyzers catch code that would break it. -->
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cartable.Syntax.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Messages are ICU MessageFormat templates. -->
+    <PackageReference Include="MessageFormat" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The typed syntax tree is generated from Syntax.xml at build time. -->
+    <AdditionalFiles Include="Syntax.xml" />
+    <ProjectReference
+      Include="..\Cartable.Syntax.Generator\Cartable.Syntax.Generator.csproj"
+      OutputItemType="Analyzer"
+      ReferenceOutputAssembly="false"
+    />
+  </ItemGroup>
+</Project>

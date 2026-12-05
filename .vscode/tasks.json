@@ -6,7 +6,7 @@
       "label": "build race",
       "type": "process",
       "command": "dotnet",
-      "args": ["build", "apps/Race.Cli"],
+      "args": ["build", "apps/Cartable.Cli"],
       "group": "build",
       "problemMatcher": "$msCompile"
     }

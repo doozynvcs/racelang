@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Race.Tests;
+namespace Cartable.Tests;
 
 /// <summary>
 /// Reads the ICU MessageFormat templates of the resource files, for the tests that compare languages:

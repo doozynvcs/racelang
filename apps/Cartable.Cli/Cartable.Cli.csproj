@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>race</AssemblyName>
+    <RootNamespace>Cartable.Cli</RootNamespace>
+    <Description>The race command: formats .race files and explains their errors.</Description>
+    <!-- race is published with Native AOT: one binary that starts at once, with nothing to install. -->
+    <PublishAot>true</PublishAot>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cartable.Cli.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Spectre.Console" />
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\packages\Cartable.Syntax\Cartable.Syntax.csproj" />
+  </ItemGroup>
+</Project>

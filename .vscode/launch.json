@@ -7,7 +7,7 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build race",
-      "program": "${workspaceFolder}/apps/Race.Cli/bin/Debug/net10.0/race.dll",
+      "program": "${workspaceFolder}/apps/Cartable.Cli/bin/Debug/net10.0/race.dll",
       "args": ["fmt", "--check", "examples"],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal"

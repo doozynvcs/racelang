@@ -2388,7 +2388,7 @@ Each example lives in `examples/NN-name/`:
 | other files | input data, read from the example folder at run time |
 
 `examples/Cargo.toml` groups the expected crates and `race-std` (17, rule 41) in one cargo workspace. The test project
-`tests/Race.Examples.Tests` checks that every `main.race` parses without errors, gives back its exact text and is in
+`tests/Cartable.Examples.Tests` checks that every `main.race` parses without errors, gives back its exact text and is in
 canonical form, that its doc comments read, that the places of its traces are those of its `try`, `fail` and
 `use python`, that every expected crate passes `cargo check` without warnings and its doctests with
 `cargo test --doc`, and that each expected program, built and run, prints its `expected/stdout.txt`; the programs that

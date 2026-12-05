@@ -11,10 +11,10 @@ repository and check that `race` starts:
 
 ```sh
 git clone https://github.com/kp2rn/racelang
-dotnet run --project racelang/apps/Race.Cli -- --version
+dotnet run --project racelang/apps/Cartable.Cli -- --version
 ```
 
-Where this page writes `race`, write `dotnet run --project racelang/apps/Race.Cli --`, with the path of your clone.
+Where this page writes `race`, write `dotnet run --project racelang/apps/Cartable.Cli --`, with the path of your clone.
 
 ## A first file
 

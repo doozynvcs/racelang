@@ -1,0 +1,200 @@
+namespace Cartable.Cli.Localization;
+
+/// <summary>A text of the race command: its key in <c>Resources/Strings.resx</c>, where each language has it.</summary>
+internal enum UiText
+{
+    /// <summary>The description of race.</summary>
+    AppDescription,
+
+    /// <summary>The description of --lang.</summary>
+    LangOption,
+
+    /// <summary>The description of --help.</summary>
+    HelpOption,
+
+    /// <summary>The description of --version.</summary>
+    VersionOption,
+
+    /// <summary>Race --lang de.</summary>
+    UnknownLanguage,
+
+    /// <summary>The description of race fmt: a summary line, then details.</summary>
+    FmtDescription,
+
+    /// <summary>The description of race fmt --check.</summary>
+    FmtCheckOption,
+
+    /// <summary>The description of the paths of race fmt.</summary>
+    FmtPathsArgument,
+
+    /// <summary>The name of the paths in the usage line.</summary>
+    FmtPathsName,
+
+    /// <summary>The first line of a help: the command, its version, its summary.</summary>
+    HelpTitle,
+
+    /// <summary>A title of the help.</summary>
+    HelpUsage,
+
+    /// <summary>A title of the help.</summary>
+    HelpCommands,
+
+    /// <summary>A title of the help.</summary>
+    HelpArguments,
+
+    /// <summary>A title of the help.</summary>
+    HelpOptions,
+
+    /// <summary>A title of the help.</summary>
+    HelpExitCodes,
+
+    /// <summary>What stands for a command in a usage line: race &lt;command&gt;.</summary>
+    HelpCommandName,
+
+    /// <summary>The usage line of a command that has commands: command is race, or race and a command; translate the words between the brackets.</summary>
+    HelpUsageCommand,
+
+    /// <summary>The usage line of a command: command is race and the command, arguments its arguments such as &lt;paths&gt;...; translate options.</summary>
+    HelpUsageArguments,
+
+    /// <summary>The last line of the help of race.</summary>
+    HelpMore,
+
+    /// <summary>Exit code 0.</summary>
+    ExitSuccess,
+
+    /// <summary>Exit code 1.</summary>
+    ExitFailure,
+
+    /// <summary>Exit code 2.</summary>
+    ExitUsage,
+
+    /// <summary>Exit code 101.</summary>
+    ExitBug,
+
+    /// <summary>The label of an error: slug is its name, such as unknown-command, the same in every language.</summary>
+    ErrorLabel,
+
+    /// <summary>An error: label is ErrorLabel, message the text of the error.</summary>
+    ErrorHeader,
+
+    /// <summary>Race build, before P4.</summary>
+    UnknownCommand,
+
+    /// <summary>After a usage error.</summary>
+    UsageHint,
+
+    /// <summary>Race fmt --fix.</summary>
+    UnknownOption,
+
+    /// <summary>A path that does not exist.</summary>
+    NoSuchPath,
+
+    /// <summary>A file without the .race extension.</summary>
+    NotRaceFile,
+
+    /// <summary>A bug in race.</summary>
+    InternalError,
+
+    /// <summary>After an internal error.</summary>
+    InternalErrorReport,
+
+    /// <summary>A file race fmt rewrote.</summary>
+    FmtFormatted,
+
+    /// <summary>A file race fmt --check would rewrite.</summary>
+    FmtNotFormatted,
+
+    /// <summary>A file that could not be read or written.</summary>
+    FmtCannotFormat,
+
+    /// <summary>The {reason} of FmtCannotFormat for a file whose bytes are not UTF-8; it is never rewritten.</summary>
+    FmtNotUtf8,
+
+    /// <summary>Why race fmt could not read or write a file: the system refused it.</summary>
+    FmtAccessDenied,
+
+    /// <summary>Why race fmt could not read or write a file: it was deleted or moved meanwhile.</summary>
+    FmtNotFound,
+
+    /// <summary>Why race fmt could not read or write a file: another program holds it.</summary>
+    FmtInUse,
+
+    /// <summary>Why race fmt could not read or write a file, for any other reason.</summary>
+    FmtIoError,
+
+    /// <summary>Why race fmt could not format a file: a bug in race, which it reports before it formats the next files.</summary>
+    FmtInternalError,
+
+    /// <summary>Race fmt on a folder without .race files.</summary>
+    FmtNoFile,
+
+    /// <summary>After the first errors of a file that race fmt shows: count is the number of the others, path the file.</summary>
+    FmtMoreErrors,
+
+    /// <summary>A part of the summary of race fmt: count is a number of files.</summary>
+    SummaryInternalErrors,
+
+    /// <summary>A part of the summary of race fmt: count is a number of files.</summary>
+    SummaryFailed,
+
+    /// <summary>A part of the summary of race fmt: count is a number of files.</summary>
+    SummaryErrors,
+
+    /// <summary>A part of the summary of race fmt: count is a number of files.</summary>
+    SummaryNotFormatted,
+
+    /// <summary>A part of the summary of race fmt: count is a number of files.</summary>
+    SummaryFormatted,
+
+    /// <summary>The summary of race fmt when every file is formatted already: count is a number of files.</summary>
+    SummaryUnchangedAlone,
+
+    /// <summary>The last part of the summary of race fmt, after files of other parts: count is a number of files.</summary>
+    SummaryUnchanged,
+
+    /// <summary>What separates the parts of a summary, with its spaces.</summary>
+    ListSeparator,
+
+    /// <summary>The summary of a command: mark is a check mark or MarkSuccess, summary its parts, elapsed SummaryElapsed.</summary>
+    SummaryLine,
+
+    /// <summary>The time a command took.</summary>
+    SummaryElapsed,
+
+    /// <summary>After race fmt --check: command is race fmt, count the number of files to format.</summary>
+    HintFormat,
+
+    /// <summary>The mark of a success where no check mark shows.</summary>
+    MarkSuccess,
+
+    /// <summary>The mark of a failure where no cross shows.</summary>
+    MarkFailure,
+
+    /// <summary>The description of race explain: a summary line, then details.</summary>
+    ExplainDescription,
+
+    /// <summary>The description of the code of race explain.</summary>
+    ExplainCodeArgument,
+
+    /// <summary>The name of the code in the usage line.</summary>
+    ExplainCodeName,
+
+    /// <summary>Race explain with a code that is not one: code.</summary>
+    UnknownDiagnostic,
+
+    /// <summary>The status of a diagnostic in race explain: severity is error or warning, so that the words agree.</summary>
+    ExplainImplemented,
+
+    /// <summary>The status of a planned diagnostic: severity is error or warning, phase a phase of the roadmap such as P2.</summary>
+    ExplainPlanned,
+
+    /// <summary>The status of a removed diagnostic: severity is error or warning, version the release that removed it.</summary>
+    ExplainRemoved,
+
+    /// <summary>The title of the code that gives the diagnostic.</summary>
+    ExplainWrong,
+
+    /// <summary>The title of the same code, fixed.</summary>
+    ExplainRight,
+}
