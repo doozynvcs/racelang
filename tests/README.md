@@ -24,9 +24,11 @@ snapshots of `Race.Cli.Tests/Expected/` and `Race.Syntax.Tests/Expected/`, `docs
 `expected/stdout.txt` of each example. A test compares the output with its file ([Expected.cs](Expected.cs)). To
 accept a change:
 
-1. run `just update-expected`, which rewrites every expected file from the current code;
-2. review the change with `git diff`: each line that changed is a change users will see;
-3. commit the files with the change that made them.
+1. when the change alters the errors of a case of `errors/`, edit its `// expect:` line first: until that line names
+   them, `just update-expected` fails on that case and leaves its `.txt` as it was;
+2. run `just update-expected`, which rewrites every expected file from the current code;
+3. review the change with `git diff`: each line that changed is a change users will see;
+4. commit the files with the change that made them.
 
 Adding a case is adding a file: a `.race` file in `errors/`, `syntax/` or `format/`, then `just update-expected`
 writes its expected output beside it. A case of `errors/` starts with a line that a person writes, such as
