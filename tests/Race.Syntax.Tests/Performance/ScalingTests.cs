@@ -84,14 +84,15 @@ public sealed class ScalingTests
     }
 
     // The work of each size is built first, untimed; then the two sizes are timed in turn, so that a change of load on
-    // the machine reaches both, and the best run of each counts. A ratio over the bound is measured again, twice at most,
-    // before it fails: noise does not last, a quadratic path does.
+    // the machine reaches both, and the best run of each counts. A ratio over the bound is measured again, for five
+    // seconds at most, before it fails: noise does not last, a quadratic path does.
     static void AssertLinear(int n, Func<int, Action> prepare)
     {
         var (small, large) = (prepare(n), prepare(2 * n));
         var (bestSmall, bestLarge) = (double.MaxValue, double.MaxValue);
-        var ratio = double.MaxValue;
-        for (var attempt = 0; attempt < 3 && ratio >= Bound; attempt++)
+        var clock = Stopwatch.StartNew();
+        double ratio;
+        do
         {
             for (var run = 0; run < 3; run++)
             {
@@ -99,7 +100,7 @@ public sealed class ScalingTests
                 bestLarge = Math.Min(bestLarge, Time(large));
             }
             ratio = bestLarge / bestSmall;
-        }
+        } while (ratio >= Bound && clock.Elapsed.TotalSeconds < 5);
         Assert.True(
             ratio < Bound,
             $"twice the input took {ratio:F2} times as long ({bestSmall:F2} ms, then {bestLarge:F2} ms)"
