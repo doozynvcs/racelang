@@ -18,7 +18,8 @@ Where this page writes `race`, write `dotnet run --project racelang/apps/Race.Cl
 
 ## A first file
 
-Save this as `hello.race`, indented by two spaces as a quick draft would be:
+Make a new, empty folder outside the clone, and run the commands of this page in it. Save this there as `hello.race`,
+indented by two spaces as a quick draft would be:
 
 ```text
 private fn main()
