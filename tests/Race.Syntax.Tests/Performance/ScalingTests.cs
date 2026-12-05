@@ -37,6 +37,28 @@ public sealed class ScalingTests
             };
         });
 
+    [Fact]
+    public void Formatting_lists_nested_as_deep_as_the_parser_takes_is_linear() =>
+        // 126 levels, the deepest the parser takes in a function, and half as many; formatted 20 times to last long
+        // enough to time.
+        AssertLinear(63, depth =>
+        {
+            var tree = SyntaxTree.Parse($"private fn main()\n    x is {new string('[', depth)}1{new string(']', depth)}\n");
+            Assert.Empty(tree.Diagnostics);
+            return () =>
+            {
+                for (var i = 0; i < 20; i++)
+                    Formatter.Format(tree);
+            };
+        });
+
+    [Fact]
+    public void Formatting_a_long_sum_is_linear() => AssertLinear(5_000, terms =>
+        {
+            var tree = SyntaxTree.Parse($"private fn main()\n    x is 1{string.Concat(Enumerable.Repeat(" + 1", terms))}\n");
+            return () => Formatter.Format(tree);
+        });
+
     // The work of each size is built first, untimed; then the two sizes are timed in turn, so that a change of load on
     // the machine reaches both, and the best run of each counts. A ratio over the bound is measured again, twice at most,
     // before it fails: noise does not last, a quadratic path does.
