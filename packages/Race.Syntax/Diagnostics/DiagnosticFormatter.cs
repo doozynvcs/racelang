@@ -47,20 +47,7 @@ public static class DiagnosticFormatter
             from--;
         if (to < lineEnd && char.IsLowSurrogate(text[to]))
             to++;
-        // Tabs show as one space, so that the marks stay under their characters. A control character, such as a carriage
-        // return alone, or one that changes the direction of the text shows as U+FFFD, so that it cannot move or reorder
-        // the line it is reported on (decision 0041).
-        var line =
-            (from > lineStart ? "..." : "")
-            + string.Concat(
-                text[from..to]
-                    .Select(c =>
-                        c == '\t' ? ' '
-                        : char.IsControl(c) || SyntaxFacts.IsTextDirectionCharacter(c) ? '�'
-                        : c
-                    )
-            )
-            + (to < lineEnd ? "..." : "");
+        var line = (from > lineStart ? "..." : "") + SyntaxFacts.Visible(text[from..to]) + (to < lineEnd ? "..." : "");
         // The column of `path:line:column` counts UTF-16 code units, as TextSpan and the Language Server Protocol do;
         // the marks are placed by the columns the characters take on screen (decision 0045).
         var column = start - lineStart;

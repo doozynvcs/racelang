@@ -102,4 +102,18 @@ public static class SyntaxFacts
     /// so code can read in another order than the one the compiler reads (Trojan Source, CVE-2021-42574).
     /// </summary>
     internal static bool IsTextDirectionCharacter(char c) => c is >= '\u202A' and <= '\u202E' or >= '\u2066' and <= '\u2069';
+
+    /// <summary>
+    /// Source text as a diagnostic shows it: a tab as one space, so that marks stay under their characters, and as
+    /// U+FFFD a control character, such as ESC or a carriage return alone, or one that changes the direction of the
+    /// text, so that the text cannot drive the terminal or reorder the line it is shown on (decision 0041).
+    /// </summary>
+    internal static string Visible(string text) =>
+        string.Concat(
+            text.Select(c =>
+                c == '\t' ? ' '
+                : char.IsControl(c) || IsTextDirectionCharacter(c) ? '\uFFFD'
+                : c
+            )
+        );
 }

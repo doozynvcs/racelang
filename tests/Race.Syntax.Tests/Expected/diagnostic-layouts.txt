@@ -61,6 +61,28 @@ error[unexpected-character]: A carriage return alone does not end a line in Race
 2 |     x is 1�    y is 2
   |           ^
 
+=== terminal controls, in the line and in the message
+error[unexpected-token]: Unexpected `'�'`: the line should end here.
+ --> main.race:2:12  4102
+  |
+2 |     x is 1 '�' �]0;title�
+  |            ^^^
+error[unexpected-character]: The character U+001B cannot start a name, a number, an operator or a text literal.
+ --> main.race:2:16  3401
+  |
+2 |     x is 1 '�' �]0;title�
+  |                ^
+error[unexpected-character]: Race has no `;`: a statement ends at the end of its line.
+ --> main.race:2:19  3401
+  |
+2 |     x is 1 '�' �]0;title�
+  |                   ^
+error[unexpected-character]: The character U+0007 cannot start a name, a number, an operator or a text literal.
+ --> main.race:2:25  3401
+  |
+2 |     x is 1 '�' �]0;title�
+  |                         ^
+
 === long lines, shown around the error
 error[unexpected-character]: Race has no `;`: a statement ends at the end of its line.
  --> main.race:1:257  3401
