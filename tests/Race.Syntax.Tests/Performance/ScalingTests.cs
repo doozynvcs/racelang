@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using Xunit;
 
 namespace Race.Syntax.Tests;
@@ -58,6 +59,29 @@ public sealed class ScalingTests
             var tree = SyntaxTree.Parse($"private fn main()\n    x is 1{string.Concat(Enumerable.Repeat(" + 1", terms))}\n");
             return () => Formatter.Format(tree);
         });
+
+    [Fact]
+    public void Laying_out_the_diagnostics_of_a_long_file_is_linear()
+    {
+        // One error moved to each line of a file of long lines: as many errors as the audit's broken file of 1 MB, then
+        // twice as many.
+        var diagnostic = SyntaxTree.Parse("private fn main()\n    mut x = 1\n").Diagnostics[0];
+        var english = CultureInfo.GetCultureInfo("en");
+        AssertLinear(2_448, size =>
+        {
+            var line = new string('x', 511) + "\n";
+            var text = string.Concat(Enumerable.Repeat(line, size));
+            var diagnostics = Enumerable
+                .Range(0, size)
+                .Select(i => diagnostic with { Span = new(i * line.Length + 4, 3) })
+                .ToList();
+            return () =>
+            {
+                foreach (var each in diagnostics)
+                    DiagnosticFormatter.Layout(each, text, "main.race", english);
+            };
+        });
+    }
 
     // The work of each size is built first, untimed; then the two sizes are timed in turn, so that a change of load on
     // the machine reaches both, and the best run of each counts. A ratio over the bound is measured again, twice at most,
