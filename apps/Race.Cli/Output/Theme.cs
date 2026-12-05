@@ -35,8 +35,8 @@ internal static class Theme
 
     /// <summary>
     /// The pieces of a text of the language whose holes hold styled values: <c>Run {command} to format it.</c>, with the
-    /// command in its own style. The template says where the holes go, so each language puts them where it needs them
-    /// (decision 0045). A hole whose value is a list of pieces keeps their styles.
+    /// command in its own style. The template says where the holes go, so each language puts them where it needs them.
+    /// A hole whose value is a list of pieces keeps their styles.
     /// </summary>
     public static List<(string Text, Style Style)> Template(
         UiText text,
@@ -74,7 +74,7 @@ internal static class Theme
     ) => console.WriteParts([.. Template(text, style, holes)]);
 
     /// <summary>
-    /// Writes an error of the command line as the compiler writes its diagnostics (decision 0042):
+    /// Writes an error of the command line as the compiler writes its diagnostics:
     /// <c>error[unknown-command]: message  1101</c>, the code muted at the end, as no place line follows.
     /// </summary>
     public static void WriteError(this IAnsiConsole console, DiagnosticDescriptor code, string message) =>

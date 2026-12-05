@@ -12,7 +12,7 @@ namespace Race.Cli;
 
 /// <summary>
 /// The <c>race</c> command: its command tree, the parsing of the command line, the language of the output, and the
-/// exit code (decisions 0035 and 0038). P1 ships <c>race fmt</c>; <c>new</c>, <c>build</c>, <c>run</c>, <c>check</c>,
+/// exit code. P1 ships <c>race fmt</c>; <c>new</c>, <c>build</c>, <c>run</c>, <c>check</c>,
 /// <c>test</c> and <c>clean</c> come with P4. Each command is a folder of <c>Commands/</c>, with the command line it
 /// accepts and the code that runs it.
 /// </summary>
@@ -23,8 +23,8 @@ internal static class RaceApp
     const string LanguageOption = "--lang";
 
     /// <summary>
-    /// Runs the command line in the language <c>--lang</c> asks for, or else <c>RACE_LANG</c>, or else the system's
-    /// (decision 0045). The language is set before the command line is parsed, so that System.CommandLine writes its own
+    /// Runs the command line in the language <c>--lang</c> asks for, or else <c>RACE_LANG</c>, or else the system's.
+    /// The language is set before the command line is parsed, so that System.CommandLine writes its own
     /// errors in it too, and given back after.
     /// </summary>
     /// <param name="args">The arguments of the command line.</param>

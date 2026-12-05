@@ -1,6 +1,6 @@
 namespace Race.Cli.Localization;
 
-/// <summary>A text of the race command: its key in <c>Resources/Strings.resx</c>, where each language has it (decision 0038).</summary>
+/// <summary>A text of the race command: its key in <c>Resources/Strings.resx</c>, where each language has it.</summary>
 internal enum UiText
 {
     /// <summary>The description of race.</summary>
