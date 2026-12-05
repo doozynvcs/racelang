@@ -5,8 +5,7 @@ pipeline reads from left to right, like LINQ and Unix pipes, and compiles to one
 program needs `collect()`, and their names have their own namespace, so a variable may be called `count`. `||>` runs a
 stage on all cores and keeps the order of its input.
 
-`Map` and `Set` are hash-based and unordered. Reading `map[k]` stops the program when `k` is missing, and an update
-through it, `counts[word] += 1`, starts from the default value, like Python's `defaultdict`.
+`Map` and `Set` are hash-based and unordered.
 
 The library keeps the names of Rust's standard library (`push`, `trim`, `starts_with`) without its jargon (`collect`,
 `unwrap`, `as_str`), so that Rust's documentation and its crates read the same.

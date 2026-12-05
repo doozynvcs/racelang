@@ -5,8 +5,8 @@ something. The [specification](../spec/race-v0.md) states every rule in full, an
 
 ## Writing a record
 
-A record is written only for a choice that is costly to reverse and has held for a week. A decision on a topic that has
-a record edits that record. Until then, the specification states the rule and the commit message gives the reason. No
+A record is written only for a choice that is costly to reverse and has held for a week; until then, the specification
+states the rule and the commit message gives the reason. A decision on a topic that has a record edits that record. No
 decision number or record name appears in a text a user reads.
 
 ## Records

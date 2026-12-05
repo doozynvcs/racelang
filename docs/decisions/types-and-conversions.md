@@ -12,7 +12,8 @@ gives an `int?`. Generic arguments are written only in types, so that `<` is nev
 
 **Rejected.** Python's `/` that always gives a float, and `//`: surprising next to typed integers, and `//` starts a
 comment. Integers of any size: slow. Wrapping on overflow in release builds: unsafe. Conversions written as calls,
-`float(n)`: they read as functions named after a type. `"42" as int` as a parse: it would hide a failure. A turbofish,
-`::<>`: Rust jargon.
+`float(n)`: they read as functions named after a type. `"42" as int` as a parse: it would hide a failure. `300 as u8` as
+an error: Rust's `as` keeps the low bits, and the methods `checked_*` and `wrapping_*` say the intent when it matters. A
+turbofish, `::<>`: Rust jargon.
 
 Replaces: 0010, 0014, 0019, 0049.
