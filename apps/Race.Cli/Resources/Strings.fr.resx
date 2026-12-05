@@ -18,7 +18,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AppDescription" xml:space="preserve">
-    <value>Le compilateur Race : formate, vérifie et compile les programmes .race.</value>
+    <value>Le compilateur Race : formate les fichiers .race et explique leurs erreurs.</value>
     <comment>the description of race</comment>
   </data>
   <data name="LangOption" xml:space="preserve">
