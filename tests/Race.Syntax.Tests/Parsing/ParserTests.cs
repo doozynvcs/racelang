@@ -596,9 +596,9 @@ public sealed class ParserTests
         Assert.Contains(tree.Root.Declarations, declaration => declaration is ConstDeclarationSyntax { Name.Text: "Y" });
     }
 
-    // Words that inheritance and copies made keywords: each place where a name goes takes the next word in turn, and
-    // every word starts a statement, where the parser chooses the statement by its first word. ExpectName reads the words
-    // alike everywhere else: every word in every place reached no more code. `base` is also an expression and takes no
+    // Words that inheritance and copies made keywords. Every word goes where the lexer or the parser chooses by the word
+    // itself: the start of a statement, a type, a field, a pattern, and before `/`. Every other place where a name goes
+    // takes the next word in turn, as ExpectName reads the words alike there. `base` is also an expression and takes no
     // place of a value. Then older keywords at the start of a statement.
     public static TheoryData<string, string> KeywordNames()
     {
@@ -616,10 +616,18 @@ public sealed class ParserTests
             "cloneof",
             "original",
         ];
-        string[] places =
+        string[] choosing =
         [
             "private fn f()\n    @ is 3\n",
             "private fn f()\n    @: int is 3\n",
+            "private fn f()\n    z is [x is some @]\n",
+            "private fn f()\n    x: u8[@] is y\n",
+            "public extend @\n    pass\n",
+            "public interface I\n    @: int\n",
+        ];
+        string[] choosingValues = ["private fn f()\n    @ = 3\n", "private fn f()\n    ratio is @ / total\n"];
+        string[] places =
+        [
             "private fn f()\n    mut @ is 3\n",
             "private fn f()\n    (@, b) is 3\n",
             "private fn f()\n    for @ in xs\n        pass\n",
@@ -635,18 +643,15 @@ public sealed class ParserTests
             "private fn f()\n    if x is some @ and y\n        pass\n",
             "private fn f()\n    while x is some @ or z\n        pass\n",
             "private fn f()\n    z is a if x is some @ else 0\n",
-            "private fn f()\n    z is [x is some @]\n",
             "private fn f()\n    z is {x is some @: 1}\n",
             "private fn f()\n    z is \"{x is some @}\"\n",
             "private fn f()\n    x: @ is 3\n",
             "private fn f()\n    x: Map<text, @> is y\n",
-            "private fn f()\n    x: u8[@] is y\n",
             "private fn f()\n    x is y as @\n",
             "private fn f(x: @)\n    pass\n",
             "private fn f(x: @[], y: int): int\n    pass\n",
             "private fn f(): @ ! E\n    pass\n",
             "private struct S\n    public x: @\n",
-            "public extend @\n    pass\n",
             "private fn f()\n    xs.@(ys)\n",
             "private fn f()\n    y is xs |> @(ys)\n",
             "private fn f()\n    g( @: 3, b: 4)\n",
@@ -657,7 +662,6 @@ public sealed class ParserTests
             "private class @\n    pass\n",
             "private class Box<@>\n    pass\n",
             "private struct S\n    public @: int\n    public b: int\n",
-            "public interface I\n    @: int\n",
             "use std.@\n",
             "use std.@.fs\n",
             "use std.{@, fs}\n",
@@ -675,17 +679,18 @@ public sealed class ParserTests
             "private fn f()\n    f(@, 1)\n",
             "private fn f()\n    x is @\n",
             "private fn f()\n    @.name\n",
-            "private fn f()\n    ratio is @ / total\n",
             "private fn f()\n    x is (@ / 2) + y\n",
         ];
         var data = new TheoryData<string, string>();
         string[] valueWords = [.. words.Where(word => word != "base")];
+        foreach (var (place, word) in choosing.SelectMany(place => words.Select(word => (place, word))))
+            data.Add(place.Replace("@", word, StringComparison.Ordinal), word);
+        foreach (var (place, word) in choosingValues.SelectMany(place => valueWords.Select(word => (place, word))))
+            data.Add(place.Replace("@", word, StringComparison.Ordinal), word);
         foreach (var (place, word) in places.Select((place, i) => (place, words[i % words.Length])))
             data.Add(place.Replace("@", word, StringComparison.Ordinal), word);
         foreach (var (place, word) in values.Select((place, i) => (place, valueWords[i % valueWords.Length])))
             data.Add(place.Replace("@", word, StringComparison.Ordinal), word);
-        foreach (var word in valueWords)
-            data.Add($"private fn f()\n    {word} = 3\n", word);
         foreach (var word in "class fn for match public static readonly shared mut use self int".Split(' '))
             data.Add($"private fn f()\n    {word} is 3\n", word);
         return data;
