@@ -78,7 +78,7 @@ jobs:
       - name: Run the examples that call Python
         if: runner.os == 'Linux'
         env:
-          RACE_PYTHON_EXAMPLES: "1"
+          CARTABLE_PYTHON_EXAMPLES: "1"
         run: |
           py="$RUNNER_TEMP/python-examples"
           uv venv --quiet --python "$PYO3_PYTHON" "$py"
@@ -95,4 +95,4 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           uv run --project eng --locked just publish linux-x64
-          uv run --project eng --locked just smoke artifacts/linux-x64/race
+          uv run --project eng --locked just smoke artifacts/linux-x64/cartable

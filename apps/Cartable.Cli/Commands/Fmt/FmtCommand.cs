@@ -9,7 +9,7 @@ using Cartable.Syntax;
 namespace Cartable.Cli.Commands.Fmt;
 
 /// <summary>
-/// <c>race fmt [--check] [paths...]</c>: rewrites <c>.race</c> files in the canonical form of spec 3.5, in place. A
+/// <c>cartable fmt [--check] [paths...]</c>: rewrites <c>.race</c> files in the canonical form of spec 3.5, in place. A
 /// file with errors is not formatted: its errors are shown. With <c>--check</c>, nothing changes and the command
 /// fails when a file is not in canonical form, as in CI.
 /// </summary>
@@ -91,7 +91,7 @@ internal static class FmtCommand
                 (DiagnosticCatalog.FileAccess, Ui.Text(Reason(exception)))
             );
         }
-        // Any other exception is a bug in race: the file is left as it is and reported, and the next ones are formatted.
+        // Any other exception is a bug in cartable: the file is left as it is and reported, and the next ones are formatted.
         catch (Exception exception)
         {
             return new FormattedFile(

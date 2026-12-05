@@ -1,10 +1,10 @@
-$ race --help
+$ cartable --help
 exit 0
 --- stdout
-<FSI>race<PDI><FSI> <version><PDI> — <FSI>The Race compiler: formats .race files and explains their errors.<PDI>
+<FSI>cartable<PDI><FSI> <version><PDI> — <FSI>The Race compiler: formats .race files and explains their errors.<PDI>
 
 Usage:
-  <FSI>race<PDI> <command> [options]
+  <FSI>cartable<PDI> <command> [options]
 
 Commands:
   fmt       Formats .race files in their canonical layout (spec 3.5).
@@ -12,15 +12,15 @@ Commands:
 
 Options:
   -h, --help       Show this help: the usage, the commands and the options.
-  --version        Show the version of race, the configuration and the commit it was built from.
+  --version        Show the version of cartable, the configuration and the commit it was built from.
   --lang <en|fr>   The language of messages: en (English) or fr (French). Default: the language of the system.
 
 Exit codes:
   0     success
   1     a file has errors, or a check failed
   2     the command line is wrong
-  101   a bug in race: please report it at <FSI>https://github.com/kp2rn/racelang/issues<PDI>
+  101   a bug in cartable: please report it at <FSI>https://github.com/kp2rn/racelang/issues<PDI>
 
-Run <FSI>race <command> --help<PDI> for the options of a command.
+Run <FSI>cartable <command> --help<PDI> for the options of a command.
 --- stderr
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The messages of the Race compiler. Messages.resx is English, the language of every message
+  The messages of Cartable. Messages.resx is English, the language of every message
   without a translation; Messages.<language>.resx translates it. A {name} hole receives an argument, named in
   the comment; any other brace is text. The keys are the members of MessageId, and a test checks that every
   language has every key with the same holes.

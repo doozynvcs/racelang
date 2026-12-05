@@ -1,9 +1,9 @@
-$ race fmt --check <folder>
+$ cartable fmt --check <folder>
 exit 1
 --- stdout
   non formaté  <folder>/messy.race
 erreur : 1 fichier laissé tel quel car il a des erreurs, 1 fichier non formaté, 1 déjà formaté (<time>)
-Lancez race fmt pour le formater.
+Lancez cartable fmt pour le formater.
 --- stderr
 erreur[declare-with-is] : Race déclare un nom avec `is`, pas `=` : écrivez `total: int is ...`. `=` donne une nouvelle valeur à un nom déclaré avec `mut`.
  --> <folder>/broken.race:2:16  4501
@@ -12,7 +12,7 @@ erreur[declare-with-is] : Race déclare un nom avec `is`, pas `=` : écrivez `to
   |                ^
 
 
-$ race fmt <folder>
+$ cartable fmt <folder>
 exit 1
 --- stdout
   formaté      <folder>/messy.race
@@ -25,7 +25,7 @@ erreur[declare-with-is] : Race déclare un nom avec `is`, pas `=` : écrivez `to
   |                ^
 
 
-$ race fmt <folder>
+$ cartable fmt <folder>
 exit 1
 --- stdout
 erreur : 1 fichier laissé tel quel car il a des erreurs, 2 déjà formatés (<time>)

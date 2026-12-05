@@ -1,10 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AssemblyName>race</AssemblyName>
+    <AssemblyName>cartable</AssemblyName>
     <RootNamespace>Cartable.Cli</RootNamespace>
-    <Description>The race command: formats .race files and explains their errors.</Description>
-    <!-- race is published with Native AOT: one binary that starts at once, with nothing to install. -->
+    <Description>The cartable command: formats .race files and explains their errors.</Description>
+    <!-- cartable is published with Native AOT: one binary that starts at once, with nothing to install. -->
     <PublishAot>true</PublishAot>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>

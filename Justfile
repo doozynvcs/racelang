@@ -55,12 +55,12 @@ test-syntax:
     dotnet test --project tests/Cartable.Syntax.Tests
 
 [group("checks")]
-[doc("The tests of the race command, run inside the test process, in every language.")]
+[doc("The tests of the cartable command, run inside the test process, in every language.")]
 test-cli:
     dotnet test --project tests/Cartable.Cli.Tests
 
 [group("checks")]
-[doc("The golden examples: each source reads and is canonical; each expected crate passes cargo check and its doctests, and its program is built, run, and its output compared with expected/stdout.txt (the three that call Python run only when RACE_PYTHON_EXAMPLES is 1); and the tests of race-std.")]
+[doc("The golden examples: each source reads and is canonical; each expected crate passes cargo check and its doctests, and its program is built, run, and its output compared with expected/stdout.txt (the three that call Python run only when CARTABLE_PYTHON_EXAMPLES is 1); and the tests of race-std.")]
 test-examples:
     dotnet test --project tests/Cartable.Examples.Tests
 
@@ -77,13 +77,13 @@ coverage:
     dotnet test --project tests/Cartable.Cli.Tests --coverage --coverage-output-format cobertura --coverage-output cli.cobertura.xml
 
 [group("checks")]
-[doc("Check a published race binary as a release does: just smoke artifacts/linux-x64/race")]
+[doc("Check a published cartable binary as a release does: just smoke artifacts/linux-x64/cartable")]
 smoke binary:
     uv run --quiet eng/smoke.py {{ binary }}
 
 [group("checks")]
 [doc("Rewrite every expected output (tests/errors and the snapshots of the tests) from the current code; review with git diff.")]
-update-expected $RACE_UPDATE_EXPECTED="1":
+update-expected $CARTABLE_UPDATE_EXPECTED="1":
     dotnet test
 
 [group("hooks")]
@@ -112,12 +112,12 @@ format-full: sort format format-check
 sort:
     dotnet dotnet-sort -a=ri -s=a
 
-[group("race")]
-[doc("Run the race command from the sources, for example: just race fmt --check examples")]
-race *args:
+[group("cartable")]
+[doc("Run the cartable command from the sources, for example: just cartable fmt --check examples")]
+cartable *args:
     dotnet run --project apps/Cartable.Cli -- {{ args }}
 
 [group("release")]
-[doc("Publish race with Native AOT for a platform into artifacts/, as a release does: just publish linux-x64")]
+[doc("Publish cartable with Native AOT for a platform into artifacts/, as a release does: just publish linux-x64")]
 publish rid:
     dotnet publish apps/Cartable.Cli --configuration Release --runtime {{ rid }} --output artifacts/{{ rid }}

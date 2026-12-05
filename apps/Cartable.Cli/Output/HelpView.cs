@@ -7,7 +7,7 @@ using Spectre.Console;
 namespace Cartable.Cli.Output;
 
 /// <summary>
-/// <c>race --help</c> and <c>race fmt --help</c>: the usage, the commands, arguments and options with their
+/// <c>cartable --help</c> and <c>cartable fmt --help</c>: the usage, the commands, arguments and options with their
 /// descriptions, and the exit codes, in aligned columns, in the current UI language. It replaces the help of
 /// System.CommandLine so that the help looks like the rest of the output.
 /// </summary>
@@ -24,7 +24,7 @@ internal sealed class HelpView(Terminal terminal) : SynchronousCommandLineAction
     public static void Write(IAnsiConsole console, Command command)
     {
         var root = Root(command);
-        var name = command == root ? "race" : $"race {command.Name}";
+        var name = command == root ? "cartable" : $"cartable {command.Name}";
         var (summary, details) = Split(command.Description);
         console.WriteTemplate(
             UiText.HelpTitle,
@@ -68,7 +68,7 @@ internal sealed class HelpView(Terminal terminal) : SynchronousCommandLineAction
             console.WriteTemplate(
                 UiText.HelpMore,
                 Theme.Muted,
-                ("command", $"race <{Ui.Text(UiText.HelpCommandName)}> --help", Theme.Command)
+                ("command", $"cartable <{Ui.Text(UiText.HelpCommandName)}> --help", Theme.Command)
             );
     }
 

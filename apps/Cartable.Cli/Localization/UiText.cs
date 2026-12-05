@@ -1,9 +1,11 @@
 namespace Cartable.Cli.Localization;
 
-/// <summary>A text of the race command: its key in <c>Resources/Strings.resx</c>, where each language has it.</summary>
+/// <summary>
+/// A text of the cartable command: its key in <c>Resources/Strings.resx</c>, where each language has it.
+/// </summary>
 internal enum UiText
 {
-    /// <summary>The description of race.</summary>
+    /// <summary>The description of cartable.</summary>
     AppDescription,
 
     /// <summary>The description of --lang.</summary>
@@ -15,16 +17,16 @@ internal enum UiText
     /// <summary>The description of --version.</summary>
     VersionOption,
 
-    /// <summary>Race --lang de.</summary>
+    /// <summary>Cartable --lang de.</summary>
     UnknownLanguage,
 
-    /// <summary>The description of race fmt: a summary line, then details.</summary>
+    /// <summary>The description of cartable fmt: a summary line, then details.</summary>
     FmtDescription,
 
-    /// <summary>The description of race fmt --check.</summary>
+    /// <summary>The description of cartable fmt --check.</summary>
     FmtCheckOption,
 
-    /// <summary>The description of the paths of race fmt.</summary>
+    /// <summary>The description of the paths of cartable fmt.</summary>
     FmtPathsArgument,
 
     /// <summary>The name of the paths in the usage line.</summary>
@@ -48,16 +50,16 @@ internal enum UiText
     /// <summary>A title of the help.</summary>
     HelpExitCodes,
 
-    /// <summary>What stands for a command in a usage line: race &lt;command&gt;.</summary>
+    /// <summary>What stands for a command in a usage line: cartable &lt;command&gt;.</summary>
     HelpCommandName,
 
-    /// <summary>The usage line of a command that has commands: command is race, or race and a command; translate the words between the brackets.</summary>
+    /// <summary>The usage line of a command that has commands: command is cartable, or cartable and a command; translate the words between the brackets.</summary>
     HelpUsageCommand,
 
-    /// <summary>The usage line of a command: command is race and the command, arguments its arguments such as &lt;paths&gt;...; translate options.</summary>
+    /// <summary>The usage line of a command: command is cartable and the command, arguments its arguments such as &lt;paths&gt;...; translate options.</summary>
     HelpUsageArguments,
 
-    /// <summary>The last line of the help of race.</summary>
+    /// <summary>The last line of the help of cartable.</summary>
     HelpMore,
 
     /// <summary>Exit code 0.</summary>
@@ -78,13 +80,13 @@ internal enum UiText
     /// <summary>An error: label is ErrorLabel, message the text of the error.</summary>
     ErrorHeader,
 
-    /// <summary>Race build, before P4.</summary>
+    /// <summary>Cartable build, before P4.</summary>
     UnknownCommand,
 
     /// <summary>After a usage error.</summary>
     UsageHint,
 
-    /// <summary>Race fmt --fix.</summary>
+    /// <summary>Cartable fmt --fix.</summary>
     UnknownOption,
 
     /// <summary>A path that does not exist.</summary>
@@ -93,16 +95,16 @@ internal enum UiText
     /// <summary>A file without the .race extension.</summary>
     NotRaceFile,
 
-    /// <summary>A bug in race.</summary>
+    /// <summary>A bug in cartable.</summary>
     InternalError,
 
     /// <summary>After an internal error.</summary>
     InternalErrorReport,
 
-    /// <summary>A file race fmt rewrote.</summary>
+    /// <summary>A file cartable fmt rewrote.</summary>
     FmtFormatted,
 
-    /// <summary>A file race fmt --check would rewrite.</summary>
+    /// <summary>A file cartable fmt --check would rewrite.</summary>
     FmtNotFormatted,
 
     /// <summary>A file that could not be read or written.</summary>
@@ -111,46 +113,46 @@ internal enum UiText
     /// <summary>The {reason} of FmtCannotFormat for a file whose bytes are not UTF-8; it is never rewritten.</summary>
     FmtNotUtf8,
 
-    /// <summary>Why race fmt could not read or write a file: the system refused it.</summary>
+    /// <summary>Why cartable fmt could not read or write a file: the system refused it.</summary>
     FmtAccessDenied,
 
-    /// <summary>Why race fmt could not read or write a file: it was deleted or moved meanwhile.</summary>
+    /// <summary>Why cartable fmt could not read or write a file: it was deleted or moved meanwhile.</summary>
     FmtNotFound,
 
-    /// <summary>Why race fmt could not read or write a file: another program holds it.</summary>
+    /// <summary>Why cartable fmt could not read or write a file: another program holds it.</summary>
     FmtInUse,
 
-    /// <summary>Why race fmt could not read or write a file, for any other reason.</summary>
+    /// <summary>Why cartable fmt could not read or write a file, for any other reason.</summary>
     FmtIoError,
 
-    /// <summary>Why race fmt could not format a file: a bug in race, which it reports before it formats the next files.</summary>
+    /// <summary>Why cartable fmt could not format a file: a bug in cartable, which it reports before it formats the next files.</summary>
     FmtInternalError,
 
-    /// <summary>Race fmt on a folder without .race files.</summary>
+    /// <summary>Cartable fmt on a folder without .race files.</summary>
     FmtNoFile,
 
-    /// <summary>After the first errors of a file that race fmt shows: count is the number of the others, path the file.</summary>
+    /// <summary>After the first errors of a file that cartable fmt shows: count is the number of the others, path the file.</summary>
     FmtMoreErrors,
 
-    /// <summary>A part of the summary of race fmt: count is a number of files.</summary>
+    /// <summary>A part of the summary of cartable fmt: count is a number of files.</summary>
     SummaryInternalErrors,
 
-    /// <summary>A part of the summary of race fmt: count is a number of files.</summary>
+    /// <summary>A part of the summary of cartable fmt: count is a number of files.</summary>
     SummaryFailed,
 
-    /// <summary>A part of the summary of race fmt: count is a number of files.</summary>
+    /// <summary>A part of the summary of cartable fmt: count is a number of files.</summary>
     SummaryErrors,
 
-    /// <summary>A part of the summary of race fmt: count is a number of files.</summary>
+    /// <summary>A part of the summary of cartable fmt: count is a number of files.</summary>
     SummaryNotFormatted,
 
-    /// <summary>A part of the summary of race fmt: count is a number of files.</summary>
+    /// <summary>A part of the summary of cartable fmt: count is a number of files.</summary>
     SummaryFormatted,
 
-    /// <summary>The summary of race fmt when every file is formatted already: count is a number of files.</summary>
+    /// <summary>The summary of cartable fmt when every file is formatted already: count is a number of files.</summary>
     SummaryUnchangedAlone,
 
-    /// <summary>The last part of the summary of race fmt, after files of other parts: count is a number of files.</summary>
+    /// <summary>The last part of the summary of cartable fmt, after files of other parts: count is a number of files.</summary>
     SummaryUnchanged,
 
     /// <summary>What separates the parts of a summary, with its spaces.</summary>
@@ -162,7 +164,7 @@ internal enum UiText
     /// <summary>The time a command took.</summary>
     SummaryElapsed,
 
-    /// <summary>After race fmt --check: command is race fmt, count the number of files to format.</summary>
+    /// <summary>After cartable fmt --check: command is cartable fmt, count the number of files to format.</summary>
     HintFormat,
 
     /// <summary>The mark of a success where no check mark shows.</summary>
@@ -171,19 +173,19 @@ internal enum UiText
     /// <summary>The mark of a failure where no cross shows.</summary>
     MarkFailure,
 
-    /// <summary>The description of race explain: a summary line, then details.</summary>
+    /// <summary>The description of cartable explain: a summary line, then details.</summary>
     ExplainDescription,
 
-    /// <summary>The description of the code of race explain.</summary>
+    /// <summary>The description of the code of cartable explain.</summary>
     ExplainCodeArgument,
 
     /// <summary>The name of the code in the usage line.</summary>
     ExplainCodeName,
 
-    /// <summary>Race explain with a code that is not one: code.</summary>
+    /// <summary>Cartable explain with a code that is not one: code.</summary>
     UnknownDiagnostic,
 
-    /// <summary>The status of a diagnostic in race explain: severity is error or warning, so that the words agree.</summary>
+    /// <summary>The status of a diagnostic in cartable explain: severity is error or warning, so that the words agree.</summary>
     ExplainImplemented,
 
     /// <summary>The status of a planned diagnostic: severity is error or warning, phase a phase of the roadmap such as P2.</summary>

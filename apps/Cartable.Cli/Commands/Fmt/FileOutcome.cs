@@ -1,6 +1,6 @@
 namespace Cartable.Cli.Commands.Fmt;
 
-/// <summary>What <c>race fmt</c> did with a file.</summary>
+/// <summary>What <c>cartable fmt</c> did with a file.</summary>
 internal enum FileOutcome
 {
     /// <summary>Already in canonical form.</summary>
@@ -18,6 +18,6 @@ internal enum FileOutcome
     /// <summary>Could not be read or written, for example without the permission to: left as it is.</summary>
     Failed,
 
-    /// <summary>Stopped by a bug in race, reported: left as it is, and the next files are formatted.</summary>
+    /// <summary>Stopped by a bug in cartable, reported: left as it is, and the next files are formatted.</summary>
     InternalError,
 }

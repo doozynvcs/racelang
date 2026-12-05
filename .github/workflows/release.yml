@@ -1,7 +1,7 @@
 # Builds and checks what a release would ship, and publishes nothing yet (docs/releasing.md). Start it from Actions >
-# Release > Run workflow, on main: it runs every check, builds race with Native AOT for each platform, with the version
-# of Directory.Build.props, checks each binary alone, and keeps each archive as an artifact of the run. It creates no
-# tag and no GitHub release.
+# Release > Run workflow, on main: it runs every check, builds cartable with Native AOT for each platform, with the
+# version of Directory.Build.props, checks each binary alone, and keeps each archive as an artifact of the run. It
+# creates no tag and no GitHub release.
 name: Release
 
 on:
@@ -39,7 +39,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
-      NAME: race-${{ matrix.rid }}
+      NAME: cartable-${{ matrix.rid }}
       RID: ${{ matrix.rid }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,9 +64,9 @@ jobs:
         shell: bash
         run: |
           mkdir "$NAME"
-          if [ "$RUNNER_OS" = "Windows" ]; then cp publish/race.exe "$NAME"/; else cp publish/race "$NAME"/; fi
-          uv run --quiet eng/smoke.py "$NAME/race"
-          "$NAME/race" fmt --check examples
+          if [ "$RUNNER_OS" = "Windows" ]; then cp publish/cartable.exe "$NAME"/; else cp publish/cartable "$NAME"/; fi
+          uv run --quiet eng/smoke.py "$NAME/cartable"
+          "$NAME/cartable" fmt --check examples
 
       # The binary, its licenses and the notices of the libraries compiled into it; no symbols (.pdb, .dbg, .dSYM)
       # and no satellite folder.

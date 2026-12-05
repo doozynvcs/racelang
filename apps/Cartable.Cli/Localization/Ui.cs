@@ -5,7 +5,7 @@ using Cartable.Syntax;
 namespace Cartable.Cli.Localization;
 
 /// <summary>
-/// The texts of the race command in the current UI language: <c>Resources/Strings.resx</c> in
+/// The texts of the cartable command in the current UI language: <c>Resources/Strings.resx</c> in
 /// English, and a satellite assembly for each translation. Each text is an ICU MessageFormat template
 /// (<see cref="Languages.Format"/>). <see cref="CartableApp"/> sets the language before anything is written.
 /// </summary>

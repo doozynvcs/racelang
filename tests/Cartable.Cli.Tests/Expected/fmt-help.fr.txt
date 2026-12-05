@@ -1,11 +1,11 @@
-$ race fmt --help
+$ cartable fmt --help
 exit 0
 --- stdout
-race fmt — Formate les fichiers .race dans leur forme canonique (spec 3.5).
+cartable fmt — Formate les fichiers .race dans leur forme canonique (spec 3.5).
 Les fichiers sont réécrits sur place. Un fichier qui a des erreurs est laissé tel quel, et ses erreurs sont affichées.
 
 Utilisation :
-  race fmt [<chemins>...] [options]
+  cartable fmt [<chemins>...] [options]
 
 Arguments :
   <chemins>   Fichiers et dossiers à formater. Les dossiers sont parcourus récursivement, sauf ceux dont le nom commence par un point et les liens vers des dossiers. Par défaut : le dossier courant.
@@ -19,7 +19,7 @@ Codes de sortie :
   0     succès
   1     un fichier a des erreurs, ou une vérification a échoué
   2     la ligne de commande est incorrecte
-  101   un bug de race : signalez-le sur https://github.com/kp2rn/racelang/issues
+  101   un bug de cartable : signalez-le sur https://github.com/kp2rn/racelang/issues
 
 --- stderr
 

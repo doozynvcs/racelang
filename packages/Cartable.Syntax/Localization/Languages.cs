@@ -6,7 +6,7 @@ using Jeffijoe.MessageFormat;
 namespace Cartable.Syntax;
 
 /// <summary>
-/// The languages Race speaks, and how a text is written in each: every text is an ICU
+/// The languages Cartable speaks, and how a text is written in each: every text is an ICU
 /// MessageFormat template, whose plurals, ordinals and choices follow the rules of CLDR for the language. No rule of a
 /// language is written in the code, so adding a language is translating its resource files.
 /// </summary>
@@ -18,7 +18,7 @@ public static class Languages
 
     /// <summary>
     /// The pseudo-language that accents and lengthens every text, to find a text that is not a resource or a layout
-    /// that a longer translation breaks. Tests only: <c>race --lang</c> does not offer it.
+    /// that a longer translation breaks. Tests only: <c>cartable --lang</c> does not offer it.
     /// </summary>
     public static CultureInfo Accented { get; } = CultureInfo.GetCultureInfo("en-XA");
 

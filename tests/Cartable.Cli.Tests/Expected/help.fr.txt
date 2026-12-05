@@ -1,10 +1,10 @@
-$ race --help
+$ cartable --help
 exit 0
 --- stdout
-race <version> — Le compilateur Race : formate les fichiers .race et explique leurs erreurs.
+cartable <version> — Le compilateur Race : formate les fichiers .race et explique leurs erreurs.
 
 Utilisation :
-  race <commande> [options]
+  cartable <commande> [options]
 
 Commandes :
   fmt       Formate les fichiers .race dans leur forme canonique (spec 3.5).
@@ -12,15 +12,15 @@ Commandes :
 
 Options :
   -h, --help       Affiche cette aide : l'utilisation, les commandes et les options.
-  --version        Affiche la version de race, avec la configuration et le commit de sa compilation.
+  --version        Affiche la version de cartable, avec la configuration et le commit de sa compilation.
   --lang <en|fr>   La langue des messages : en (anglais) ou fr (français). Par défaut : la langue du système.
 
 Codes de sortie :
   0     succès
   1     un fichier a des erreurs, ou une vérification a échoué
   2     la ligne de commande est incorrecte
-  101   un bug de race : signalez-le sur https://github.com/kp2rn/racelang/issues
+  101   un bug de cartable : signalez-le sur https://github.com/kp2rn/racelang/issues
 
-Lancez race <commande> --help pour voir les options d'une commande.
+Lancez cartable <commande> --help pour voir les options d'une commande.
 --- stderr
 

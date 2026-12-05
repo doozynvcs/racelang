@@ -8,7 +8,7 @@ namespace Cartable.Syntax.Tests;
 /// <summary>
 /// Writes the reference of the diagnostics, docs/diagnostics.md, from the catalog and its English explanations,
 /// and checks that the document of the repository is up to date: change the catalog, then run
-/// <c>just update-expected</c>. <c>race explain</c> shows the same explanations in every language.
+/// <c>just update-expected</c>. <c>cartable explain</c> shows the same explanations in every language.
 /// </summary>
 public sealed class DiagnosticReferenceTests
 {
@@ -17,11 +17,11 @@ public sealed class DiagnosticReferenceTests
     // The words of the document; the rest comes from the catalog and Explanations.resx.
     static readonly Labels Words = new(
         "Diagnostics",
-        "Every error and warning of Race has a name that never changes, such as `declare-with-is`, which the output "
-            + "shows, `error[declare-with-is]`, and a code of four hexadecimal digits that files it, such as `4501`: "
-            + "category, subcategory and number. `race explain` takes either and shows the explanation "
-            + "in your language; links to this page use the name. A planned entry belongs to a later phase: Race does "
-            + "not report it yet. A category without entries keeps its digit for its phase.",
+        "Every error and warning of Cartable has a name that never changes, such as `declare-with-is`, which the "
+            + "output shows, `error[declare-with-is]`, and a code of four hexadecimal digits that files it, such as "
+            + "`4501`: category, subcategory and number. `cartable explain` takes either and shows the explanation "
+            + "in your language; links to this page use the name. A planned entry belongs to a later phase: Cartable "
+            + "does not report it yet. A category without entries keeps its digit for its phase.",
         ["Category", "Name", "Phase", "Entries"],
         "Code",
         "Severity",

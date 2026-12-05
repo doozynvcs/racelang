@@ -76,7 +76,7 @@ def self_test() -> None:
         "fix: keep the bytes of a file that is not UTF-8\n\nThe body explains why.",
         "refactor(cli)!: rename the fmt options",
         "chore: name the product RaceLang\n# Please enter the commit message for your changes.",
-        'Revert "feat(cli): add race explain"',
+        'Revert "feat(cli): add cartable explain"',
         "Merge branch 'main' into chore/p1-hardening",
         "fixup! fix(syntax): one error per bad character",
     ]

@@ -5,8 +5,8 @@ using static Cartable.Syntax.SyntaxKind;
 namespace Cartable.Syntax;
 
 /// <summary>
-/// <c>race fmt</c>: prints a tree in the canonical form of spec 3.5. Indentation comes from the blocks, spaces from the
-/// role of each token, and line breaks inside brackets and before chain lines from the author; a bracketed list
+/// <c>cartable fmt</c>: prints a tree in the canonical form of spec 3.5. Indentation comes from the blocks, spaces from
+/// the role of each token, and line breaks inside brackets and before chain lines from the author; a bracketed list
 /// written over several lines gets one element per line and a trailing comma. Comments and single blank lines are
 /// kept, and RaceDoc tags are aligned (racedoc.md, section 3).
 /// </summary>
@@ -105,7 +105,7 @@ public sealed partial class Formatter
         }
     }
 
-    /// <summary>The canonical text of a file (spec 3.5): what <c>race fmt</c> writes.</summary>
+    /// <summary>The canonical text of a file (spec 3.5): what <c>cartable fmt</c> writes.</summary>
     /// <param name="tree">A parsed file.</param>
     /// <returns>The canonical text, with one final line break; null when the tree has errors, never formatted.</returns>
     /// <exception cref="InvalidOperationException">

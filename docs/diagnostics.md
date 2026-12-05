@@ -2,11 +2,11 @@
 
 <!-- Written by tests/Cartable.Syntax.Tests/Diagnostics/DiagnosticReferenceTests.cs from DiagnosticCatalog and Resources/Explanations.resx: change those, then run `just update-expected`. -->
 
-Every error and warning of Race has a name that never changes, such as `declare-with-is`, which the output shows,
+Every error and warning of Cartable has a name that never changes, such as `declare-with-is`, which the output shows,
 `error[declare-with-is]`, and a code of four hexadecimal digits that files it, such as `4501`: category, subcategory and
-number. `race explain` takes either and shows the explanation in your language; links to this page use the name. A
-planned entry belongs to a later phase: Race does not report it yet. A category without entries keeps its digit for its
-phase.
+number. `cartable explain` takes either and shows the explanation in your language; links to this page use the name. A
+planned entry belongs to a later phase: Cartable does not report it yet. A category without entries keeps its digit for
+its phase.
 
 | Category | Name | Phase | Entries |
 |---|---|---|---|
@@ -23,7 +23,7 @@ phase.
 | `B` | Style, conventions and formatting | P2 | 0 |
 | `C` | Rust: generation, rustc and cargo, the embedded toolchain, running programs | P3 | 0 |
 | `D` | Interop with Python, Rust, Lua and other languages | P5 | 0 |
-| `F` | Bugs in race | P1 | 1 |
+| `F` | Bugs in cartable | P1 | 1 |
 
 ## 1 The command line
 
@@ -33,57 +33,57 @@ phase.
 
 Code: `1101`. Severity: error. Status: implemented (P1).
 
-The first word after race names a command, and race has no command by that name. `race --help` lists the commands; the
-others arrive in later phases (P4).
+The first word after cartable names a command, and cartable has no command by that name. `cartable --help` lists the
+commands; the others arrive in later phases (P4).
 
 Wrong:
 
 ```sh
-race build
+cartable build
 ```
 
 Right:
 
 ```sh
-race fmt
+cartable fmt
 ```
 
 #### `unknown-option`
 
 Code: `1102`. Severity: error. Status: implemented (P1).
 
-An argument that starts with `-` is an option, and this command has none by that name. `race <command> --help` lists the
-options of a command.
+An argument that starts with `-` is an option, and this command has none by that name. `cartable <command> --help` lists
+the options of a command.
 
 Wrong:
 
 ```sh
-race fmt --fix
+cartable fmt --fix
 ```
 
 Right:
 
 ```sh
-race fmt --check
+cartable fmt --check
 ```
 
 #### `unknown-language`
 
 Code: `1103`. Severity: error. Status: implemented (P1).
 
-`--lang` chooses the language of the messages among those Race speaks: `en` and `fr`. Without it, race speaks the
-language of the system, or English.
+`--lang` chooses the language of the messages among those Cartable speaks: `en` and `fr`. Without it, cartable speaks
+the language of the system, or English.
 
 Wrong:
 
 ```sh
-race --lang de --help
+cartable --lang de --help
 ```
 
 Right:
 
 ```sh
-race --lang fr --help
+cartable --lang fr --help
 ```
 
 #### `invalid-command-line`
@@ -91,37 +91,37 @@ race --lang fr --help
 Code: `1104`. Severity: error. Status: implemented (P1).
 
 The command line does not fit what the command accepts: an option without its value, or too many arguments. The message
-says what is missing; `race <command> --help` shows the form.
+says what is missing; `cartable <command> --help` shows the form.
 
 Wrong:
 
 ```sh
-race --lang
+cartable --lang
 ```
 
 Right:
 
 ```sh
-race --lang fr --help
+cartable --lang fr --help
 ```
 
 #### `unknown-diagnostic`
 
 Code: `1105`. Severity: error. Status: implemented (P1).
 
-`race explain` takes the name of a diagnostic, such as `declare-with-is`, or its code, such as `4501`.
+`cartable explain` takes the name of a diagnostic, such as `declare-with-is`, or its code, such as `4501`.
 docs/diagnostics.md lists them all.
 
 Wrong:
 
 ```sh
-race explain 0000
+cartable explain 0000
 ```
 
 Right:
 
 ```sh
-race explain declare-with-is
+cartable explain declare-with-is
 ```
 
 ### 12 Paths
@@ -135,32 +135,32 @@ A path on the command line names no file and no folder. A relative path starts f
 Wrong:
 
 ```sh
-race fmt srcs
+cartable fmt srcs
 ```
 
 Right:
 
 ```sh
-race fmt src
+cartable fmt src
 ```
 
 #### `not-race-file`
 
 Code: `1202`. Severity: error. Status: implemented (P1).
 
-A file named on the command line would be read, and maybe rewritten, as Race, but it does not end with `.race`. race
+A file named on the command line would be read, and maybe rewritten, as Race, but it does not end with `.race`. cartable
 refuses it rather than change a file of another language.
 
 Wrong:
 
 ```sh
-race fmt notes.txt
+cartable fmt notes.txt
 ```
 
 Right:
 
 ```sh
-race fmt main.race
+cartable fmt main.race
 ```
 
 ## 2 Files and projects
@@ -171,14 +171,14 @@ race fmt main.race
 
 Code: `2101`. Severity: error. Status: implemented (P1).
 
-race could not read or write a file: it may lack the permission, or another program may hold the file. The file is left
-as it was; the message gives the reason of the system.
+cartable could not read or write a file: it may lack the permission, or another program may hold the file. The file is
+left as it was; the message gives the reason of the system.
 
 #### `file-not-utf8`
 
 Code: `2102`. Severity: error. Status: implemented (P1).
 
-Every Race source is UTF-8 text. This file has bytes that are not UTF-8, so race leaves it alone rather than replace
+Every Race source is UTF-8 text. This file has bytes that are not UTF-8, so cartable leaves it alone rather than replace
 them. Save the file as UTF-8 in your editor.
 
 ## 3 Lexical structure and layout
@@ -545,7 +545,7 @@ mark is "\u{202E}"
 Code: `3501`. Severity: error. Status: implemented (P1).
 
 Race indents with spaces only, 4 per level, so that every editor shows the same blocks. Replace the tabs of the
-indentation with spaces; `race fmt` keeps them right afterwards.
+indentation with spaces; `cartable fmt` keeps them right afterwards.
 
 #### `misaligned-dedent`
 
@@ -638,8 +638,8 @@ names is people
 
 Code: `3602`. Severity: error. Status: implemented (P1).
 
-A `(`, `[` or `{` is closed before the next statement starts. Race closes it there to read on, and points at the bracket
-that was left open.
+A `(`, `[` or `{` is closed before the next statement starts. Cartable closes it there to read on, and points at the
+bracket that was left open.
 
 Wrong:
 
@@ -764,7 +764,7 @@ both ways is `comparison-chain-direction`.
 Code: `4204`. Severity: error. Status: implemented (P1).
 
 A statement never ends with a `,`, so the comma that follows a lambda's block starts the line after it, under the block.
-Race ends the block at the misplaced comma to read on.
+Cartable ends the block at the misplaced comma to read on.
 
 Wrong:
 
@@ -816,9 +816,9 @@ Code: `4206`. Severity: error. Status: implemented (P1).
 Blocks, expressions, types and patterns nest at most 128 levels deep, counted together. A block counts one level, and an
 expression, a type or a pattern one more than what holds it: a block, brackets, a text hole, a type with arguments, or
 an operator that nests on its right, as `not`, a sign, `**` and `else`. So a constant holds 127 parentheses one inside
-another, and a statement in a function 126. Deeper, Race skips the construct and reports the first one: no program needs
-that much, and it would overflow the stack of the compiler. Give a part of it a name, with a variable, a function or a
-type alias.
+another, and a statement in a function 126. Deeper, Cartable skips the construct and reports the first one: no program
+needs that much, and it would overflow the stack of the compiler. Give a part of it a name, with a variable, a function
+or a type alias.
 
 ### 43 Declarations and types
 
@@ -1644,7 +1644,7 @@ Code: `9101`. Severity: error. Status: planned (P2).
 A class object is used after it moved to another owner (spec 12.2); take a `cloneof` of the object before it moves to
 keep a copy.
 
-## F Bugs in race
+## F Bugs in cartable
 
 ### F1 Internal errors
 
@@ -1652,5 +1652,5 @@ keep a copy.
 
 Code: `F101`. Severity: error. Status: implemented (P1).
 
-race stopped on an exception: it is a bug in race, never in your code. Please report it at
+cartable stopped on an exception: it is a bug in cartable, never in your code. Please report it at
 <https://github.com/kp2rn/racelang/issues> with the command and the message.

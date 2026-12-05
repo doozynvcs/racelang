@@ -11,8 +11,8 @@ using Cartable.Syntax;
 namespace Cartable.Cli;
 
 /// <summary>
-/// The <c>race</c> command: its command tree, the parsing of the command line, the language of the output, and the
-/// exit code. P1 ships <c>race fmt</c>; <c>new</c>, <c>build</c>, <c>run</c>, <c>check</c>,
+/// The <c>cartable</c> command: its command tree, the parsing of the command line, the language of the output, and
+/// the exit code. P1 ships <c>cartable fmt</c>; <c>new</c>, <c>build</c>, <c>run</c>, <c>check</c>,
 /// <c>test</c> and <c>clean</c> come with P4. Each command is a folder of <c>Commands/</c>, with the command line it
 /// accepts and the code that runs it.
 /// </summary>
@@ -23,13 +23,15 @@ internal static class CartableApp
     const string LanguageOption = "--lang";
 
     /// <summary>
-    /// Runs the command line in the language <c>--lang</c> asks for, or else <c>RACE_LANG</c>, or else the system's.
-    /// The language is set before the command line is parsed, so that System.CommandLine writes its own
+    /// Runs the command line in the language <c>--lang</c> asks for, or else <c>CARTABLE_LANG</c>, or else the
+    /// system's. The language is set before the command line is parsed, so that System.CommandLine writes its own
     /// errors in it too, and given back after.
     /// </summary>
     /// <param name="args">The arguments of the command line.</param>
     /// <param name="terminal">Where the output goes.</param>
-    /// <param name="environmentLanguage">The value of <c>RACE_LANG</c>; one Race does not speak is ignored.</param>
+    /// <param name="environmentLanguage">
+    /// The value of <c>CARTABLE_LANG</c>; one Cartable does not speak is ignored.
+    /// </param>
     public static int Run(string[] args, Terminal terminal, string? environmentLanguage = null)
     {
         var (ui, format) = (CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture);
@@ -41,7 +43,7 @@ internal static class CartableApp
         {
             return Run(rest, terminal, alone: rest.Length == 0);
         }
-        // Any exception is a bug in race, wherever it comes from: building the command tree, parsing or running.
+        // Any exception is a bug in cartable, wherever it comes from: building the command tree, parsing or running.
         catch (Exception exception)
         {
             terminal.Error.WriteError(DiagnosticCatalog.InternalError, Ui.Text(UiText.InternalError));
@@ -91,8 +93,8 @@ internal static class CartableApp
         return result.Invoke(new InvocationConfiguration { EnableDefaultExceptionHandler = false });
     }
 
-    // `race` alone, or with only its language, shows the commands; any other mistake is shown with where to find the
-    // right form.
+    // `cartable` alone, or with only its language, shows the commands; any other mistake is shown with where to find
+    // the right form.
     static int UsageError(ParseResult result, Terminal terminal, bool alone)
     {
         var command = result.CommandResult.Command;
@@ -101,8 +103,8 @@ internal static class CartableApp
             HelpView.Write(terminal.Error, command);
             return ExitCode.Usage;
         }
-        // `race build`: one clear message, rather than "no command" and "unrecognized argument". `race --lang de`: the
-        // error of the language, without the missing command that follows from it.
+        // `cartable build`: one clear message, rather than "no command" and "unrecognized argument".
+        // `cartable --lang de`: the error of the language, without the missing command that follows from it.
         var specific = result.Errors.Where(error => error.SymbolResult is not CommandResult { Command: RootCommand }).ToList();
         var errors =
             command is RootCommand && result.UnmatchedTokens is [var word, ..]
@@ -110,7 +112,7 @@ internal static class CartableApp
                 : (specific.Count > 0 ? specific : result.Errors).Select(error => Coded(error.Message));
         foreach (var (code, message) in errors)
             terminal.Error.WriteError(code, message);
-        var help = command is RootCommand ? "race --help" : $"race {command.Name} --help";
+        var help = command is RootCommand ? "cartable --help" : $"cartable {command.Name} --help";
         terminal.Error.WriteTemplate(UiText.UsageHint, Theme.Muted, ("command", help, Theme.Command));
         return ExitCode.Usage;
     }
@@ -130,8 +132,8 @@ internal static class CartableApp
             : (DiagnosticCatalog.InvalidCommandLine, error);
 
     // The language of `--lang fr` or `--lang=fr`, read before the command line is parsed, and the other arguments: the
-    // option has done its work, so `race --lang fr --version` parses as `race --version`. A language Race does not
-    // speak stays in the arguments, for the parser to report.
+    // option has done its work, so `cartable --lang fr --version` parses as `cartable --version`. A language Cartable
+    // does not speak stays in the arguments, for the parser to report.
     static (CultureInfo? Language, string[] Others) RequestedLanguage(string[] args)
     {
         for (var i = 0; i < args.Length; i++)
@@ -148,8 +150,8 @@ internal static class CartableApp
         return (null, args);
     }
 
-    // A BCP 47 tag whose language Race speaks, itself or through its parents: `fr`, `fr-CA`, `FR`. The culture keeps
-    // its region, for the formats of numbers; its texts are those of the language it falls back to.
+    // A BCP 47 tag whose language Cartable speaks, itself or through its parents: `fr`, `fr-CA`, `FR`. The culture
+    // keeps its region, for the formats of numbers; its texts are those of the language it falls back to.
     static CultureInfo? Spoken(string? name)
     {
         if (string.IsNullOrWhiteSpace(name))

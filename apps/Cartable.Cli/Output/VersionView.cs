@@ -4,7 +4,7 @@ using System.Reflection;
 
 namespace Cartable.Cli.Output;
 
-/// <summary><c>race --version</c>: the version, then the configuration and the commit of the build.</summary>
+/// <summary><c>cartable --version</c>: the version, then the configuration and the commit of the build.</summary>
 internal sealed class VersionView(Terminal terminal) : SynchronousCommandLineAction
 {
     /// <summary><c>0.1.0-alpha.1 (release, 1a2b3c4)</c>; a build outside git has no commit.</summary>
@@ -16,7 +16,7 @@ internal sealed class VersionView(Terminal terminal) : SynchronousCommandLineAct
 
     public override int Invoke(ParseResult parseResult)
     {
-        terminal.Out.WriteParts(("race ", Theme.Strong), (Version, Theme.Plain));
+        terminal.Out.WriteParts(("cartable ", Theme.Strong), (Version, Theme.Plain));
         return ExitCode.Success;
     }
 

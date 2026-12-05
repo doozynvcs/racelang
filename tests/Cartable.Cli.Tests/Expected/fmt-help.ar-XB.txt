@@ -1,11 +1,11 @@
-$ race fmt --help
+$ cartable fmt --help
 exit 0
 --- stdout
-<FSI>race fmt<PDI><FSI><PDI> — <FSI>Formats .race files in their canonical layout (spec 3.5).<PDI>
+<FSI>cartable fmt<PDI><FSI><PDI> — <FSI>Formats .race files in their canonical layout (spec 3.5).<PDI>
 Files are rewritten in place. A file with errors is left unchanged and its errors are shown.
 
 Usage:
-  <FSI>race fmt<PDI><FSI> [<paths>...]<PDI> [options]
+  <FSI>cartable fmt<PDI><FSI> [<paths>...]<PDI> [options]
 
 Arguments:
   <paths>   Files and folders to format. Folders are searched recursively, skipping those whose name starts with a dot and links to folders. Default: the current folder.
@@ -19,7 +19,7 @@ Exit codes:
   0     success
   1     a file has errors, or a check failed
   2     the command line is wrong
-  101   a bug in race: please report it at <FSI>https://github.com/kp2rn/racelang/issues<PDI>
+  101   a bug in cartable: please report it at <FSI>https://github.com/kp2rn/racelang/issues<PDI>
 
 --- stderr
 

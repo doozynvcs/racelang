@@ -1,10 +1,10 @@
-$ race --help
+$ cartable --help
 exit 0
 --- stdout
-race <version> — Thé Ràçé çömpîléŕ: föŕmàtš .ŕàçé fîléš àñd éxplàîñš théîŕ éŕŕöŕš.·······················
+cartable <version> — Thé Ràçé çömpîléŕ: föŕmàtš .ŕàçé fîléš àñd éxplàîñš théîŕ éŕŕöŕš.·······················
 
 Üšàgé:··
-  race <çömmàñd> [öptîöñš]·······
+  cartable <çömmàñd> [öptîöñš]·······
 
 Cömmàñdš:···
   fmt       Föŕmàtš .ŕàçé fîléš îñ théîŕ çàñöñîçàl làýöüt (špéç 3.5).
@@ -12,15 +12,15 @@ Cömmàñdš:···
 
 Öptîöñš:··
   -h, --help       Shöw thîš hélp: thé üšàgé, thé çömmàñdš àñd thé öptîöñš.··················
-  --version        Shöw thé véŕšîöñ öf ŕàçé, thé çöñfîgüŕàtîöñ àñd thé çömmît ît wàš büîlt fŕöm.·························
+  --version        Shöw thé véŕšîöñ öf çàŕtàblé, thé çöñfîgüŕàtîöñ àñd thé çömmît ît wàš büîlt fŕöm.···························
   --lang <en|fr>   Thé làñgüàgé öf méššàgéš: éñ (Éñglîšh) öŕ fŕ (Fŕéñçh). Défàült: thé làñgüàgé öf thé šýštém.······························
 
 Éxît çödéš:···
   0     šüççéšš··
   1     à fîlé hàš éŕŕöŕš, öŕ à çhéçk fàîléd············
   2     thé çömmàñd lîñé îš wŕöñg········
-  101   à büg îñ ŕàçé: pléàšé ŕépöŕt ît àt https://github.com/kp2rn/racelang/issues············
+  101   à büg îñ çàŕtàblé: pléàšé ŕépöŕt ît àt https://github.com/kp2rn/racelang/issues·············
 
-Rüñ race <çömmàñd··> --help föŕ thé öptîöñš öf à çömmàñd.···········
+Rüñ cartable <çömmàñd··> --help föŕ thé öptîöñš öf à çömmàñd.···········
 --- stderr
 

@@ -4,16 +4,16 @@ using static Cartable.Syntax.DiagnosticSeverity;
 namespace Cartable.Syntax;
 
 /// <summary>
-/// The catalog of diagnostics: every diagnostic Race reports, those that later phases will report, and
+/// The catalog of diagnostics: every diagnostic Cartable reports, those that later phases will report, and
 /// those it no longer reports. Each has a slug that never changes, <c>declare-with-is</c>, and a code of four
 /// hexadecimal digits that files it, <c>4501</c>: category, subcategory, number. It is the one source of both: the
-/// compiler and the command line report these entries, <c>race explain</c> shows them, and a test writes
+/// compiler and the command line report these entries, <c>cartable explain</c> shows them, and a test writes
 /// <c>docs/diagnostics.md</c> from them.
 /// </summary>
 /// <remarks>
 /// The digit of a category or a subcategory is set once, below: changing it renumbers every code under it, and
 /// <c>just update-expected</c> rewrites the outputs that show them. 0 is never a category nor a subcategory, 00 never a
-/// number. A slug is never given to another diagnostic: an entry that Race stops reporting stays,
+/// number. A slug is never given to another diagnostic: an entry that Cartable stops reporting stays,
 /// <see cref="DiagnosticStatus.Removed"/>.
 /// </remarks>
 public static class DiagnosticCatalog
@@ -90,33 +90,33 @@ public static class DiagnosticCatalog
 
     /// <summary><c>unknown-command</c></summary>
     public static DiagnosticDescriptor UnknownCommand { get; } =
-        Reported(Commands, 0x01, "unknown-command", "race build", "race fmt");
+        Reported(Commands, 0x01, "unknown-command", "cartable build", "cartable fmt");
 
     /// <summary><c>unknown-option</c></summary>
     public static DiagnosticDescriptor UnknownOption { get; } =
-        Reported(Commands, 0x02, "unknown-option", "race fmt --fix", "race fmt --check");
+        Reported(Commands, 0x02, "unknown-option", "cartable fmt --fix", "cartable fmt --check");
 
     /// <summary><c>unknown-language</c></summary>
     public static DiagnosticDescriptor UnknownLanguage { get; } =
-        Reported(Commands, 0x03, "unknown-language", "race --lang de --help", "race --lang fr --help");
+        Reported(Commands, 0x03, "unknown-language", "cartable --lang de --help", "cartable --lang fr --help");
 
     /// <summary><c>invalid-command-line</c>: an error of System.CommandLine itself.</summary>
     public static DiagnosticDescriptor InvalidCommandLine { get; } =
-        Reported(Commands, 0x04, "invalid-command-line", "race --lang", "race --lang fr --help");
+        Reported(Commands, 0x04, "invalid-command-line", "cartable --lang", "cartable --lang fr --help");
 
     /// <summary><c>unknown-diagnostic</c></summary>
     public static DiagnosticDescriptor UnknownDiagnostic { get; } =
-        Reported(Commands, 0x05, "unknown-diagnostic", "race explain 0000", "race explain declare-with-is");
+        Reported(Commands, 0x05, "unknown-diagnostic", "cartable explain 0000", "cartable explain declare-with-is");
 
     // Paths
 
     /// <summary><c>no-such-path</c></summary>
     public static DiagnosticDescriptor NoSuchPath { get; } =
-        Reported(Paths, 0x01, "no-such-path", "race fmt srcs", "race fmt src");
+        Reported(Paths, 0x01, "no-such-path", "cartable fmt srcs", "cartable fmt src");
 
     /// <summary><c>not-race-file</c></summary>
     public static DiagnosticDescriptor NotRaceFile { get; } =
-        Reported(Paths, 0x02, "not-race-file", "race fmt notes.txt", "race fmt main.race");
+        Reported(Paths, 0x02, "not-race-file", "cartable fmt notes.txt", "cartable fmt main.race");
 
     // Reading and writing files
 
@@ -581,7 +581,7 @@ public static class DiagnosticCatalog
     /// <summary><c>use-after-move</c></summary>
     public static DiagnosticDescriptor UseAfterMove { get; } = Planned(Moves, 0x01, "use-after-move", Error);
 
-    // Bugs in race
+    // Bugs in cartable
 
     /// <summary><c>internal-error</c></summary>
     public static DiagnosticDescriptor InternalError { get; } = Reported(Internal, 0x01, "internal-error");

@@ -6,7 +6,7 @@ using Cartable.Syntax;
 namespace Cartable.Cli.Commands.Fmt;
 
 /// <summary>
-/// The output of <c>race fmt</c>, in the current UI language: a line for each file it changed or would change, the
+/// The output of <c>cartable fmt</c>, in the current UI language: a line for each file it changed or would change, the
 /// errors of each file that has some, then one summary line with the time it took.
 /// </summary>
 internal static class FmtReport
@@ -98,7 +98,7 @@ internal static class FmtReport
             terminal.Out.WriteTemplate(
                 UiText.HintFormat,
                 Theme.Muted,
-                ("command", "race fmt", Theme.Command),
+                ("command", "cartable fmt", Theme.Command),
                 ("count", notFormatted, Theme.Muted)
             );
     }

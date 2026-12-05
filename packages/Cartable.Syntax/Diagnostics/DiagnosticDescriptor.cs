@@ -13,11 +13,11 @@ namespace Cartable.Syntax;
 /// <param name="Number">The last two digits, <c>0x01</c> to <c>0xFF</c>, unique in the subcategory.</param>
 /// <param name="Slug">
 /// The name of the entry, such as <c>declare-with-is</c>: what the output shows, <c>error[declare-with-is]</c>, and what
-/// links, <c>race explain</c> and settings rely on. Never translated, never given to another diagnostic.
+/// links, <c>cartable explain</c> and settings rely on. Never translated, never given to another diagnostic.
 /// </param>
 /// <param name="Severity">The severity of the diagnostic by default.</param>
 /// <param name="Phase">The phase of the roadmap that reports it: <c>P1</c>, <c>P2</c>...</param>
-/// <param name="Status">Whether Race reports it today.</param>
+/// <param name="Status">Whether Cartable reports it today.</param>
 /// <param name="Wrong">Race code that gives the diagnostic, for its explanation; null when it has none.</param>
 /// <param name="Right">The same code, fixed; null when it has none.</param>
 /// <param name="RemovedIn">The release that stopped reporting it, for a <see cref="DiagnosticStatus.Removed"/> entry.</param>
@@ -47,7 +47,9 @@ public sealed record DiagnosticDescriptor(
     /// <summary>The category of the entry.</summary>
     public DiagnosticCategory Category => Subcategory.Category;
 
-    /// <summary>What happened, why it is a problem and how to fix it, in a language (<c>race explain</c>).</summary>
+    /// <summary>
+    /// What happened, why it is a problem and how to fix it, in a language (<c>cartable explain</c>).
+    /// </summary>
     /// <param name="culture">The language; the current UI language when null.</param>
     /// <returns>The explanation, in English when the language has no translation of it.</returns>
     /// <exception cref="InvalidOperationException">The entry has no explanation: a test of the catalog prevents it.</exception>
