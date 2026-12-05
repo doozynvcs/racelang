@@ -1,9 +1,9 @@
 //! The Rust side of the Race library, for the crates that Race generates: the class `Error`, the trace of an
-//! error, the errors of the system and, with the feature `python`, of Python; and the slices of a text, by its
-//! characters.
+//! error, the errors of the system and, with the feature `python`, of Python; the indexes of a list, with the message
+//! of Race; and the slices of a text, by its characters.
 //!
 //! A Race function that can fail, whatever its error class, gives a `Result<T, Failure>`. Section 17 of the
-//! specification of Race says how errors become Rust (rules 41 to 46), and slices of a text (rule 47).
+//! specification of Race says how errors become Rust (rules 41 to 46), and indexes and slices (rules 12 and 47).
 
 #![warn(missing_docs)]
 #![forbid(unsafe_code)]
@@ -17,7 +17,7 @@ mod index;
 #[cfg(feature = "python")]
 mod python;
 
-pub use index::slice;
+pub use index::{Place, from_end, item, item_mut, slice, slice_end};
 #[cfg(feature = "python")]
 pub use python::PyError;
 
