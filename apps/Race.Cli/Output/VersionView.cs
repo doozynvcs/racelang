@@ -7,7 +7,7 @@ namespace Race.Cli.Output;
 /// <summary><c>race --version</c>: the version, then the configuration and the commit of the build.</summary>
 internal sealed class VersionView(Terminal terminal) : SynchronousCommandLineAction
 {
-    /// <summary><c>2026.11.0-alpha.2 (release, 1a2b3c4)</c>; a build outside git has no commit.</summary>
+    /// <summary><c>0.1.0-alpha.1 (release, 1a2b3c4)</c>; a build outside git has no commit.</summary>
     public static string Version { get; } =
         Describe(
             typeof(VersionView).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
@@ -21,7 +21,7 @@ internal sealed class VersionView(Terminal terminal) : SynchronousCommandLineAct
     }
 
     // Directory.Build.targets writes the configuration after a `+`, then the SDK adds the commit after a dot:
-    // `2026.11.0-dev+debug.1a2b3c4d...`.
+    // `0.1.0-alpha.1+debug.1a2b3c4d...`.
     static string Describe(string informational)
     {
         if (informational.Split('+', 2) is not [var version, var metadata])

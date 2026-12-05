@@ -754,7 +754,7 @@ size is 2 if big else 1
 
 #### `chained-comparison`
 
-Code: `4203`. Severity: error. Status: removed in 2026.12.0-alpha.2 (P1).
+Code: `4203`. Severity: error. Status: removed in 0.1.0-alpha.1 (P1).
 
 No longer reported since decision 0060: `0 <= x < 10` is a chain, read as `0 <= x and x < 10`, with `x` evaluated once.
 A chain that goes both ways is `comparison-chain-direction`.
