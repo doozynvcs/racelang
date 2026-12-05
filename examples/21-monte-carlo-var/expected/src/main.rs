@@ -100,7 +100,10 @@ fn main() {
     let cutoff = (losses.len() as f64 * 0.99) as i64;
     let tail = &losses[cutoff as usize..];
     let expected_shortfall = tail.iter().sum::<f64>() / tail.len() as f64;
-    println!("1-day VaR 99%:      {:>12.0} EUR", losses[cutoff as usize]);
+    println!(
+        "1-day VaR 99%:      {:>12.0} EUR",
+        race_std::item(&losses, cutoff)
+    );
     println!("Expected shortfall: {expected_shortfall:>12.0} EUR");
     println!(
         "{} scenarios in {} ms",
