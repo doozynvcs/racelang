@@ -41,7 +41,7 @@ What the reviews of syntax v1 found and left: in one table, so that it outlives 
 | A `\|\|>` inside a `lock` block may hang, with no warning | spec 13.3, 13.4 | P2 |
 | An `atomic` integer wraps on overflow, where the spec says that overflow stops the program | spec 7.2 (overflow), 13.5, 17 rule 28 | P3 |
 | Spec 7.9 lets a lambda change the variables around it, while 5.2 makes a function parameter an `impl Fn` (`impl FnMut` works) | spec 5.2 (`fn(A, B): R`), 7.9 | P2 |
-| CI compiles the `python` feature of `race-std` and never runs it | `.github/workflows`, `packages/race-std` | any time |
+| No test runs `PyError`, the `python` feature of `race-std`: CI runs the programs that call Python on Linux, and none raises a Python exception | `packages/race-std`, `.github/workflows` | any time |
 | Lines that P2 refuses and may accept: `insert(db, db.next_id())`, `accounts[to].balance += accounts[from].withdraw(n)`, a property that lends a text while an argument changes the object | spec 6.3, 17 rule 36 | P2 |
 | No rule yet for `show(name if ready else title, roll())`, `log += name` in a class with children, a function parameter inside a function that a `static init` calls, a stored argument that a later one changes, a static value that takes a lock; `xs[xs.length - 1] = 3` needs a block | spec 17 | P3 |
 | Spec 17: rule 38 should say "is or holds a call"; rule 19 emits `unwrap_or_default` where the frozen Rust of 03, 24, 29 and 34 has `unwrap_or(0)`; `break` and `continue` after `else` in a generator | spec 17, `examples/` | P3 |

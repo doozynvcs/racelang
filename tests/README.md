@@ -13,15 +13,16 @@ them all; CI runs `just ci` on Windows and Linux.
 | Documentation | Every `race` block of the documentation reads; the examples of the XML documentation run | `Race.Syntax.Tests/Documentation`, `DocExamplesTests` | `just test-syntax` |
 | Command line | The whole output of `race` in English, French and two pseudo-languages, with its exit codes, run inside the test process | `Race.Cli.Tests` | `just test-cli` |
 | Published binary | The binary as it ships: it starts, speaks its languages, formats, explains, gives its exit codes | `eng/smoke.py` | `just smoke <binary>` |
-| Golden examples | The 35 examples read without errors, give back their text, are canonical; their expected Rust passes `cargo check` and its doctests, its traces name the lines of the source, and each program prints its `expected/stdout.txt`; the crate `race-std` passes its tests | `Race.Examples.Tests`, `packages/race-std/tests` | `just test-examples` |
+| Golden examples | The examples read without errors, give back their text, are canonical; their expected Rust passes `cargo check` and its doctests, its traces name the lines of the source, and each program prints its `expected/stdout.txt`; the crate `race-std` passes its tests | `Race.Examples.Tests`, `packages/race-std/tests` | `just test-examples` |
 | Scripts | The self-test of each script of `eng/` | `eng/*.py --test` | `just test-scripts` |
 | Coverage | The paths no test reaches, as Cobertura files in `TestResults/` | all .NET tests | `just coverage` |
 
 ## Expected outputs
 
 An expected output is a file of the repository: `tests/errors/*.txt`, `tests/syntax/*.txt`, `tests/format/*.txt`, the
-snapshots of `Race.Cli.Tests/Expected/` and `Race.Syntax.Tests/Expected/`, and `docs/diagnostics.md`. A test compares
-the output with its file ([Expected.cs](Expected.cs)). To accept a change:
+snapshots of `Race.Cli.Tests/Expected/` and `Race.Syntax.Tests/Expected/`, `docs/diagnostics.md`, and the
+`expected/stdout.txt` of each example. A test compares the output with its file ([Expected.cs](Expected.cs)). To
+accept a change:
 
 1. run `just update-expected`, which rewrites every expected file from the current code;
 2. review the change with `git diff`: each line that changed is a change users will see;
@@ -46,6 +47,6 @@ follows from it.
 - The golden examples need cargo (trait `Requires=cargo`): without it, they are skipped and say why. Their first run
   downloads the crates of `examples/Cargo.lock` from crates.io; the examples that use Python need the CPython of
   `.python-version` (`uv python install`). The dev container and CI have all three. The programs that call Python run
-  only with `RACE_PYTHON_EXAMPLES=1`, where that CPython links and has numpy, pandas and matplotlib: elsewhere they are
-  skipped.
+  only with `RACE_PYTHON_EXAMPLES=1`, where that CPython links and has numpy, pandas and matplotlib, as in the Linux
+  job of CI: elsewhere they are skipped.
 - Fuzzing and benchmarks wait for later (decision 0048); `eng/smoke.py` prints the start-up time of the binary.
