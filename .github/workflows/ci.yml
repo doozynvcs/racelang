@@ -1,6 +1,6 @@
 name: CI
 
-# What `just ci` runs, on Linux and Windows, then, on Linux, the Native AOT binary checked alone as a release ships it.
+# What `just ci` runs, on Linux and Windows, then, on Linux, the Native AOT binary checked by eng/smoke.py.
 # macOS is built and checked by the release workflow only: its runners often wait minutes before a job starts. A pull
 # request runs once, not again for the push of its branch: pushes run on main only. The release workflow calls this one
 # before it builds anything.
@@ -71,7 +71,8 @@ jobs:
       # The same recipe runs locally: just ci
       - run: uv run --project eng --locked just ci
 
-      # The binary as a release builds it, with Native AOT, run alone by eng/smoke.py: once, on Linux.
+      # The binary as a release builds it, with Native AOT, run by eng/smoke.py once, on Linux. It runs where
+      # `just publish` leaves it, beside fr/, its symbols and .xml files; the release workflow checks it alone.
       - name: Check the Native AOT binary
         if: runner.os == 'Linux'
         run: |

@@ -3,10 +3,10 @@
 # ///
 """Check a published race binary: it starts, speaks its languages, formats, explains, and gives its exit codes.
 
-The tests of tests/Race.Cli.Tests run the command inside the test process; this script runs the binary itself, as a
-release ships it, beside its satellite folders. CI runs it on the binary of Linux, and the release workflow on every
-platform before archiving. The texts it expects come from apps/Race.Cli/Resources, so a change of wording does not
-break it.
+The tests of tests/Race.Cli.Tests run the command inside the test process; this script runs the binary itself. CI runs
+it on the binary of Linux where `just publish` leaves it, and the release workflow on the binary of each platform,
+copied alone as its archive ships it. The texts it expects come from apps/Race.Cli/Resources, so a change of wording
+does not break it.
 
     uv run eng/smoke.py artifacts/linux-x64/race    check a binary; exit 1 with what failed
     uv run eng/smoke.py --test                      the self-test
