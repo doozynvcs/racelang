@@ -32,9 +32,7 @@ repository, as the golden examples do today.
   (`rust-toolchain.toml`, `.python-version`), and from one new file for
   what nothing pins yet: the release of python-build-standalone and the versions of uv and Zig.
 - **The checksums come from the publishers**: `static.rust-lang.org` serves a `.sha256` beside each archive, and each
-  release of python-build-standalone has a `SHA256SUMS` file. `race` checks every download against its manifest, and the
-  attestation of the `race` archive proves where the manifest
-  comes from.
+  release of python-build-standalone has a `SHA256SUMS` file. `race` checks every download against its manifest.
 - **`race.lock`** records the version of Race, hence its toolchain; the lockfiles of cargo and uv record the crates and
   the Python packages.
 
