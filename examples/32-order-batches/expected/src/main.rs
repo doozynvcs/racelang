@@ -43,11 +43,7 @@ impl Iterator for Batches {
                     }
                     let end = (self.start + self.size).min(self.orders.len() as i64);
                     self.state = 2;
-                    return Some(
-                        self.orders[race_std::bound(self.start, self.orders.len())
-                            ..race_std::bound(end, self.orders.len())]
-                            .to_vec(),
-                    );
+                    return Some(self.orders[self.start as usize..end as usize].to_vec());
                 }
                 2 => {
                     self.start += self.size;
