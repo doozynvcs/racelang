@@ -1,6 +1,6 @@
 name: CI
 
-# What `just ci` runs, on Linux and Windows, then, on Linux, the Native AOT binary checked by eng/smoke.py.
+# What `just ci` runs, on Linux and Windows; then, on Linux, the examples that call Python and the Native AOT binary.
 # macOS is built and checked by the release workflow only: its runners often wait minutes before a job starts. A pull
 # request runs once, not again for the push of its branch: pushes run on main only. The release workflow calls this one
 # before it builds anything.
@@ -52,7 +52,8 @@ jobs:
           enable-cache: true
           cache-dependency-glob: eng/uv.lock
 
-      # The golden examples that use Python are type-checked against the pinned free-threaded CPython (pyo3).
+      # The golden examples that call Python build against the pinned free-threaded CPython (pyo3): cargo check on both
+      # systems, and on Linux, the step that runs them.
       - name: Install Python
         shell: bash
         run: |
@@ -70,6 +71,23 @@ jobs:
 
       # The same recipe runs locally: just ci
       - run: uv run --project eng --locked just ci
+
+      # The expected programs again, now with the three that call Python, which `just ci` skips. Only this step sets
+      # PYTHONPATH (their packages) and LD_LIBRARY_PATH (libpython): mypy, in `just ci`, refuses a site-packages there.
+      # numpy, pandas and matplotlib are pinned here and raised by hand.
+      - name: Run the examples that call Python
+        if: runner.os == 'Linux'
+        env:
+          RACE_PYTHON_EXAMPLES: "1"
+        run: |
+          py="$RUNNER_TEMP/python-examples"
+          uv venv --quiet --python "$PYO3_PYTHON" "$py"
+          uv pip install --quiet --python "$py" numpy==2.5.5 pandas==3.1.2 matplotlib==3.11.2
+          LD_LIBRARY_PATH="$("$py/bin/python" -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))')"
+          PYTHONPATH="$("$py/bin/python" -c 'import site; print(site.getsitepackages()[0])')"
+          export LD_LIBRARY_PATH PYTHONPATH
+          dotnet test --project tests/Race.Examples.Tests \
+            --filter-method Race.Examples.Tests.GoldenExamplesTests.Expected_program_prints_its_expected_output
 
       # The binary as a release builds it, with Native AOT, run by eng/smoke.py once, on Linux. It runs where
       # `just publish` leaves it, beside fr/, its symbols and .xml files; the release workflow checks it alone.
