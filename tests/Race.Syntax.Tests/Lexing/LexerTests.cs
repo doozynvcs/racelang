@@ -285,7 +285,7 @@ public sealed class LexerTests
     [InlineData("\"\"\"\nabc", "unterminated-text")]
     public void Invalid_text(string source, string codes) => Assert.Equal(codes.Split(' '), Codes(source));
 
-    // Decision 0044: a `/` where a value is expected starts a regular expression; after a value, it divides.
+    // A `/` where a value is expected starts a regular expression; after a value, it divides.
     [Theory]
     [InlineData("x is /\\d+/i", "IdentifierToken IsKeyword RegexLiteralToken")]
     [InlineData("x / 2 / y", "IdentifierToken SlashToken IntLiteralToken SlashToken IdentifierToken")]
@@ -390,7 +390,7 @@ public sealed class LexerTests
     [Fact]
     public void Names_are_ascii() => Assert.Equal(["non-ascii-name"], Codes("café"));
 
-    // Decision 0041 (Trojan Source): once per comment or literal, at its first such character; text takes an escape.
+    // Trojan Source: once per comment or literal, at its first such character; text takes an escape.
     [Theory]
     [InlineData("x is 1 // \u202Eadmin\u202C\n", 10)]
     [InlineData("/// \u2066doc\u2069\n", 4)]

@@ -1,4 +1,4 @@
-// Accessors (decision 0065): `get` and `set(value)` blocks, and `private set`, under a field line.
+// Accessors: `get` and `set(value)` blocks, and `private set`, under a field line.
 public class Thermostat
     private celsius: float is 20.0
 

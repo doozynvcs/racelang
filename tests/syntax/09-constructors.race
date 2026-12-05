@@ -1,4 +1,4 @@
-// Constructors (decision 0064): `init(...)` builds a value and may fail; `static init` runs once.
+// Constructors: `init(...)` builds a value and may fail; `static init` runs once.
 public class Dog extends Animal
     public readonly breed: text
     public init: int

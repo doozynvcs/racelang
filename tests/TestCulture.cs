@@ -5,7 +5,7 @@ namespace Race.Tests;
 
 /// <summary>
 /// Every test project reads messages in English and formats numbers the invariant way, whatever the language of the
-/// machine that runs it; a test that checks another language asks for it (decision 0038).
+/// machine that runs it; a test that checks another language asks for it.
 /// </summary>
 static class TestCulture
 {
