@@ -15,11 +15,14 @@ static class Expected
     /// </summary>
     public static readonly string RepositoryRoot = FindRepositoryRoot();
 
+    /// <summary>Whether this run rewrites the expected outputs, as <c>just update-expected</c> does.</summary>
+    public static bool Updating { get; } = Environment.GetEnvironmentVariable("RACE_UPDATE_EXPECTED") == "1";
+
     /// <summary>Asserts that <paramref name="actual"/> is the content of <paramref name="path"/>, relative to the repository.</summary>
     public static void Match(string path, string actual)
     {
         var file = Path.Combine(RepositoryRoot, path);
-        if (Environment.GetEnvironmentVariable("RACE_UPDATE_EXPECTED") == "1")
+        if (Updating)
         {
             // A path in the repository always has a folder.
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
