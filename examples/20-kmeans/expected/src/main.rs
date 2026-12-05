@@ -28,7 +28,7 @@ fn nearest(point: Point, centers: &[Point]) -> i64 {
 fn kmeans(points: &[Point], k: i64, max_iterations: i64) -> (Vec<Point>, Vec<i64>) {
     let mut centers: Vec<Point> = Vec::new();
     for c in 0..k {
-        centers.push(points[(c * points.len() as i64 / k) as usize]);
+        centers.push(*race_std::item(points, c * points.len() as i64 / k));
     }
     let mut labels = vec![-1; points.len()];
     for iteration in 1..max_iterations + 1 {
@@ -46,8 +46,8 @@ fn kmeans(points: &[Point], k: i64, max_iterations: i64) -> (Vec<Point>, Vec<i64
         }
         let mut sums: Vec<(f64, f64, i64)> = vec![(0.0, 0.0, 0); k as usize];
         for (i, &point) in points.iter().enumerate() {
-            let (sx, sy, n) = sums[labels[i] as usize];
-            sums[labels[i] as usize] = (sx + point.x, sy + point.y, n + 1);
+            let (sx, sy, n) = *race_std::item(&sums, labels[i]);
+            *race_std::item_mut(&mut sums, labels[i]) = (sx + point.x, sy + point.y, n + 1);
         }
         for c in 0..k {
             let (sx, sy, n) = sums[c as usize];
