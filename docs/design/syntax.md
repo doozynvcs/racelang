@@ -4,7 +4,9 @@ For the maintainer and contributors who will rewrite the specification, the pars
 of Race and the reasons behind it, settled theme by theme before P2. Status: applied on 2026-12-03, every section
 settled with the maintainer and written as decisions: the
 specification, the grammar, the parser, the formatter, the tests and the 35 examples follow them. This page keeps the
-design as it was approved, in `text` blocks; the decisions and the specification say what Race is today.
+design as it was approved, in `text` blocks; the decisions and the specification say what Race is today. Since then,
+section 8 lost two of its rules: a negative index computed at run time no longer counts from the end, and a text has no
+integer index.
 
 ## 1. Principles
 
