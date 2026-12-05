@@ -50,7 +50,8 @@ internal sealed partial class Lexer
             ('@', _, _) => (AtToken, 1),
             _ => (BadToken, char.IsSurrogatePair(text, position) ? 2 : 1),
         };
-        if (kind == BadToken)
+        // A carriage return alone is already reported, as everywhere else (CheckCarriageReturns).
+        if (kind == BadToken && text[position] != '\r')
         {
             var character = text.Substring(position, length);
             // An invisible character is named rather than printed; printed, a format character such as U+202E would

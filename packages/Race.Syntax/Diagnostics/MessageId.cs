@@ -91,6 +91,9 @@ public enum MessageId
     /// <summary><c>unexpected-character</c></summary>
     UnexpectedCharacter,
 
+    /// <summary><c>unexpected-character</c></summary>
+    LoneCarriageReturn,
+
     /// <summary><c>text-direction</c></summary>
     TextDirectionInComment,
 

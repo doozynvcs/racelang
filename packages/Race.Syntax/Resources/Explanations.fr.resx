@@ -260,7 +260,7 @@
     <comment>the explanation of invalid-regex: what happened, why, how to fix it</comment>
   </data>
   <data name="unexpected-character" xml:space="preserve">
-    <value>Ce caractère ne commence ni un nom, ni un nombre, ni un opérateur, ni un texte. Race n'a pas de `;`, pas de `\` pour continuer une ligne, et ses commentaires commencent par `//`.</value>
+    <value>Ce caractère ne commence ni un nom, ni un nombre, ni un opérateur, ni un texte. Race n'a pas de `;`, pas de `\` pour continuer une ligne, et ses commentaires commencent par `//`. Un retour chariot (U+000D) est refusé partout, dans un commentaire ou un texte aussi, sauf suivi d'un saut de ligne : seul, un éditeur peut l'afficher comme une fin de ligne, que Race ne voit pas.</value>
     <comment>the explanation of unexpected-character: what happened, why, how to fix it</comment>
   </data>
   <data name="text-direction" xml:space="preserve">
