@@ -1,7 +1,8 @@
 # Architecture
 
-For contributors to the compiler: how it is built today. The reasons behind each choice are in the
-[decision log](decisions/); the plan is in the [roadmap](roadmap.md).
+For contributors to the compiler: how it is built today. Race is the language and Cartable its tool, the compiler,
+with the command `cartable`. The reasons behind each choice are in the [decision log](decisions/); the plan is in the
+[roadmap](roadmap.md).
 
 ## The pipeline
 

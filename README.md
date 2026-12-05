@@ -6,7 +6,8 @@
 </p>
 
 RaceLang, Race for short, is a typed, indentation-based programming language meant to compile to Rust that you can
-read and keep. It is an early experiment.
+read and keep. Race is the language and Cartable its tool, with the command `cartable`, as cargo is the tool of Rust.
+It is an early experiment.
 
 ## Status
 

@@ -1,7 +1,8 @@
 # Name, owner and license
 
-The project and the product are RaceLang; the language is Race, with `.race` files and the `race` command. The name
-stays, `race` for short, although `race` is taken on crates.io, PyPI and npm, and a search for it finds data races.
+The project and the product are RaceLang; the language is Race, with `.race` files. The name stays, `race` for short,
+although `race` is taken on crates.io, PyPI and npm, and a search for it finds data races. Its tool, which reads, checks
+and formats Race and will compile it, is Cartable, with the `cartable` command, as cargo is the tool of Rust.
 
 Killian Pierron creates and develops RaceLang and holds its copyright. RaceLang is not a trademark: no `™` and no
 trademark notice.
