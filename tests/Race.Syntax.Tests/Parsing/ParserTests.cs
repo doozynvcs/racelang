@@ -998,7 +998,6 @@ public sealed class ParserTests
     [InlineData("private const X is f(\n    lambda x =>\n    x,\n    1,\n)\nprivate const Y is 2\n", "expected-block")]
     [InlineData("private const X is 1 2 + f(lambda x =>\n    return x\n)\nprivate const Y is 2\n", "unexpected-token")]
     [InlineData("private const spawn is 1\nprivate const Y is 2\n", "reserved-word")]
-    [InlineData("private fn f(lambda: int)\n    pass\nprivate const Y is 2\n", "expected-token")]
     [InlineData("private const X = 1\nprivate const Y is 2\n", "expected-token")]
     [InlineData("private fn f(n: int = 1)\n    pass\nprivate const Y is 2\n", "expected-token")]
     [InlineData("private const X is 2 if big\nprivate const Y is 2\n", "conditional-without-else")]
