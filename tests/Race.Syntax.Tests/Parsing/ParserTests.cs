@@ -1182,6 +1182,19 @@ public sealed class ParserTests
         Assert.Equal("Y", Assert.IsType<ConstDeclarationSyntax>(tree.Root.Declarations[^1]).Name.Text);
     }
 
+    // On a thread with a small stack, the stack runs short before 128 levels: the reader stops there with the same
+    // error, where a recursion would end the process.
+    [Fact]
+    public void A_small_stack_ends_the_nesting_with_an_error()
+    {
+        var source = $"private const X is {new string('(', 127)}1{new string(')', 127)}\n";
+        string[] slugs = [];
+        var thread = new Thread(() => slugs = [.. SyntaxTree.Parse(source).Diagnostics.Select(d => d.Slug)], 256 * 1024);
+        thread.Start();
+        thread.Join();
+        Assert.Equal(["nesting-too-deep"], slugs);
+    }
+
     // The block of a function and 127 blocks of `if` are 128 levels; the condition of a 128th `if` is one too many.
     [Fact]
     public void Blocks_count_in_the_nesting()
