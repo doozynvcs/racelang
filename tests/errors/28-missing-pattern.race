@@ -1,3 +1,4 @@
+// expect: expected-pattern
 // A match arm starts with a pattern: a value, a name, `_` or a variant.
 private fn main()
     code is 404

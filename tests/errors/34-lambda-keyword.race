@@ -1,3 +1,4 @@
+// expect: lambda-keyword lambda-keyword expected-token
 // A C# habit: a lambda without `lambda`, and parentheses around the parameters.
 private fn main()
     print([1, 2, 3] |> map(x => x * 2))

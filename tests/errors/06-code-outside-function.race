@@ -1,3 +1,4 @@
+// expect: code-outside-function
 // A script habit: statements at the top of the file. The first one is reported for the whole run of lines.
 print("Starting")
 limit is 10

@@ -1,3 +1,4 @@
+// expect: unexpected-token unexpected-token braces-block unexpected-token header-colon header-colon unexpected-token unexpected-token unexpected-token unexpected-token expected-block
 // The habits of C# and Python in `get` and `set`: one error each, and the properties are still read.
 public class Habits
     public a: int

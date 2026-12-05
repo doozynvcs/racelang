@@ -1,11 +1,11 @@
 error[import-colon]: Race imports with `.` only: `use std.fs`, `use std.time.{now, Instant}`.
- --> 33-import-colon.race:2:8  4307
+ --> 33-import-colon.race:3:8  4307
   |
-2 | use std:fs
+3 | use std:fs
   |        ^
 
 error[import-colon]: Race imports with `.` only: `use std.fs`, `use std.time.{now, Instant}`.
- --> 33-import-colon.race:3:13  4307
+ --> 33-import-colon.race:4:13  4307
   |
-3 | use std.time:{now, Instant}
+4 | use std.time:{now, Instant}
   |             ^

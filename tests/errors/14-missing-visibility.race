@@ -1,3 +1,4 @@
+// expect: missing-visibility missing-visibility
 // Every declaration states its visibility: there is no default (spec 4.2).
 struct Point
     public x: float

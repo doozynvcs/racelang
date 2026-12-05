@@ -7,10 +7,14 @@ namespace Race.Syntax.Tests;
 /// <summary>
 /// The teaching syntax errors: each file of tests/errors holds one kind of mistake, and the .txt beside it what the
 /// user sees, in English; the .fr.txt holds the same in French (decision 0038). <c>just update-expected</c> rewrites
-/// both from the current compiler, to review with git diff.
+/// both from the current compiler, to review with git diff. The first line of each file, which a person writes and
+/// <c>just update-expected</c> never changes, names the errors that the file must give, in order:
+/// <c>// expect: declare-with-is</c>.
 /// </summary>
 public sealed class SyntaxErrorTests
 {
+    const string Expect = "// expect: ";
+
     static readonly string ErrorsDirectory = Path.Combine(Expected.RepositoryRoot, "tests", "errors");
 
     public static TheoryData<string, string> Files()
@@ -29,7 +33,9 @@ public sealed class SyntaxErrorTests
         var text = File.ReadAllText(Path.Combine(ErrorsDirectory, file));
         var tree = SyntaxTree.Parse(text);
         Assert.Equal(text, tree.Root.ToFullString());
-        Assert.NotEmpty(tree.Diagnostics);
+        var expect = text.Split('\n')[0];
+        Assert.StartsWith(Expect, expect);
+        Assert.Equal(expect[Expect.Length..].Split(' '), tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
 
         var culture = CultureInfo.GetCultureInfo(language);
         var actual = string.Join("\n", tree.Diagnostics.Select(d => DiagnosticFormatter.Format(d, text, file, culture)));

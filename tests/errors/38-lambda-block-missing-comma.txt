@@ -1,17 +1,17 @@
 error[missing-comma]: Expected `,` between these two elements.
- --> 38-lambda-block-missing-comma.race:6:9  4103
+ --> 38-lambda-block-missing-comma.race:7:9  4103
   |
-6 |         1
+7 |         1
   |         ^
 
 error[missing-comma]: Expected `,` between these two elements.
-  --> 38-lambda-block-missing-comma.race:11:9  4103
+  --> 38-lambda-block-missing-comma.race:12:9  4103
    |
-11 |         lambda y =>
+12 |         lambda y =>
    |         ^
 
 error[missing-comma]: Expected `,` between these two elements.
-  --> 38-lambda-block-missing-comma.race:17:9  4103
+  --> 38-lambda-block-missing-comma.race:18:9  4103
    |
-17 |         b: 1,
+18 |         b: 1,
    |         ^

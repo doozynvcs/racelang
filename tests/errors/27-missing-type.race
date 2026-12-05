@@ -1,3 +1,4 @@
+// expect: expected-type
 // A colon that announces a type, with no type after it.
 private fn area(width: , height: float): float
     return width * height

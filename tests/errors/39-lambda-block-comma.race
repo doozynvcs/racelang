@@ -1,3 +1,4 @@
+// expect: comma-in-lambda-block comma-in-lambda-block comma-in-lambda-block comma-in-lambda-block
 // A Python and JavaScript habit: the comma at the end of the block, instead of the start of the next line.
 private fn main()
     xs is [
