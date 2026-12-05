@@ -1195,10 +1195,13 @@ public sealed class ParserTests
         Assert.Equal(["nesting-too-deep"], Parse(Nested(128)).Diagnostics.Select(diagnostic => diagnostic.Slug));
     }
 
-    // The layout closes them at the end of the line and reports each one, which explains the nesting too.
+    // The layout closes them at the end of the line and reports each one, at its place: that error explains the nesting
+    // too, which the parser reports at the same place as the 129th.
     [Fact]
-    public void Ten_thousand_parentheses_left_open_are_read() =>
-        Assert.All(Parse($"private const X is {new string('(', 10_000)}\n").Diagnostics, diagnostic =>
-            Assert.Equal("unclosed-bracket", diagnostic.Slug)
-        );
+    public void Ten_thousand_parentheses_left_open_are_read()
+    {
+        var diagnostics = Parse($"private const X is {new string('(', 10_000)}\n").Diagnostics;
+        Assert.Equal(Enumerable.Range(19, 10_000), diagnostics.Select(diagnostic => diagnostic.Span.Start));
+        Assert.All(diagnostics, diagnostic => Assert.Equal("unclosed-bracket", diagnostic.Slug));
+    }
 }
