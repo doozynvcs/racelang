@@ -124,14 +124,14 @@ public sealed class ParserTests
         Assert.IsType<OrPatternSyntax>(match.Arms[1].Pattern);
     }
 
-    // Decision 0060: comparisons chain in one direction, left-nested, and parentheses end a chain.
+    // Comparisons chain in one direction, left-nested, and parentheses end a chain.
     [Theory]
     [InlineData("0 <= x < 10", "(Binary (Binary (Literal 0) <= (Name x)) < (Literal 10))")]
     [InlineData("a < b <= c < d", "(Binary (Binary (Binary (Name a) < (Name b)) <= (Name c)) < (Name d))")]
     [InlineData("a > b >= c", "(Binary (Binary (Name a) > (Name b)) >= (Name c))")]
     public void Comparisons_chain_in_one_direction(string source, string tree) => Assert.Equal(tree, Expression(source));
 
-    // Decision 0066: `copyof`, `cloneof` and `original` bind like a sign, so the pipe and `**` stay inside.
+    // `copyof`, `cloneof` and `original` bind like a sign, so the pipe and `**` stay inside.
     [Theory]
     [InlineData("cloneof a + b", "(Binary (Unary cloneof (Name a)) + (Name b))")]
     [InlineData("copyof a * b", "(Binary (Unary copyof (Name a)) * (Name b))")]
@@ -192,7 +192,7 @@ public sealed class ParserTests
         }
     }
 
-    // Decision 0061: `else return`, `else break` and `else continue` leave the function or the loop when there is no value.
+    // `else return`, `else break` and `else continue` leave the function or the loop when there is no value.
     [Theory]
     [InlineData("x else return", "(Binary (Name x) else (Jump return))")]
     [InlineData("x else return 0", "(Binary (Name x) else (Jump return (Literal 0)))")]
@@ -219,7 +219,7 @@ public sealed class ParserTests
         Assert.Single(tree.Diagnostics);
     }
 
-    // Decision 0062: a typed pattern `name: Type` is read where a pattern is tested, at any depth; inside `Type(...)`,
+    // A typed pattern `name: Type` is read where a pattern is tested, at any depth; inside `Type(...)`,
     // `name: pattern` is a field matched by name.
     [Theory]
     [InlineData("x is d: Dog", "(Is (Name x) is (TypedPattern d : (NamedType (Path Dog))))")]
@@ -371,7 +371,7 @@ public sealed class ParserTests
         Assert.Equal(message, diagnostic.GetMessage(CultureInfo.GetCultureInfo("en")));
     }
 
-    // Decision 0067: `throw` and `raise` are read as `fail`, which the one error shows.
+    // `throw` and `raise` are read as `fail`, which the one error shows.
     [Theory]
     [InlineData("throw NotFound(sku)", "`fail NotFound(sku)`")]
     [InlineData("throw NotFound(sku) // why", "`fail NotFound(sku)`")]
@@ -448,7 +448,7 @@ public sealed class ParserTests
     public void The_words_of_exceptions_stay_names(string source) =>
         Assert.Empty(Parse($"private fn f()\n    {source.Replace("\n", "\n    ")}\n").Diagnostics);
 
-    // Decision 0055: the result follows `:` and the parentheses are always written; each old form gives one error.
+    // The result follows `:` and the parentheses are always written; each old form gives one error.
     [Theory]
     [InlineData("private fn total() -> int\n    return 3\n", "result-arrow")]
     [InlineData("private fn total() -> int ! E\n    return 3\n", "result-arrow")]
@@ -473,7 +473,7 @@ public sealed class ParserTests
         Assert.Null(((FunctionDeclarationSyntax)members[1]).ReturnType);
     }
 
-    // Decision 0063: the parent after `extends`, then the interfaces after `implements`; the modifiers of types and
+    // The parent after `extends`, then the interfaces after `implements`; the modifiers of types and
     // members; `extend`, a name but at the start of a member where a type follows.
     [Theory]
     [InlineData("public class Dog extends Animal\n    pass\n", "(ExtendsClause extends (NamedType (Path Animal)))")]
@@ -502,7 +502,7 @@ public sealed class ParserTests
     }
 
     // `init` starts a constructor only before `(` after modifiers or before a block, or as `static init`; elsewhere it
-    // is a name (decision 0064).
+    // is a name.
     [Theory]
     [InlineData("public class D\n    public init(name: text) ! PetError\n        pass\n", "(InitDeclaration public init")]
     [InlineData("public class D\n    static init\n        pass\n", "(InitDeclaration static init")]
@@ -596,7 +596,7 @@ public sealed class ParserTests
         Assert.Contains(tree.Root.Declarations, declaration => declaration is ConstDeclarationSyntax { Name.Text: "Y" });
     }
 
-    // Words that decisions 0063 and 0066 made keywords: each place where a name goes takes the next word in turn, and
+    // Words that inheritance and copies made keywords: each place where a name goes takes the next word in turn, and
     // every word starts a statement, where the parser chooses the statement by its first word. ExpectName reads the words
     // alike everywhere else: every word in every place reached no more code. `base` is also an expression and takes no
     // place of a value. Then older keywords at the start of a statement.
@@ -1018,7 +1018,7 @@ public sealed class ParserTests
         Assert.Equal(3, function.Body!.Statements.Count);
     }
 
-    // `get` and `set` are accessors only in the block under a field line (decision 0065); elsewhere they are names.
+    // `get` and `set` are accessors only in the block under a field line; elsewhere they are names.
     [Theory]
     [InlineData("public class C\n    public x: int\n        get\n            return 1\n", true)]
     [InlineData(

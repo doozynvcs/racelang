@@ -1,4 +1,4 @@
-// Static fields (decision 0068): one that changes is `atomic` or `shared`, and `readonly` never changes.
+// Static fields: one that changes is `atomic` or `shared`, and `readonly` never changes.
 public class Units
     public static readonly table: Map<text, float> is load_table()
     public static atomic requests: int is 0

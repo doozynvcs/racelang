@@ -13,7 +13,7 @@ namespace Race.Cli.Tests;
 /// </summary>
 public sealed partial class OutputTests : RaceRunner
 {
-    // Every language, and the two pseudo-languages (decision 0045): accented, a text that is not a resource shows plain;
+    // Every language, and the two pseudo-languages: accented, a text that is not a resource shows plain;
     // right to left, every value is isolated.
     public static TheoryData<string> Cultures() =>
         new(Languages.Supported.Append(Languages.Accented).Append(Languages.RightToLeft).Select(language => language.Name));
