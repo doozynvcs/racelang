@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The texts of the race command (decision 0038). Strings.resx is English, the language of every text without a
+  The texts of the race command. Strings.resx is English, the language of every text without a
   translation; Strings.<language>.resx translates it. A {name} hole receives a value; any other brace is text.
   The keys are the members of UiText, and a test checks that every language has every key with the same holes.
 -->
