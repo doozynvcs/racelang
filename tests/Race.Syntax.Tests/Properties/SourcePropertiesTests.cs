@@ -164,7 +164,14 @@ public sealed class SourcePropertiesTests
                                 or SyntaxKind.GreaterThanToken
                     )
             )
-            .Select(token => (token.Kind, token.Text.Replace("\r\n", "\n", StringComparison.Ordinal)))
+            .Select(token =>
+                (
+                    token.Kind,
+                    token.Kind == SyntaxKind.StringTextToken
+                        ? token.Text.Replace("\r\n", "\n", StringComparison.Ordinal)
+                        : token.Text
+                )
+            )
             .ToList();
         // A run of modifiers, sorted: `static private` and `private static` are the same declaration.
         for (var start = 0; start < kept.Count; start++)
