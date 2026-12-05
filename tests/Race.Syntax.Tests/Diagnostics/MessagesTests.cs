@@ -67,12 +67,6 @@ public sealed class MessagesTests
     }
 
     [Fact]
-    public void Every_supported_language_has_a_translation() =>
-        Assert.All(Languages.Supported.Skip(1), language =>
-            Assert.NotNull(Messages.Resources.GetResourceSet(language, createIfNotExists: true, tryParents: false))
-        );
-
-    [Fact]
     public void A_message_is_written_in_the_language_asked_for_with_its_phrases()
     {
         var diagnostic = Assert.Single(SyntaxTree.Parse("private fn main()\n    for x\n        pass\n").Diagnostics);

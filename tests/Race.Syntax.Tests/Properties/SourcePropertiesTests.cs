@@ -74,6 +74,9 @@ public sealed class SourcePropertiesTests
 
     public static TheoryData<string> SourceNames() => new(Sources().Select(source => source.Name));
 
+    public static TheoryData<string> ExampleNames() =>
+        new(Sources().Select(source => source.Name).Where(name => name.StartsWith("examples", StringComparison.Ordinal)));
+
     [Theory]
     [MemberData(nameof(SourceNames))]
     public void Any_variation_of_a_source_reads_shows_its_errors_and_formats(string name)
@@ -87,11 +90,9 @@ public sealed class SourcePropertiesTests
 
     // Wider spaces between tokens, and spaces at the end of lines, give back the canonical file.
     [Theory]
-    [MemberData(nameof(SourceNames))]
+    [MemberData(nameof(ExampleNames))]
     public void Spaces_do_not_change_the_canonical_form_of_an_example(string name)
     {
-        if (!name.StartsWith("examples", StringComparison.Ordinal))
-            return;
         var (_, text) = Sources().Single(source => source.Name == name);
         Assert.Equal(text, Formatter.Format(SyntaxTree.Parse(WidenSpaces(text))));
     }
