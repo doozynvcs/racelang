@@ -5,7 +5,7 @@ using Race.Syntax;
 namespace Race.Cli.Localization;
 
 /// <summary>
-/// The texts of the race command in the current UI language (decisions 0038, 0045): <c>Resources/Strings.resx</c> in
+/// The texts of the race command in the current UI language: <c>Resources/Strings.resx</c> in
 /// English, and a satellite assembly for each translation. Each text is an ICU MessageFormat template
 /// (<see cref="Languages.Format"/>). <see cref="RaceApp"/> sets the language before anything is written.
 /// </summary>
