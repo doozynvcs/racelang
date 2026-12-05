@@ -61,6 +61,15 @@ public sealed class ScalingTests
         });
 
     [Fact]
+    public void Formatting_a_long_run_of_doc_tags_is_linear() => AssertLinear(2_500, tags =>
+        {
+            var lines = Enumerable.Range(0, tags).Select(i => $"/// @param p{i} text {i}\n");
+            var tree = SyntaxTree.Parse($"{string.Concat(lines)}public fn f()\n    pass\n");
+            Assert.Empty(tree.Diagnostics);
+            return () => Formatter.Format(tree);
+        });
+
+    [Fact]
     public void Laying_out_the_diagnostics_of_a_long_file_is_linear()
     {
         // One error moved to each line of a file of long lines: as many errors as the audit's broken file of 1 MB, then
