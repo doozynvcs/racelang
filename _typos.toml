@@ -7,10 +7,6 @@ extend-exclude = [
     "examples/28-pandas-best-trade/trades.csv",
 ]
 
-[default]
-# The short hashes of commits, as CHANGELOG.md writes them: (da9ba65).
-extend-ignore-re = ['\([0-9a-f]{7}\)']
-
 # A French word that tests hold, and the "nd" of English ordinals ("2nd").
 [default.extend-words]
 Commandes = "Commandes"
