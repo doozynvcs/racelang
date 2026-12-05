@@ -247,7 +247,7 @@ public sealed class GoldenExamplesTests
     [Trait("Requires", "cargo")]
     public Task Race_std_passes_its_tests() => RunCargo("test", "--package=race-std", "--tests", "--quiet");
 
-    // Each expected program runs in a folder of its own, with a copy of the files of its example, and prints what
+    // Each expected program runs in a folder of its own, with a copy of the files that it reads, and prints what
     // expected/stdout.txt holds: `just update-expected` rewrites it. A program that reads the clock prints how long it
     // ran, which changes at each run: the number of milliseconds is masked.
     [Theory]
@@ -261,7 +261,8 @@ public sealed class GoldenExamplesTests
         try
         {
             foreach (var file in Directory.GetFiles(Path.Combine(ExamplesDirectory, name)))
-                File.Copy(file, Path.Combine(folder, Path.GetFileName(file)));
+                if (Inputs.Contains(Path.GetFileName(file)))
+                    File.Copy(file, Path.Combine(folder, Path.GetFileName(file)));
             var (code, output, errors) = await RunProgram(name, folder);
             Assert.True(code == 0, errors);
             if (File.ReadAllText(Path.Combine(ExamplesDirectory, name, "main.race")).Contains("\nuse std.time\n"))
@@ -312,6 +313,9 @@ public sealed class GoldenExamplesTests
             Directory.Delete(folder, recursive: true);
         }
     }
+
+    // The data files that the sources of the examples read: not the files that a local run leaves there (.gitignore).
+    static readonly string[] Inputs = ["speech.txt", "sales.csv", "access.log", "trades.csv"];
 
     // The programs that call Python link only where Python and its libraries are installed, which RACE_PYTHON_EXAMPLES=1
     // says. They are built apart, so that the feature `python` of race-std stays off for the others.
