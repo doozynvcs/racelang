@@ -6,8 +6,9 @@ says how to propose a change.
 
 ## What this is
 
-Race is a typed, indentation-based language that will compile to Rust. The compiler is written in C# on the Roslyn
-model; today it reads, checks and formats Race (`cartable fmt`), and no Race program runs yet. The plan is in
+Race is a typed, indentation-based language that will compile to Rust; its tool is Cartable, with the command
+`cartable` and the `Cartable.*` projects below. The compiler is written in C# on the Roslyn model; today it reads,
+checks and formats Race (`cartable fmt`), and no Race program runs yet. The plan is in
 [docs/roadmap.md](docs/roadmap.md), the language in [docs/spec/](docs/spec/), the designs of what is not built in
 [docs/design/](docs/design/), the reasons in [docs/decisions/](docs/decisions/), and the code in
 [docs/architecture.md](docs/architecture.md).
