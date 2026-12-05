@@ -12,7 +12,8 @@ A name uses only ASCII letters, digits and `_`, in every version. Names that loo
 and a Cyrillic `а`, can hide what code does, and a name that not everyone can type narrows who can work on the code.
 
 Every item and member states its visibility first, `public`, `internal`, `protected` or `private`: a default would be a
-choice nobody made.
+choice nobody made. This rule is deferred with everything outside the [core](scope-of-the-first-version.md): until five
+outside users have given feedback, an item with no visibility word is private, and the reader still reads `private`.
 
 **Rejected.** `x = 1` as a declaration, as in Python: a typo creates a variable, and block scope cannot map cleanly to
 Rust. `let` and `var`: two unrelated words. `def x as 1`: a word that carries nothing, which Python developers read as

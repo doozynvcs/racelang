@@ -4,7 +4,7 @@ The project and the product are RaceLang; the language is Race, with `.race` fil
 stays, `race` for short, although `race` is taken on crates.io, PyPI and npm, and a search for it finds data races.
 
 Killian Pierron creates and develops RaceLang and holds its copyright. RaceLang is not a trademark: no `™` and no
-trademark notice. `Directory.Build.props` sets the product and the author once, for every assembly and package.
+trademark notice.
 
 The code is available under the MIT license or the Apache License 2.0, at the licensee's choice, as Rust, serde and
 tokio are ([LICENSE-MIT](../../LICENSE-MIT), [LICENSE-APACHE](../../LICENSE-APACHE)). A contribution is offered under
