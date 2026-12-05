@@ -1,6 +1,6 @@
 # The command-line tools that build and check the RaceLang repository, at the exact versions of uv.lock (decision
 # 0040). `uv run --project eng <tool>` installs them on first use, and the Justfile runs every tool this way, so a clone
-# needs only uv to get them; Dependabot proposes their updates. This is not a Python package: each script of eng/
+# needs only uv to get them; their versions are raised by hand. This is not a Python package: each script of eng/
 # declares what it needs in its own header (PEP 723).
 [project]
 name = "racelang-eng"

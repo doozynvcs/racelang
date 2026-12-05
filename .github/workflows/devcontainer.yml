@@ -1,7 +1,7 @@
 name: Dev container
 
 # The image of the dev container still builds when its files change: the Dockerfile installs every pinned tool
-# (decision 0040), and Dependabot updates its base images.
+# (decision 0040), and its base images are raised by hand.
 on:
   push:
     branches: [main]
