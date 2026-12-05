@@ -8,8 +8,9 @@ namespace Race.Cli.Output;
 /// </summary>
 internal sealed record Terminal(IAnsiConsole Out, IAnsiConsole Error)
 {
-    // A file or a pipe has no width: lines are not wrapped there, so that logs keep one diagnostic line per line.
-    const int UnlimitedWidth = 1000;
+    // A file or a pipe has no width: lines are not wrapped there, so that logs keep one diagnostic line per line. Lines
+    // there are always aligned on the left (Theme.RightToLeft), so nothing is padded up to this width.
+    const int UnlimitedWidth = int.MaxValue;
 
     /// <summary>The process's standard output and error. Colors follow the terminal and <c>NO_COLOR</c>.</summary>
     public static Terminal ForConsole() =>
