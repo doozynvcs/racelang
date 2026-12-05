@@ -346,6 +346,8 @@ public sealed class GoldenExamplesTests
     {
         var start = new ProcessStartInfo("cargo", arguments) { WorkingDirectory = ExamplesDirectory };
         start.Environment["RUSTFLAGS"] = "-D warnings";
+        // RunProgram runs the programs from there, whatever target folder the machine gives cargo.
+        start.Environment["CARGO_TARGET_DIR"] = Path.Combine(ExamplesDirectory, "target");
         try
         {
             var (code, output, errors) = await Run(start);
