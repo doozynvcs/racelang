@@ -13,7 +13,7 @@ public sealed class AllocationTests
 {
     // About 15 % above what reading and formatting the examples allocate, in the Debug build that `dotnet test` runs:
     // lower it when allocation drops, and raise it only for a reason that the commit gives.
-    const double BytesPerSourceByte = 465;
+    const double BytesPerSourceByte = 330;
 
     [Fact]
     public void Reading_and_formatting_the_examples_allocate_within_the_budget()

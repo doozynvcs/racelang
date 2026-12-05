@@ -41,6 +41,17 @@ internal sealed partial class Lexer
     readonly Stack<Frame> frames = new();
     int position;
 
+    // The trivia of the token being lexed: one list for the whole file, as a builder for each token was most of what the
+    // lexer allocated. Runs of spaces and a line feed, the trivia of most tokens, are shared objects.
+    readonly List<GreenTrivia> trivia = [];
+    static readonly GreenTrivia[] Spaces =
+    [
+        .. Enumerable.Range(0, 65).Select(count => new GreenTrivia(WhitespaceTrivia, new string(' ', count))),
+    ];
+    static readonly GreenTrivia LineFeed = new(EndOfLineTrivia, "\n");
+    static readonly ImmutableArray<GreenTrivia> OneSpace = [Spaces[1]];
+    static readonly ImmutableArray<GreenTrivia> OneLineFeed = [LineFeed];
+
     Lexer(string text) => this.text = text;
 
     public static (ImmutableArray<GreenToken> Tokens, ImmutableArray<Diagnostic> Diagnostics) Lex(string text)
@@ -79,16 +90,23 @@ internal sealed partial class Lexer
             }
             var start = position;
             var kind = InContent ? LexContent() : LexCode();
-            var tokenText = text[start..position];
+            var tokenText = TokenText(kind, start);
             var trailing = InContent ? [] : LexTrivia(trailing: true);
             tokens.Add(new GreenToken(kind, tokenText, leading, trailing));
         }
     }
 
+    // A keyword or a punctuation token shares the text of its kind; a name, a number or a text gets its own.
+    string TokenText(SyntaxKind kind, int start)
+    {
+        var span = text.AsSpan(start, position - start);
+        return SyntaxFacts.GetText(kind) is { } shared && span.SequenceEqual(shared) ? shared : span.ToString();
+    }
+
     // Leading trivia runs up to the next token. Trailing trivia stops after the line break that ends the token's line.
     ImmutableArray<GreenTrivia> LexTrivia(bool trailing)
     {
-        var trivia = ImmutableArray.CreateBuilder<GreenTrivia>();
+        trivia.Clear();
         while (true)
         {
             var start = position;
@@ -112,16 +130,27 @@ internal sealed partial class Lexer
             else if (IsLineBreak() && !InSingleLineHole)
             {
                 position += Peek() == '\r' ? 2 : 1;
-                trivia.Add(new GreenTrivia(EndOfLineTrivia, text[start..position]));
+                trivia.Add(position - start == 1 ? LineFeed : new GreenTrivia(EndOfLineTrivia, text[start..position]));
                 if (trailing)
                     break;
                 continue;
             }
             else
                 break;
-            trivia.Add(new GreenTrivia(kind, text[start..position]));
+            var length = position - start;
+            trivia.Add(
+                kind == WhitespaceTrivia && length < Spaces.Length && !text.AsSpan(start, length).Contains('\t')
+                    ? Spaces[length]
+                    : new GreenTrivia(kind, text[start..position])
+            );
         }
-        return trivia.ToImmutable();
+        return trivia switch
+        {
+            [] => [],
+            [var only] when ReferenceEquals(only, Spaces[1]) => OneSpace,
+            [var only] when ReferenceEquals(only, LineFeed) => OneLineFeed,
+            _ => [.. trivia],
+        };
     }
 
     SyntaxKind LexCode()
@@ -173,10 +202,10 @@ internal sealed partial class Lexer
         var start = position;
         while (char.IsLetterOrDigit(Peek()) || Peek() == '_')
             position++;
-        var word = text[start..position];
+        var word = text.AsSpan(start, position - start);
         if (Ascii.IsValid(word))
             return SyntaxFacts.GetKeywordKind(word);
-        Report(DiagnosticCatalog.NonAsciiName, start, word.Length, MessageId.NonAsciiName, ("word", word));
+        Report(DiagnosticCatalog.NonAsciiName, start, word.Length, MessageId.NonAsciiName, ("word", word.ToString()));
         return IdentifierToken;
     }
 
