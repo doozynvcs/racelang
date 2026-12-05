@@ -124,10 +124,7 @@ public sealed partial class Formatter
         var formatter = new Formatter(tree.Root.Green);
         formatter.Write(tree.Root.Green, None);
         var text = formatter.output.ToString().TrimEnd('\n');
-        text = text.Length == 0 ? "" : text + "\n";
-        if (text != tree.Text && !SameCode(tree, SyntaxTree.Parse(text)))
-            throw new InvalidOperationException("the formatted text does not read as its source");
-        return text;
+        return Checked(tree, text.Length == 0 ? "" : text + "\n");
     }
 
     void Write(GreenElement element, SyntaxKind owner)

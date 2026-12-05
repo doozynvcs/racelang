@@ -6,6 +6,12 @@ namespace Race.Syntax;
 // The formatter checks its own text: a text that reads otherwise than its source is a bug, which no file must get.
 public sealed partial class Formatter
 {
+    // The text that Format gives: checked against its source, unless it is the source itself.
+    internal static string Checked(SyntaxTree source, string text) =>
+        text == source.Text || SameCode(source, SyntaxTree.Parse(text))
+            ? text
+            : throw new InvalidOperationException("the formatted text does not read as its source");
+
     // The formatted text has no error, the same tokens and the same comments. What the formatter may change is left out:
     // spaces and line breaks, the comma after the last element of a list, the order of modifiers, and CRLF in a
     // multi-line text.

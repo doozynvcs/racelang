@@ -236,6 +236,15 @@ public sealed class FormatterTests
     public void Format_checks_that_its_text_reads_as_the_source(string source, string formatted, bool same) =>
         Assert.Equal(same, Formatter.SameCode(SyntaxTree.Parse(source), SyntaxTree.Parse(formatted)));
 
+    // Format gives its text through Checked: a text that reads otherwise than its source is a bug, never given.
+    [Fact]
+    public void A_formatted_text_is_given_only_if_it_reads_as_its_source()
+    {
+        var tree = SyntaxTree.Parse("private const X is  \"{ {a: b} }\"\n");
+        Assert.Equal("private const X is \"{ {a: b} }\"\n", Formatter.Checked(tree, "private const X is \"{ {a: b} }\"\n"));
+        Assert.Throws<InvalidOperationException>(() => Formatter.Checked(tree, "private const X is \"{{a: b}}\"\n"));
+    }
+
     [Fact]
     public void An_empty_file_stays_empty() => Assert.Equal("", Format(""));
 
