@@ -1,4 +1,4 @@
-// expect: unexpected-token
+// expect: unexpected-token:ExtendsFirst
 // The parent comes first: `extends`, then `implements`.
 private class Dog implements Pet extends Animal
     pass
