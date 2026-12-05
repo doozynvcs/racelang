@@ -1,23 +1,19 @@
 {
   "$schema": "https://www.schemastore.org/claude-code-settings.json",
-  "enabledPlugins": {
-    "dotnet@dotnet-agent-skills": true,
-    "dotnet-diag@dotnet-agent-skills": true,
-    "dotnet-test@dotnet-agent-skills": true,
-    "systems-programming@claude-code-workflows": true,
-    "python-development@claude-code-workflows": true,
-    "rust-analyzer-lsp@claude-plugins-official": true,
-    "pyright-lsp@claude-plugins-official": true,
-    "security-guidance@claude-plugins-official": true,
-    "context7@claude-plugins-official": true,
-    "claude-md-management@claude-plugins-official": true
-  },
-  "extraKnownMarketplaces": {
-    "dotnet-agent-skills": {
-      "source": { "source": "github", "repo": "dotnet/skills" }
-    },
-    "claude-code-workflows": {
-      "source": { "source": "github", "repo": "wshobson/agents" }
-    }
+  "permissions": {
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean*)",
+      "PowerShell(git push --force*)",
+      "PowerShell(git push -f*)",
+      "PowerShell(git push * --force*)",
+      "PowerShell(git push * -f*)",
+      "PowerShell(git reset --hard*)",
+      "PowerShell(git clean*)"
+    ]
   }
 }
