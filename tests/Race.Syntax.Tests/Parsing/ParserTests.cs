@@ -1156,6 +1156,7 @@ public sealed class ParserTests
     [InlineData("private const X is {0}1{1}\n", "(", ")")]
     [InlineData("private const X is {0}1{1}\n", "[", "]")]
     [InlineData("private const X is {0}1{1}\n", "f(", ")")]
+    [InlineData("private const X is {0}1{1}\n", "{1: ", "}")]
     [InlineData("private const X is {0}1{1}\n", "\"{", "}\"")]
     [InlineData("private const X is {0}1{1}\n", "-", "")]
     [InlineData("private const X is {0}true{1}\n", "not ", "")]

@@ -198,8 +198,8 @@ internal sealed partial class Parser
     }
 
     // A construct nested too deep, which `missing` replaces: skipped up to the end of its line or to the bracket that
-    // closes the one around it, the blocks of its lambdas included. In a type `<` and `>` are brackets too, and a
-    // pattern ends before its `=>`.
+    // closes the one around it, the blocks of its lambdas included. In a type `<` and `>` are brackets too, a pattern
+    // ends before its `=>`, and a map key, a slice bound or a text hole before its `:`.
     GreenNode SkipNested(GreenNode missing, bool type = false, bool pattern = false)
     {
         ReportNesting(CurrentSpan);
@@ -213,7 +213,10 @@ internal sealed partial class Parser
                 GreaterThanToken when type => -1,
                 _ => 0,
             };
-            if (level < 0 || pattern && level == 0 && CurrentKind == FatArrowToken)
+            if (
+                level < 0
+                || level == 0 && (pattern && CurrentKind == FatArrowToken || colonEndsPattern && CurrentKind == ColonToken)
+            )
                 break;
             var arrow = CurrentKind == FatArrowToken;
             Skip();
