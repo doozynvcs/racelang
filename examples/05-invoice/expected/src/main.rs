@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! Invoicing: a class that owns its lines, structs with properties and default fields, money as
 //! integer cents, enums and `match`.

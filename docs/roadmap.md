@@ -26,7 +26,7 @@ writing an emitter.
 
 ## Step 3. The slice: 4 to 8 weeks
 
-The smallest compiler that runs a `.race` file: `race run file.race`. Its C# code may be thrown away.
+The smallest compiler that runs a `.race` file: `cartable run file.race`. Its C# code may be thrown away.
 
 - The subset: functions, numbers, `bool`, `text`, lists, maps, `struct`, `enum` with `match`, `if`, `for`, `while`,
   optional values, `! E` with `try` and `fail`, text with inserted values, `print`, and reading a file.
@@ -50,7 +50,7 @@ reference counting by default, promising the speed of Go; mode words written in 
 
 - `use python`: Race embeds the Python that the user already has, with an untyped Python object and explicit
   conversions; no module that Python imports is built. That is less than spec section 14: no types from stubs, no
-  CPython managed by `race`. The accepted risk: a program loads the interpreter and its libraries; step 2 measures
+  CPython managed by `cartable`. The accepted risk: a program loads the interpreter and its libraries; step 2 measures
   that cost.
 - A page that states the bet, shows the table of step 2, and asks for slow Python programs.
 

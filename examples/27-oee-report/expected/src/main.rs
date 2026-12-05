@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! OEE report for a production line: computed properties, functions as values, a fan-out that
 //! renders the report and lists the laggards at the same time, a multi-line Markdown template.

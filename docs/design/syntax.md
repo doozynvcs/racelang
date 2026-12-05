@@ -20,8 +20,8 @@ design as it was approved, in `text` blocks; the decisions and the specification
 4. **Nothing is null.** An absence is a `T?` that must be handled; there is no `?.` that would skip it.
 5. **Errors are values.** `fail`, `try` and `else` stay; there is no `throw` and no `catch` (section 5).
 6. **Complexity on demand, no hidden cost.** The compiler picks the cheapest Rust. Every cost it cannot avoid (an
-   allocation, an indirect call, a copy) will be shown greyed in the editor and listed by `race check --costs`. It is
-   not a warning, which would repeat at every use.
+   allocation, an indirect call, a copy) will be shown greyed in the editor and listed by `cartable check --costs`. It
+   is not a warning, which would repeat at every use.
 7. **Memory is said only when it matters.** Without a word, the compiler moves, lends or copies; three words state it
    explicitly (section 4).
 

@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! Orbital mechanics: vector math in a record, updating list elements in place, energy
 //! conservation.

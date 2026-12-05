@@ -7,7 +7,7 @@ member's name, so a bare name is never ambiguous.
 A class `extends` one class, then `implements` interfaces, and is open unless `sealed`. An interface `extends`
 interfaces, and `extend text` adds members to a type that exists. In Rust, a class is one struct that holds its parent's
 struct, and a class with children also gets a trait; a `Box` or an indirect call through a parent class is a cost that
-Race reports.
+Cartable reports.
 
 **Rejected.** Leaving inheritance out because Rust has none: a trait and an embedded struct express it. Several parent
 classes: two versions of one field or method. Classes closed by default: a C# developer expects them open.

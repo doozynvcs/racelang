@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! Sign-up checks: regular expression literals, a flag, captures and replacement.
 

@@ -8,7 +8,7 @@
 
 ## How to test
 
-<!-- The commands that show it works: `dotnet test`, `just race fmt --check examples`... -->
+<!-- The commands that show it works: `dotnet test`, `just cartable fmt --check examples`... -->
 
 ## AI assistance
 

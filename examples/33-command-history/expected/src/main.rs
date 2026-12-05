@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! A command history that `for` can walk through: the class implements `Iterable`, whose `iter` method is a
 //! generator. It keeps the last commands only, and gives them from the most recent, as a shell's search does.

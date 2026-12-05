@@ -4,7 +4,7 @@ A golden example is a folder `examples/NN-name/` with a `main.race`, its data fi
 written by hand: the reference for the rules that turn Race into Rust, which a crate emitted by the compiler replaces
 only after a person has reviewed the difference. A cargo workspace groups the crates, and the tests build and run each
 program and compare what it prints with `expected/stdout.txt`: a golden that is never compiled can be wrong, and a wrong
-golden is worse than none. The three that call Python run only when `RACE_PYTHON_EXAMPLES` is `1`.
+golden is worse than none. The three that call Python run only when `CARTABLE_PYTHON_EXAMPLES` is `1`.
 
 Expected outputs are files of the repository, such as the broken files of `tests/errors` and the exact errors they give.
 `just update-expected` rewrites them and `git diff` reviews the change, so adding a case is adding a file.

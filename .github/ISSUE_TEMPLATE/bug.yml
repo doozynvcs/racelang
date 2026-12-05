@@ -1,5 +1,5 @@
 name: Bug
-description: race does something the documentation says it should not, or an error message does not help.
+description: cartable does something the documentation says it should not, or an error message does not help.
 body:
   - type: markdown
     attributes:
@@ -24,15 +24,15 @@ body:
     id: expected
     attributes:
       label: What you expected
-      description: What race should have done, with the section of the spec or the document that says so if you know it.
+      description: What cartable should have done, with the section of the spec or the document that says so if you know it.
     validations:
       required: true
   - type: input
     id: version
     attributes:
       label: Version
-      description: The output of `race --version`.
-      placeholder: race 0.1.0-alpha.1 (release, 1a2b3c4)
+      description: The output of `cartable --version`.
+      placeholder: cartable 0.1.0-alpha.1 (release, 1a2b3c4)
     validations:
       required: true
   - type: dropdown

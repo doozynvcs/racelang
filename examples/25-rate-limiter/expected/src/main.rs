@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! API rate limiting with token buckets: one bucket per client, time-based refill, a
 //! constructor and named arguments.

@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! Telemetry smoothing with a generic ring buffer: a generic class, a `readonly` field, a
 //! constructor and spike detection.

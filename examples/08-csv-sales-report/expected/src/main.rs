@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! Sales report from a CSV file: parsing and validation, aggregation by region, sorting,
 //! percentages, and a `parallel` block that computes two independent results at the same time.

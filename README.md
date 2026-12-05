@@ -12,11 +12,11 @@ read and keep. It is an early experiment.
 
 **No Race program runs yet.** The compiler, written in C#, reads Race and formats it:
 
-- `race fmt` gives a `.race` file its one canonical layout;
-- `race explain` explains an error, given its name or its code;
+- `cartable fmt` gives a `.race` file its one canonical layout;
+- `cartable explain` explains an error, given its name or its code;
 - each syntax error is explained on its line, in English or French.
 
-Type checking, ownership analysis, Rust generation, `race run`, Python interop and editor support do not exist yet,
+Type checking, ownership analysis, Rust generation, `cartable run`, Python interop and editor support do not exist yet,
 and there is no release. The [golden examples](examples/) show Race programs beside the Rust the compiler should
 generate for them; that Rust is written by hand.
 
@@ -55,7 +55,7 @@ and publishes the table here, losing rows included.
 
 ## Try it
 
-`race fmt` and `race explain` run from the sources with the .NET SDK of [global.json](global.json):
+`cartable fmt` and `cartable explain` run from the sources with the .NET SDK of [global.json](global.json):
 
 ```sh
 git clone https://github.com/kp2rn/racelang && cd racelang

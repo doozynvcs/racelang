@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! Configuration loading: error classes, `fail`, `try`, `else`, struct defaults and multi-line
 //! strings.

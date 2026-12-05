@@ -1,8 +1,8 @@
 # Third-party notices
 
-The `race` binary is built with Native AOT: it holds the .NET runtime and these libraries, compiled into one file.
+The `cartable` binary is built with Native AOT: it holds the .NET runtime and these libraries, compiled into one file.
 Each comes with its license below; RaceLang itself is under the MIT or the Apache 2.0 license (`LICENSE-MIT`,
-`LICENSE-APACHE`). On Linux, `race` uses the ICU library of the system, which it does not ship.
+`LICENSE-APACHE`). On Linux, `cartable` uses the ICU library of the system, which it does not ship.
 
 | Component | License | Source |
 |-----------|---------|--------|

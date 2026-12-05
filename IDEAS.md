@@ -5,19 +5,18 @@ it would fit.
 
 | Idea | Phase |
 |------|-------|
-| A maximum line width enforced by `race fmt`, with rules for wrapping long conditions and calls (moved from P1: `race fmt` keeps the author's line breaks) | after step 4 |
+| A maximum line width enforced by `cartable fmt`, with rules for wrapping long conditions and calls (moved from P1: `cartable fmt` keeps the author's line breaks) | after step 4 |
 | Raw strings for Windows paths (moved from P1: paths work with `/` or `\\`) | P8 |
-| `race fmt` parses the text it writes again, to check that it reads as its source: about half the time of formatting a file that changes. Make the check cheaper if that time matters | any time |
+| `cartable fmt` parses the text it writes again, to check that it reads as its source: about half the time of formatting a file that changes. Make the check cheaper if that time matters | any time |
 | Lexing and parsing are bound by their allocations (the lexer copies the text of each number, for one): allocate less if they must be faster | any time |
 | Brackets left open give one `unclosed-bracket` each, where one would do | any time |
 | A run of characters that cannot start a token gives one `unexpected-character` for each, where one would do | any time |
-| `race` prints a path as it is, control characters such as ESC included: show them as a diagnostic shows its source line | any time |
+| `cartable` prints a path as it is, control characters such as ESC included: show them as a diagnostic shows its source line | any time |
 | The excerpt of a long line in a diagnostic is measured in UTF-16 code units, not in columns on screen, and may start or end inside a grapheme (a letter and its accent, an emoji sequence) | any time |
 | `nesting-too-deep` names the depth limit even when a small stack ended the nesting sooner, as on a thread smaller than the main one | any time |
-| `race fmt --check=maybe` reads `maybe` as a path that does not exist: say that `--check` takes no value | P4 |
-| Test syntax for `race test`, beside RaceDoc examples | P4 |
+| `cartable fmt --check=maybe` reads `maybe` as a path that does not exist: say that `--check` takes no value | P4 |
+| Test syntax for `cartable test`, beside RaceDoc examples | P4 |
 | A warning for `x is not y` at the start of a statement, which declares `x` as `not y` but reads like a test | P2 |
-| The `.race/` build folder sits next to `.race` source files and may confuse globs: consider another name | P4 |
 | Catching specific Python exceptions (`err e: KeyError =>`) | P5 |
 | Insertion-ordered `Map` (indexmap) as an option | P8 |
 | JSON, regex, random numbers and HTTP: standard library or recommended crates | P8 |
@@ -40,7 +39,7 @@ What the reviews of syntax v1 found and left: in one table, so that it outlives 
 
 | What | Where | Phase |
 |------|-------|-------|
-| A comment at the end of a block moves out of it under `race fmt` | `Formatter`, `Layout` | any time |
+| A comment at the end of a block moves out of it under `cartable fmt` | `Formatter`, `Layout` | any time |
 | `value // why` in a multi-line `set` list puts the comma alone on the next line | `Formatter`, `set` | any time |
 | A `\|\|>` inside a `lock` block may hang, with no warning | spec 13.3, 13.4 | P2 |
 | An `atomic` integer wraps on overflow, where the spec says that overflow stops the program | spec 7.2 (overflow), 13.5, 17 rule 28 | P3 |

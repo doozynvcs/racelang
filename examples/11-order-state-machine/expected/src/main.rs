@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! Order lifecycle as a state machine: a class that owns its state, enums with data, matching on
 //! (state, event), guards and errors.

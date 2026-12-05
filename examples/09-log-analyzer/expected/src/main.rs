@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! Web server log analysis: parsing lines into structs, `range` patterns, counters, percentiles.
 

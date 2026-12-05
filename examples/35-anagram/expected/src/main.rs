@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! Anagrams: a Python function (original.py) rewritten line for line, with letters counted in a fixed array of 26,
 //! the bytes of two texts walked together with `zip`, conversions with `as`, and `all`.

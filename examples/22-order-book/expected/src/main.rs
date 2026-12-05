@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! A limit order book with price-time priority: enums, sorted insertion, a matching loop, integer
 //! prices, functions that modify their parameters.

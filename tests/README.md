@@ -11,7 +11,7 @@ them all; CI runs `just ci` on Windows and Linux.
 | Properties | Variations of the examples and of the cases of `tests/`, made from a fixed seed, read without an exception and give back their text, and their errors show in every language; those made to keep a valid source valid read without errors; formatting is stable and changes only spaces, line breaks, trailing commas and the order of modifiers | `Cartable.Syntax.Tests/Properties` | `just test-syntax` |
 | Catalog and languages | Every diagnostic is explained in every language and reached by a test; every text exists in every language with the same arguments and is a valid template; plurals follow CLDR | `Cartable.Syntax.Tests/Diagnostics`, `Cartable.Cli.Tests/LanguageTests.cs` | `just test-syntax`, `just test-cli` |
 | Documentation | Every `race` block of the documentation reads | `Cartable.Syntax.Tests/Documentation` | `just test-syntax` |
-| Command line | The whole output of `race` in English, French and two pseudo-languages, with its exit codes, run inside the test process | `Cartable.Cli.Tests` | `just test-cli` |
+| Command line | The whole output of `cartable` in English, French and two pseudo-languages, with its exit codes, run inside the test process | `Cartable.Cli.Tests` | `just test-cli` |
 | Published binary | The binary as it ships: it starts, speaks its languages, formats, explains, gives its exit codes | `eng/smoke.py` | `just smoke <binary>` |
 | Golden examples | The examples read without errors, give back their text, are canonical; their expected Rust passes `cargo check` and its doctests, its traces name the lines of the source, and each program prints its `expected/stdout.txt`; the crate `race-std` passes its tests | `Cartable.Examples.Tests`, `packages/race-std/tests` | `just test-examples` |
 | Scripts | The self-test of each script of `eng/` | `eng/*.py --test` | `just test-scripts` |
@@ -39,19 +39,19 @@ changes that line.
 ## Teaching errors
 
 Each file of `errors/` shows one kind of mistake, most of them habits from Python, C#, Rust or JavaScript; the `.txt`
-file beside it is exactly what Race prints for it in English, and the `.fr.txt` file in French. A message says what is
-wrong and how to fix it, in Race terms. One mistake gives one error: the parser reads on without reporting what
+file beside it is exactly what Cartable prints for it in English, and the `.fr.txt` file in French. A message says what
+is wrong and how to fix it, in Race terms. One mistake gives one error: the parser reads on without reporting what
 follows from it.
 
 ## Rules
 
 - Tests are deterministic: variations come from a fixed seed, every test project runs in English with invariant
-  number formats ([TestCulture.cs](TestCulture.cs)), and a test that needs another language or `RACE_LANG` asks for
+  number formats ([TestCulture.cs](TestCulture.cs)), and a test that needs another language or `CARTABLE_LANG` asks for
   it rather than reading the machine's.
 - Tests run in parallel and in any order: none writes outside its own temporary folder, but `just update-expected`.
 - The golden examples need cargo (trait `Requires=cargo`): without it, they are skipped and say why. Their first run
   downloads the crates of `examples/Cargo.lock` from crates.io; the examples that use Python need the CPython of
   `.python-version` (`uv python install`). The dev container and CI have all three. The programs that call Python run
-  only with `RACE_PYTHON_EXAMPLES=1`, where that CPython links and has numpy, pandas and matplotlib, as in the Linux
+  only with `CARTABLE_PYTHON_EXAMPLES=1`, where that CPython links and has numpy, pandas and matplotlib, as in the Linux
   job of CI: elsewhere they are skipped.
 - Fuzzing and benchmarks wait for later; `eng/smoke.py` prints the start-up time of the binary.

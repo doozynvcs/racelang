@@ -7,7 +7,7 @@ says how to propose a change.
 ## What this is
 
 Race is a typed, indentation-based language that will compile to Rust. The compiler is written in C# on the Roslyn
-model; today it reads, checks and formats Race (`race fmt`), and no Race program runs yet. The plan is in
+model; today it reads, checks and formats Race (`cartable fmt`), and no Race program runs yet. The plan is in
 [docs/roadmap.md](docs/roadmap.md), the language in [docs/spec/](docs/spec/), the designs of what is not built in
 [docs/design/](docs/design/), the reasons in [docs/decisions/](docs/decisions/), and the code in
 [docs/architecture.md](docs/architecture.md).
@@ -17,7 +17,7 @@ model; today it reads, checks and formats Race (`race fmt`), and no Race program
 | `packages/Cartable.Syntax/` | Lexer, layout, parser, syntax trees (generated from `Syntax.xml`), formatter, RaceDoc reader, diagnostics |
 | `packages/Cartable.Syntax.Generator/` | The source generator of the syntax tree |
 | `packages/race-std/` | A Rust crate: the Rust side of the Race library, in the cargo workspace of `examples/` |
-| `apps/Cartable.Cli/` | The `race` command, published with Native AOT |
+| `apps/Cartable.Cli/` | The `cartable` command, published with Native AOT |
 | `tests/` | The tests ([tests/README.md](tests/README.md)); `tests/errors/` holds broken files and the exact errors they give |
 | `examples/` | Golden examples: `main.race` and the Rust crate, written by hand, that the compiler should generate for it |
 | `branding/` | Logos, icons and colors; `branding/README.md` has the rules for using them |
@@ -35,8 +35,8 @@ just test             # every test, the golden examples included (they need carg
                       # test-examples, test-scripts run one family (tests/README.md)
 just format           # format C#, the expected Rust, race-std and the scripts of eng/
 just update-expected  # rewrite the expected outputs (tests/errors, snapshots), then review them with git diff
-just smoke artifacts/win-x64/race.exe   # check a published binary, after just publish win-x64
-just race fmt --check examples
+just smoke artifacts/win-x64/cartable.exe   # check a published binary, after just publish win-x64
+just cartable fmt --check examples
 ```
 
 ## Rules
@@ -73,10 +73,10 @@ just race fmt --check examples
 
 ## Texts
 
-Race speaks English and French. The texts are in `packages/Cartable.Syntax/Resources/Messages.resx` (the compiler),
-`Explanations.resx` beside it (`race explain`) and `apps/Cartable.Cli/Resources/Strings.resx` (the `race` command).
-English is the `.resx` file; French is the `.fr.resx` file beside it, with the same keys. Each key has a comment: where
-the text appears and what each hole holds.
+Cartable speaks English and French. The texts are in `packages/Cartable.Syntax/Resources/Messages.resx` (the compiler),
+`Explanations.resx` beside it (`cartable explain`) and `apps/Cartable.Cli/Resources/Strings.resx` (the `cartable`
+command). English is the `.resx` file; French is the `.fr.resx` file beside it, with the same keys. Each key has a
+comment: where the text appears and what each hole holds.
 
 Each text of `Messages.resx` and `Strings.resx` is one ICU MessageFormat template; `Explanations.resx` holds plain
 text. A plural lists the CLDR categories of its language, and `other` is required. Each branch is a whole sentence,

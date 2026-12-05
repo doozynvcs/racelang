@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! Modbus RTU frames: fixed-width integers, bit manipulation, hex literals, a lookup table built
 //! once with `static lazy`, checksums and asserts.

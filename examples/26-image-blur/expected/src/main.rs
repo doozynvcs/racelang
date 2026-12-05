@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! Image processing on raw pixels: `u8[]` buffers, a box blur, edge detection, binary PGM output.
 
