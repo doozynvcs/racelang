@@ -47,7 +47,7 @@ Files are rewritten in place. A file with errors is left unchanged and its error
     <comment>the description of race fmt --check</comment>
   </data>
   <data name="FmtPathsArgument" xml:space="preserve">
-    <value>Files and folders to format. Folders are searched recursively, skipping those whose name starts with a dot. Default: the current folder.</value>
+    <value>Files and folders to format. Folders are searched recursively, skipping those whose name starts with a dot and links to folders. Default: the current folder.</value>
     <comment>the description of the paths of race fmt</comment>
   </data>
   <data name="FmtPathsName" xml:space="preserve">

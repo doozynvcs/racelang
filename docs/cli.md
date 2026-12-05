@@ -7,7 +7,7 @@ For people who run `race`: its commands, its options, the language of its messag
 
 | Command | What it does |
 |---------|--------------|
-| `race fmt [--check] [<paths>...]` | Formats `.race` files in their canonical layout (spec 3.5), in place. Folders are searched recursively for `.race` files, in any case, skipping those whose name starts with a dot; the default path is the current folder. A file with errors, or one that is not UTF-8, is left unchanged and reported. A symbolic link is formatted through, and a file keeps its permissions. With `--check`, nothing changes and the command fails if a file is not in canonical form. |
+| `race fmt [--check] [<paths>...]` | Formats `.race` files in their canonical layout (spec 3.5), in place. Folders are searched recursively for `.race` files, in any case, skipping those whose name starts with a dot and links to folders; the default path is the current folder. A file with errors, or one that is not UTF-8, is left unchanged and reported. A symbolic link is formatted through, and a file keeps its permissions. With `--check`, nothing changes and the command fails if a file is not in canonical form. |
 | `race explain <diagnostic>` | Explains a diagnostic: what happened, why, and how to fix it, with an example. Takes its name, `declare-with-is`, or its code, `4501` or `0x4501`, in any case. [diagnostics.md](diagnostics.md) lists them all. |
 
 `race run` is planned ([roadmap](roadmap.md)).

@@ -1,4 +1,5 @@
 using System.CommandLine.Parsing;
+using System.IO.Enumeration;
 using Race.Cli.Localization;
 using Race.Syntax;
 
@@ -16,12 +17,12 @@ internal static class SourceFiles
         RecurseSubdirectories = true,
         IgnoreInaccessible = true,
         AttributesToSkip = 0,
-        MatchCasing = MatchCasing.CaseInsensitive,
     };
 
     /// <summary>
     /// Each file as given, and the <c>.race</c> files of each folder, searched recursively in a stable order. Files and
-    /// folders whose name starts with a dot, such as <c>.race</c> and <c>.git</c>, are skipped.
+    /// folders whose name starts with a dot, such as <c>.race</c> and <c>.git</c>, are skipped, and so are links to
+    /// folders.
     /// </summary>
     public static IEnumerable<string> Find(IEnumerable<string> paths) =>
         paths
@@ -29,8 +30,16 @@ internal static class SourceFiles
                 File.Exists(path)
                     ? [path]
                     : (IEnumerable<string>)
-                        Directory
-                            .EnumerateFiles(path, "*" + Extension, Search)
+                        new FileSystemEnumerable<string>(path, (ref entry) => entry.ToSpecifiedFullPath(), Search)
+                        {
+                            ShouldIncludePredicate = (ref entry) =>
+                                !entry.IsDirectory && entry.FileName.EndsWith(Extension, StringComparison.OrdinalIgnoreCase),
+                            // A link to a folder can lead outside the folder given, or back into it. Other reparse points,
+                            // such as the folders of OneDrive, are folders like any other.
+                            ShouldRecursePredicate = (ref entry) =>
+                                (entry.Attributes & FileAttributes.ReparsePoint) == 0
+                                || entry.ToFileSystemInfo().LinkTarget is null,
+                        }
                             .Where(file => !Path.GetRelativePath(path, file).Split(Path.DirectorySeparatorChar).Any(IsHidden))
                             .Order(StringComparer.Ordinal)
             )
