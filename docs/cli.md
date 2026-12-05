@@ -24,9 +24,9 @@ For people who run `race`: its commands, its options, the language of its messag
 
 Every error has a name and a code (decision 0042): `error[declare-with-is]: message`, then, for an error in a source, its
 place, its code, muted, and its line: ` --> main.race:3:18  4501`; an error of the command line ends with its code.
-Both are the same in every language; [diagnostics.md](diagnostics.md) explains each one. In a terminal, the
-output has colors; in a file, a pipe or CI it is plain text, never wrapped. `NO_COLOR` turns colors off in a terminal
-too.
+Both are the same in every language; [diagnostics.md](diagnostics.md) explains each one. A long line shows only the part
+around the error. In a terminal, the output has colors; in a file, a pipe or CI it is plain text, never wrapped.
+`NO_COLOR` turns colors off in a terminal too.
 
 ## Language
 
