@@ -35,6 +35,7 @@ public sealed partial class Formatter
         }
 
         var lines = new List<string>();
+        var (groupEnd, column) = (0, 0);
         for (var i = 0; i < bodies.Count; i++)
         {
             if (heads[i] is not { } head)
@@ -42,14 +43,15 @@ public sealed partial class Formatter
                 lines.Add(bodies[i].Length == 0 ? prefix : $"{prefix} {bodies[i]}");
                 continue;
             }
-            // The group: the consecutive tag lines with the same key around this one.
-            var (start, end) = (i, i);
-            while (start > 0 && heads[start - 1]?.Key == head.Key)
-                start--;
-            while (end < bodies.Count - 1 && heads[end + 1]?.Key == head.Key)
-                end++;
-            // Every line of the group is a tag line: the loops above stop at the first that is not.
-            var column = Enumerable.Range(start, end - start + 1).Max(j => heads[j]!.Value.Head.Length) + 2;
+            // The group: the consecutive tag lines with the same key, measured once, at its first line, as measuring it
+            // again at each of its lines made a long run of tags quadratic. Every line of the group is a tag line: the
+            // loop stops at the first that is not.
+            if (i >= groupEnd)
+            {
+                column = 0;
+                for (groupEnd = i; groupEnd < bodies.Count && heads[groupEnd]?.Key == head.Key; groupEnd++)
+                    column = Math.Max(column, heads[groupEnd]!.Value.Head.Length + 2);
+            }
             lines.Add(head.Text.Length == 0 ? $"{prefix} {head.Head}" : $"{prefix} {head.Head.PadRight(column)}{head.Text}");
         }
         return lines;
