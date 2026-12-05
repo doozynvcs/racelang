@@ -3,7 +3,7 @@ using Race.Syntax.Green;
 namespace Race.Syntax;
 
 /// <summary>
-/// A node of the red tree: a green node with its parent and its position, created on demand (decision 0030). Each
+/// A node of the red tree: a green node with its parent and its position, created on demand. Each
 /// kind of node has a typed subclass generated from Syntax.xml, with one property per child.
 /// </summary>
 public abstract partial class SyntaxNode

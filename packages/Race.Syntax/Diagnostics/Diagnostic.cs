@@ -6,7 +6,7 @@ namespace Race.Syntax;
 /// <summary>
 /// A problem found in a source text: an entry of the catalog (<see cref="DiagnosticCatalog"/>), where it is, and its
 /// message. The message says what is wrong and how to fix it, in Race terms (roadmap: errors are part of the product);
-/// it is written when it is shown, in the language asked for (decision 0038), from <see cref="Message"/> and its
+/// it is written when it is shown, in the language asked for, from <see cref="Message"/> and its
 /// <see cref="Arguments"/>.
 /// </summary>
 /// <param name="Descriptor">What is wrong: its slug, its code and its severity.</param>
@@ -20,7 +20,7 @@ public sealed record Diagnostic(
     TextSpan Span
 )
 {
-    /// <summary>The code that files the entry, the same in every language: <c>4501</c> (decision 0042).</summary>
+    /// <summary>The code that files the entry, the same in every language: <c>4501</c>.</summary>
     public string Code => Descriptor.Code;
 
     /// <summary>The name of the entry, the same in every language, that the output shows: <c>declare-with-is</c>.</summary>

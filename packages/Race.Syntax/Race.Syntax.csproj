@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Description>The syntax of the Race language: lexer, parser, lossless syntax trees, formatter and RaceDoc reader.</Description>
-    <!-- The race command is published with Native AOT (decision 0037): the analyzers catch code that would break it. -->
+    <!-- The race command is published with Native AOT: the analyzers catch code that would break it. -->
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
 
@@ -10,12 +10,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Messages are ICU MessageFormat templates (decision 0045). -->
+    <!-- Messages are ICU MessageFormat templates. -->
     <PackageReference Include="MessageFormat" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The typed syntax tree is generated from Syntax.xml at build time (decision 0031). -->
+    <!-- The typed syntax tree is generated from Syntax.xml at build time. -->
     <AdditionalFiles Include="Syntax.xml" />
     <ProjectReference
       Include="..\Race.Syntax.Generator\Race.Syntax.Generator.csproj"

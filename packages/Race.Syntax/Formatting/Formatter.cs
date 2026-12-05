@@ -270,7 +270,7 @@ public sealed partial class Formatter
             nextBlankLines =
                 before is null ? BlankLines.None
                 : Compact(before) is { } kind && Compact(declaration) == kind
-                    // A field may be a computed property (decision 0058): the author's single blank line stays.
+                    // A field may be a computed property: the author's single blank line stays.
                     ? kind == FieldDeclaration ? BlankLines.Keep
                         : BlankLines.None
                 : BlankLines.One;
@@ -288,7 +288,7 @@ public sealed partial class Formatter
             .Any(token => lineStarts.Contains(token) || token.Kind == StringTextToken && token.Text.Contains('\n'));
         return declaration.Kind switch
         {
-            // A property with accessors is set apart like a function (decision 0065).
+            // A property with accessors is set apart like a function.
             FieldDeclaration when declaration.GetSlot(FieldDeclarationSyntax.AccessorsSlot) is not null => null,
             UseDeclaration or FieldDeclaration or EnumVariant => declaration.Kind,
             FunctionDeclaration when declaration.GetSlot(FunctionDeclarationSyntax.BodySlot) is null => declaration.Kind,

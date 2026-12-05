@@ -6,7 +6,7 @@ public enum SyntaxKind : ushort
     /// <summary>No kind: the default value of the enum.</summary>
     None,
 
-    // Trivia: the text between tokens, kept so that the tokens give back their source exactly (decision 0030).
+    // Trivia: the text between tokens, kept so that the tokens give back their source exactly.
     /// <summary>Spaces and tabs between tokens.</summary>
     WhitespaceTrivia,
 

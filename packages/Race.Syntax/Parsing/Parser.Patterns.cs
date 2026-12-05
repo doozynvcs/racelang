@@ -21,7 +21,7 @@ internal sealed partial class Parser
     }
 
     // Spec 9. `some`, `ok`, `err` and `range` are keywords only at the start of a pattern. Where a pattern is tested
-    // (a `match` arm, an `is`), a name may carry a type, `d: Dog`, and `ok` and `err` stand alone (decision 0062); where
+    // (a `match` arm, an `is`), a name may carry a type, `d: Dog`, and `ok` and `err` stand alone; where
     // a pattern declares names (a variable, `for`), they are plain names.
     GreenNode ParseSinglePattern()
     {
@@ -97,8 +97,8 @@ internal sealed partial class Parser
     // The token after the `:` must start a type: `if a is d: pass` is a one-line header of another language, not a type.
     bool AtTypedPattern() => !declaringNames && !colonEndsPattern && Peek(1) == ColonToken && StartsType(Peek(2));
 
-    // A keyword in the place of a name; where a pattern is tested, only a word of decisions 0063 and 0066 that ends the
-    // pattern or takes a type: `x is self.y` is another mistake.
+    // A keyword in the place of a name; where a pattern is tested, only a word that inheritance or copies made a
+    // keyword and that ends the pattern or takes a type: `x is self.y` is another mistake.
     bool AtKeywordPattern(int offset = 0) =>
         AtKeywordName(offset)
         && (

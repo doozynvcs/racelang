@@ -6,7 +6,7 @@ namespace Race.Syntax;
 
 /// <summary>
 /// Lays out a diagnostic as the command line shows it: its slug and message, its place and code, then its source line
-/// marked below (decision 0042). The layout is made of styled pieces, so that the command line colors it and tests
+/// marked below. The layout is made of styled pieces, so that the command line colors it and tests
 /// read it as plain text, from the same code. The label and the message are in the language asked for; the slug, the
 /// code, the path and the source are the same in all.
 /// </summary>
@@ -66,7 +66,7 @@ public static class DiagnosticFormatter
             to++;
         var line = (from > lineStart ? "..." : "") + SyntaxFacts.Visible(text[from..to]) + (to < lineEnd ? "..." : "");
         // The column of `path:line:column` counts UTF-16 code units, as TextSpan and the Language Server Protocol do;
-        // the marks are placed by the columns the characters take on screen (decision 0045).
+        // the marks are placed by the columns the characters take on screen.
         var column = start - lineStart;
         var at = start - from + (from > lineStart ? 3 : 0);
         var shown = line.AsSpan(0, Math.Min(at, line.Length));

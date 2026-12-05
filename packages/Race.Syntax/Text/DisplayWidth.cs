@@ -6,7 +6,7 @@ namespace Race.Syntax;
 /// <summary>
 /// How many columns of a terminal a text takes (UAX #11): two for a wide character, such as 日 or most emoji, none for a
 /// combining mark or a format character, one for the others. The marks under a diagnostic and the columns of the
-/// command line are aligned with it (decision 0045).
+/// command line are aligned with it.
 /// </summary>
 public static class DisplayWidth
 {

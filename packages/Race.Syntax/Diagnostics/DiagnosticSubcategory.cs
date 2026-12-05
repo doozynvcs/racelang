@@ -3,7 +3,7 @@ using System.Globalization;
 namespace Race.Syntax;
 
 /// <summary>
-/// A subcategory of the catalog of diagnostics (decision 0042): the second hexadecimal digit of a code, <c>5</c> in
+/// A subcategory of the catalog of diagnostics: the second hexadecimal digit of a code, <c>5</c> in
 /// <c>4501</c>, under its category.
 /// </summary>
 /// <param name="Category">The category it belongs to.</param>

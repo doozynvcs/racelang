@@ -130,7 +130,7 @@ internal sealed partial class Parser
         return CurrentKind == NotKeyword ? GreenFactory.UnaryExpression(Eat(), ParseDeeper(ParseNot)) : ParseComparison();
     }
 
-    // A comparison, a chain of them (decision 0060) or an `is` test. `<` with `<=` and `>` with `>=` chain, left-nested;
+    // A comparison, a chain of them or an `is` test. `<` with `<=` and `>` with `>=` chain, left-nested;
     // any other second comparison is one error, however long the rest, and the tree stays whole.
     GreenNode ParseComparison()
     {
@@ -184,7 +184,7 @@ internal sealed partial class Parser
                 or InKeyword
         || CurrentKind == GreaterThanToken && !AtJoined(GreaterThanEqualsToken);
 
-    // `x else y`, `x else fail e` and `x else return`, `break` or `continue` (decision 0061), right-associative.
+    // `x else y`, `x else fail e` and `x else return`, `break` or `continue`, right-associative.
     GreenNode ParseFallback()
     {
         var left = ParseLeftAssociative(ParseBitXor, kind => kind == BarToken && !AtDoubled(BarToken));
@@ -236,7 +236,7 @@ internal sealed partial class Parser
 
     GreenNode ParseMultiplicative() => ParseLeftAssociative(ParseCast, kind => kind is StarToken or SlashToken or PercentToken);
 
-    // `n as float` (decision 0049), left-associative: tighter than arithmetic, looser than a sign, `**` and postfix, so
+    // `n as float`, left-associative: tighter than arithmetic, looser than a sign, `**` and postfix, so
     // `a * b as float` is `a * (b as float)` and `-x as u8` is `(-x) as u8`, as in Rust.
     GreenNode ParseCast()
     {
@@ -246,7 +246,7 @@ internal sealed partial class Parser
         return value;
     }
 
-    // `copyof`, `cloneof` and `original` bind like a sign (decision 0066): `cloneof xs |> map(f)` is `cloneof (xs |> map(f))`.
+    // `copyof`, `cloneof` and `original` bind like a sign: `cloneof xs |> map(f)` is `cloneof (xs |> map(f))`.
     // Where no value follows, the word stands for a name and ExpectName says it is a keyword: `print(original)`.
     GreenNode ParseUnary()
     {
@@ -270,7 +270,7 @@ internal sealed partial class Parser
     }
 
     // What a copy word may stand before: a value. Not `-`, which is the binary sign after the word as a name, and not a
-    // regex, since `/` divides after the word (decision 0066): write `cloneof (/re/)`.
+    // regex, since `/` divides after the word: write `cloneof (/re/)`.
     bool StartsOperand() =>
         Peek(1)
             is IdentifierToken
@@ -377,7 +377,7 @@ internal sealed partial class Parser
         return GreenFactory.SliceExpression(start, colon, end);
     }
 
-    // A Python habit: `float(n)`. Race converts with `as`: `n as float` (decision 0049). A trailing comma, as `race fmt`
+    // A Python habit: `float(n)`. Race converts with `as`: `n as float`. A trailing comma, as `race fmt`
     // writes over several lines, changes nothing.
     void ReportConversionCall(GreenNode callee, GreenNode arguments, int start)
     {
@@ -530,7 +530,7 @@ internal sealed partial class Parser
         return GreenFactory.Interpolation(open, expression, format, Expect(CloseBraceToken));
     }
 
-    // `lambda a, b: Type => body` (spec 7.9, decision 0057): the parameters end at `=>`.
+    // `lambda a, b: Type => body` (spec 7.9): the parameters end at `=>`.
     GreenNode ParseLambda()
     {
         var keyword = Eat();
@@ -558,7 +558,7 @@ internal sealed partial class Parser
         return ParseLambdaBody(Missing(LambdaKeyword), ParseLambdaParameters(parenthesized));
     }
 
-    // One expression, or the block that follows a `=>` at the end of its line, inside brackets (decision 0059). When
+    // One expression, or the block that follows a `=>` at the end of its line, inside brackets. When
     // the next line is no deeper, the block is missing: reported once, the line is left to the bracket.
     GreenNode ParseLambdaBody(GreenToken keyword, GreenNode parameters)
     {
