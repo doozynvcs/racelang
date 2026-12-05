@@ -231,9 +231,6 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 [[package]]
 name = "kmeans"
 version = "0.1.0"
-dependencies = [
- "race-std",
-]
 
 [[package]]
 name = "libc"
@@ -281,7 +278,6 @@ dependencies = [
 name = "monte-carlo-var"
 version = "0.1.0"
 dependencies = [
- "race-std",
  "rayon",
 ]
 
@@ -322,9 +318,6 @@ version = "0.1.0"
 [[package]]
 name = "order-batches"
 version = "0.1.0"
-dependencies = [
- "race-std",
-]
 
 [[package]]
 name = "order-book"
