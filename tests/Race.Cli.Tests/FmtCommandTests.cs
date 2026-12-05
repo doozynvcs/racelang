@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.Versioning;
 using Race.Syntax;
 using Xunit;
@@ -137,11 +138,14 @@ public sealed class FmtCommandTests : RaceRunner
         Assert.Equal(source, File.ReadAllText(file));
     }
 
-    // A pipe still wraps at 1,000 columns (Terminal.UnlimitedWidth): a line of 1,617 shows as its window, unwrapped.
-    [Fact]
-    public void A_long_line_with_an_error_prints_its_layout()
+    // A file or a pipe is never wrapped: a source line of 1,617 columns shows as its window, and a message that quotes
+    // a call of 1,200 columns is one line.
+    [Theory]
+    [InlineData("private const X is {0};\n", 400)]
+    [InlineData("private fn f()\n    ratio is float({0})\n", 300)]
+    public void An_error_prints_its_layout_however_long_its_lines(string shape, int terms)
     {
-        var source = $"private const X is {string.Join(" + ", Enumerable.Repeat("1", 400))};\n";
+        var source = string.Format(CultureInfo.InvariantCulture, shape, string.Join(" + ", Enumerable.Repeat("1", terms)));
         var file = Write("main.race", source);
         var diagnostic = Assert.Single(SyntaxTree.Parse(source).Diagnostics);
         Assert.Equal(DiagnosticFormatter.Format(diagnostic, source, file) + "\n", Race("fmt", file).Error);
