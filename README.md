@@ -32,7 +32,7 @@ interpreter. The output is meant to be a Rust crate that a person can read, revi
 code would still be Rust.
 
 None of this is proven. The [roadmap](docs/roadmap.md) tests it in three steps, each with a stop criterion written in
-advance: measure the promised speed by hand, run a first Race program, then put Race in front of five outside users.
+advance: measure the speed-up by hand, run a first Race program, then put Race in front of five outside users.
 If the numbers or the users say the bet is wrong, this page will say so.
 
 ## Who writes it

@@ -2,8 +2,9 @@
 
 For contributors who will build the interop of Race, and for anyone who wants to know how Race will reach the libraries
 of Python, Rust and Lua, and maybe code in C, C++ and assembly: the design settled at the end of P1, its sources, and
-the decisions it leaves open. Nothing here is implemented: lot 4 of the [roadmap](../roadmap.md) embeds Python, and
-the rest waits until after it (decision [0052](../decisions/0052-interop-backends.md)).
+the decisions it leaves open. Nothing here is implemented: step 4 of the [roadmap](../roadmap.md) embeds Python in a
+smaller form (untyped values, the user's own Python), and the rest waits until after it (decision
+[0052](../decisions/0052-interop-backends.md)).
 
 ## Two levels
 
