@@ -2,7 +2,7 @@
 # and Arm64. VS Code Dev Containers and GitHub Codespaces build it from the repository root (devcontainer.json). It is
 # for the contributors of RaceLang, not the toolchain that race will give its users.
 
-# uv, from its official image; Dependabot updates both images of this file.
+# uv, from its official image; both images of this file are raised by hand.
 FROM ghcr.io/astral-sh/uv:0.13.13 AS uv
 
 FROM mcr.microsoft.com/devcontainers/base:3.0.14-ubuntu26.04
