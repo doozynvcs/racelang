@@ -179,5 +179,6 @@ public sealed class MessagesTests
     [InlineData("é", 1)]
     [InlineData("🙂", 2)]
     [InlineData("a‍b", 2)]
+    [InlineData("a⃝", 1)]
     public void Display_width_counts_columns_on_screen(string text, int width) => Assert.Equal(width, DisplayWidth.Of(text));
 }

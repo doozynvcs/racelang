@@ -138,6 +138,23 @@ public sealed class LayoutTests
         );
 
     [Fact]
+    public void A_line_that_starts_with_a_fan_out_continues_the_line_above() =>
+        Assert.Equal(
+            [
+                IdentifierToken,
+                IsKeyword,
+                IdentifierToken,
+                FanOutToken,
+                IdentifierToken,
+                OpenParenToken,
+                CloseParenToken,
+                NewLineToken,
+                EndOfFileToken,
+            ],
+            Kinds("r is xs\n    |*> g()\n")
+        );
+
+    [Fact]
     public void A_block_header_can_be_continued_before_its_block() =>
         Assert.Equal(
             [
@@ -297,6 +314,7 @@ public sealed class LayoutTests
 
     [Theory]
     [InlineData("if x\n\tpass\n", "tab-indentation")]
+    [InlineData("if x\n    \tpass\n", "tab-indentation")]
     [InlineData("if x\n    a\n  b\n", "misaligned-dedent")]
     [InlineData("r is xs\n|> sorted()\n", "continuation-indentation")]
     [InlineData("if x\n    r is xs\n    |> sorted()\n", "continuation-indentation")]
@@ -330,6 +348,25 @@ public sealed class LayoutTests
         Assert.Equal("", tokens[5].Text);
         Assert.Equal([5, 7], diagnostics.Select(diagnostic => diagnostic.Span.Start));
     }
+
+    // `yield` starts a statement and never an expression, as `x is` does above.
+    [Fact]
+    public void Yield_inside_brackets_closes_them() =>
+        Assert.Equal(
+            [
+                IdentifierToken,
+                IsKeyword,
+                OpenParenToken,
+                IntLiteralToken,
+                CloseParenToken,
+                NewLineToken,
+                YieldKeyword,
+                IdentifierToken,
+                NewLineToken,
+                EndOfFileToken,
+            ],
+            Kinds("x is (1\nyield x\n")
+        );
 
     [Fact]
     public void A_keyword_deeper_than_its_brackets_is_left_to_the_parser() => Assert.Empty(Codes("f(\n    return\n)\n"));
