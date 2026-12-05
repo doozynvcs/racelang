@@ -24,6 +24,7 @@ public sealed partial class Formatter
 
     readonly StringBuilder output = new();
     readonly HashSet<GreenToken> lineStarts = new(ReferenceEqualityComparer.Instance);
+    readonly HashSet<GreenNode> spanningLists = new(ReferenceEqualityComparer.Instance);
 
     // Of each open bracket: the indentation of its line, and the anchor of its expression, which goes on after it.
     readonly Stack<(int Base, int Anchor)> brackets = new();
@@ -43,24 +44,64 @@ public sealed partial class Formatter
         // above it counts: a list on one line drops its last comma, and the comment would go with it.
         GreenToken? before = null;
         var afterBlock = false;
-        foreach (var token in Tokens(root))
+        // The same walk finds the lists that span lines, once each. Lines join inside `<...>` only when a bracket holds
+        // it (spec 3.4): a list of `<` spans lines when one of its elements starts a line, not when a bracket in an
+        // element does; a list of `(`, `[` or `{` when any token in it does, except in the block of a lambda. `starts`
+        // counts the lines started so far, those in a block that has ended aside; `elementOf` is the list of `<` whose
+        // element starts with the next token.
+        var starts = 0;
+        GreenNode? elementOf = null;
+        // The nodes being read, each with its next slot, the count when it was entered, and whether it is a list of `<`:
+        // on a stack, not in a recursion, as a long chain is a deep tree.
+        var stack = new Stack<(GreenNode Node, int Slot, int Starts, bool Angle)>([(root, 0, 0, false)]);
+        while (stack.TryPop(out var top))
         {
-            if (token.Text.Length == 0)
+            var (node, slot, entered, angle) = top;
+            if (slot == node.SlotCount)
             {
-                afterBlock |= token.Kind == DedentToken;
+                if (node.Kind == Block)
+                    starts = entered;
+                else if (node.Kind == List && !angle && starts > entered)
+                    spanningLists.Add(node);
                 continue;
             }
-            if (
-                (!afterBlock || token.Kind == CommaToken && HasComment(token))
-                && (
-                    before is null
-                    || before.TrailingTrivia is [.., { Kind: EndOfLineTrivia }]
-                    || token.LeadingTrivia.Any(trivia => trivia.Kind == EndOfLineTrivia)
-                )
-            )
-                lineStarts.Add(token);
-            afterBlock = false;
-            before = token;
+            stack.Push((node, slot + 1, entered, angle));
+            switch (node.GetSlot(slot))
+            {
+                case GreenNode child:
+                    if (angle)
+                        elementOf = node;
+                    var opensAngle =
+                        child.Kind == List
+                        && slot > 0
+                        && node.GetSlot(slot - 1) is GreenToken { Kind: LessThanToken } open
+                        && IsOpener(open, node.Kind);
+                    stack.Push((child, 0, starts, opensAngle));
+                    break;
+                case GreenToken { Text.Length: 0 } token:
+                    afterBlock |= token.Kind == DedentToken;
+                    elementOf = null;
+                    break;
+                case GreenToken token:
+                    if (
+                        (!afterBlock || token.Kind == CommaToken && HasComment(token))
+                        && (
+                            before is null
+                            || before.TrailingTrivia is [.., { Kind: EndOfLineTrivia }]
+                            || token.LeadingTrivia.Any(trivia => trivia.Kind == EndOfLineTrivia)
+                        )
+                    )
+                    {
+                        lineStarts.Add(token);
+                        starts++;
+                        if ((angle ? node : elementOf) is { } list)
+                            spanningLists.Add(list);
+                    }
+                    afterBlock = false;
+                    before = token;
+                    elementOf = null;
+                    break;
+            }
         }
     }
 
@@ -198,16 +239,7 @@ public sealed partial class Formatter
     {
         WriteToken(open, RoleOf(open, owner));
         var children = list is null ? [] : Enumerable.Range(0, list.SlotCount).Select(i => Element(list, i)).ToList();
-        // Lines join inside `<...>` only when a bracket holds it (spec 3.4): it spans lines when one of its elements starts
-        // a line, not when a bracket in an element does.
-        var multiLine =
-            children.Count > 0
-            && (
-                lineStarts.Contains(close)
-                || children
-                    .SelectMany(child => open.Kind == LessThanToken ? Tokens(child).Take(1) : Tokens(child, blocks: false))
-                    .Any(lineStarts.Contains)
-            );
+        var multiLine = list is { SlotCount: > 0 } && (lineStarts.Contains(close) || spanningLists.Contains(list));
         var bracketBase = brackets.Peek().Base;
         for (var i = 0; i < children.Count; i++)
         {
