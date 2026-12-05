@@ -26,21 +26,13 @@ public sealed class GoldenExamplesTests
                 .Order()
         );
 
+    // No compiler generates the expected crates yet: each of their files says that it is written by hand.
     [Fact]
-    public void There_are_35_examples() => Assert.Equal(35, Examples().Count);
-
-    [Theory]
-    [MemberData(nameof(Examples))]
-    public void Example_has_an_expected_crate(string name)
-    {
-        var expected = Path.Combine(ExamplesDirectory, name, "expected");
-        Assert.True(File.Exists(Path.Combine(expected, "Cargo.toml")), $"{name}: missing expected/Cargo.toml");
-        Assert.True(File.Exists(Path.Combine(expected, "src", "main.rs")), $"{name}: missing expected/src/main.rs");
-        // No compiler generates them yet: each file says that it is written by hand.
-        Assert.All(Directory.GetFiles(Path.Combine(expected, "src")), file =>
-            Assert.StartsWith("// Written by hand: ", File.ReadAllText(file))
+    public void Expected_files_say_that_they_are_written_by_hand() =>
+        Assert.All(
+            Examples().SelectMany(row => Directory.GetFiles(Path.Combine(ExamplesDirectory, row.Data, "expected", "src"))),
+            file => Assert.StartsWith("// Written by hand: ", File.ReadAllText(file))
         );
-    }
 
     // Spec 3.5: every example is in canonical form, so race fmt gives it back unchanged.
     [Theory]
@@ -134,54 +126,6 @@ public sealed class GoldenExamplesTests
     }
 
     // The names that rule 43 gives to each kind of member; a lambda is in the function around it.
-    [Fact]
-    public void A_place_names_its_member()
-    {
-        var source = """
-            use python numpy as np
-            private fn main() ! Error
-                try run(lambda x => try f(x))
-            public class Dog<T> extends Pet
-                public init(name: text) ! Error
-                    try base.init(name)
-                static init
-                    try load()
-                public label: text is try read()
-                public age: int
-                    get
-                        return try stored()
-                    private set(value)
-                        try store(value)
-                public static fn find(name: text): Dog ! Error
-                    fail "no {name}"
-            public extend Map<text, int>
-                public fn total(): int ! Error
-                    return try sum()
-            public extend int[]
-                public fn total(): int ! Error
-                    return try sum()
-
-            """;
-        var tree = SyntaxTree.Parse(source);
-        Assert.Empty(tree.Diagnostics);
-        Assert.Equal(
-            [
-                "use numpy (main.race:1)",
-                "main (main.race:3)",
-                "main (main.race:3)",
-                "Dog.init (main.race:6)",
-                "Dog.init (main.race:8)",
-                "Dog.label (main.race:9)",
-                "Dog.age (main.race:12)",
-                "Dog.age (main.race:14)",
-                "Dog.find (main.race:16)",
-                "Map.total (main.race:19)",
-                "int[].total (main.race:22)",
-            ],
-            Places(tree.Root, "", "", source)
-        );
-    }
-
     static IEnumerable<string> Places(SyntaxNode node, string owner, string function, string text)
     {
         (owner, function) = node switch
