@@ -3,15 +3,19 @@
 For people who write Race and for those who build its compiler: what Race v0 is, rule by rule. The
 [getting started](../getting-started.md) guide comes first for a newcomer.
 
-Status: frozen until five outside users have given feedback. Until then, these features are deferred: the reader
-keeps them, and the compiler will neither analyze them nor emit Rust for them.
+Status: frozen until five outside users have given feedback. Step 2 of the [roadmap](../roadmap.md) makes two
+removals first: negative indexes computed at run time, and integer indexes into a text (7.8, 7.11). Until that
+feedback, these features are deferred: the parser still reads them, and the compiler will neither analyze them nor
+emit Rust for them.
 
+- Mandatory visibility (4.2): in the validated core, `fn main()` has no visibility word and an item with no visibility
+  word is private; the parser still reads `private`.
 - Class inheritance (10.8): `extends` on a class, `abstract`, `virtual`, `override`, `sealed`, `protected` and `base`.
-- `static` and `partial` (10.8), `internal` (4.2), `record` (10.3), and `readonly`, `lazy`, `const`, `get` and `set` in
-  a type (10.1).
+- `static` and `partial` (10.8), `internal` (4.2), `record` (10.3), and in a type, `readonly`, `lazy`, `const`, `get`,
+  `set` and properties computed from an `is` value (10.1).
 - Extensions with `extend` (10.9), type aliases with `type` (4.4) and the `module` line (4.1).
-- Generators and `yield` (6.8), lambda blocks (7.9), `xor` (7.3), and `else return`, `else break` and `else continue`
-  (7.6).
+- Generators, `yield`, `Iterator<T>` and `Iterable<T>` (6.8), lambda blocks (7.9), `xor` (7.3), and `else return`,
+  `else break` and `else continue` (7.6).
 - Type patterns and field patterns (section 9).
 - The `parallel` block (13.1), `|*>` (8.3), `shared` and `lock` (13.4), and `atomic` (13.5).
 - `copyof` and `original` (12.4), and regular expression literals (2.4, 15.7).

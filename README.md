@@ -20,8 +20,9 @@ Type checking, ownership analysis, Rust generation, `race run`, Python interop a
 and there is no release. The [golden examples](examples/) show Race programs beside the Rust the compiler should
 generate for them; that Rust is written by hand.
 
-The [specification](docs/spec/race-v0.md) is frozen until five outside users have given feedback. The first version
-will implement a core of the language; the features that the specification lists as deferred wait for that feedback.
+The [specification](docs/spec/race-v0.md) is frozen until five outside users have given feedback, apart from two
+removals that the roadmap plans first. The first version will implement a core of the language; the features that the
+specification lists as deferred wait for that feedback.
 
 ## The bet
 
