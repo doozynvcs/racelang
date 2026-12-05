@@ -7,9 +7,10 @@ nothing. `range(start, stop, step)` counts as in Python, the stop excluded; a sl
 bound. A negative literal, `xs[-1]`, counts from the end.
 
 Variable negative indexes and integer indexes on a text are removed, because they cost speed in the generated Rust: an
-index that may be negative goes through a helper, which costs 10 to 40% in some loops and 3.5 times in a plain scan, and
-an index on a text walks it from its start. Removing them accepts that `xs[i]` differs from `xs[-1]` when `i` is -1. The
-specification and the examples still show them until the change is applied, at the start of the next step of the plan.
+index that may be negative went through a helper, which cost 10 to 40% in some loops and 3.5 times in a plain scan, and
+an index on a text walks it from its start. Removing them accepts that `xs[i]` differs from `xs[-1]` when `i` is -1: a
+negative index computed at run time is out of range. The change is applied: the specification, the examples and
+`race-std` no longer have them.
 
 A character that changes the direction of text, such as U+202E, is an error in a comment, and a literal writes it as an
 escape, `\u{202E}`: such a character can make an editor show code in another order than the one the compiler reads
