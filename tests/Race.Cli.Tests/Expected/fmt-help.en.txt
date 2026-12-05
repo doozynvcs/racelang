@@ -8,7 +8,7 @@ Usage:
   race fmt [<paths>...] [options]
 
 Arguments:
-  <paths>   Files and folders to format. Folders are searched recursively, skipping those whose name starts with a dot. Default: the current folder.
+  <paths>   Files and folders to format. Folders are searched recursively, skipping those whose name starts with a dot and links to folders. Default: the current folder.
 
 Options:
   --check          Change no file: fail if one is not in canonical form, as in CI.

@@ -8,7 +8,7 @@ Utilisation :
   race fmt [<chemins>...] [options]
 
 Arguments :
-  <chemins>   Fichiers et dossiers à formater. Les dossiers sont parcourus récursivement, sauf ceux dont le nom commence par un point. Par défaut : le dossier courant.
+  <chemins>   Fichiers et dossiers à formater. Les dossiers sont parcourus récursivement, sauf ceux dont le nom commence par un point et les liens vers des dossiers. Par défaut : le dossier courant.
 
 Options :
   --check          Ne modifie aucun fichier : échoue si l'un d'eux n'est pas dans sa forme canonique, comme en CI.

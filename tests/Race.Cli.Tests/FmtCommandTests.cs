@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.Versioning;
 using Race.Syntax;
 using Xunit;
@@ -54,6 +55,42 @@ public sealed class FmtCommandTests : RaceRunner
         Assert.Equal("private fn main()\n    pass\n", File.ReadAllText(file));
         Assert.NotNull(new FileInfo(link).LinkTarget);
         Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(file));
+    }
+
+    // A link to a folder can lead outside the folder given, or back into it, which would never end: it is not followed.
+    [Fact]
+    public void A_link_to_a_folder_is_not_followed()
+    {
+        var outside = Write(Path.Combine("outside", "other.race"), "private fn  main( )\n    pass\n");
+        var project = Path.GetDirectoryName(Write(Path.Combine("project", "main.race"), "private fn main()\n    pass\n"))!;
+        string[] links = [Path.Combine(project, "vendor"), Path.Combine(project, "loop")];
+        LinkFolder(links[0], Path.GetDirectoryName(outside)!);
+        LinkFolder(links[1], project);
+        try
+        {
+            var (code, output, _) = Race("fmt", project);
+            Assert.Equal(ExitCode.Success, code);
+            Assert.Contains("ok: 1 file already formatted", output);
+            Assert.Equal("private fn  main( )\n    pass\n", File.ReadAllText(outside));
+        }
+        finally
+        {
+            // One by one: deleting a folder that holds a junction asks for rights to remove it.
+            foreach (var link in links)
+                Directory.Delete(link);
+        }
+    }
+
+    // A junction on Windows, which needs no rights, as users make them; a symbolic link elsewhere.
+    static void LinkFolder(string link, string target)
+    {
+        if (OperatingSystem.IsWindows())
+            Process
+                .Start(new ProcessStartInfo("cmd", ["/c", "mklink", "/J", link, target]) { RedirectStandardOutput = true })!
+                .WaitForExit();
+        else
+            Directory.CreateSymbolicLink(link, target);
+        Assert.NotNull(new DirectoryInfo(link).LinkTarget);
     }
 
     [Fact]

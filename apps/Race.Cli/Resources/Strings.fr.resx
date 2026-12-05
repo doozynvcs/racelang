@@ -47,7 +47,7 @@ Les fichiers sont réécrits sur place. Un fichier qui a des erreurs est laissé
     <comment>the description of race fmt --check</comment>
   </data>
   <data name="FmtPathsArgument" xml:space="preserve">
-    <value>Fichiers et dossiers à formater. Les dossiers sont parcourus récursivement, sauf ceux dont le nom commence par un point. Par défaut : le dossier courant.</value>
+    <value>Fichiers et dossiers à formater. Les dossiers sont parcourus récursivement, sauf ceux dont le nom commence par un point et les liens vers des dossiers. Par défaut : le dossier courant.</value>
     <comment>the description of the paths of race fmt</comment>
   </data>
   <data name="FmtPathsName" xml:space="preserve">
