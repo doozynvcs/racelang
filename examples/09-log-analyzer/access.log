@@ -3,6 +3,7 @@
 203.0.113.9 POST /api/orders 201 145ms
 192.0.2.77 GET /health 200 2ms
 192.0.2.77 GET /ws/notifications 101 3ms
+192.0.2.99 GET /legacy 600 4ms
 198.51.100.4 GET /api/reports/monthly 200 812ms
 203.0.113.9 GET /api/orders 304 5ms
 192.0.2.15 GET /admin 403 3ms

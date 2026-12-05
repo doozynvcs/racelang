@@ -40,7 +40,7 @@ private fn main() ! Error
         if request.millis > 500 and request.path not in slow_paths
             slow_paths.push(request.path)
 
-    errors is requests |> count(lambda r => r.status >= 500)
+    errors is requests |> count(lambda r => status_kind(r.status) == "server error")
     error_rate is errors as float / requests.length as float * 100.0
     print("{requests.length} requests, {errors} server errors ({error_rate:.1}%)")
 
