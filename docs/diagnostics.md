@@ -509,7 +509,8 @@ cannot hang a program (no ReDoS).
 Code: `3401`. Severity: error. Status: implemented (P1).
 
 This character starts no name, number, operator or text. Race has no `;`, no `\` to continue a line, and its comments
-start with `//`.
+start with `//`. A carriage return (U+000D) is refused anywhere, in a comment or a text too, unless a line feed follows
+it: alone, an editor may show it as the end of a line, which Race does not see.
 
 Wrong:
 

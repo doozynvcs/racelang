@@ -263,7 +263,7 @@
     <comment>the explanation of invalid-regex: what happened, why, how to fix it</comment>
   </data>
   <data name="unexpected-character" xml:space="preserve">
-    <value>This character starts no name, number, operator or text. Race has no `;`, no `\` to continue a line, and its comments start with `//`.</value>
+    <value>This character starts no name, number, operator or text. Race has no `;`, no `\` to continue a line, and its comments start with `//`. A carriage return (U+000D) is refused anywhere, in a comment or a text too, unless a line feed follows it: alone, an editor may show it as the end of a line, which Race does not see.</value>
     <comment>the explanation of unexpected-character: what happened, why, how to fix it</comment>
   </data>
   <data name="text-direction" xml:space="preserve">

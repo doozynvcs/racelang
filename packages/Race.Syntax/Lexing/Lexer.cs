@@ -46,8 +46,20 @@ internal sealed partial class Lexer
     public static (ImmutableArray<GreenToken> Tokens, ImmutableArray<Diagnostic> Diagnostics) Lex(string text)
     {
         var lexer = new Lexer(text);
+        lexer.CheckCarriageReturns();
         lexer.LexAll();
         return ([.. lexer.tokens], [.. lexer.diagnostics]);
+    }
+
+    // Spec 1: a line ends with LF or CRLF. An editor may show a carriage return alone as a line break that Race does
+    // not read, so that a comment would hide the code after it: it is refused anywhere, comments and text included.
+    void CheckCarriageReturns()
+    {
+        for (var i = text.IndexOf('\r'); i >= 0; i = text.IndexOf('\r', i + 1))
+        {
+            if (i + 1 == text.Length || text[i + 1] != '\n')
+                Report(DiagnosticCatalog.UnexpectedCharacter, i, 1, MessageId.LoneCarriageReturn);
+        }
     }
 
     // Inside text and format specs, spaces and "//" are content, not trivia.

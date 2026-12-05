@@ -130,6 +130,10 @@
     <value>Le caractère {character} ne peut commencer ni un nom, ni un nombre, ni un opérateur, ni un texte.</value>
     <comment>unexpected-character: character</comment>
   </data>
+  <data name="LoneCarriageReturn" xml:space="preserve">
+    <value>Un retour chariot seul ne termine pas une ligne en Race, même si un éditeur l'affiche ainsi : terminez les lignes par LF ou CRLF.</value>
+    <comment>unexpected-character</comment>
+  </data>
   <data name="TextDirectionInComment" xml:space="preserve">
     <value>Ce commentaire contient {character}, qui change le sens du texte autour de lui : un éditeur peut alors afficher le code dans un autre ordre que celui que Race lit (Trojan Source). Supprimez-le.</value>
     <comment>text-direction: character, as U+202E</comment>

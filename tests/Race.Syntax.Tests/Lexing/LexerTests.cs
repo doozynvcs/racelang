@@ -367,6 +367,21 @@ public sealed class LexerTests
         Assert.Equal(["unexpected-character"], Codes(source));
     }
 
+    // An editor may show a carriage return alone as a line break, which Race does not read: in a comment, the code
+    // after it would be comment text. So it is refused anywhere, once.
+    [Theory]
+    [InlineData("x is 1 // note\rprivate const Y is 2\n", 14)]
+    [InlineData("x is \"a\rb\"\n", 7)]
+    [InlineData("x is \"\"\"\n    a\r    b\n    \"\"\"\n", 14)]
+    [InlineData("x is 1\r", 6)]
+    public void A_carriage_return_alone_is_refused_anywhere(string source, int at)
+    {
+        var diagnostic = Assert.Single(Lex(source).Diagnostics);
+        Assert.Equal("unexpected-character", diagnostic.Slug);
+        Assert.Equal(new TextSpan(at, 1), diagnostic.Span);
+        Assert.StartsWith("A carriage return alone", diagnostic.GetMessage(), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Names_are_ascii() => Assert.Equal(["non-ascii-name"], Codes("café"));
 

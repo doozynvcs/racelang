@@ -55,7 +55,8 @@ Contents:
 
 ## 1. Source files
 
-- Encoding is UTF-8. Line endings are LF or CRLF (CRLF is read as LF).
+- Encoding is UTF-8. Line endings are LF or CRLF (CRLF is read as LF). A carriage return without a line feed after it
+  is an error anywhere, comments and text included (`unexpected-character`).
 - The file extension is `.race`. A program's entry point is `fn main()` in `src/main.race`.
 - In v0, every program is a single file. Multi-file modules are specified with name resolution in P2 (4.1).
 - Brackets, text holes, blocks, types and patterns nest at most 128 deep, counted together with the operators that nest
