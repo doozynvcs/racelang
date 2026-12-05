@@ -102,10 +102,12 @@ public sealed partial class DiagnosticCatalogTests
     }
 
     // An implemented code that no test reaches could break unseen: its slug or its property must appear in a test or in
-    // an expected output.
+    // an expected output, out of a comment. just update-expected rewrites the expected outputs as the tests run: this
+    // test does not read them then.
     [Fact]
     public void Every_implemented_code_is_reached_by_a_test()
     {
+        Assert.SkipWhen(Expected.Updating, "just update-expected rewrites the expected outputs that this test reads.");
         var tests = Path.Combine(Expected.RepositoryRoot, "tests");
         var texts = Directory
             .EnumerateFiles(tests, "*.*", SearchOption.AllDirectories)
@@ -114,7 +116,7 @@ public sealed partial class DiagnosticCatalogTests
                 !path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
             )
             .Where(path => !path.EndsWith(nameof(DiagnosticCatalogTests) + ".cs", StringComparison.Ordinal))
-            .Select(File.ReadAllText)
+            .Select(path => Comment().Replace(File.ReadAllText(path), ""))
             .ToList();
         var property = typeof(DiagnosticCatalog)
             .GetProperties(BindingFlags.Public | BindingFlags.Static)
@@ -138,4 +140,7 @@ public sealed partial class DiagnosticCatalogTests
 
     [GeneratedRegex("^[1-9A-F][1-9A-F](0[1-9A-F]|[1-9A-F][0-9A-F])$")]
     private static partial Regex Code();
+
+    [GeneratedRegex("//.*")]
+    private static partial Regex Comment();
 }
