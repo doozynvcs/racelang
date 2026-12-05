@@ -16,7 +16,7 @@ space around it, and pick the version that matches your background.
 ## Name
 
 The product is **RaceLang**, in one word with a capital R and a capital L. The language is **Race**, its files end in
-`.race` and its command is `race` ([decision 0039](../docs/decisions/0039-product-name-racelang.md)). The logo always
+`.race` and its command is `race`. The logo always
 says RaceLang.
 
 ## Files

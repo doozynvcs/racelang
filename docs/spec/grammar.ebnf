@@ -160,10 +160,10 @@ and_expr        = not_expr { "and" not_expr } ;
 not_expr        = "not" not_expr | comparison ;
 comparison      = fallback { comp_op fallback } | fallback "is" [ "not" ] pattern ;
 comp_op         = "==" | "!=" | "<" | "<=" | ">" | ">=" | "in" | "not" "in" ;
-(* A chain goes one way: "<" with "<=", or ">" with ">=" (decision 0060). Any other second operator *)
+(* A chain goes one way: "<" with "<=", or ">" with ">=". Any other second operator                 *)
 (* is the error comparison-chain-direction; the grammar accepts it and the parser reports it.       *)
 fallback        = bit_or [ "else" ( fail_expr | jump | fallback ) ] ;  (* x else y, x else fail e *)
-jump            = "return" [ expr ] | "break" | "continue" ;  (* only here (decision 0061): x else return 0 *)
+jump            = "return" [ expr ] | "break" | "continue" ;  (* only here: x else return 0 *)
 bit_or          = bit_xor { "|" bit_xor } ;
 bit_xor         = bit_and { "^" bit_and } ;
 bit_and         = shift { "&" shift } ;
@@ -171,7 +171,7 @@ shift           = additive { ( "<<" | ">>" ) additive } ;
 additive        = multiplicative { ( "+" | "-" ) multiplicative } ;
 multiplicative  = cast { ( "*" | "/" | "%" ) cast } ;
 cast            = unary { "as" type } ;                         (* n as float, byte as u16: race-v0.md 5.4 *)
-unary           = ( "-" | "~" | "copyof" | "cloneof" | "original" ) unary | power ;  (* decision 0066 *)
+unary           = ( "-" | "~" | "copyof" | "cloneof" | "original" ) unary | power ;
 (* A copyof, cloneof or original with no value after it is a name: the error reserved-word. A "-" or *)
 (* a REGEX is no value there (race-v0.md, 12.4): write `copyof (-x)` and `cloneof (/re/)`.           *)
 power           = postfix [ "**" unary ] ;                      (* right-associative; -x ** 2 is -(x ** 2) *)

@@ -73,8 +73,8 @@ Contents:
 | `//! text` | Doc comment of the file's module. Only at the top of the file, after the optional `module` line. |
 
 There are no block comments. A comment cannot hold a character that changes the direction of the text (U+202A to
-U+202E, U+2066 to U+2069): it could show the code in another order than the one the compiler reads (Trojan Source,
-decision 0041). Doc comments are Markdown with tags, checked by the compiler and compiled to rustdoc;
+U+202E, U+2066 to U+2069): it could show the code in another order than the one the compiler reads (Trojan Source).
+Doc comments are Markdown with tags, checked by the compiler and compiled to rustdoc;
 their examples become Rust doctests: see [racedoc.md](racedoc.md).
 
 ```race
@@ -85,7 +85,7 @@ private fn encode(request: ReadRequest): u8[]
 
 ### 2.2 Identifiers
 
-`[A-Za-z_][A-Za-z0-9_]*`: ASCII only, for good (decision 0046). Any character is fine in text and comments.
+`[A-Za-z_][A-Za-z0-9_]*`: ASCII only, for good. Any character is fine in text and comments.
 
 | Kind | Convention | Example |
 |------|------------|---------|
@@ -146,9 +146,9 @@ Prelude names are always in scope and cannot be redefined: the library types of 
 
 Escapes: `\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'`, `\u{XXXX}`. Literal braces are written `{{` and `}}`. A character
 that changes the direction of the text (U+202A to U+202E, U+2066 to U+2069) is written as an escape, `\u{202E}`, never
-as itself (decision 0041).
+as itself.
 
-A regular expression literal (decision 0044) starts with a `/` where a value is expected: after `is`, `=`, `(`, `[`,
+A regular expression literal starts with a `/` where a value is expected: after `is`, `=`, `(`, `[`,
 `,`, an operator or a keyword such as `return`. After a value (a name, a literal, `)`, `]`) or after `copyof`,
 `cloneof` and `original`, `/` divides, as in JavaScript (write `cloneof (/re/)`): `x / 2 / y` divides twice,
 `split(/\s+/)` passes a pattern. `//` always starts a comment, so a pattern is never empty. Inside, `\/` is a `/`, and
@@ -258,8 +258,8 @@ private fn main()        PRIVATE FN IDENT ( ) NEWLINE
 - A line whose first token is `.`, `|>`, `||>` or `|*>` continues the previous line, for chains. It must be indented
   deeper than the line it continues.
 - There is no `\` line continuation. Use parentheses.
-- Inside brackets, a line that ends with the `=>` of a lambda is the header of a block (7.9, decision
-  [0059](../decisions/0059-lambda-blocks.md)), whose lines follow 3.3. They are deeper than the line of the `=>`. The
+- Inside brackets, a line that ends with the `=>` of a lambda is the header of a block (7.9),
+  whose lines follow 3.3. They are deeper than the line of the `=>`. The
   block ends, with a `NEWLINE` and its `DEDENT`s, at the first line that is not, at a line that starts with a comma, or
   at the bracket that closes the one around the lambda. Joining then resumes: the line after the block starts with that
   closing bracket or with a comma. A comma never ends the last line of the block.
@@ -333,7 +333,7 @@ order. Statements exist only inside functions.
 `module A.B` names the file's module. It is optional for a single-file program; in v0 it has no other effect. Multi-file
 projects (P2) map `module Shop.Inventory` to `src/shop/inventory.race`.
 
-`use` makes names from another module available. `.` is the only separator (decision 0056), and `:` keeps its single
+`use` makes names from another module available. `.` is the only separator, and `:` keeps its single
 meaning, "of type". The last segment is what is imported, a module, a type or a function; the compiler knows which.
 
 | Form | Effect |
@@ -401,7 +401,7 @@ public type Embedding is f32[DIM]
 - A type alias is another name for a type, as in C#'s `using`. It does not create a new type: an `Embedding` is an
   `f32[384]`.
 - Constants and type aliases are written with `is`, as variables (6.1), fields and default values are: `is` gives a
-  name its value, `=` changes it (6.3), `:` names an argument (7.10) (decision 0043).
+  name its value, `=` changes it (6.3), `:` names an argument (7.10).
 
 ### 4.5 The entry point
 
@@ -463,7 +463,7 @@ The "Rust" column shows what the emitter chooses from; sections 12 and 17 say ho
 
 ### 5.4 Conversions
 
-`as` says what something becomes (decision 0049). In a `use` line, it is the name an import takes:
+`as` says what something becomes. In a `use` line, it is the name an import takes:
 `use python numpy as np` (4.1). In an expression, it is the type a value becomes: `value as Type`. A conversion with
 `as` never fails; what can fail, such as reading a number from text, is a function that returns an optional.
 
@@ -743,7 +743,7 @@ Consequences worth knowing:
 ### 7.3 Comparison and logic
 
 - Operands of a comparison have the same type. Text compares by code points.
-- Comparisons chain when they go one way (decision [0060](../decisions/0060-chained-comparisons.md)): `0 <= x < 10` is
+- Comparisons chain when they go one way: `0 <= x < 10` is
   `0 <= x and x < 10`, and the middle operand is evaluated once. `<` and `<=` chain together, `>` and `>=` together, of
   any length; a chain stops at parentheses, so `(a < b) < c` compares a `bool`. `a < b > c`, `a == b == c`, and a
   comparison followed by `in` (`a < b in xs`) are errors that suggest the matching `and`.
@@ -786,7 +786,7 @@ while next_node(distance, visited) is some node
     visited.insert(node)
 ```
 
-A type pattern `name: Type` matches a value of that class or interface and binds it as that type (decision 0062):
+A type pattern `name: Type` matches a value of that class or interface and binds it as that type:
 `if animal is d: Dog`. A `:` that ends the line is the Python habit of a block header (`header-colon`); in a map key, a
 slice bound and a text hole, a `:` after a pattern is the bracket's own, and parentheses allow a type pattern there:
 `{(x is d: Dog): 1}`.
@@ -1021,7 +1021,7 @@ mut losses is range(CHUNKS) ||> flat_map(lambda chunk => simulate(portfolio, chu
 - Variants are written without their enum name: the type of the matched value says which enum.
 - Patterns nest: `(some status, some millis)`, `some (minutes, path)`, `err e: OutOfStock`, `some d: Dog`,
   `(d: Dog, 0)`.
-- A type pattern and a typed element are read where a pattern is tested, a `match` arm or an `is` (decision 0062); a
+- A type pattern and a typed element are read where a pattern is tested, a `match` arm or an `is`; a
   variable or a `for` declares names, so `for x: int in xs` is an error. A type is a value type, with no `!`, and a
   guard or `|` follows it: `c: Circle if c.r > 0 =>`.
 - Inside `Type(...)`, `name: pattern` is a field matched by name: `Order(status: Paid, total: t)` holds two field
@@ -1084,7 +1084,7 @@ Members come in any order.
 | `shared`, `atomic` fields | see section 13 | written by many tasks at the same time |
 
 A member takes its value with `is`, as a variable does, and the parser reads one shape for a field and a property
-alike (decision 0058). The initializer decides which it is: when it reads an instance member (a field, a property, a
+alike. The initializer decides which it is: when it reads an instance member (a field, a property, a
 method or `self`), the member is a computed property, evaluated at each read and never assigned; otherwise it is a
 stored field with a default, evaluated once when the value is built. An `override` property is never a field: it is
 evaluated at each read, also when its initializer reads no member. `lazy` computes once, on the first read, then keeps
@@ -1098,7 +1098,7 @@ changes after its first value, nor does what it holds, an object of a class incl
 static field without one of these words is as `static readonly`, and changing it is an error (17, rule 2).
 
 A computation that needs statements, or a property that is written, has accessors: an indented block under the field
-line (decision 0065).
+line.
 
 ```race
 public class Thermostat
@@ -1168,7 +1168,7 @@ private class Pid
         return kp * error + integral
 ```
 
-An `init` builds the value (decision 0064). It states its visibility like every member, may fail (`! E`, as a function
+An `init` builds the value. It states its visibility like every member, may fail (`! E`, as a function
 does) and has no result type: `Type(...)` calls it, and a type without one is built from its fields. In a subclass,
 `base.init(...)` is its first statement. A `readonly` field is assigned only in an `init`, with `self.name = value`. In
 an `init` only, a parameter may take a field's name: the bare name is the parameter and `self.name` the field.
@@ -1452,8 +1452,8 @@ for all its versions (17, rule 35).
 
 ### 12.4 Saying what happens: `copyof`, `cloneof`, `original`
 
-Without a word, the compiler chooses (12.3). Three prefix words say what must happen (decision
-[0066](../decisions/0066-copy-words.md)); they go before any value: an assignment, an argument, a named argument, a
+Without a word, the compiler chooses (12.3). Three prefix words say what must happen;
+they go before any value: an assignment, an argument, a named argument, a
 `return`, a field's value, a list or map element, the body of a lambda, the collection of a `for`, a text hole.
 
 | Written | Meaning | Rust | Cost |
@@ -1582,7 +1582,7 @@ private fn main() ! PyError
 - If a `PyError` reaches the end of `main`, its message and its trace are printed as for any error, then the Python
   traceback, and the exit code is 1. The trace holds the `.race` lines: those of `try`, or of the `use python` that
   failed.
-- The interpreter is CPython 3.15 free-threaded, managed by `race` (P5, decision 0040).
+- The interpreter is CPython 3.15 free-threaded, managed by `race` (P5).
 
 Typed NumPy arrays (`ndarray<T, N>`, read without copying) are specified with P5. This sketch shows where they fit; it
 is not a golden example yet:
@@ -1839,8 +1839,8 @@ for these rules: an emitted crate replaces one only after a person reviews the d
       `*race_std::item_mut(&mut xs, i) = v`, `race_std::item_mut(&mut tasks, i).done = true`.
     - Its first test is the one of Rust: `i as usize` against the length. Only when that fails, it adds the length,
       once, and tests again. When that fails too, the program stops: `index -7 is out of range: the length is 5`.
-    - A literal costs what `xs[xs.length - 1]` costs. An index that is neither proven nor a literal is a reported cost
-      (decision [0068](../decisions/0068-text-in-characters.md)). The words of P2 in `race check --costs`: "`i` may be
+    - A literal costs what `xs[xs.length - 1]` costs. An index that is neither proven nor a literal is a reported cost.
+      The words of P2 in `race check --costs`: "`i` may be
       negative, so `xs[i]` may count from the end: this can slow a loop. If `i` is never negative, write `assert i >= 0`
       before, on a variable that never changes.".
     - An index that reads the list it changes, or what holds the list, makes a block (36). `xs[xs.length - 2] = 3` is

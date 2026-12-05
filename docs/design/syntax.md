@@ -2,8 +2,7 @@
 
 For the maintainer and contributors who will rewrite the specification, the parser and the examples: the syntax
 of Race and the reasons behind it, settled theme by theme before P2. Status: applied on 2026-12-03, every section
-settled with the maintainer (decision [0054](../decisions/0054-syntax-before-p2.md)) and written as the decisions
-[0055](../decisions/0055-result-after-colon.md) to [0069](../decisions/0069-evaluation-order-and-classes.md): the
+settled with the maintainer and written as decisions: the
 specification, the grammar, the parser, the formatter, the tests and the 35 examples follow them. This page keeps the
 design as it was approved, in `text` blocks; the decisions and the specification say what Race is today.
 
@@ -84,7 +83,7 @@ private fn main()
 
 In Rust, a parent class becomes a trait and a struct that holds its fields, which each subclass embeds. A value used
 through its own class costs nothing; a value used through a parent class is a `Box<dyn ...>`, and only `virtual`
-methods are called indirectly. Decision 0021, which rejected inheritance and `sealed`, is superseded.
+methods are called indirectly. The earlier decision that rejected inheritance and `sealed` is superseded.
 
 ### 3.3 Construction
 
@@ -189,7 +188,7 @@ public extend text
 - `extend T` adds helpers to an existing type, like C# extension methods without the `static class` and the `this`.
   They are visible where their module is imported. In Rust, an extension trait.
 - Generics are unchanged: `<T>` on types, functions and interfaces, bounds such as `<T: Ordered>`, and type arguments
-  only in type positions, never in expressions (decision 0014).
+  only in type positions, never in expressions.
 
 ## 4. Values and memory
 
@@ -313,7 +312,7 @@ match shape
   way: `<` and `<=` together, or `>` and `>=` together. `a < b > c` and `a == b == c` are errors that suggest the
   matching `and`.
 - `else` also takes `return`, `break` and `continue`, as Rust's `let ... else`. It covers the idea of `is not` with
-  bindings without flow typing, which decision 0008 rejected.
+  bindings without flow typing, which was rejected.
 - A type pattern `name: Type` matches a value of that class or interface and binds it, in a `match` as in an `is`:
   `if animal is d: Dog`. It is the form of `err e: OutOfStock`, and replaces the conversion of an interface with `as`
   into an optional (spec 5.4).
@@ -348,7 +347,7 @@ letters is content as char[]
 - Negative indexes count from the end, as in Python: `xs[-1]`, `content[-1]`, `xs[-2:]`, on lists, arrays and text. A
   negative literal costs nothing, and neither does a variable index that the compiler proves not negative. Another
   variable index is a reported cost: nothing in many loops, 10 to 40% in some, and more in a few, such as a plain scan
-  of whole numbers, about 3.5 times as long (decision [0068](../decisions/0068-text-in-characters.md)). With `i` at 0,
+  of whole numbers, about 3.5 times as long. With `i` at 0,
   `xs[i - 1]` reads the last element, as in Python. This replaces "negative indexes are not supported" (spec 7.8).
 - Lists, arrays, `Map` and `Set` are otherwise unchanged.
 
@@ -379,15 +378,15 @@ use python numpy.ndarray
 
 ## What this changes
 
-| Decision | Change |
+| Topic | Change |
 |----------|--------|
-| [0008](../decisions/0008-optionals.md) | amended: `else return`, `break`, `continue`; type patterns `name: Type` |
-| [0012](../decisions/0012-stdlib-naming.md), [0023](../decisions/0023-python-ranges-and-length.md) | amended: text counts in characters; negative indexes, which 0023 rejected for their hidden branch, now cost nothing on a literal |
-| [0021](../decisions/0021-struct-record-class-interface.md) | superseded: inheritance, `sealed`, `abstract`, `virtual`, `override`, `protected`, `init`, `static class`, `partial`, `extend`; `static fn new` and `.copy()` go |
-| [0022](../decisions/0022-errors-fail-try-else.md) | amended: errors are classes that extend `Error`; `fail`, `try` and `else` stay |
-| [0027](../decisions/0027-imports-with-colon.md) | superseded: `.` is the only separator of imports |
-| [0043](../decisions/0043-is-gives-a-value.md) | amended: properties take their value with `is`; `=>` is left to lambdas and `match` arms |
-| [0049](../decisions/0049-conversions-with-as.md) | amended: an interface or a parent class is narrowed with a type pattern, not with `as` |
+| [Operators, optionals and patterns](../decisions/operators-and-patterns.md) | amended: `else return`, `break`, `continue`; type patterns `name: Type` |
+| [Collections and pipelines](../decisions/collections-and-pipelines.md), [text, ranges and indexes](../decisions/text-and-indexes.md) | amended: text counts in characters; negative indexes, once rejected for their hidden branch, now cost nothing on a literal |
+| [User types](../decisions/user-types.md) | superseded: inheritance, `sealed`, `abstract`, `virtual`, `override`, `protected`, `init`, `static class`, `partial`, `extend`; `static fn new` and `.copy()` go |
+| [Errors](../decisions/errors.md) | amended: errors are classes that extend `Error`; `fail`, `try` and `else` stay |
+| [Imports](../decisions/imports.md) | superseded: `.` is the only separator of imports |
+| [Names and declarations](../decisions/names-and-declarations.md) | amended: properties take their value with `is`; `=>` is left to lambdas and `match` arms |
+| [Built-in types and conversions](../decisions/types-and-conversions.md) | amended: an interface or a parent class is narrowed with a type pattern, not with `as` |
 
 New decisions: the result type after `:` with parentheses always written; `copyof`, `cloneof` and `original`;
 `lambda` and its block form; chained comparisons; static fields that change are `atomic` or `shared`.
