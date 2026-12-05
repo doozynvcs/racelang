@@ -59,8 +59,10 @@ Contents:
   is an error anywhere, comments and text included (`unexpected-character`).
 - The file extension is `.race`. A program's entry point is `fn main()` in `src/main.race`.
 - In v0, every program is a single file. Multi-file modules are specified with name resolution in P2 (4.1).
-- Brackets, text holes, blocks, types and patterns nest at most 128 deep, counted together with the operators that nest
-  on their right, such as `not`, a sign, `**` and `else`: deeper gives the error `nesting-too-deep`.
+- Blocks, expressions, types and patterns nest at most 128 levels deep, counted together; deeper gives the error
+  `nesting-too-deep`. A block counts one level, and an expression, a type or a pattern one more than what holds it: a
+  block, brackets, a text hole, a type with arguments, or an operator that nests on its right, such as `not`, a sign,
+  `**` and `else`. So a constant holds 127 parentheses one inside another, and a statement in a function 126.
 
 ## 2. Lexical structure
 
