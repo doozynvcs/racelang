@@ -46,6 +46,25 @@ public sealed class DiagnosticFormatterTests
         Expected.Match(Path.Combine("tests", "Race.Syntax.Tests", "Expected", "diagnostic-layouts.txt"), text.ToString());
     }
 
+    // The slug and the message, then the place, `path:line:column` counted from 1, and the code.
+    [Fact]
+    public void A_diagnostic_starts_with_its_message_then_its_place_and_code()
+    {
+        const string source = "private fn main()\n    total: int = 0\n";
+        var diagnostic = Assert.Single(SyntaxTree.Parse(source).Diagnostics);
+        Assert.Equal(
+            [
+                "error[declare-with-is]: Race declares a name with `is`, not `=`: write `total: int is ...`. `=` gives a new "
+                    + "value to a name declared with `mut`.",
+                " --> main.race:2:16  4501",
+            ],
+            DiagnosticFormatter
+                .Layout(diagnostic, source, "main.race", CultureInfo.GetCultureInfo("en"))
+                .Take(2)
+                .Select(line => line.ToString())
+        );
+    }
+
     // The marks count columns on screen, not UTF-16 code units: a character two columns wide takes two.
     [Fact]
     public void A_wide_character_is_marked_by_two_carets()
