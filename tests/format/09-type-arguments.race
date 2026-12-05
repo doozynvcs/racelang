@@ -15,3 +15,7 @@ public struct S
 private fn f(x: Box<(
     int, text)>)
     pass
+// A list of < > spans lines when one of its elements starts a line, even when its > does not.
+private fn g(y: Box<
+    int>)
+    pass
