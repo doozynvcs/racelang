@@ -53,8 +53,8 @@ cargo run --manifest-path expected/Cargo.toml
 It prints what `expected/stdout.txt` holds. A program that reads the clock prints how long it ran: there, the number of
 milliseconds is `<elapsed>`.
 
-The examples that can fail, or that need its indexes or its text, depend on [race-std](../packages/race-std/), the Rust
-side of the Race library. Check every expected crate at once, then run the doc examples and the tests of `race-std`, as
+The examples that can fail, or that slice a text, depend on [race-std](../packages/race-std/), the Rust side of the
+Race library. Check every expected crate at once, then run the doc examples and the tests of `race-std`, as
 the test suite does. The programs that call Python have no doc example: without them, the doc examples need no Python
 library to link.
 

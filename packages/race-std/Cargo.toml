@@ -1,12 +1,12 @@
-# The Rust crate that the generated crates depend on for their errors, their indexes and their text (spec, section 17,
-# rules 12, 41 and 47). It is a member of the workspace of the golden examples, so that one lock file and one command
+# The Rust crate that the generated crates depend on for their errors and the slices of their text (spec, section 17,
+# rules 41 and 47). It is a member of the workspace of the golden examples, so that one lock file and one command
 # check them all. Its versions and crates.io come with packages (P11).
 [package]
 name = "race-std"
 version = "0.1.0"
 edition = "2024"
 workspace = "../../examples"
-description = "The Rust side of the Race library: error classes and their traces, the errors of the system and of Python, indexes and text."
+description = "The Rust side of the Race library: error classes and their traces, the errors of the system and of Python, and slices of text."
 authors = ["Killian Pierron <contact@kp2rn.cloud>"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/kp2rn/racelang"
