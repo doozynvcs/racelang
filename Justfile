@@ -8,7 +8,7 @@ set shell := ["powershell.exe", "-NoLogo", "-Command"]
 alias ff := format-full
 alias r := restore
 
-# A tool of eng/pyproject.toml, at its version of eng/uv.lock (decision 0040), installed on first use.
+# A tool of eng/pyproject.toml, at its version of eng/uv.lock, installed on first use.
 tool := "uv run --project eng --locked --quiet"
 
 [group("setup")]

@@ -1,5 +1,5 @@
 // The dev container of RaceLang, for VS Code Dev Containers and GitHub Codespaces (https://containers.dev). The
-// Dockerfile installs every tool at the version the repository pins (decision 0040); the first start then runs
+// Dockerfile installs every tool at the version the repository pins; the first start then runs
 // `just setup`: .NET tools and packages, the tools of eng/uv.lock and the git hooks.
 {
   "name": "RaceLang",

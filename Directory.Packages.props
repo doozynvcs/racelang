@@ -4,13 +4,13 @@
   </PropertyGroup>
 
   <ItemGroup Label="The race command">
-    <!-- Decision 0035: System.CommandLine parses, Spectre.Console renders. Both support Native AOT. -->
+    <!-- System.CommandLine parses, Spectre.Console renders. Both support Native AOT. -->
     <PackageVersion Include="Spectre.Console" Version="0.57.2" />
     <PackageVersion Include="System.CommandLine" Version="3.0.0" />
   </ItemGroup>
 
   <ItemGroup Label="Messages">
-    <!-- Decision 0045: ICU MessageFormat with the plural and ordinal rules of CLDR, for every language. -->
+    <!-- ICU MessageFormat with the plural and ordinal rules of CLDR, for every language. -->
     <PackageVersion Include="MessageFormat" Version="8.0.0" />
   </ItemGroup>
 
