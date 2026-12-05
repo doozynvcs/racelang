@@ -1,3 +1,4 @@
+// expect: convert-with-as
 // A Python habit: a conversion written as a call to the type.
 private fn main()
     done is 3

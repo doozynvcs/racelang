@@ -1,5 +1,5 @@
 error[header-colon]: A block needs no `:` at the end of its first line: remove it, the indentation starts the block.
- --> 02-colon-after-header.race:3:22  450C
+ --> 02-colon-after-header.race:4:22  450C
   |
-3 |     for n in range(3):
+4 |     for n in range(3):
   |                      ^

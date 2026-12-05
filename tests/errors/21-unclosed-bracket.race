@@ -1,3 +1,4 @@
+// expect: unclosed-bracket
 // A bracket left open: the next statement shows where it should have been closed.
 private fn main()
     total is sum([1, 2, 3]

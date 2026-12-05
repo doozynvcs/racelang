@@ -1,3 +1,4 @@
+// expect: missing-comma
 // A comma forgotten between two elements.
 private fn main()
     primes is [2, 3 5, 7]

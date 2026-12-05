@@ -1,3 +1,4 @@
+// expect: missing-visibility unexpected-token unexpected-token expected-block header-colon unexpected-token
 // A constructor states its visibility, has no parentheses when static, no result, and a block.
 public class Dog
     init(name: text)

@@ -1,3 +1,4 @@
+// expect: unexpected-indentation
 // A line indented under a line that does not start a block.
 private fn main()
     n is 3

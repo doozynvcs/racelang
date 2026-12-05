@@ -1,3 +1,4 @@
+// expect: expected-declaration python-def expected-declaration expected-declaration expected-declaration unexpected-indentation
 // Constructors of C#, Java and Python, and a modifier before what declares nothing.
 public class Dog
     public Dog(name: text)

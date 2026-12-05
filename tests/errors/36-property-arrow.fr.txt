@@ -1,5 +1,5 @@
 erreur[property-arrow] : Une propriété prend sa valeur avec `is` : `total: int is price * quantity`.
- --> 36-property-arrow.race:5:23  4308
+ --> 36-property-arrow.race:6:23  4308
   |
-5 |     public total: int => price * quantity
+6 |     public total: int => price * quantity
   |                       ^^

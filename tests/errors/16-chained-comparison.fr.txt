@@ -1,5 +1,5 @@
 erreur[comparison-chain-direction] : Une chaîne de comparaisons va dans un seul sens : écrivez `low < x and x > high`.
- --> 16-chained-comparison.race:3:20  4205
+ --> 16-chained-comparison.race:4:20  4205
   |
-3 |     return low < x > high
+4 |     return low < x > high
   |                    ^

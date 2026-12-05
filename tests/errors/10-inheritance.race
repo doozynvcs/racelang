@@ -1,3 +1,4 @@
+// expect: inheritance
 // A Python habit: inheriting from another type in parentheses.
 private class Animal
     public virtual fn sound(): text

@@ -1,3 +1,4 @@
+// expect: f-string
 // A Python habit: the `f` of f-strings.
 private fn main()
     name is "Ada"

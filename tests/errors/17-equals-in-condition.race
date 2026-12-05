@@ -1,3 +1,4 @@
+// expect: equals-in-condition
 // A typo: `=` where `==` compares.
 private fn main()
     n is 3

@@ -1,3 +1,4 @@
+// expect: else-without-if
 // An `else` that lost its `if`.
 private fn main()
     n is 3
