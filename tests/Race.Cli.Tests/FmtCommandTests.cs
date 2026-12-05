@@ -119,6 +119,16 @@ public sealed class FmtCommandTests : RaceRunner
         Assert.Equal(source, File.ReadAllText(file));
     }
 
+    // A pipe still wraps at 1,000 columns (Terminal.UnlimitedWidth): a line of 1,617 shows as its window, unwrapped.
+    [Fact]
+    public void A_long_line_with_an_error_prints_its_layout()
+    {
+        var source = $"private const X is {string.Join(" + ", Enumerable.Repeat("1", 400))};\n";
+        var file = Write("main.race", source);
+        var diagnostic = Assert.Single(SyntaxTree.Parse(source).Diagnostics);
+        Assert.Equal(DiagnosticFormatter.Format(diagnostic, source, file) + "\n", Race("fmt", file).Error);
+    }
+
     // A generated file can hold thousands of errors: the first 20 are shown, then how many are left.
     [Fact]
     public void A_file_shows_its_first_20_errors_then_counts_the_others()
