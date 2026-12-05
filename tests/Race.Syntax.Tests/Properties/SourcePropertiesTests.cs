@@ -90,6 +90,7 @@ public sealed class SourcePropertiesTests
         var text = Read(name);
         var random = new Random(StableSeed(name));
         var valid = Check(text);
+        var reshaped = 0;
         for (var i = 0; i < VariantsPerSource; i++)
         {
             if (i % 2 == 0)
@@ -98,8 +99,11 @@ public sealed class SourcePropertiesTests
                 continue;
             }
             var variant = Reshape(text, random);
+            reshaped += variant == text ? 0 : 1;
             Assert.True(Check(variant) || !valid, $"This variant of a source without errors has errors:\n{variant}");
         }
+        // A reshape that gave back its source would only check the source again.
+        Assert.NotEqual(0, reshaped);
     }
 
     // Wider spaces between tokens, and spaces at the end of lines, give back the canonical file.
