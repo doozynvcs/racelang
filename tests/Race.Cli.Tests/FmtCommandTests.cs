@@ -82,6 +82,17 @@ public sealed class FmtCommandTests : RaceRunner
         Assert.Equal(source, File.ReadAllText(file));
     }
 
+    // A generated file can hold thousands of errors: the first 20 are shown, then how many are left.
+    [Fact]
+    public void A_file_shows_its_first_20_errors_then_counts_the_others()
+    {
+        var file = Write("main.race", string.Concat(Enumerable.Repeat("private const X is 1;\n", 25)));
+        var (code, _, error) = Race("fmt", file);
+        Assert.Equal(ExitCode.Failure, code);
+        Assert.Equal(20, error.Split("error[unexpected-character]").Length - 1);
+        Assert.EndsWith($"5 more errors in {file} are not shown.\n", error);
+    }
+
     [Fact]
     public void Hidden_folders_are_skipped()
     {

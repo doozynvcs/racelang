@@ -186,6 +186,10 @@ Files are rewritten in place. A file with errors is left unchanged and its error
     <value>No .race file to format.</value>
     <comment>race fmt on a folder without .race files</comment>
   </data>
+  <data name="FmtMoreErrors" xml:space="preserve">
+    <value>{count, plural, one {# more error in {path} is not shown.} other {# more errors in {path} are not shown.}}</value>
+    <comment>after the first errors of a file that race fmt shows: count is the number of the others, path the file</comment>
+  </data>
   <data name="SummaryInternalErrors" xml:space="preserve">
     <value>{count, plural, one {# file stopped by a bug in race} other {# files stopped by a bug in race}}</value>
     <comment>a part of the summary of race fmt: count is a number of files</comment>

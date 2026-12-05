@@ -129,6 +129,9 @@ internal enum UiText
     /// <summary>Race fmt on a folder without .race files.</summary>
     FmtNoFile,
 
+    /// <summary>After the first errors of a file that race fmt shows: count is the number of the others, path the file.</summary>
+    FmtMoreErrors,
+
     /// <summary>A part of the summary of race fmt: count is a number of files.</summary>
     SummaryInternalErrors,
 
