@@ -31,6 +31,8 @@ jobs:
           - { rid: win-x64, os: windows-latest }
           - { rid: win-arm64, os: windows-11-arm }
           # A binary needs the glibc of the machine that built it, or a later one: Ubuntu 22.04 sets the floor at 2.35.
+          # GitHub retires both images on 2027-04-17, after brownouts from 2027-03-23 (actions/runner-images#14254):
+          # then an ubuntu:22.04 container on a newer runner keeps 2.35, or Ubuntu 24.04 raises the floor to 2.39.
           - { rid: linux-x64, os: ubuntu-22.04 }
           - { rid: linux-arm64, os: ubuntu-22.04-arm }
           - { rid: osx-arm64, os: macos-latest }
