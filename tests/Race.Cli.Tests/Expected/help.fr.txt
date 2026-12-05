@@ -1,7 +1,7 @@
 $ race --help
 exit 0
 --- stdout
-race <version> — Le compilateur Race : formate, vérifie et compile les programmes .race.
+race <version> — Le compilateur Race : formate les fichiers .race et explique leurs erreurs.
 
 Utilisation :
   race <commande> [options]

@@ -1,7 +1,7 @@
 $ race --help
 exit 0
 --- stdout
-<FSI>race<PDI><FSI> <version><PDI> — <FSI>The Race compiler: formats, checks and builds .race programs.<PDI>
+<FSI>race<PDI><FSI> <version><PDI> — <FSI>The Race compiler: formats .race files and explains their errors.<PDI>
 
 Usage:
   <FSI>race<PDI> <command> [options]

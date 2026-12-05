@@ -3,7 +3,7 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>race</AssemblyName>
     <RootNamespace>Race.Cli</RootNamespace>
-    <Description>The race command: formats, checks and builds Race programs.</Description>
+    <Description>The race command: formats .race files and explains their errors.</Description>
     <!-- race is published with Native AOT (decision 0037): one binary that starts at once, with nothing to install. -->
     <PublishAot>true</PublishAot>
     <IsAotCompatible>true</IsAotCompatible>

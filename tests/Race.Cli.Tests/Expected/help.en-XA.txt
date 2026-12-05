@@ -1,7 +1,7 @@
 $ race --help
 exit 0
 --- stdout
-race <version> — Thé Ràçé çömpîléŕ: föŕmàtš, çhéçkš àñd büîldš .ŕàçé pŕögŕàmš.······················
+race <version> — Thé Ràçé çömpîléŕ: föŕmàtš .ŕàçé fîléš àñd éxplàîñš théîŕ éŕŕöŕš.·······················
 
 Üšàgé:··
   race <çömmàñd> [öptîöñš]·······

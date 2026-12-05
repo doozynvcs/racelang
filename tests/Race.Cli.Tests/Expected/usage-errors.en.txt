@@ -2,7 +2,7 @@ $ race
 exit 2
 --- stdout
 --- stderr
-race <version> — The Race compiler: formats, checks and builds .race programs.
+race <version> — The Race compiler: formats .race files and explains their errors.
 
 Usage:
   race <command> [options]
