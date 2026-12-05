@@ -813,10 +813,12 @@ if low < x and x > high
 
 Code: `4206`. Severity: error. Status: implemented (P1).
 
-Brackets, text holes, blocks, types and patterns nest at most 128 deep, counted together, and so do the operators that
-nest on their right, as `not`, a sign, `**` and `else`. Deeper, Race skips the construct and reports the first one: no
-program needs that much, and it would overflow the stack of the compiler. Give a part of it a name, with a variable, a
-function or a type alias.
+Blocks, expressions, types and patterns nest at most 128 levels deep, counted together. A block counts one level, and an
+expression, a type or a pattern one more than what holds it: a block, brackets, a text hole, a type with arguments, or
+an operator that nests on its right, as `not`, a sign, `**` and `else`. So a constant holds 127 parentheses one inside
+another, and a statement in a function 126. Deeper, Race skips the construct and reports the first one: no program needs
+that much, and it would overflow the stack of the compiler. Give a part of it a name, with a variable, a function or a
+type alias.
 
 ### 43 Declarations and types
 

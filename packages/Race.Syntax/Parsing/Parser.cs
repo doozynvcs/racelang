@@ -40,10 +40,10 @@ internal sealed partial class Parser
     // Statements at the top of a file are reported once per run of lines, not once per line.
     bool strayCodeReported;
 
-    // Constructs inside one another, at most MaxDepth: brackets, text holes, blocks, types, patterns, and the operators
-    // that nest on their right, as `not`, a sign, `**` and `else`. Deeper, each construct is skipped and the first one
-    // reported, so that no file overflows the stack of the parser or of a walk of its tree. A stack that runs short
-    // first, on a thread smaller than the main one, gives the same error.
+    // Constructs inside one another, at most MaxDepth (spec 1): a block counts one level, and an expression, a type or a
+    // pattern one more than what holds it, as brackets, a text hole or an operator that nests on its right. Deeper,
+    // each construct is skipped and the first one reported, so that no file overflows the stack of the parser or of a
+    // walk of its tree. A stack that runs short first, on a thread smaller than the main one, gives the same error.
     const int MaxDepth = 128;
     int depth;
     bool nestingReported;
