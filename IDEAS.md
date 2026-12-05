@@ -7,7 +7,13 @@ it would fit.
 |------|-------|
 | A maximum line width enforced by `race fmt`, with rules for wrapping long conditions and calls (moved from P1: `race fmt` keeps the author's line breaks) | after step 4 |
 | Raw strings for Windows paths (moved from P1: paths work with `/` or `\\`) | P8 |
-| `SyntaxNode.Span` walks the tokens of its node at each call: cache it if the analysis of P2 measures it slow | P2 |
+| `race fmt` parses the text it writes again, to check that it reads as its source: about half the time of formatting a file that changes. Make the check cheaper if that time matters | any time |
+| Lexing and parsing are bound by their allocations (the lexer copies the text of each number, for one): allocate less if they must be faster | any time |
+| Brackets left open give one `unclosed-bracket` each, where one would do | any time |
+| A run of characters that cannot start a token gives one `unexpected-character` for each, where one would do | any time |
+| `race` prints a path as it is, control characters such as ESC included: show them as a diagnostic shows its source line | any time |
+| The excerpt of a long line in a diagnostic is measured in UTF-16 code units, not in columns on screen, and may start or end inside a grapheme (a letter and its accent, an emoji sequence) | any time |
+| `nesting-too-deep` names the depth limit even when a small stack ended the nesting sooner, as on a thread smaller than the main one | any time |
 | `race fmt --check=maybe` reads `maybe` as a path that does not exist: say that `--check` takes no value | P4 |
 | Test syntax for `race test`, beside RaceDoc examples | P4 |
 | A warning for `x is not y` at the start of a statement, which declares `x` as `not y` but reads like a test | P2 |
