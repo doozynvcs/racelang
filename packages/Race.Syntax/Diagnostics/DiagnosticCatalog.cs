@@ -286,7 +286,7 @@ public static class DiagnosticCatalog
 
     /// <summary><c>chained-comparison</c>: chains are allowed since decision 0060, in one direction.</summary>
     public static DiagnosticDescriptor ChainedComparison { get; } =
-        Removed(Expressions, 0x03, "chained-comparison", "2026.12.0-alpha.2");
+        Removed(Expressions, 0x03, "chained-comparison", "0.1.0-alpha.1");
 
     /// <summary><c>comma-in-lambda-block</c> (decision 0059)</summary>
     public static DiagnosticDescriptor CommaInLambdaBlock { get; } =
