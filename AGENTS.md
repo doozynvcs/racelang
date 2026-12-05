@@ -8,8 +8,9 @@ says how to propose a change.
 
 Race is a typed, indentation-based language that will compile to Rust. The compiler is written in C# on the Roslyn
 model; today it reads, checks and formats Race (`race fmt`), and no Race program runs yet. The plan is in
-[docs/roadmap.md](docs/roadmap.md), the design in [docs/spec/](docs/spec/), the reasons in
-[docs/decisions/](docs/decisions/), and the code in [docs/architecture.md](docs/architecture.md).
+[docs/roadmap.md](docs/roadmap.md), the language in [docs/spec/](docs/spec/), the designs of what is not built in
+[docs/design/](docs/design/), the reasons in [docs/decisions/](docs/decisions/), and the code in
+[docs/architecture.md](docs/architecture.md).
 
 | Path | Content |
 |------|---------|
@@ -48,8 +49,9 @@ just race fmt --check examples
   and the commit message gives the reason.
 - The spec is frozen until five outside users have given feedback: no feature is added before then, and after that a
   feature starts with `.race` examples and their expected Rust. The expected crates of `examples/*/expected/` change
-  only when a decision asks.
-- A document describes what exists; there is no status file, and ideas for later go to `IDEAS.md`.
+  only to fix a defect or to follow the spec.
+- A document describes what exists, or says first that it is a plan; there is no status file, and ideas for later go
+  to `IDEAS.md`.
 - One fact, one place: no counts of tests, examples or diagnostics in prose, and no decision number in a text a user
   reads.
 - A change updates the code, tests, `tests/errors`, spec and grammar it reaches, and only the documents its reader
