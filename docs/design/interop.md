@@ -55,7 +55,8 @@ What the specification and the golden examples fix already:
   `.race` lines, then the Python traceback, and the exit code is 1.
 - Examples 28 to 30 show the generated Rust: PyO3 0.30 with its feature `auto-initialize`, `Python::attach` around
   `main`, `py.import("pandas")`, `call_method1`, and `extract()` to turn a Python list into a `Vec<f64>` once, before
-  the loop. CI checks them with `cargo check` against the CPython of `.python-version`.
+  the loop. CI checks them with `cargo check` against the CPython of `.python-version`, and runs them on Linux
+  ([tests/README.md](../../tests/README.md)).
 - The interpreter is the free-threaded CPython that `.python-version` pins
   (decision [0040](../decisions/0040-pinned-toolchains.md); the original plan named 3.14t).
 

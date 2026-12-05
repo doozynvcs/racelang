@@ -122,7 +122,7 @@ so they check a new language with no change of their own, and run the pseudo-lan
 |--------------|----------------|
 | `Race.Syntax.Tests` | The lexer, layout, parser, tree, formatter, RaceDoc reader, diagnostics and languages; the file cases of [tests/errors](../tests/errors/), `tests/syntax` and `tests/format`; properties of every source; the `race` blocks of the documentation |
 | `Race.Cli.Tests` | The `race` command, run in the test process with plain output, in English, French and two pseudo-languages |
-| `Race.Examples.Tests` | The golden examples: each parses without errors, gives back its text, is in canonical form, and its expected Rust passes `cargo check` and its doctests, with the places of the source in its traces. It also runs the tests of `race-std`, a member of the cargo workspace of the examples |
+| `Race.Examples.Tests` | The golden examples: each parses without errors, gives back its text, is in canonical form, and its expected Rust passes `cargo check` and its doctests, with the places of the source in its traces; each expected program runs and prints its `expected/stdout.txt`, those that call Python only with `RACE_PYTHON_EXAMPLES=1`. It also runs the tests of `race-std`, a member of the cargo workspace of the examples |
 
 [tests/README.md](../tests/README.md) gives the role and the command of each family, how to accept a changed expected
 output, and the tools some tests need. Every test project runs in English with invariant number formats, whatever the
