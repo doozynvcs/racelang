@@ -27,7 +27,9 @@ one. It builds and checks what a release would ship, and keeps it with the run.
 
 The binary needs no .NET installed: Native AOT compiles the French texts into it. On Linux, it needs glibc 2.35 or
 later, the version of the Ubuntu 22.04 it is built on, and the system's ICU library (`libicu`) for languages and number
-formats. It is not signed: Windows SmartScreen and macOS Gatekeeper warn on first run.
+formats. GitHub retires its Ubuntu 22.04 runners on 2027-04-17: after that, an `ubuntu:22.04` container on a newer
+runner keeps glibc 2.35, or Ubuntu 24.04 raises the floor to 2.39. The binary is not signed: Windows SmartScreen and
+macOS Gatekeeper warn on first run.
 
 CI also builds the Native AOT binary of Linux and runs `eng/smoke.py` on it, for every pull request.
 
