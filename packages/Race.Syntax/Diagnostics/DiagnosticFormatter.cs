@@ -14,6 +14,9 @@ public static class DiagnosticFormatter
     /// <summary>What separates the code from the place before it, on the line of the place.</summary>
     public const string CodeSeparator = "  ";
 
+    // The most UTF-16 code units of a source line shown under a diagnostic, as rustc's 140 columns.
+    const int Window = 140;
+
     /// <summary>
     /// <code>
     /// error[declare-with-is]: Race declares a name with `is`, not `=`: write `mut total is ...`. ...
@@ -34,23 +37,37 @@ public static class DiagnosticFormatter
         var start = Math.Min(diagnostic.Span.Start, text.Length);
         var lineStart = start == 0 ? 0 : text.LastIndexOf('\n', start - 1) + 1;
         var lineEnd = text.IndexOf('\n', start) is >= 0 and var end ? end : text.Length;
-        // Tabs show as one space, so that the marks stay under their characters. A character that changes the direction
-        // of the text shows as U+FFFD, so that it cannot reorder the line it is reported on (decision 0041).
-        var line = string.Concat(
-            text[lineStart..lineEnd]
-                .TrimEnd('\r')
-                .Select(c =>
-                    c == '\t' ? ' '
-                    : SyntaxFacts.IsTextDirectionCharacter(c) ? '�'
-                    : c
-                )
-        );
+        if (lineEnd < text.Length && lineEnd > lineStart && text[lineEnd - 1] == '\r')
+            lineEnd--;
+        // A line longer than the window shows the part around the place, cut with `...`: a line of 100 KB is not printed
+        // for each of its errors. A pair of UTF-16 code units is not cut.
+        var from = lineEnd - lineStart <= Window ? lineStart : Math.Clamp(start - Window / 2, lineStart, lineEnd - Window);
+        var to = Math.Min(lineEnd, from + Window);
+        if (from > lineStart && char.IsLowSurrogate(text[from]))
+            from--;
+        if (to < lineEnd && char.IsLowSurrogate(text[to]))
+            to++;
+        // Tabs show as one space, so that the marks stay under their characters. A control character, such as a carriage
+        // return alone, or one that changes the direction of the text shows as U+FFFD, so that it cannot move or reorder
+        // the line it is reported on (decision 0041).
+        var line =
+            (from > lineStart ? "..." : "")
+            + string.Concat(
+                text[from..to]
+                    .Select(c =>
+                        c == '\t' ? ' '
+                        : char.IsControl(c) || SyntaxFacts.IsTextDirectionCharacter(c) ? '�'
+                        : c
+                    )
+            )
+            + (to < lineEnd ? "..." : "");
         // The column of `path:line:column` counts UTF-16 code units, as TextSpan and the Language Server Protocol do;
         // the marks are placed by the columns the characters take on screen (decision 0045).
         var column = start - lineStart;
-        var shown = line.AsSpan(0, Math.Min(column, line.Length));
-        var marked = column < line.Length ? line.AsSpan(column, Math.Min(diagnostic.Span.Length, line.Length - column)) : [];
-        var indent = DisplayWidth.Of(shown) + Math.Max(0, column - line.Length);
+        var at = start - from + (from > lineStart ? 3 : 0);
+        var shown = line.AsSpan(0, Math.Min(at, line.Length));
+        var marked = at < line.Length ? line.AsSpan(at, Math.Min(diagnostic.Span.Length, line.Length - at)) : [];
+        var indent = DisplayWidth.Of(shown) + Math.Max(0, at - line.Length);
         var marks = Math.Max(1, DisplayWidth.Of(marked));
         var number = (text.AsSpan(0, lineStart).Count('\n') + 1).ToString(CultureInfo.InvariantCulture);
         var gutter = new string(' ', number.Length);

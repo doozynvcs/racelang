@@ -21,7 +21,11 @@ public sealed class DiagnosticFormatterTests
         ("characters two columns wide before the error", "private fn main()\n    print(\"日本語\" 1)\n"),
         ("a combining accent before the error", "private fn main()\n    print(\"café\" 1)\n"),
         ("a character that changes the direction of the text", "private fn main()\n    x is 1 // \u202Eevil\u202C\n"),
+        ("a carriage return alone", "private fn main()\n    x is 1\r    y is 2\n"),
+        ("long lines, shown around the error", $"private const X is {Sum(60)};{Sum(60)}\nprivate const Y is {Sum(60)};\n"),
     ];
+
+    static string Sum(int terms) => string.Join(" + ", Enumerable.Repeat("1", terms));
 
     [Fact]
     public void Layouts_at_the_edges_of_a_source()

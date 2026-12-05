@@ -54,3 +54,22 @@ error[text-direction]: This comment holds U+202E, which changes the direction of
 2 |     x is 1 // �evil�
   |               ^
 
+=== a carriage return alone
+error[unexpected-character]: A carriage return alone does not end a line in Race, though an editor may show it so: end lines with LF or CRLF.
+ --> main.race:2:11  3401
+  |
+2 |     x is 1�    y is 2
+  |           ^
+
+=== long lines, shown around the error
+error[unexpected-character]: Race has no `;`: a statement ends at the end of its line.
+ --> main.race:1:257  3401
+  |
+1 | ... 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1;1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1...
+  |                                                                          ^
+error[unexpected-character]: Race has no `;`: a statement ends at the end of its line.
+ --> main.race:2:257  3401
+  |
+2 | ...+ 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1;
+  |                                                                                                                                               ^
+
