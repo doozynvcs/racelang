@@ -34,9 +34,7 @@ What the reviews of syntax v1 found and left: in one table, so that it outlives 
 
 | What | Where | Phase |
 |------|-------|-------|
-| A bracket that spans several lines in a hole of a triple-quoted text, a block lambda included: `race fmt` refuses to write its own text, which does not parse, and reports a bug (older than syntax v1) | `Formatter`, holes of a `"""` text | any time |
 | A comment at the end of a block moves out of it under `race fmt` | `Formatter`, `Layout` | any time |
-| 300 nested parentheses overflow the stack (3000 in the AOT binary): an invalid input must give a diagnostic | `Parser` | any time |
 | `value // why` in a multi-line `set` list puts the comma alone on the next line | `Formatter`, `set` | any time |
 | A `\|\|>` inside a `lock` block may hang, with no warning | spec 13.3, 13.4 | P2 |
 | An `atomic` integer wraps on overflow, where the spec says that overflow stops the program | spec 7.2 (overflow), 13.5, 17 rule 28 | P3 |
