@@ -1,6 +1,6 @@
-18 requests, 2 server errors (11.1%)
+19 requests, 2 server errors (10.5%)
   client error    2
-  other           1
+  other           2
   redirect        1
   server error    2
   success        12

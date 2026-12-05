@@ -68,7 +68,10 @@ fn __race_main() -> Result<(), Failure> {
         }
     }
 
-    let errors = requests.iter().filter(|r| r.status >= 500).count();
+    let errors = requests
+        .iter()
+        .filter(|r| status_kind(r.status) == "server error")
+        .count();
     let error_rate = errors as f64 / requests.len() as f64 * 100.0;
     println!(
         "{} requests, {errors} server errors ({error_rate:.1}%)",
