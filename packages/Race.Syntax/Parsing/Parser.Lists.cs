@@ -18,7 +18,7 @@ internal sealed partial class Parser
                 elements.Add(Eat());
             else if (StartsElement(CurrentKind) && index > start)
             {
-                // After a lambda's block, the comma starts the next line (decision 0059).
+                // After a lambda's block, the comma starts the next line.
                 var comma = tokens[index - 1].Kind == DedentToken ? CurrentSpan.Start : PreviousEnd();
                 Report(DiagnosticCatalog.MissingComma, new TextSpan(comma, 0), MessageId.MissingComma);
                 elements.Add(Missing(CommaToken));
@@ -185,7 +185,7 @@ internal sealed partial class Parser
     }
 
     // The index of the bracket that closes the one at `open`, if it closes on the same line. The blocks of lambdas are
-    // part of the line (decision 0059).
+    // part of the line.
     int? ClosingBracket(int open)
     {
         var depth = 0;

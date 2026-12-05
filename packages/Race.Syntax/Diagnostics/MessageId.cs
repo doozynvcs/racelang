@@ -1,8 +1,8 @@
 namespace Race.Syntax;
 
 /// <summary>
-/// A message of the compiler: its key in <c>Resources/Messages.resx</c>, where each language has its text
-/// (decision 0038). Several messages can share a diagnostic code, which says what is wrong; the message also says
+/// A message of the compiler: its key in <c>Resources/Messages.resx</c>, where each language has its text.
+/// Several messages can share a diagnostic code, which says what is wrong; the message also says
 /// how to fix it in that case.
 /// </summary>
 public enum MessageId

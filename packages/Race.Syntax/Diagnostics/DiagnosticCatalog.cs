@@ -4,7 +4,7 @@ using static Race.Syntax.DiagnosticSeverity;
 namespace Race.Syntax;
 
 /// <summary>
-/// The catalog of diagnostics (decision 0042): every diagnostic Race reports, those that later phases will report, and
+/// The catalog of diagnostics: every diagnostic Race reports, those that later phases will report, and
 /// those it no longer reports. Each has a slug that never changes, <c>declare-with-is</c>, and a code of four
 /// hexadecimal digits that files it, <c>4501</c>: category, subcategory, number. It is the one source of both: the
 /// compiler and the command line report these entries, <c>race explain</c> shows them, and a test writes
@@ -206,7 +206,7 @@ public static class DiagnosticCatalog
     public static DiagnosticDescriptor InvalidFormatSpec { get; } =
         Reported(TextLiterals, 0x0A, "invalid-format-spec", "print(\"{price:.2f}\")", "print(\"{price:.2}\")");
 
-    /// <summary><c>unterminated-regex</c> (decision 0044)</summary>
+    /// <summary><c>unterminated-regex</c></summary>
     public static DiagnosticDescriptor UnterminatedRegex { get; } =
         Reported(TextLiterals, 0x0B, "unterminated-regex", "digits is /\\d+", "digits is /\\d+/");
 
@@ -223,7 +223,7 @@ public static class DiagnosticCatalog
     public static DiagnosticDescriptor UnexpectedCharacter { get; } =
         Reported(StrayCharacters, 0x01, "unexpected-character", "total is 1;", "total is 1");
 
-    /// <summary><c>text-direction</c> (decision 0041). Its wrong example would hide itself.</summary>
+    /// <summary><c>text-direction</c>. Its wrong example would hide itself.</summary>
     public static DiagnosticDescriptor TextDirection { get; } =
         Reported(StrayCharacters, 0x02, "text-direction", right: "mark is \"\\u{202E}\"");
 
@@ -284,11 +284,11 @@ public static class DiagnosticCatalog
     public static DiagnosticDescriptor ConditionalWithoutElse { get; } =
         Reported(Expressions, 0x02, "conditional-without-else", "size is 2 if big", "size is 2 if big else 1");
 
-    /// <summary><c>chained-comparison</c>: chains are allowed since decision 0060, in one direction.</summary>
+    /// <summary><c>chained-comparison</c>: chains are allowed, in one direction.</summary>
     public static DiagnosticDescriptor ChainedComparison { get; } =
         Removed(Expressions, 0x03, "chained-comparison", "0.1.0-alpha.1");
 
-    /// <summary><c>comma-in-lambda-block</c> (decision 0059)</summary>
+    /// <summary><c>comma-in-lambda-block</c></summary>
     public static DiagnosticDescriptor CommaInLambdaBlock { get; } =
         Reported(
             Expressions,
@@ -298,7 +298,7 @@ public static class DiagnosticCatalog
             "steps is [\n    lambda x =>\n        return x\n    ,\n    lambda y => y,\n]"
         );
 
-    /// <summary><c>comparison-chain-direction</c> (decision 0060)</summary>
+    /// <summary><c>comparison-chain-direction</c></summary>
     public static DiagnosticDescriptor ComparisonChainDirection { get; } =
         Reported(
             Expressions,
@@ -339,15 +339,15 @@ public static class DiagnosticCatalog
     public static DiagnosticDescriptor ReservedWord { get; } =
         Reported(Declarations, 0x05, "reserved-word", "spawn is 1", "spawned is 1");
 
-    /// <summary><c>function-parentheses</c> (decision 0055)</summary>
+    /// <summary><c>function-parentheses</c></summary>
     public static DiagnosticDescriptor FunctionParentheses { get; } =
         Reported(Declarations, 0x06, "function-parentheses", "private fn main\n    pass", "private fn main()\n    pass");
 
-    /// <summary><c>import-colon</c> (decision 0056)</summary>
+    /// <summary><c>import-colon</c></summary>
     public static DiagnosticDescriptor ImportColon { get; } =
         Reported(Declarations, 0x07, "import-colon", "use std:fs", "use std.fs");
 
-    /// <summary><c>property-arrow</c> (decision 0058)</summary>
+    /// <summary><c>property-arrow</c></summary>
     public static DiagnosticDescriptor PropertyArrow { get; } =
         Reported(
             Declarations,
@@ -357,7 +357,7 @@ public static class DiagnosticCatalog
             "public total: int is price * quantity"
         );
 
-    /// <summary><c>set-without-get</c> (decision 0065)</summary>
+    /// <summary><c>set-without-get</c></summary>
     public static DiagnosticDescriptor SetWithoutGet { get; } =
         Reported(
             Declarations,
@@ -393,7 +393,7 @@ public static class DiagnosticCatalog
             "if ready\n    print(0)\nelse\n    print(1)"
         );
 
-    /// <summary><c>error-needs-name</c> (decision 0062)</summary>
+    /// <summary><c>error-needs-name</c></summary>
     public static DiagnosticDescriptor ErrorNeedsName { get; } =
         Reported(
             Statements,
@@ -467,7 +467,7 @@ public static class DiagnosticCatalog
     public static DiagnosticDescriptor EqualsInCondition { get; } =
         Reported(Habits, 0x0E, "equals-in-condition", "if x = 1\n    pass", "if x == 1\n    pass");
 
-    /// <summary><c>inheritance</c> (decision 0063)</summary>
+    /// <summary><c>inheritance</c></summary>
     public static DiagnosticDescriptor Inheritance { get; } =
         Reported(
             Habits,
@@ -477,11 +477,11 @@ public static class DiagnosticCatalog
             "private class Circle extends Shape\n    pass"
         );
 
-    /// <summary><c>convert-with-as</c> (decision 0049)</summary>
+    /// <summary><c>convert-with-as</c></summary>
     public static DiagnosticDescriptor ConvertWithAs { get; } =
         Reported(Habits, 0x10, "convert-with-as", "ratio is float(done) / 2.0", "ratio is done as float / 2.0");
 
-    /// <summary><c>result-arrow</c> (decision 0055)</summary>
+    /// <summary><c>result-arrow</c></summary>
     public static DiagnosticDescriptor ResultArrow { get; } =
         Reported(
             Habits,
@@ -491,15 +491,15 @@ public static class DiagnosticCatalog
             "private fn total(): int\n    return 3"
         );
 
-    /// <summary><c>lambda-keyword</c> (decision 0057)</summary>
+    /// <summary><c>lambda-keyword</c></summary>
     public static DiagnosticDescriptor LambdaKeyword { get; } =
         Reported(Habits, 0x12, "lambda-keyword", "xs |> map(x => x * 2)", "xs |> map(lambda x => x * 2)");
 
-    /// <summary><c>throw</c> (decision 0067)</summary>
+    /// <summary><c>throw</c></summary>
     public static DiagnosticDescriptor Throw { get; } =
         Reported(Habits, 0x13, "throw", "throw NotFound(sku)", "fail NotFound(sku)");
 
-    /// <summary><c>try-catch</c> (decision 0067)</summary>
+    /// <summary><c>try-catch</c></summary>
     public static DiagnosticDescriptor TryCatch { get; } =
         Reported(
             Habits,
@@ -573,7 +573,7 @@ public static class DiagnosticCatalog
 
     // Types: conversions
 
-    /// <summary><c>invalid-cast</c>: a pair of types that <c>as</c> does not convert (decision 0049).</summary>
+    /// <summary><c>invalid-cast</c>: a pair of types that <c>as</c> does not convert.</summary>
     public static DiagnosticDescriptor InvalidCast { get; } = Planned(Conversions, 0x01, "invalid-cast", Error);
 
     // Ownership (spec 12.2): moves

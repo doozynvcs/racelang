@@ -2,7 +2,7 @@ using System.Text;
 
 namespace Race.Syntax.Green;
 
-/// <summary>A token or a node of the green tree: immutable, without a position or a parent (decision 0030).</summary>
+/// <summary>A token or a node of the green tree: immutable, without a position or a parent.</summary>
 internal abstract class GreenElement(SyntaxKind kind)
 {
     public SyntaxKind Kind => kind;

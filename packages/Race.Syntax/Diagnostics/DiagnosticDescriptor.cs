@@ -4,7 +4,7 @@ using System.Resources;
 namespace Race.Syntax;
 
 /// <summary>
-/// An entry of the catalog of diagnostics (<see cref="DiagnosticCatalog"/>, decision 0042): what is wrong, under a
+/// An entry of the catalog of diagnostics (<see cref="DiagnosticCatalog"/>): what is wrong, under a
 /// name that never changes and a code that files it. Several messages can share an entry when they propose different
 /// fixes; the messages are in <c>Resources/Messages.resx</c>, the explanation of the entry in
 /// <c>Resources/Explanations.resx</c>.

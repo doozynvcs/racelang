@@ -6,8 +6,8 @@ namespace Race.Syntax;
 
 /// <summary>
 /// Adds the NEWLINE, INDENT and DEDENT tokens of spec 3.3 to lexed tokens, from the line breaks in their trivia, and
-/// checks indentation (decision 0030). Inside brackets and before a line that starts with ".", "|>", "||>" or "|*>",
-/// line breaks are ignored (spec 3.4), but for the block of a lambda whose "=>" ends its line (decision 0059). The added
+/// checks indentation. Inside brackets and before a line that starts with ".", "|>", "||>" or "|*>",
+/// line breaks are ignored (spec 3.4), but for the block of a lambda whose "=>" ends its line. The added
 /// tokens are empty, so the tokens still give back their source.
 /// </summary>
 internal static class Layout

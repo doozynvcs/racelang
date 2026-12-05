@@ -7,7 +7,7 @@ using Race.Syntax.Generator.Writers;
 namespace Race.Syntax.Generator;
 
 /// <summary>
-/// Generates the typed syntax tree of Race.Syntax from its Syntax.xml at build time (decision 0031): one red class per
+/// Generates the typed syntax tree of Race.Syntax from its Syntax.xml at build time: one red class per
 /// node, with a property per child, the switch that wraps a green node in its red class, and one green factory per
 /// node for the parser.
 /// </summary>

@@ -2,7 +2,7 @@ using static Race.Syntax.SyntaxKind;
 
 namespace Race.Syntax;
 
-// Regular expression literals (spec 2.4, decision 0044): `/pattern/flags`, read as written, on one line.
+// Regular expression literals (spec 2.4): `/pattern/flags`, read as written, on one line.
 internal sealed partial class Lexer
 {
     // A `/` where a value is expected starts a regular expression; after a value, it divides, as in JavaScript. A

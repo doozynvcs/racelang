@@ -29,7 +29,7 @@ internal sealed partial class Parser
         return GreenFactory.CompilationUnit(List(declarations), Eat());
     }
 
-    // `.` is the only separator (decision 0056); the last segment of the path is what is imported. A `:` of earlier
+    // `.` is the only separator; the last segment of the path is what is imported. A `:` of earlier
     // Race is reported once, then read as the `.`, so that the line still gives a whole tree.
     GreenNode ParseUse()
     {
@@ -85,7 +85,7 @@ internal sealed partial class Parser
         return GreenFactory.Path(List(parts));
     }
 
-    // What a declaration may start with (decision 0063): P2 checks which modifiers go together, and where.
+    // What a declaration may start with: P2 checks which modifiers go together, and where.
     internal static bool IsModifier(SyntaxKind kind) =>
         IsVisibility(kind)
         || kind
@@ -253,7 +253,7 @@ internal sealed partial class Parser
         return TokenAt(at + 1).Kind == IndentToken;
     }
 
-    // `init(parameters) ! Error` and its block, or `static init` (decision 0064). A result type is reported once and
+    // `init(parameters) ! Error` and its block, or `static init`. A result type is reported once and
     // skipped; a missing block is the one error of every block.
     GreenNode ParseInit(GreenNode? modifiers, bool isStatic)
     {
@@ -417,7 +417,7 @@ internal sealed partial class Parser
         );
     }
 
-    // Parentheses are always written (decision 0055): a missing list is reported, then read as an empty one.
+    // Parentheses are always written: a missing list is reported, then read as an empty one.
     GreenNode ParseFunctionParameters()
     {
         if (CurrentKind == OpenParenToken)
@@ -439,7 +439,7 @@ internal sealed partial class Parser
         return GreenFactory.ReturnClause(Missing(ColonToken), parseType());
     }
 
-    // A stored field and a computed property have one shape (decision 0058): P2 tells them apart by what the value
+    // A stored field and a computed property have one shape: P2 tells them apart by what the value
     // reads. A `match` value ends with its arms, so the line break is optional.
     GreenNode ParseField(GreenNode? modifiers)
     {
@@ -463,7 +463,7 @@ internal sealed partial class Parser
         return FinishField(modifiers, name, type, GreenFactory.DefaultValueClause(isKeyword, value), newLine);
     }
 
-    // The block under a field line is read as accessors only when it starts with one (decision 0065); any other block
+    // The block under a field line is read as accessors only when it starts with one; any other block
     // keeps the error of an indentation that opens nothing.
     GreenNode FinishField(GreenNode? modifiers, GreenToken name, GreenNode type, GreenNode? value, GreenToken? newLine) =>
         GreenFactory.FieldDeclaration(
