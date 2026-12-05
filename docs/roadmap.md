@@ -8,8 +8,6 @@ alone, and do people outside the project use Race. Steps 3 and 4 end when their 
 
 No work on the compiler.
 
-- First, the specification, the examples and `race-std` drop negative indexes computed at run time and integer
-  indexes into a text.
 - A `benchmarks/` folder and a `just bench` command.
 - Five workloads: the pandas demo, and four from outside where objects, text and dictionaries dominate, such as
   `richards`, `raytrace`, `go` and `nbody` from pyperformance.

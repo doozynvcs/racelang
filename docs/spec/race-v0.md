@@ -834,7 +834,7 @@ Each `fail` and each `try` adds its place to the trace of the error (section 11)
 
 ### 7.8 Slices
 
-`xs[a:b]` is the part of a list, array or `text` from index `a` included to `b` excluded. Either bound can be left
+`xs[a:b]` is the part of a list, array or `text` from position `a` included to `b` excluded. Either bound can be left
 out: `xs[2:]`, `xs[:n]`.
 
 ```race
@@ -848,7 +848,8 @@ start is content[:3]
   out of range, where Python counts it from the end.
 - A bound may be the length itself, which is the end: `xs[xs.length:]` is empty, and so is `xs[2:2]`.
 - Any other bound that is out of range stops the program, as an index does, and so does a slice that ends before it
-  starts (`xs[3:1]`). Python shortens such a slice without a word.
+  starts (`xs[3:1]`). Python shortens such a slice without a word. The messages differ between a list and a text: 7.11
+  shows them.
 
 ### 7.9 Lambdas and function values
 
@@ -905,10 +906,18 @@ totals is orders |> map(lambda order =>
   called with parentheses: `xs.push(x)`, `line.trim()`.
 - Indexing: `list[i]`, `array[i]`, `map[key]`, `tuple[0]` (tuple indexes are integer literals, never negative).
 - On a list or an array, an index written as a negative literal counts from the end, as in Python: `xs[-1]` is the last
-  element and `xs[-2]` the one before it, to read and to change. `xs[-0]` is `xs[0]`. An index computed at run time
-  never counts from the end: with `i` at 0, `xs[i - 1]` is out of range, where Python reads the last element. An index
-  out of range stops the program: `index out of bounds: the len is 5 but the index is 7` (17, rule 12). A literal out
-  of the range of a `T[N]` is an error (P2): "`count[26]` is out of range: `count` has 26 elements.".
+  element and `xs[-2]` the one before it, to read and to change. A negative literal is `-` written right before an
+  integer literal that is not zero: `-0` is `0`, and `-(1)`, `-ONE` or `0 - 1` are computed. An index computed at run
+  time never counts from the end: with `i` at 0, `xs[i - 1]` is out of range, where Python reads the last element. A
+  literal out of the range of a `T[N]` is an error (P2): "`count[26]` is out of range: `count` has 26 elements.".
+- An index out of range stops the program: `index -7 is out of range: the length is 5`, and `xs[-1]` on an empty list
+  gives `index -1 is out of range: the length is 0`. A slice of a text says the same, or `the slice ends before it
+  starts`. Rust checks the rest, with its own words (17, rules 12 and 17): an index that the compiler proves is never
+  negative, `index out of bounds: the len is 5 but the index is 7`; a slice of a list,
+  `range start index 7 out of range for slice of length 5` or `slice index starts at 3 but ends at 1`; the position of
+  `remove` or `insert`, `removal index (is 7) should be < len (is 5)`. There, a negative bound or position computed at
+  run time shows as a very large number, and a negative literal too large for its list gives
+  `attempt to subtract with overflow`.
 - A text has no index: each read would walk it from its start (15.3). `content[i]` is an error (P2): "a text has no
   index: loop over `content as char[]`, or read `letters[i]` after `letters is content as char[]`.". Nor does it change
   by position: `content[0] = 'x'` is an error (P2): "a text does not change one character at a time: change
@@ -1655,7 +1664,9 @@ Only what is listed here exists in v0. Names follow Rust's standard library, wit
 
 A text counts in characters, the Unicode scalar values that Python counts: `content[a:b]` is a text, and
 `"été".length` is 3. An accent that is a character of its own, as Unicode allows, counts one more. A text has no index
-(7.11): its characters are read in a loop, one at a time with `char_at(i)`, or from `content as char[]`.
+(7.11): its characters are read in a loop, one at a time with `char_at(i)`, or from `content as char[]`. A position
+given to `char_at` at run time counts from the start: a negative one gives `none`, as a position past the end does.
+Only a negative literal counts from the end: `content.char_at(-1)` is the last character.
 
 ```race
 first is content.char_at(0)
@@ -1669,8 +1680,9 @@ letters is content as char[]
 
 - The characters and the bytes of a text are also conversions: `s as char[]`, `s as u8[]` (5.4).
 - A text is stored in UTF-8, where a character takes 1 to 4 bytes. So `length`, `char_at(i)` and a slice walk it from
-  its start, and `char_at` with a negative literal from its end: `content.char_at(0)` and `content.char_at(-1)` read
-  one character. `is_empty` and `byte_length` walk nothing. An index would hide such a walk, so a text has none.
+  its start, and a negative literal, in `char_at` or as a bound, from its end: `content.char_at(0)` and
+  `content.char_at(-1)` read one character. `is_empty` and `byte_length` walk nothing. An index would hide such a walk,
+  so a text has none.
 - The loop above walks the text once. A walk that a loop repeats, such as `char_at(i)` at each turn, is a reported
   cost, which suggests `content as char[]`: its elements are read directly (17, rule 47).
 - No other member of a text, and no stage of section 8, gives or takes a position in it. `lines()`, `split(...)` and the
@@ -1685,7 +1697,7 @@ Lists (`T[]`) and arrays (`T[N]`) share the reading members. Collection operatio
 | `length`, `is_empty` | properties: `int`, `bool` |
 | `last` | property: `T?` |
 | `xs[i]`, `xs[a:b]` | 7.11 and 7.8: a negative literal counts from the end |
-| `push(x)`, `insert(i, x)`, `extend(list)`, `clear()` | modifies the list (lists only); `i` is a bound of a slice: the length adds at the end, `-1` before the last |
+| `push(x)`, `insert(i, x)`, `extend(list)`, `clear()` | modifies the list (lists only); `i` is a bound of a slice: the length adds at the end, a negative literal, `-1`, before the last |
 | `pop()` | removes and returns the last element: `T?` (lists only) |
 | `remove(i)` | removes and returns the element `xs[i]` (lists only) |
 | `sort()`, `sort_by(key)` | sorts in place |
@@ -1830,18 +1842,24 @@ for these rules: an emitted crate replaces one only after a person reviews the d
     `return Err(...)` with the error and its place (43). `return try e` is `e.at(place)`, and `return x else fail e` is
     `x.map_err(|_| e)`, or `x.ok_or_else(|| e)` for an optional, both without `?` (the `match` of 19 when `e` holds a
     `try`). On an optional, `return try x` is `x`.
-12. Indexes. `xs[i]` is `xs[i as usize]`, or `xs[i]` where `i` is already a `usize` (below), and Rust checks it: an
-    index out of range stops the program with `index out of bounds: the len is 5 but the index is 7`. A negative `i` is
-    out of range too, since it becomes a very large `usize`: -7 shows as `18446744073709551609`. Only an index written
-    as a negative literal counts from the end, at no cost: it is a position computed from the length, `xs[-1]` is
-    `xs[xs.len() - 1]`, and on a list too short for it the subtraction stops the program (28). No index goes through
-    `race-std`, and none tests its sign.
+12. Indexes. An index is proven when the compiler sees that it is never negative. A proven `xs[i]` is `xs[i as usize]`,
+    or `xs[i]` where `i` is already a `usize` (below). Any other index goes through `race-std`:
+    - `*race_std::item(&xs, i)` reads, `race_std::item(&xs, i)` lends, and `race_std::item_mut` changes:
+      `*race_std::item_mut(&mut xs, i) = v`, `race_std::item_mut(&mut tasks, i).done = true`.
+    - Its one test is the one of Rust, `i as usize` against the length, and its machine code is that of
+      `xs[i as usize]` but for the call that stops the program, with the message of Race:
+      `index -7 is out of range: the length is 5`. On a 64-bit target, a negative `i` is a `usize` larger than any
+      length, so it is out of range with no test of its sign. A proven index out of range stops with Rust's message
+      (7.11).
+    - Only a negative literal counts from the end: `-` right before an integer literal that is not zero (7.11). `-0`
+      is `0`, and anything else, such as `-ONE`, is computed. `xs[-k]` is `xs[race_std::from_end(xs.len(), k)]`, whose
+      one test stops the program on a list shorter than `k`: `index -1 is out of range: the length is 0`.
     - An index that reads the list it changes, or what holds the list, makes a block (36). `xs[xs.length - 2] = 3` is
-      `{ let __arg0: i64 = xs.len() as i64 - 2; xs[__arg0 as usize] = 3; }`.
-    - The position of `remove` is an index: `xs.remove(i as usize)`, and `xs.remove(-1)` is `xs.remove(xs.len() - 1)`.
-      That of `insert` is a bound (17).
-    - An integer is proven when the compiler sees that it is never negative, which lets an index stay a `usize`, without
-      casts (below). Only these integers are proven:
+      `{ let __arg0: i64 = xs.len() as i64 - 2; *race_std::item_mut(&mut xs, __arg0) = 3; }`, and `xs[-1] = 3` is
+      `{ let __arg0: usize = race_std::from_end(xs.len(), 1); xs[__arg0] = 3; }`.
+    - The position of `remove` is an index, in plain Rust: `xs.remove(i as usize)`, and `xs.remove(-1)` is
+      `xs.remove(xs.len() - 1)`. That of `insert` is a bound (17). Rust checks both, with its own words (7.11).
+    - Only these integers are proven. Anything else goes through `race-std`:
       - A literal, a `const`, or an operation on these, whose value is not negative: `WIDTH - 1`.
       - The variable of a `for` over a `range` that starts at a proven value, without a step or with a positive literal
         as its step. In a `for` over `xs |> enumerate()`, the number.
@@ -1905,8 +1923,8 @@ for these rules: an emitted crate replaces one only after a person reviews the d
     the body modifies the elements, the loop is `for x in xs.iter_mut()`.
 17. `range(a, b)` is `a..b`, `range(n)` is `0..n`, `range(a, b, s)` is `(a..b).step_by(s as usize)`. A `range`
     pattern is `a..b`. A slice `xs[a:b]` of a list or an array is `&xs[a..b]`, where a bound that is an `i64` is cast
-    `as usize`, as an index is (12), and Rust checks it: `xs[i:]` is `&xs[i as usize..]`. A bound written as a negative
-    literal is computed from the length: `xs[-2:]` is `&xs[xs.len() - 2..]`. A slice of a text is in 47.
+    `as usize`, and Rust checks it, with its own words (7.11): `xs[i:]` is `&xs[i as usize..]`. A bound written as a
+    negative literal (12) is computed from the length: `xs[-2:]` is `&xs[xs.len() - 2..]`. A slice of a text is in 47.
 18. Map: reading `m[k]` is `m[&k]`; `m[k] = v` is `m.insert(k, v)`, or a block with `v` first where the order shows
     (36): `m[next()] = next()` is `{ let __arg0: i64 = next(); m.insert(next(), __arg0); }`. An update is
     `*m.entry(k).or_default() op= v`, `m.entry(k).or_default().method(...)`, or `m.get_mut(&k).unwrap()` when `V` has
@@ -2026,18 +2044,20 @@ for these rules: an emitted crate replaces one only after a person reviews the d
       a field or an element. It is read after its indexes are computed, and what a method is called on is read after the
       arguments are computed. When one of them may change the object, the line is a block too, even where Rust would
       take the plain line: `tokens[advance()]` is
-      `{ let __arg0: i64 = self.advance(); self.tokens[__arg0 as usize] }`, and `name_of(next_id())` is
+      `{ let __arg0: i64 = self.advance(); *race_std::item(&self.tokens, __arg0) }`, and `name_of(next_id())` is
       `{ let __arg0: i64 = self.next_id(); self.name_of(__arg0) }`. Otherwise the line stays plain:
       `current[index(x - 1, y)]`. A call or a property is not a place: it is computed first, as in Python.
       - The block holds the place and the field or the method that is read on it: `m[next_key()]`, `xs[start():stop()]`,
         `tokens[advance()].text`, `tokens[advance()].name()`. `next_key() in m` is such a block too.
       - Each index and each argument has a name, in the written order. An index out of range stops the program at its
         own place: an index that other calls follow is checked before them. `grid[row()][column()]` is
-        `{ let __arg0: i64 = self.row(); _ = &self.grid[__arg0 as usize]; let __arg1: i64 = self.column();` then
-        `self.grid[__arg0 as usize][__arg1 as usize] }`.
+        `{ let __arg0: i64 = self.row(); _ = race_std::item(&self.grid, __arg0); let __arg1: i64 = self.column();` then
+        `*race_std::item(race_std::item(&self.grid, __arg0), __arg1) }`. A proven index (12) is checked by
+        `_ = &self.grid[__arg0 as usize];`.
       - A value that is kept ends with `.clone()` when Rust cannot copy it. One that is lent to a variable or a `for` is
         lent from the list, not from the block: `for n in grid[advance()]` goes over
-        `{ let __arg0: i64 = self.advance(); &self.grid[__arg0 as usize] }`.
+        `{ let __arg0: i64 = self.advance(); race_std::item(&self.grid, __arg0) }`, or `&self.grid[__arg0 as usize]`
+        when the index is proven.
       - A `shared` place has such a block also when the index only reads it, since a plain line would take the lock
         twice.
       - The block is in parentheses when it starts a line of Rust and an operator or an `as` follows it.
@@ -2056,8 +2076,8 @@ for these rules: an emitted crate replaces one only after a person reviews the d
         `{ let __arg0: i64 = self.roll(); println!("{} rolls {}", self.name, __arg0); }`.
       - `expected == next_word()` is `{ let __arg0: String = self.next_word(); self.expected == __arg0 }`.
       - `show(words[advance()], advance())` is
-        `{ let __arg0: i64 = self.advance(); _ = &self.words[__arg0 as usize]; let __arg1: i64 = self.advance();` then
-        `show(&self.words[__arg0 as usize], __arg1) }`.
+        `{ let __arg0: i64 = self.advance(); _ = race_std::item(&self.words, __arg0); let __arg1: i64 = self.advance();`
+        then `show(race_std::item(&self.words, __arg0), __arg1) }`.
       - What the library lends from a place is read at the end too: `name.trim()`, `xs[1:]`. The value of a call has a
         name, and is lent from it: `read_name().trim()` is `let __arg0: String = read_name();`, then `__arg0.trim()` at
         the end.
@@ -2151,8 +2171,8 @@ for these rules: an emitted crate replaces one only after a person reviews the d
     that calls it, through which a list is used as a `Summed`. The type or the interface is of the package, as Rust
     requires (P2). On a value without inheritance, `copyof x` is `x`, `cloneof x` is `x.clone()` (`.to_string()` or
     `.to_vec()` on a lent text or list), and `original x` is `&mut x`, or `x` when it is not used again.
-41. Error classes. `race-std` is the Rust side of the Race library: a small crate on which a crate with errors or with
-    a slice of a text (47) depends, and no other. It is in
+41. Error classes. `race-std` is the Rust side of the Race library: a small crate on which a crate with errors, with
+    an index that is not proven (12) or with a slice of a text (47) depends, and no other. It is in
     `packages/race-std/`, and the golden examples depend on it by path:
     `race-std = { path = "../../../packages/race-std" }`, with `features = ["python"]` for a program that calls Python.
     A program and its packages share one version of it, and a Race library that Rust code uses needs it on crates.io.
@@ -2212,9 +2232,11 @@ for these rules: an emitted crate replaces one only after a person reviews the d
     (7.11). `s.char_at(i)` is `s.chars().nth(i as usize)`, `None` for a negative `i` too; with a negative literal it
     walks from the end: `s.char_at(-2)` is `s.chars().nth_back(1)`. `s[a:b]` is `race_std::slice(&s, a..b)`, with `a..`
     or `..b` where a bound is left out: it lends a `&str`, without a copy. Its bounds count from the start, and one out
-    of range stops the program, a negative one included: `index -3 is out of range: the length is 5`. A bound written
-    as a negative literal is computed from the length: `s[-2:]` is
-    `race_std::slice(&s, s.chars().count() as i64 - 2..)`.
+    of range stops the program, a negative one included: `index -3 is out of range: the length is 5`. A slice with a
+    bound written as a negative literal (12) is `race_std::slice_end`, whose bounds are `race_std::Place::Start(a)` or
+    `Place::End(k)` for `-k`: the compiler says which, so no sign is tested, and such a bound walks back from the end,
+    only as far as it counts. `s[1:-1]` is `race_std::slice_end(&s, Place::Start(1)..Place::End(1))`, and `s[-2:]` is
+    `race_std::slice_end(&s, Place::End(2)..)`.
     - Once. Where a loop reads `s.length`, a local is set before it: `let __length0 = s.chars().count() as i64;`. This
       is for a text `s` that is a local variable or a parameter, declared before the loop, and that the loop neither
       changes, nor assigns, nor moves, nor lends to be changed; never for a field, a property, a static or a `shared`
