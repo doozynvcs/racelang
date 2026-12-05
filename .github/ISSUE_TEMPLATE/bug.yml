@@ -1,6 +1,5 @@
 name: Bug
 description: race does something the documentation says it should not, or an error message does not help.
-labels: ["type: bug", "status: needs triage"]
 body:
   - type: markdown
     attributes:
