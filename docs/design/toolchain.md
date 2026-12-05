@@ -13,7 +13,7 @@ ICU library of the system ([THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md
 |------|-----|-------|
 | rustc, cargo and the standard library of the target | building the generated crate | P3, P4 |
 | A linker, and the C runtime of the platform | linking it | P3, P4 |
-| uv and CPython 3.15t | `use python` | P5 |
+| uv and the free-threaded CPython | `use python` | P5 |
 | A nightly rustdoc | the API of crates (`use rust`) | P8 |
 | A C compiler | the Lua that mlua builds from source, Python packages without wheels, the idea of C, C++ and assembly | after step 4 |
 
@@ -43,7 +43,7 @@ repository, as the golden examples do today.
 Sizes of the compressed archives, measured on 2026-12-01 (Rust 1.100.1, CPython 3.15.2 free-threaded, Zig 0.17.1), in
 MB:
 
-| Platform | rustc | cargo | rust-std | CPython 3.15t | Zig |
+| Platform | rustc | cargo | rust-std | CPython | Zig |
 |----------|------:|------:|---------:|--------------:|----:|
 | Linux x64 | 84.9 | 10.9 | 31.4 | 38.3 | 57.4 |
 | Windows x64 | 77.8 | 9.8 | 23.4 | 25.0 | 100.3 |
