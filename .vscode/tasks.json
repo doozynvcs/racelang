@@ -2,8 +2,8 @@
   "version": "2.0.0",
   "tasks": [
     {
-      // Builds race for the debugger (launch.json).
-      "label": "build race",
+      // Builds cartable for the debugger (launch.json).
+      "label": "build cartable",
       "type": "process",
       "command": "dotnet",
       "args": ["build", "apps/Cartable.Cli"],

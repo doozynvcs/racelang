@@ -7,8 +7,8 @@ using Xunit;
 namespace Cartable.Cli.Tests;
 
 /// <summary>
-/// Freezes the whole output of the race command in every language: the help, the usage errors and the report of
-/// race fmt, with the exit code. Each case is a file of tests/Cartable.Cli.Tests/Expected/, which
+/// Freezes the whole output of the cartable command in every language: the help, the usage errors and the report of
+/// cartable fmt, with the exit code. Each case is a file of tests/Cartable.Cli.Tests/Expected/, which
 /// <c>just update-expected</c> rewrites. The version, the temporary folder and the time a run took are masked.
 /// </summary>
 public sealed partial class OutputTests : CartableRunner
@@ -73,7 +73,7 @@ public sealed partial class OutputTests : CartableRunner
             var (code, output, error) = CartableOn(CultureInfo.GetCultureInfo(language), args);
             text.Append(
                 CultureInfo.InvariantCulture,
-                $"$ {string.Join(" ", ["race", .. args])}\nexit {code}\n--- stdout\n{output}--- stderr\n{error}\n"
+                $"$ {string.Join(" ", ["cartable", .. args])}\nexit {code}\n--- stdout\n{output}--- stderr\n{error}\n"
             );
         }
         Expected.Match(Path.Combine("tests", "Cartable.Cli.Tests", "Expected", name + ".txt"), Mask(text.ToString()));

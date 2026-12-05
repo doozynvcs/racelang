@@ -1,9 +1,9 @@
-$ race fmt --check <folder>
+$ cartable fmt --check <folder>
 exit 1
 --- stdout
   ñöt föŕmàttéd····  <folder>/messy.race
 éŕŕöŕ:·· 1 fîlé wîth éŕŕöŕš léft üñçhàñgéd···········, 1 fîlé ñöt föŕmàttéd······, 1 àlŕéàdý föŕmàttéd······ (<time>)··
-Rüñ race fmt tö föŕmàt ît.······
+Rüñ cartable fmt tö föŕmàt ît.······
 --- stderr
 éŕŕöŕ[declare-with-is]··: Ràçé déçlàŕéš à ñàmé wîth `is`, ñöt `=`: wŕîté `total: int is ...`. `=` gîvéš à ñéw vàlüé tö à ñàmé déçlàŕéd wîth `mut`.······································
  --> <folder>/broken.race:2:16  4501
@@ -12,7 +12,7 @@ Rüñ race fmt tö föŕmàt ît.······
   |                ^
 
 
-$ race fmt <folder>
+$ cartable fmt <folder>
 exit 1
 --- stdout
   föŕmàttéd···       <folder>/messy.race
@@ -25,7 +25,7 @@ exit 1
   |                ^
 
 
-$ race fmt <folder>
+$ cartable fmt <folder>
 exit 1
 --- stdout
 éŕŕöŕ:·· 1 fîlé wîth éŕŕöŕš léft üñçhàñgéd···········, 2 àlŕéàdý föŕmàttéd······ (<time>)··

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The texts of the race command. Strings.resx is English, the language of every text without a
+  The texts of the cartable command. Strings.resx is English, the language of every text without a
   translation; Strings.<language>.resx translates it. A {name} hole receives a value; any other brace is text.
   The keys are the members of UiText, and a test checks that every language has every key with the same holes.
 -->
@@ -19,7 +19,7 @@
   </resheader>
   <data name="AppDescription" xml:space="preserve">
     <value>The Race compiler: formats .race files and explains their errors.</value>
-    <comment>the description of race</comment>
+    <comment>the description of cartable</comment>
   </data>
   <data name="LangOption" xml:space="preserve">
     <value>The language of messages: en (English) or fr (French). Default: the language of the system.</value>
@@ -30,25 +30,25 @@
     <comment>the description of --help</comment>
   </data>
   <data name="VersionOption" xml:space="preserve">
-    <value>Show the version of race, the configuration and the commit it was built from.</value>
+    <value>Show the version of cartable, the configuration and the commit it was built from.</value>
     <comment>the description of --version</comment>
   </data>
   <data name="UnknownLanguage" xml:space="preserve">
-    <value>''{language}'' is not a language of Race: choose {languages}.</value>
-    <comment>race --lang de</comment>
+    <value>''{language}'' is not a language of Cartable: choose {languages}.</value>
+    <comment>cartable --lang de</comment>
   </data>
   <data name="FmtDescription" xml:space="preserve">
     <value>Formats .race files in their canonical layout (spec 3.5).
 Files are rewritten in place. A file with errors is left unchanged and its errors are shown.</value>
-    <comment>the description of race fmt: a summary line, then details</comment>
+    <comment>the description of cartable fmt: a summary line, then details</comment>
   </data>
   <data name="FmtCheckOption" xml:space="preserve">
     <value>Change no file: fail if one is not in canonical form, as in CI.</value>
-    <comment>the description of race fmt --check</comment>
+    <comment>the description of cartable fmt --check</comment>
   </data>
   <data name="FmtPathsArgument" xml:space="preserve">
     <value>Files and folders to format. Folders are searched recursively, skipping those whose name starts with a dot and links to folders. Default: the current folder.</value>
-    <comment>the description of the paths of race fmt</comment>
+    <comment>the description of the paths of cartable fmt</comment>
   </data>
   <data name="FmtPathsName" xml:space="preserve">
     <value>paths</value>
@@ -80,19 +80,19 @@ Files are rewritten in place. A file with errors is left unchanged and its error
   </data>
   <data name="HelpCommandName" xml:space="preserve">
     <value>command</value>
-    <comment>what stands for a command in a usage line: race &lt;command&gt;</comment>
+    <comment>what stands for a command in a usage line: cartable &lt;command&gt;</comment>
   </data>
   <data name="HelpUsageCommand" xml:space="preserve">
     <value>{command} &lt;command&gt; [options]</value>
-    <comment>the usage line of a command that has commands: command is race, or race and a command; translate the words between the brackets</comment>
+    <comment>the usage line of a command that has commands: command is cartable, or cartable and a command; translate the words between the brackets</comment>
   </data>
   <data name="HelpUsageArguments" xml:space="preserve">
     <value>{command}{arguments} [options]</value>
-    <comment>the usage line of a command: command is race and the command, arguments its arguments such as &lt;paths&gt;...; translate options</comment>
+    <comment>the usage line of a command: command is cartable and the command, arguments its arguments such as &lt;paths&gt;...; translate options</comment>
   </data>
   <data name="HelpMore" xml:space="preserve">
     <value>Run {command} for the options of a command.</value>
-    <comment>the last line of the help of race</comment>
+    <comment>the last line of the help of cartable</comment>
   </data>
   <data name="ExitSuccess" xml:space="preserve">
     <value>success</value>
@@ -107,7 +107,7 @@ Files are rewritten in place. A file with errors is left unchanged and its error
     <comment>exit code 2</comment>
   </data>
   <data name="ExitBug" xml:space="preserve">
-    <value>a bug in race: please report it at {url}</value>
+    <value>a bug in cartable: please report it at {url}</value>
     <comment>exit code 101</comment>
   </data>
   <data name="ErrorLabel" xml:space="preserve">
@@ -119,8 +119,8 @@ Files are rewritten in place. A file with errors is left unchanged and its error
     <comment>an error: label is ErrorLabel, message the text of the error</comment>
   </data>
   <data name="UnknownCommand" xml:space="preserve">
-    <value>''{word}'' is not a race command.</value>
-    <comment>race build, before P4</comment>
+    <value>''{word}'' is not a cartable command.</value>
+    <comment>cartable build, before P4</comment>
   </data>
   <data name="UsageHint" xml:space="preserve">
     <value>Run {command} to see what it accepts.</value>
@@ -128,7 +128,7 @@ Files are rewritten in place. A file with errors is left unchanged and its error
   </data>
   <data name="UnknownOption" xml:space="preserve">
     <value>Unknown option ''{option}''.</value>
-    <comment>race fmt --fix</comment>
+    <comment>cartable fmt --fix</comment>
   </data>
   <data name="NoSuchPath" xml:space="preserve">
     <value>{path}: no such file or folder.</value>
@@ -139,20 +139,20 @@ Files are rewritten in place. A file with errors is left unchanged and its error
     <comment>a file without the .race extension</comment>
   </data>
   <data name="InternalError" xml:space="preserve">
-    <value>race stopped on an internal error.</value>
-    <comment>a bug in race</comment>
+    <value>cartable stopped on an internal error.</value>
+    <comment>a bug in cartable</comment>
   </data>
   <data name="InternalErrorReport" xml:space="preserve">
-    <value>This is a bug in race: please report it at {url}.</value>
+    <value>This is a bug in cartable: please report it at {url}.</value>
     <comment>after an internal error</comment>
   </data>
   <data name="FmtFormatted" xml:space="preserve">
     <value>formatted</value>
-    <comment>a file race fmt rewrote</comment>
+    <comment>a file cartable fmt rewrote</comment>
   </data>
   <data name="FmtNotFormatted" xml:space="preserve">
     <value>not formatted</value>
-    <comment>a file race fmt --check would rewrite</comment>
+    <comment>a file cartable fmt --check would rewrite</comment>
   </data>
   <data name="FmtCannotFormat" xml:space="preserve">
     <value>cannot format {path}: {reason}</value>
@@ -164,59 +164,59 @@ Files are rewritten in place. A file with errors is left unchanged and its error
   </data>
   <data name="FmtAccessDenied" xml:space="preserve">
     <value>access is denied</value>
-    <comment>why race fmt could not read or write a file: the system refused it</comment>
+    <comment>why cartable fmt could not read or write a file: the system refused it</comment>
   </data>
   <data name="FmtNotFound" xml:space="preserve">
     <value>it no longer exists</value>
-    <comment>why race fmt could not read or write a file: it was deleted or moved meanwhile</comment>
+    <comment>why cartable fmt could not read or write a file: it was deleted or moved meanwhile</comment>
   </data>
   <data name="FmtInUse" xml:space="preserve">
     <value>another program is using it</value>
-    <comment>why race fmt could not read or write a file: another program holds it</comment>
+    <comment>why cartable fmt could not read or write a file: another program holds it</comment>
   </data>
   <data name="FmtIoError" xml:space="preserve">
     <value>the system could not read or write it</value>
-    <comment>why race fmt could not read or write a file, for any other reason</comment>
+    <comment>why cartable fmt could not read or write a file, for any other reason</comment>
   </data>
   <data name="FmtInternalError" xml:space="preserve">
     <value>internal error</value>
-    <comment>why race fmt could not format a file: a bug in race, which it reports before it formats the next files</comment>
+    <comment>why cartable fmt could not format a file: a bug in cartable, which it reports before it formats the next files</comment>
   </data>
   <data name="FmtNoFile" xml:space="preserve">
     <value>No .race file to format.</value>
-    <comment>race fmt on a folder without .race files</comment>
+    <comment>cartable fmt on a folder without .race files</comment>
   </data>
   <data name="FmtMoreErrors" xml:space="preserve">
     <value>{count, plural, one {# more error in {path} is not shown.} other {# more errors in {path} are not shown.}}</value>
-    <comment>after the first errors of a file that race fmt shows: count is the number of the others, path the file</comment>
+    <comment>after the first errors of a file that cartable fmt shows: count is the number of the others, path the file</comment>
   </data>
   <data name="SummaryInternalErrors" xml:space="preserve">
-    <value>{count, plural, one {# file stopped by a bug in race} other {# files stopped by a bug in race}}</value>
-    <comment>a part of the summary of race fmt: count is a number of files</comment>
+    <value>{count, plural, one {# file stopped by a bug in cartable} other {# files stopped by a bug in cartable}}</value>
+    <comment>a part of the summary of cartable fmt: count is a number of files</comment>
   </data>
   <data name="SummaryFailed" xml:space="preserve">
     <value>{count, plural, one {# file could not be read or written} other {# files could not be read or written}}</value>
-    <comment>a part of the summary of race fmt: count is a number of files</comment>
+    <comment>a part of the summary of cartable fmt: count is a number of files</comment>
   </data>
   <data name="SummaryErrors" xml:space="preserve">
     <value>{count, plural, one {# file with errors left unchanged} other {# files with errors left unchanged}}</value>
-    <comment>a part of the summary of race fmt: count is a number of files</comment>
+    <comment>a part of the summary of cartable fmt: count is a number of files</comment>
   </data>
   <data name="SummaryNotFormatted" xml:space="preserve">
     <value>{count, plural, one {# file not formatted} other {# files not formatted}}</value>
-    <comment>a part of the summary of race fmt: count is a number of files</comment>
+    <comment>a part of the summary of cartable fmt: count is a number of files</comment>
   </data>
   <data name="SummaryFormatted" xml:space="preserve">
     <value>{count, plural, one {# file formatted} other {# files formatted}}</value>
-    <comment>a part of the summary of race fmt: count is a number of files</comment>
+    <comment>a part of the summary of cartable fmt: count is a number of files</comment>
   </data>
   <data name="SummaryUnchangedAlone" xml:space="preserve">
     <value>{count, plural, one {# file already formatted} other {# files already formatted}}</value>
-    <comment>the summary of race fmt when every file is formatted already: count is a number of files</comment>
+    <comment>the summary of cartable fmt when every file is formatted already: count is a number of files</comment>
   </data>
   <data name="SummaryUnchanged" xml:space="preserve">
     <value>{count, plural, one {# already formatted} other {# already formatted}}</value>
-    <comment>the last part of the summary of race fmt, after files of other parts: count is a number of files</comment>
+    <comment>the last part of the summary of cartable fmt, after files of other parts: count is a number of files</comment>
   </data>
   <data name="ListSeparator" xml:space="preserve">
     <value>, </value>
@@ -232,7 +232,7 @@ Files are rewritten in place. A file with errors is left unchanged and its error
   </data>
   <data name="HintFormat" xml:space="preserve">
     <value>Run {command} to format {count, plural, one {it} other {them}}.</value>
-    <comment>after race fmt --check: command is race fmt, count the number of files to format</comment>
+    <comment>after cartable fmt --check: command is cartable fmt, count the number of files to format</comment>
   </data>
   <data name="MarkSuccess" xml:space="preserve">
     <value>ok:</value>
@@ -245,26 +245,26 @@ Files are rewritten in place. A file with errors is left unchanged and its error
   <data name="ExplainDescription" xml:space="preserve">
     <value>Explains a diagnostic: what happened, why, and how to fix it.
 Takes the name of a diagnostic, such as declare-with-is, or its code, such as 4501. docs/diagnostics.md lists them all.</value>
-    <comment>The description of race explain: a summary line, then details.</comment>
+    <comment>The description of cartable explain: a summary line, then details.</comment>
   </data>
   <data name="ExplainCodeArgument" xml:space="preserve">
     <value>The name or the code of a diagnostic.</value>
-    <comment>The description of the code of race explain.</comment>
+    <comment>The description of the code of cartable explain.</comment>
   </data>
   <data name="ExplainCodeName" xml:space="preserve">
     <value>diagnostic</value>
     <comment>The name of the code in the usage line.</comment>
   </data>
   <data name="UnknownDiagnostic" xml:space="preserve">
-    <value>''{code}'' is not a diagnostic of Race: docs/diagnostics.md lists them.</value>
-    <comment>race explain with a code that is not one: code.</comment>
+    <value>''{code}'' is not a diagnostic of Cartable: docs/diagnostics.md lists them.</value>
+    <comment>cartable explain with a code that is not one: code.</comment>
   </data>
   <data name="ExplainImplemented" xml:space="preserve">
-    <value>{severity, select, error {error} other {warning}}, reported by race</value>
-    <comment>the status of a diagnostic in race explain: severity is error or warning, so that the words agree</comment>
+    <value>{severity, select, error {error} other {warning}}, reported by cartable</value>
+    <comment>the status of a diagnostic in cartable explain: severity is error or warning, so that the words agree</comment>
   </data>
   <data name="ExplainPlanned" xml:space="preserve">
-    <value>{severity, select, error {error} other {warning}}, planned for {phase}: race does not report it yet</value>
+    <value>{severity, select, error {error} other {warning}}, planned for {phase}: cartable does not report it yet</value>
     <comment>the status of a planned diagnostic: severity is error or warning, phase a phase of the roadmap such as P2</comment>
   </data>
   <data name="ExplainRemoved" xml:space="preserve">

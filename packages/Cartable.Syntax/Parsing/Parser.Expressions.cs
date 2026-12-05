@@ -377,7 +377,7 @@ internal sealed partial class Parser
         return GreenFactory.SliceExpression(start, colon, end);
     }
 
-    // A Python habit: `float(n)`. Race converts with `as`: `n as float`. A trailing comma, as `race fmt`
+    // A Python habit: `float(n)`. Race converts with `as`: `n as float`. A trailing comma, as `cartable fmt`
     // writes over several lines, changes nothing.
     void ReportConversionCall(GreenNode callee, GreenNode arguments, int start)
     {

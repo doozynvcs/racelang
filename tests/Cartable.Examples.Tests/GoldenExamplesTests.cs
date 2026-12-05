@@ -34,7 +34,7 @@ public sealed class GoldenExamplesTests
             file => Assert.StartsWith("// Written by hand: ", File.ReadAllText(file))
         );
 
-    // Spec 3.5: every example is in canonical form, so race fmt gives it back unchanged.
+    // Spec 3.5: every example is in canonical form, so cartable fmt gives it back unchanged.
     [Theory]
     [MemberData(nameof(Examples))]
     public void Source_is_in_canonical_form(string name)
@@ -200,7 +200,7 @@ public sealed class GoldenExamplesTests
     public async Task Expected_program_prints_its_expected_output(string name)
     {
         if (PythonCrates.Contains(name[3..]) && !RunsPython)
-            Assert.Skip("This program calls Python: it runs only with RACE_PYTHON_EXAMPLES=1 (tests/README.md).");
+            Assert.Skip("This program calls Python: it runs only with CARTABLE_PYTHON_EXAMPLES=1 (tests/README.md).");
         var folder = Directory.CreateTempSubdirectory("race-example-").FullName;
         try
         {
@@ -261,10 +261,10 @@ public sealed class GoldenExamplesTests
     // The data files that the sources of the examples read: not the files that a local run leaves there (.gitignore).
     static readonly string[] Inputs = ["speech.txt", "sales.csv", "access.log", "trades.csv"];
 
-    // The programs that call Python link only where Python and its libraries are installed, which RACE_PYTHON_EXAMPLES=1
+    // The programs that call Python link only where Python and its libraries are installed, which CARTABLE_PYTHON_EXAMPLES=1
     // says. They are built apart, so that the feature `python` of race-std stays off for the others.
     static readonly string[] PythonCrates = ["pandas-best-trade", "numpy-fft", "matplotlib-chart"];
-    static readonly bool RunsPython = Environment.GetEnvironmentVariable("RACE_PYTHON_EXAMPLES") == "1";
+    static readonly bool RunsPython = Environment.GetEnvironmentVariable("CARTABLE_PYTHON_EXAMPLES") == "1";
 
     // One cargo command builds the programs, the first time one of them runs; another one builds those that call Python.
     static readonly Lazy<Task> Programs = new(() =>

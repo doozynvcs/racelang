@@ -157,11 +157,11 @@ public sealed class MessagesTests
     public void The_pieces_name_their_holes()
     {
         Assert.Equal(
-            [("Run ", null), ("race fmt", "command"), (" to format them.", null)],
+            [("Run ", null), ("cartable fmt", "command"), (" to format them.", null)],
             Languages.FormatParts(
                 "Run {command} to format {count, plural, one {it} other {them}}.",
                 CultureInfo.GetCultureInfo("en"),
-                ("command", "race fmt"),
+                ("command", "cartable fmt"),
                 ("count", 2)
             )
         );
@@ -174,7 +174,7 @@ public sealed class MessagesTests
 
     [Fact]
     public void The_accented_pseudo_language_accents_and_lengthens_outside_code() =>
-        Assert.Equal("Rüñ `race` ñöw····", Languages.Format("Run `race` now", Languages.Accented));
+        Assert.Equal("Rüñ `cartable` ñöw······", Languages.Format("Run `cartable` now", Languages.Accented));
 
     [Theory]
     [InlineData("abc", 3)]

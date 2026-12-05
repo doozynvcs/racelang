@@ -7,7 +7,7 @@ using Spectre.Console;
 namespace Cartable.Cli.Commands.Explain;
 
 /// <summary>
-/// <c>race explain &lt;diagnostic&gt;</c>: what a diagnostic means, why it is a problem and how to fix it, with an
+/// <c>cartable explain &lt;diagnostic&gt;</c>: what a diagnostic means, why it is a problem and how to fix it, with an
 /// example. It takes a name, <c>declare-with-is</c>, or a code, <c>4501</c>, in any case.
 /// </summary>
 internal static class ExplainCommand

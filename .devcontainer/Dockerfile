@@ -1,13 +1,13 @@
 # The development environment of RaceLang: every tool at the version the repository pins, on x86-64
 # and Arm64. VS Code Dev Containers and GitHub Codespaces build it from the repository root (devcontainer.json). It is
-# for the contributors of RaceLang, not the toolchain that race will give its users.
+# for the contributors of RaceLang, not the toolchain that cartable will give its users.
 
 # uv, from its official image; both images of this file are raised by hand.
 FROM ghcr.io/astral-sh/uv:0.13.13 AS uv
 
 FROM mcr.microsoft.com/devcontainers/base:3.0.14-ubuntu26.04
 
-# clang links race with Native AOT, build-essential gives cargo the C linker it calls, and .NET reads the languages
+# clang links cartable with Native AOT, build-essential gives cargo the C linker it calls, and .NET reads the languages
 # and number formats of ICU.
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends build-essential clang libicu78 \

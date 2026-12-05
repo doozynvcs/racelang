@@ -6,25 +6,27 @@ using Xunit;
 
 namespace Cartable.Cli.Tests;
 
-/// <summary>The exit codes that the other tests do not reach: a bug in race, and a file that cannot be read.</summary>
+/// <summary>
+/// The exit codes that the other tests do not reach: a bug in cartable, and a file that cannot be read.
+/// </summary>
 public sealed class ExitCodeTests : CartableRunner
 {
-    // Any exception while a command runs is a bug: race says so, asks for a report, and exits with 101.
+    // Any exception while a command runs is a bug: cartable says so, asks for a report, and exits with 101.
     [Fact]
-    public void A_bug_in_race_exits_with_101_and_asks_for_a_report()
+    public void A_bug_in_cartable_exits_with_101_and_asks_for_a_report()
     {
         var file = Write("main.race", "private fn main()\n    pass\n");
         var error = new StringWriter();
         var code = CartableApp.Run(["fmt", file], Terminal.ForWriters(new BrokenWriter(), error));
         Assert.Equal(ExitCode.InternalError, code);
-        Assert.Contains("error[internal-error]: race stopped on an internal error.", error.ToString());
+        Assert.Contains("error[internal-error]: cartable stopped on an internal error.", error.ToString());
         Assert.Contains(CartableApp.IssuesUrl, error.ToString());
         Assert.Contains("InvalidOperationException: the output is broken", error.ToString());
     }
 
     // A bug of the formatter on one file, such as a text that does not read as its source: that file is reported and
-    // never written, and --check does not call it formatted, nor one to format; the next files are formatted, and race
-    // exits with 101 at the end. A formatter that fails stands for the bug, since none is known.
+    // never written, and --check does not call it formatted, nor one to format; the next files are formatted, and
+    // cartable exits with 101 at the end. A formatter that fails stands for the bug, since none is known.
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -39,10 +41,10 @@ public sealed class ExitCodeTests : CartableRunner
         );
         Assert.Equal(ExitCode.InternalError, code);
         Assert.Contains($"error[internal-error]: cannot format {files[1]}: internal error", error.ToString());
-        Assert.Contains($"This is a bug in race: please report it at {CartableApp.IssuesUrl}.", error.ToString());
+        Assert.Contains($"This is a bug in cartable: please report it at {CartableApp.IssuesUrl}.", error.ToString());
         Assert.Contains("InvalidOperationException: a bug", error.ToString());
         Assert.Contains(
-            $"1 file stopped by a bug in race, 2 files {(check ? "not formatted" : "formatted")}",
+            $"1 file stopped by a bug in cartable, 2 files {(check ? "not formatted" : "formatted")}",
             output.ToString()
         );
         string[] expected = check
@@ -51,7 +53,7 @@ public sealed class ExitCodeTests : CartableRunner
         Assert.Equal(expected, files.Select(File.ReadAllText));
     }
 
-    // Another process holds the file: race fmt reports it, changes nothing, and exits with 1.
+    // Another process holds the file: cartable fmt reports it, changes nothing, and exits with 1.
     [Fact]
     public void A_file_that_cannot_be_read_is_reported_and_left_alone()
     {

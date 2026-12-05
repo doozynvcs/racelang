@@ -1,8 +1,8 @@
-$ race explain declare-with-is
+$ cartable explain declare-with-is
 exit 0
 --- stdout
 declare-with-is  4501
-error, reported by race
+error, reported by cartable
 
 Race declares a name with `is` and changes the value of a `mut` name with `=`, so a declaration and a change never look alike.
 
@@ -13,19 +13,19 @@ Right:
     total: float is 0.0
 --- stderr
 
-$ race explain 0x5101
+$ cartable explain 0x5101
 exit 0
 --- stdout
 missing-doc  5101
-warning, planned for P2: race does not report it yet
+warning, planned for P2: cartable does not report it yet
 
 A `public` item or member has no doc comment (racedoc.md, section 6). An `override` needs none: it keeps the comment of the member it replaces.
 --- stderr
 
-$ race explain 0000
+$ cartable explain 0000
 exit 2
 --- stdout
 --- stderr
-error[unknown-diagnostic]: '0000' is not a diagnostic of Race: docs/diagnostics.md lists them.  1105
-Run race explain --help to see what it accepts.
+error[unknown-diagnostic]: '0000' is not a diagnostic of Cartable: docs/diagnostics.md lists them.  1105
+Run cartable explain --help to see what it accepts.
 

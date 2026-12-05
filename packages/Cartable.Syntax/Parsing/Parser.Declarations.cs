@@ -552,7 +552,7 @@ internal sealed partial class Parser
         GreenNode? value = null;
         if (CurrentKind == OpenParenToken)
         {
-            // `set(value)`, with the trailing comma `race fmt` writes when the list spans several lines.
+            // `set(value)`, with the trailing comma `cartable fmt` writes when the list spans several lines.
             var simple =
                 Peek(1) == IdentifierToken
                 && (Peek(2) == CloseParenToken || Peek(2) == CommaToken && Peek(3) == CloseParenToken);

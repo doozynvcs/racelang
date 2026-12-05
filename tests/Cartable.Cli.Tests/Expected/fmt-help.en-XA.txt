@@ -1,11 +1,11 @@
-$ race fmt --help
+$ cartable fmt --help
 exit 0
 --- stdout
-race fmt — Föŕmàtš .ŕàçé fîléš îñ théîŕ çàñöñîçàl làýöüt (špéç 3.5).··
+cartable fmt — Föŕmàtš .ŕàçé fîléš îñ théîŕ çàñöñîçàl làýöüt (špéç 3.5).··
 Fîléš àŕé ŕéwŕîttéñ îñ plàçé. À fîlé wîth éŕŕöŕš îš léft üñçhàñgéd àñd îtš éŕŕöŕš àŕé šhöwñ.··················································
 
 Üšàgé:··
-  race fmt [<pàthš·>...] [öptîöñš]····
+  cartable fmt [<pàthš·>...] [öptîöñš]····
 
 Àŕgüméñtš:···
   <pàthš·>   Fîléš àñd földéŕš tö föŕmàt. Földéŕš àŕé šéàŕçhéd ŕéçüŕšîvélý, škîppîñg thöšé whöšé ñàmé štàŕtš wîth à döt àñd lîñkš tö földéŕš. Défàült: thé çüŕŕéñt földéŕ.····················································
@@ -19,7 +19,7 @@ Fîléš àŕé ŕéwŕîttéñ îñ plàçé. À fîlé wîth éŕŕöŕš îš
   0     šüççéšš··
   1     à fîlé hàš éŕŕöŕš, öŕ à çhéçk fàîléd············
   2     thé çömmàñd lîñé îš wŕöñg········
-  101   à büg îñ ŕàçé: pléàšé ŕépöŕt ît àt https://github.com/kp2rn/racelang/issues············
+  101   à büg îñ çàŕtàblé: pléàšé ŕépöŕt ît àt https://github.com/kp2rn/racelang/issues·············
 
 --- stderr
 

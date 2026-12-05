@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Cartable.Cli.Tests;
 
-/// <summary>The languages of the race command: English and French, chosen by the system or --lang.</summary>
+/// <summary>The languages of the cartable command: English and French, chosen by the system or --lang.</summary>
 public sealed class LanguageTests : CartableRunner
 {
     static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
@@ -43,7 +43,7 @@ public sealed class LanguageTests : CartableRunner
         Assert.Matches(@"^erreur : 1 fichier laissé tel quel car il a des erreurs, 2 déjà formatés \(\d+,\d\d s\)\n$", output);
     }
 
-    // The order: --lang, then RACE_LANG, then the system; a tag falls back to its language.
+    // The order: --lang, then CARTABLE_LANG, then the system; a tag falls back to its language.
     [Theory]
     [InlineData("en", null, new[] { "--lang", "fr", "--help" }, "Commandes :")]
     [InlineData("en", null, new[] { "--lang", "fr-CA", "--help" }, "Commandes :")]
@@ -54,7 +54,7 @@ public sealed class LanguageTests : CartableRunner
     [InlineData("fr-CA", null, new[] { "--help" }, "Commandes :")]
     [InlineData("fr", "de", new[] { "--help" }, "Commandes :")]
     [InlineData("fr", "not a tag", new[] { "--help" }, "Commandes :")]
-    public void The_language_comes_from_lang_then_RACE_LANG_then_the_system(
+    public void The_language_comes_from_lang_then_CARTABLE_LANG_then_the_system(
         string system,
         string? environment,
         string[] args,
@@ -67,7 +67,7 @@ public sealed class LanguageTests : CartableRunner
         var (code, _, error) = Cartable("--lang", "de", "fmt");
         Assert.Equal(ExitCode.Usage, code);
         Assert.StartsWith(
-            $"error[unknown-language]: 'de' is not a language of Race: choose en, fr.  {DiagnosticCatalog.UnknownLanguage.Code}\n",
+            $"error[unknown-language]: 'de' is not a language of Cartable: choose en, fr.  {DiagnosticCatalog.UnknownLanguage.Code}\n",
             error
         );
     }
@@ -87,7 +87,7 @@ public sealed class LanguageTests : CartableRunner
     {
         var (code, output, _) = CartableOn(French, "--lang", "en", "--version");
         Assert.Equal(ExitCode.Success, code);
-        Assert.StartsWith("race ", output);
+        Assert.StartsWith("cartable ", output);
     }
 
     [Fact]

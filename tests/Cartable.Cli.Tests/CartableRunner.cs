@@ -5,12 +5,12 @@ using Cartable.Tests;
 namespace Cartable.Cli.Tests;
 
 /// <summary>
-/// Runs the race command in the test process, in a temporary folder, with plain output as in a pipe, and in English
+/// Runs the cartable command in the test process, in a temporary folder, with plain output as in a pipe, and in English
 /// unless a test gives the system another language.
 /// </summary>
 public abstract class CartableRunner : IDisposable
 {
-    protected string Folder { get; } = Directory.CreateTempSubdirectory("race-cli-").FullName;
+    protected string Folder { get; } = Directory.CreateTempSubdirectory("cartable-cli-").FullName;
 
     public void Dispose()
     {
@@ -21,11 +21,13 @@ public abstract class CartableRunner : IDisposable
     protected static (int Code, string Output, string Error) Cartable(params string[] args) =>
         CartableOn(TestCulture.English, args);
 
-    /// <summary>race on a system whose language is <paramref name="system"/>.</summary>
+    /// <summary>cartable on a system whose language is <paramref name="system"/>.</summary>
     protected static (int Code, string Output, string Error) CartableOn(CultureInfo system, params string[] args) =>
         CartableWith(system, null, args);
 
-    /// <summary>race on a system whose language is <paramref name="system"/>, with <c>RACE_LANG</c> set.</summary>
+    /// <summary>
+    /// cartable on a system whose language is <paramref name="system"/>, with <c>CARTABLE_LANG</c> set.
+    /// </summary>
     protected static (int Code, string Output, string Error) CartableWith(
         CultureInfo system,
         string? environmentLanguage,

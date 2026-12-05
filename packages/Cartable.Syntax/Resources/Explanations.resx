@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The explanations of the catalog of diagnostics, shown by race explain and docs/diagnostics.md:
+  The explanations of the catalog of diagnostics, shown by cartable explain and docs/diagnostics.md:
   category-CC and category-CCSS name a category and a subcategory; a slug explains its diagnostic: what
   happened, why it is a problem, how to fix it. Explanations.resx is English; Explanations.<language>.resx
   translates it, and a test checks that every language has every key.
@@ -151,7 +151,7 @@
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
   <data name="category-bugs" xml:space="preserve">
-    <value>Bugs in race</value>
+    <value>Bugs in cartable</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
   <data name="category-bugs-internal" xml:space="preserve">
@@ -159,23 +159,23 @@
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
   <data name="unknown-command" xml:space="preserve">
-    <value>The first word after race names a command, and race has no command by that name. `race --help` lists the commands; the others arrive in later phases (P4).</value>
+    <value>The first word after cartable names a command, and cartable has no command by that name. `cartable --help` lists the commands; the others arrive in later phases (P4).</value>
     <comment>the explanation of unknown-command: what happened, why, how to fix it</comment>
   </data>
   <data name="unknown-option" xml:space="preserve">
-    <value>An argument that starts with `-` is an option, and this command has none by that name. `race &lt;command&gt; --help` lists the options of a command.</value>
+    <value>An argument that starts with `-` is an option, and this command has none by that name. `cartable &lt;command&gt; --help` lists the options of a command.</value>
     <comment>the explanation of unknown-option: what happened, why, how to fix it</comment>
   </data>
   <data name="unknown-language" xml:space="preserve">
-    <value>`--lang` chooses the language of the messages among those Race speaks: `en` and `fr`. Without it, race speaks the language of the system, or English.</value>
+    <value>`--lang` chooses the language of the messages among those Cartable speaks: `en` and `fr`. Without it, cartable speaks the language of the system, or English.</value>
     <comment>the explanation of unknown-language: what happened, why, how to fix it</comment>
   </data>
   <data name="invalid-command-line" xml:space="preserve">
-    <value>The command line does not fit what the command accepts: an option without its value, or too many arguments. The message says what is missing; `race &lt;command&gt; --help` shows the form.</value>
+    <value>The command line does not fit what the command accepts: an option without its value, or too many arguments. The message says what is missing; `cartable &lt;command&gt; --help` shows the form.</value>
     <comment>the explanation of invalid-command-line: what happened, why, how to fix it</comment>
   </data>
   <data name="unknown-diagnostic" xml:space="preserve">
-    <value>`race explain` takes the name of a diagnostic, such as `declare-with-is`, or its code, such as `4501`. docs/diagnostics.md lists them all.</value>
+    <value>`cartable explain` takes the name of a diagnostic, such as `declare-with-is`, or its code, such as `4501`. docs/diagnostics.md lists them all.</value>
     <comment>the explanation of unknown-diagnostic: what happened, why, how to fix it</comment>
   </data>
   <data name="no-such-path" xml:space="preserve">
@@ -183,15 +183,15 @@
     <comment>the explanation of no-such-path: what happened, why, how to fix it</comment>
   </data>
   <data name="not-race-file" xml:space="preserve">
-    <value>A file named on the command line would be read, and maybe rewritten, as Race, but it does not end with `.race`. race refuses it rather than change a file of another language.</value>
+    <value>A file named on the command line would be read, and maybe rewritten, as Race, but it does not end with `.race`. cartable refuses it rather than change a file of another language.</value>
     <comment>the explanation of not-race-file: what happened, why, how to fix it</comment>
   </data>
   <data name="file-access" xml:space="preserve">
-    <value>race could not read or write a file: it may lack the permission, or another program may hold the file. The file is left as it was; the message gives the reason of the system.</value>
+    <value>cartable could not read or write a file: it may lack the permission, or another program may hold the file. The file is left as it was; the message gives the reason of the system.</value>
     <comment>the explanation of file-access: what happened, why, how to fix it</comment>
   </data>
   <data name="file-not-utf8" xml:space="preserve">
-    <value>Every Race source is UTF-8 text. This file has bytes that are not UTF-8, so race leaves it alone rather than replace them. Save the file as UTF-8 in your editor.</value>
+    <value>Every Race source is UTF-8 text. This file has bytes that are not UTF-8, so cartable leaves it alone rather than replace them. Save the file as UTF-8 in your editor.</value>
     <comment>the explanation of file-not-utf8: what happened, why, how to fix it</comment>
   </data>
   <data name="non-ascii-name" xml:space="preserve">
@@ -271,7 +271,7 @@
     <comment>the explanation of text-direction: what happened, why, how to fix it</comment>
   </data>
   <data name="tab-indentation" xml:space="preserve">
-    <value>Race indents with spaces only, 4 per level, so that every editor shows the same blocks. Replace the tabs of the indentation with spaces; `race fmt` keeps them right afterwards.</value>
+    <value>Race indents with spaces only, 4 per level, so that every editor shows the same blocks. Replace the tabs of the indentation with spaces; `cartable fmt` keeps them right afterwards.</value>
     <comment>the explanation of tab-indentation: what happened, why, how to fix it</comment>
   </data>
   <data name="misaligned-dedent" xml:space="preserve">
@@ -291,7 +291,7 @@
     <comment>the explanation of continuation-indentation: what happened, why, how to fix it</comment>
   </data>
   <data name="unclosed-bracket" xml:space="preserve">
-    <value>A `(`, `[` or `{` is closed before the next statement starts. Race closes it there to read on, and points at the bracket that was left open.</value>
+    <value>A `(`, `[` or `{` is closed before the next statement starts. Cartable closes it there to read on, and points at the bracket that was left open.</value>
     <comment>the explanation of unclosed-bracket: what happened, why, how to fix it</comment>
   </data>
   <data name="expected-token" xml:space="preserve">
@@ -323,11 +323,11 @@
     <comment>the explanation of comparison-chain-direction: what happened, why, how to fix it</comment>
   </data>
   <data name="nesting-too-deep" xml:space="preserve">
-    <value>Blocks, expressions, types and patterns nest at most 128 levels deep, counted together. A block counts one level, and an expression, a type or a pattern one more than what holds it: a block, brackets, a text hole, a type with arguments, or an operator that nests on its right, as `not`, a sign, `**` and `else`. So a constant holds 127 parentheses one inside another, and a statement in a function 126. Deeper, Race skips the construct and reports the first one: no program needs that much, and it would overflow the stack of the compiler. Give a part of it a name, with a variable, a function or a type alias.</value>
+    <value>Blocks, expressions, types and patterns nest at most 128 levels deep, counted together. A block counts one level, and an expression, a type or a pattern one more than what holds it: a block, brackets, a text hole, a type with arguments, or an operator that nests on its right, as `not`, a sign, `**` and `else`. So a constant holds 127 parentheses one inside another, and a statement in a function 126. Deeper, Cartable skips the construct and reports the first one: no program needs that much, and it would overflow the stack of the compiler. Give a part of it a name, with a variable, a function or a type alias.</value>
     <comment>the explanation of nesting-too-deep: what happened, why, how to fix it</comment>
   </data>
   <data name="comma-in-lambda-block" xml:space="preserve">
-    <value>A statement never ends with a `,`, so the comma that follows a lambda's block starts the line after it, under the block. Race ends the block at the misplaced comma to read on.</value>
+    <value>A statement never ends with a `,`, so the comma that follows a lambda's block starts the line after it, under the block. Cartable ends the block at the misplaced comma to read on.</value>
     <comment>the explanation of comma-in-lambda-block: what happened, why, how to fix it</comment>
   </data>
   <data name="expected-declaration" xml:space="preserve">
@@ -539,7 +539,7 @@
     <comment>the explanation of use-after-move: what happened, why, how to fix it</comment>
   </data>
   <data name="internal-error" xml:space="preserve">
-    <value>race stopped on an exception: it is a bug in race, never in your code. Please report it at &lt;https://github.com/kp2rn/racelang/issues&gt; with the command and the message.</value>
+    <value>cartable stopped on an exception: it is a bug in cartable, never in your code. Please report it at &lt;https://github.com/kp2rn/racelang/issues&gt; with the command and the message.</value>
     <comment>the explanation of internal-error: what happened, why, how to fix it</comment>
   </data>
 </root>

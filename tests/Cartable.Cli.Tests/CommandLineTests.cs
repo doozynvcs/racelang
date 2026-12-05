@@ -11,7 +11,7 @@ public sealed class CommandLineTests : CartableRunner
     {
         var (code, output, _) = Cartable("--help");
         Assert.Equal(ExitCode.Success, code);
-        Assert.StartsWith($"race {VersionView.Version} — The Race compiler", output);
+        Assert.StartsWith($"cartable {VersionView.Version} — The Race compiler", output);
         Assert.Contains("Commands:", output);
         Assert.Matches(@"\n  fmt +Formats \.race files", output);
         Assert.Contains("-h, --help", output);
@@ -23,7 +23,7 @@ public sealed class CommandLineTests : CartableRunner
     {
         var (code, output, _) = Cartable("fmt", "--help");
         Assert.Equal(ExitCode.Success, code);
-        Assert.Contains("race fmt [<paths>...] [options]", output);
+        Assert.Contains("cartable fmt [<paths>...] [options]", output);
         Assert.Contains("--check", output);
         Assert.Contains("-h, --help", output);
     }
@@ -34,7 +34,7 @@ public sealed class CommandLineTests : CartableRunner
         var (code, output, _) = Cartable("--version");
         Assert.Equal(ExitCode.Success, code);
         // The version of Directory.Build.props, 0.1.0-alpha.N, with the configuration and maybe the commit of the build.
-        Assert.Matches(@"^race 0\.1\.0-alpha\.\d+ \(debug(, [0-9a-f]{7})?\)\n$", output);
+        Assert.Matches(@"^cartable 0\.1\.0-alpha\.\d+ \(debug(, [0-9a-f]{7})?\)\n$", output);
     }
 
     [Fact]
@@ -52,9 +52,9 @@ public sealed class CommandLineTests : CartableRunner
         var (code, _, error) = Cartable("build");
         Assert.Equal(ExitCode.Usage, code);
         Assert.StartsWith(
-            $"error[unknown-command]: 'build' is not a race command.  {DiagnosticCatalog.UnknownCommand.Code}\n",
+            $"error[unknown-command]: 'build' is not a cartable command.  {DiagnosticCatalog.UnknownCommand.Code}\n",
             error
         );
-        Assert.Contains("Run race --help to see what it accepts.", error);
+        Assert.Contains("Run cartable --help to see what it accepts.", error);
     }
 }

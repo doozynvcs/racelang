@@ -1,11 +1,11 @@
-$ race
+$ cartable
 exit 2
 --- stdout
 --- stderr
-race <version> — Le compilateur Race : formate les fichiers .race et explique leurs erreurs.
+cartable <version> — Le compilateur Race : formate les fichiers .race et explique leurs erreurs.
 
 Utilisation :
-  race <commande> [options]
+  cartable <commande> [options]
 
 Commandes :
   fmt       Formate les fichiers .race dans leur forme canonique (spec 3.5).
@@ -13,49 +13,49 @@ Commandes :
 
 Options :
   -h, --help       Affiche cette aide : l'utilisation, les commandes et les options.
-  --version        Affiche la version de race, avec la configuration et le commit de sa compilation.
+  --version        Affiche la version de cartable, avec la configuration et le commit de sa compilation.
   --lang <en|fr>   La langue des messages : en (anglais) ou fr (français). Par défaut : la langue du système.
 
 Codes de sortie :
   0     succès
   1     un fichier a des erreurs, ou une vérification a échoué
   2     la ligne de commande est incorrecte
-  101   un bug de race : signalez-le sur https://github.com/kp2rn/racelang/issues
+  101   un bug de cartable : signalez-le sur https://github.com/kp2rn/racelang/issues
 
-Lancez race <commande> --help pour voir les options d'une commande.
+Lancez cartable <commande> --help pour voir les options d'une commande.
 
-$ race build
+$ cartable build
 exit 2
 --- stdout
 --- stderr
-erreur[unknown-command] : « build » n'est pas une commande de race.  1101
-Lancez race --help pour voir ce qu'elle accepte.
+erreur[unknown-command] : « build » n'est pas une commande de cartable.  1101
+Lancez cartable --help pour voir ce qu'elle accepte.
 
-$ race fmt --fix
+$ cartable fmt --fix
 exit 2
 --- stdout
 --- stderr
 erreur[unknown-option] : Option inconnue : « --fix ».  1102
-Lancez race fmt --help pour voir ce qu'elle accepte.
+Lancez cartable fmt --help pour voir ce qu'elle accepte.
 
-$ race fmt missing.race
+$ cartable fmt missing.race
 exit 2
 --- stdout
 --- stderr
 erreur[no-such-path] : missing.race : aucun fichier ni dossier de ce nom.  1201
-Lancez race fmt --help pour voir ce qu'elle accepte.
+Lancez cartable fmt --help pour voir ce qu'elle accepte.
 
-$ race --lang de
+$ cartable --lang de
 exit 2
 --- stdout
 --- stderr
-erreur[unknown-language] : « de » n'est pas une langue de Race : choisissez en, fr.  1103
-Lancez race --help pour voir ce qu'elle accepte.
+erreur[unknown-language] : « de » n'est pas une langue de Cartable : choisissez en, fr.  1103
+Lancez cartable --help pour voir ce qu'elle accepte.
 
-$ race fmt --lang
+$ cartable fmt --lang
 exit 2
 --- stdout
 --- stderr
 erreur[invalid-command-line] : Argument obligatoire manquant pour l'option : '--lang'.  1104
-Lancez race fmt --help pour voir ce qu'elle accepte.
+Lancez cartable fmt --help pour voir ce qu'elle accepte.
 

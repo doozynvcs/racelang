@@ -119,7 +119,7 @@ public sealed class FmtCommandTests : CartableRunner
         var (code, output, _) = Cartable("fmt", "--check", file);
         Assert.Equal(ExitCode.Failure, code);
         Assert.Contains("not formatted  " + file, output);
-        Assert.Contains("Run race fmt to format it.", output);
+        Assert.Contains("Run cartable fmt to format it.", output);
         Assert.Equal("private fn  main( )\n    pass\n", File.ReadAllText(file));
     }
 
@@ -165,7 +165,7 @@ public sealed class FmtCommandTests : CartableRunner
     [Fact]
     public void Hidden_folders_are_skipped()
     {
-        var generated = Write(Path.Combine(".race", "obj", "gen.race"), "broken(\n");
+        var generated = Write(Path.Combine(".cartable", "obj", "gen.race"), "broken(\n");
         var (code, output, _) = Cartable("fmt", Folder);
         Assert.Equal(ExitCode.Success, code);
         Assert.Contains("No .race file to format.", output);
@@ -182,7 +182,7 @@ public sealed class FmtCommandTests : CartableRunner
         Assert.Contains(DiagnosticCatalog.All.Where(entry => entry.Category.Slug == "command-line"), entry =>
             error.StartsWith($"error[{entry.Slug}]: ", StringComparison.Ordinal)
         );
-        Assert.Contains("Run race fmt --help to see what it accepts.", error);
+        Assert.Contains("Run cartable fmt --help to see what it accepts.", error);
     }
 
     // A file named on the command line is read, and maybe rewritten, as Race: anything else is refused.

@@ -1,12 +1,12 @@
 namespace Cartable.Syntax;
 
-/// <summary>Whether Race reports a diagnostic today.</summary>
+/// <summary>Whether Cartable reports a diagnostic today.</summary>
 public enum DiagnosticStatus
 {
-    /// <summary>Race reports it.</summary>
+    /// <summary>Cartable reports it.</summary>
     Implemented,
 
-    /// <summary>Specified for a later phase: its code is reserved, and Race does not report it yet.</summary>
+    /// <summary>Specified for a later phase: its code is reserved, and Cartable does not report it yet.</summary>
     Planned,
 
     /// <summary>No longer reported since the release that <see cref="DiagnosticDescriptor.RemovedIn"/> names; its code is never given to another diagnostic.</summary>

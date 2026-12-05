@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Description>The syntax of the Race language: lexer, parser, lossless syntax trees, formatter and RaceDoc reader.</Description>
-    <!-- The race command is published with Native AOT: the analyzers catch code that would break it. -->
+    <!-- The cartable command is published with Native AOT: the analyzers catch code that would break it. -->
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
 
