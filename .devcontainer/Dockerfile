@@ -1,4 +1,4 @@
-# The development environment of RaceLang: every tool at the version the repository pins (decision 0040), on x86-64
+# The development environment of RaceLang: every tool at the version the repository pins, on x86-64
 # and Arm64. VS Code Dev Containers and GitHub Codespaces build it from the repository root (devcontainer.json). It is
 # for the contributors of RaceLang, not the toolchain that race will give its users.
 
