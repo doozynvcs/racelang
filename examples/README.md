@@ -65,7 +65,7 @@ cargo test --workspace --doc --exclude pandas-best-trade --exclude numpy-fft --e
 cargo test --package race-std
 ```
 
-The test suite then builds every program once and runs each one in a temporary folder, with a copy of the files of its
-example, and compares what it prints with `expected/stdout.txt`; `just update-expected` rewrites those files. The
+The test suite then builds every program once and runs each one in a temporary folder, with a copy of the data files
+that it reads, and compares what it prints with `expected/stdout.txt`; `just update-expected` rewrites those files. The
 programs that call Python run only where `RACE_PYTHON_EXAMPLES=1`: they need the CPython of `.python-version` as a
 library, with numpy, pandas and matplotlib. Elsewhere the tests report them as skipped.
