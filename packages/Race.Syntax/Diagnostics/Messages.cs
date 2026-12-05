@@ -4,7 +4,7 @@ using System.Resources;
 namespace Race.Syntax;
 
 /// <summary>
-/// The texts of the compiler's messages in every language (decisions 0038, 0045): <c>Resources/Messages.resx</c> in
+/// The texts of the compiler's messages in every language: <c>Resources/Messages.resx</c> in
 /// English, and a satellite assembly for each translation, chosen by <c>race --lang</c>, <c>RACE_LANG</c> or the system.
 /// Each text is an ICU MessageFormat template (<see cref="Languages.Format"/>).
 /// </summary>

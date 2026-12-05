@@ -1,6 +1,6 @@
 namespace Race.Syntax;
 
-/// <summary>Whether Race reports a diagnostic today (decision 0042).</summary>
+/// <summary>Whether Race reports a diagnostic today.</summary>
 public enum DiagnosticStatus
 {
     /// <summary>Race reports it.</summary>

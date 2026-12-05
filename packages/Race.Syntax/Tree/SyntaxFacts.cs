@@ -86,7 +86,7 @@ public static class SyntaxFacts
     /// </summary>
     internal static bool IsKeyword(SyntaxKind kind) => kind is >= AbstractKeyword and <= UnsafeKeyword;
 
-    /// <summary>The words that decisions 0063 and 0066 made keywords: earlier Race read them as names.</summary>
+    /// <summary>The words that inheritance and copies made keywords: earlier Race read them as names.</summary>
     internal static bool IsFormerName(SyntaxKind kind) =>
         kind
             is ExtendsKeyword
@@ -113,7 +113,7 @@ public static class SyntaxFacts
     /// <summary>
     /// Source text as a diagnostic shows it: a tab as one space, so that marks stay under their characters, and as
     /// U+FFFD a control character, such as ESC or a carriage return alone, or one that changes the direction of the
-    /// text, so that the text cannot drive the terminal or reorder the line it is shown on (decision 0041).
+    /// text, so that the text cannot drive the terminal or reorder the line it is shown on.
     /// </summary>
     internal static string Visible(string text) =>
         string.Concat(

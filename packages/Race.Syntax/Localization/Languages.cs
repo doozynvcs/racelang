@@ -6,7 +6,7 @@ using Jeffijoe.MessageFormat;
 namespace Race.Syntax;
 
 /// <summary>
-/// The languages Race speaks (decision 0038), and how a text is written in each (decision 0045): every text is an ICU
+/// The languages Race speaks, and how a text is written in each: every text is an ICU
 /// MessageFormat template, whose plurals, ordinals and choices follow the rules of CLDR for the language. No rule of a
 /// language is written in the code, so adding a language is translating its resource files.
 /// </summary>

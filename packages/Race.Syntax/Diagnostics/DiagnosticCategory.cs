@@ -3,7 +3,7 @@ using System.Globalization;
 namespace Race.Syntax;
 
 /// <summary>
-/// A category of the catalog of diagnostics (decision 0042): the first hexadecimal digit of a code, <c>4</c> in
+/// A category of the catalog of diagnostics: the first hexadecimal digit of a code, <c>4</c> in
 /// <c>4501</c>, and the phase that fills it. A category may have no entries yet: its digit is kept for its phase.
 /// </summary>
 /// <param name="Digit">

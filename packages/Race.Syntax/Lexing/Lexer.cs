@@ -9,7 +9,7 @@ namespace Race.Syntax;
 /// <summary>
 /// Turns a source text into tokens and trivia (spec section 2). Every character ends up in exactly one token or
 /// trivia, errors included, so the tokens' full text is always the source. Line breaks are trivia: the NEWLINE,
-/// INDENT and DEDENT tokens of spec 3.3 are added afterwards, from the trivia (decision 0030).
+/// INDENT and DEDENT tokens of spec 3.3 are added afterwards, from the trivia.
 /// </summary>
 internal sealed partial class Lexer
 {
@@ -215,7 +215,7 @@ internal sealed partial class Lexer
 
     bool IsLineBreak() => Peek() == '\n' || Peek() == '\r' && Peek(1) == '\n';
 
-    // Spec 2.1 and 2.4 (decision 0041): a comment or a literal cannot hold a character that changes the direction of
+    // Spec 2.1 and 2.4: a comment or a literal cannot hold a character that changes the direction of
     // the text; text holds it as an escape. Reported once per comment or literal, at its first such character.
     void CheckTextDirection(int start, MessageId message)
     {

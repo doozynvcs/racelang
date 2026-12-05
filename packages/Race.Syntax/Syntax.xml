@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The Race syntax tree (decision 0030), read at build time by packages/Race.Syntax.Generator.
+  The Race syntax tree, read at build time by packages/Race.Syntax.Generator.
 
   Each Node becomes a red class NameSyntax with one property per Field, in source order, and a green factory
   GreenFactory.Name for the parser; its kind is SyntaxKind.Name. Each Abstract becomes a base class; a field it
@@ -118,7 +118,7 @@
 
     <Node Name="InitDeclaration" Base="Member">
         <Comment>
-      `public init(name: text) ! PetError` and its body, the constructor of a type (decision 0064), or `static init`,
+      `public init(name: text) ! PetError` and its body, the constructor of a type, or `static init`,
       which runs once and has no parentheses: the parser reports them, P2 checks what else goes with `static`.
     </Comment>
         <Field Name="Modifiers" Type="Token" List="plain" />
@@ -155,7 +155,7 @@
     </Node>
 
     <Node Name="ExtendDeclaration" Base="Member">
-        <Comment>`public extend text`, which adds members to an existing type (decision 0063), and its members.</Comment>
+        <Comment>`public extend text`, which adds members to an existing type, and its members.</Comment>
         <Field Name="Modifiers" Type="Token" List="plain" />
         <Field Name="ExtendKeyword" Type="Token" Kinds="IdentifierToken" />
         <Field Name="Type" Type="Type" />
@@ -231,7 +231,7 @@
     <Node Name="FieldDeclaration" Base="Member">
         <Comment>
             `public debug: bool is false`, or a computed property, `public total: int is price * quantity`: the parser does not
-            tell them apart (decision 0058). A `match` value ends without a line break.
+            tell them apart. A `match` value ends without a line break.
         </Comment>
         <Field Name="Modifiers" Type="Token" List="plain" />
         <Field Name="Name" Type="Token" Kinds="IdentifierToken" />
@@ -242,7 +242,7 @@
     </Node>
 
     <Node Name="AccessorBlock">
-        <Comment>The indented `get` and `set` lines under a field line (decision 0065), in the order written.</Comment>
+        <Comment>The indented `get` and `set` lines under a field line, in the order written.</Comment>
         <Field Name="Indent" Type="Token" Kinds="IndentToken" />
         <Field Name="Accessors" Type="AccessorDeclaration" List="plain" />
         <Field Name="Dedent" Type="Token" Kinds="DedentToken" />
@@ -250,7 +250,7 @@
 
     <Node Name="AccessorDeclaration">
         <Comment>
-            `get` and its block, `set(value)` and its block, or a bare `private set` or `set` (decision 0065). `get` and `set`
+            `get` and its block, `set(value)` and its block, or a bare `private set` or `set`. `get` and `set`
             stay names everywhere else, so the keyword is an identifier; P2 checks the modifiers, and the pairs of accessors.
         </Comment>
         <Field Name="Modifiers" Type="Token" List="plain" />
@@ -638,7 +638,7 @@
     </Node>
 
     <Node Name="CastExpression" Base="Expression">
-        <Comment>`n as float`, `byte as u16`, `shape as Circle`: a value converted to a type (decision 0049).</Comment>
+        <Comment>`n as float`, `byte as u16`, `shape as Circle`: a value converted to a type.</Comment>
         <Field Name="Value" Type="Expression" />
         <Field Name="AsKeyword" Type="Token" Kinds="AsKeyword" />
         <Field Name="Type" Type="Type" />
@@ -646,7 +646,7 @@
 
     <Node Name="UnaryExpression" Base="Expression">
         <Comment>`-x`, `~bits`, `not done`, and the words of memory before a value: `copyof point`, `cloneof items`,
-      `original grid` (decision 0066). They bind like a sign.</Comment>
+      `original grid`. They bind like a sign.</Comment>
         <Field
             Name="Operator"
             Type="Token"
@@ -658,8 +658,7 @@
     <Node Name="BinaryExpression" Base="Expression">
         <Comment>
       `a + b`, `a and b`, `a xor b`, `x in xs`, `x not in xs` (NotKeyword then `in`), and the fallback `a else b`.
-      A chain of comparisons, `0 &lt;= x &lt; 10`, is left-nested: the left operand is a comparison without parentheses
-      (decision 0060).
+      A chain of comparisons, `0 &lt;= x &lt; 10`, is left-nested: the left operand is a comparison without parentheses.
     </Comment>
         <Field Name="Left" Type="Expression" />
         <Field Name="NotKeyword" Type="Token" Kinds="NotKeyword" Optional="true" />
@@ -691,7 +690,7 @@
     <Node Name="LambdaExpression" Base="Expression">
         <Comment>
       `lambda item => item.price`, `lambda a, b => a + b`: parameters without parentheses, each with an optional type.
-      After `=>` comes an expression, or a block when `=>` ends its line inside brackets (decision 0059).
+      After `=>` comes an expression, or a block when `=>` ends its line inside brackets.
     </Comment>
         <Field Name="LambdaKeyword" Type="Token" Kinds="LambdaKeyword" />
         <Field Name="Parameters" Type="Parameter" List="separated" />
@@ -713,7 +712,7 @@
     </Node>
 
     <Node Name="JumpExpression" Base="Expression">
-        <Comment>`return`, `return value`, `break` or `continue`, only after the `else` of a fallback (decision 0061).</Comment>
+        <Comment>`return`, `return value`, `break` or `continue`, only after the `else` of a fallback.</Comment>
         <Field Name="Keyword" Type="Token" Kinds="ReturnKeyword BreakKeyword ContinueKeyword" />
         <Field Name="Value" Type="Expression" Optional="true" />
     </Node>
@@ -748,14 +747,14 @@
     </Node>
 
     <Node Name="FieldPattern">
-        <Comment>An element of `Type(...)`: `0` by position, or `status: Paid` by name (decision 0062).</Comment>
+        <Comment>An element of `Type(...)`: `0` by position, or `status: Paid` by name.</Comment>
         <Field Name="Name" Type="Token" Kinds="IdentifierToken" Optional="true" />
         <Field Name="Colon" Type="Token" Kinds="ColonToken" Optional="true" />
         <Field Name="Pattern" Type="Pattern" />
     </Node>
 
     <Node Name="TypedPattern" Base="Pattern">
-        <Comment>`c: Circle`, `d: Dog`: a value of that type, bound to the name (decision 0062).</Comment>
+        <Comment>`c: Circle`, `d: Dog`: a value of that type, bound to the name.</Comment>
         <Field Name="Name" Type="Token" Kinds="IdentifierToken" />
         <Field Name="Colon" Type="Token" Kinds="ColonToken" />
         <Field Name="Type" Type="Type" />
@@ -767,7 +766,7 @@
     </Node>
 
     <Node Name="WrappedPattern" Base="Pattern">
-        <Comment>`some v`, `ok value`, `err e`, and `ok` alone where a pattern is tested (decision 0062).</Comment>
+        <Comment>`some v`, `ok value`, `err e`, and `ok` alone where a pattern is tested.</Comment>
         <Field Name="Keyword" Type="Token" Kinds="IdentifierToken" />
         <Field Name="Pattern" Type="Pattern" Optional="true" />
     </Node>

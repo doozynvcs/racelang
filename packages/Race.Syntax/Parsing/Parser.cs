@@ -22,10 +22,10 @@ internal sealed partial class Parser
     // Grammar note 2: in the condition of a conditional, the first `else` at its level is the conditional's.
     bool elseEndsExpression;
 
-    // Inside brackets, a lambda may end its line with `=>` and take a block (decision 0059).
+    // Inside brackets, a lambda may end its line with `=>` and take a block.
     bool inBrackets;
 
-    // Decision 0062: `for` and a variable declare names, so `ok` and `d: Dog` are no patterns there.
+    // `for` and a variable declare names, so `ok` and `d: Dog` are no patterns there.
     bool declaringNames;
 
     // In a map key, a slice bound and a text hole, a `:` after a pattern is the bracket's, not a type's.
@@ -109,7 +109,7 @@ internal sealed partial class Parser
         return Missing(kind);
     }
 
-    // `is` gives a name its value, `=` changes it (decision 0043): an `=` in place of `is` is reported once, then read
+    // `is` gives a name its value, `=` changes it: an `=` in place of `is` is reported once, then read
     // as `is`, so that the value after it is still read.
     GreenToken ExpectIs()
     {
@@ -127,7 +127,7 @@ internal sealed partial class Parser
     }
 
     // The rest of a line that cannot be read, already reported: skipped, up to and including its line break. The blocks
-    // of its lambdas (decision 0059) are part of the line.
+    // of its lambdas are part of the line.
     GreenToken SkipRestOfLine()
     {
         SkipToLineEnd();
