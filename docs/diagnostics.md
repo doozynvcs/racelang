@@ -4,9 +4,9 @@
 
 Every error and warning of Race has a name that never changes, such as `declare-with-is`, which the output shows,
 `error[declare-with-is]`, and a code of four hexadecimal digits that files it, such as `4501`: category, subcategory and
-number (decision 0042). `race explain` takes either and shows the explanation in your language; links to this page use
-the name. A planned entry belongs to a later phase: Race does not report it yet. A category without entries keeps its
-digit for its phase.
+number. `race explain` takes either and shows the explanation in your language; links to this page use the name. A
+planned entry belongs to a later phase: Race does not report it yet. A category without entries keeps its digit for its
+phase.
 
 | Category | Name | Phase | Entries |
 |---|---|---|---|
@@ -189,8 +189,8 @@ them. Save the file as UTF-8 in your editor.
 
 Code: `3101`. Severity: error. Status: implemented (P1).
 
-A name in Race uses only ASCII letters, digits and `_` (decision 0046): everyone can type it, two different names never
-look alike, and the Rust and Python it reaches accept it as it is. Any letter is fine inside text and comments.
+A name in Race uses only ASCII letters, digits and `_`: everyone can type it, two different names never look alike, and
+the Rust and Python it reaches accept it as it is. Any letter is fine inside text and comments.
 
 Wrong:
 
@@ -756,8 +756,8 @@ size is 2 if big else 1
 
 Code: `4203`. Severity: error. Status: removed in 0.1.0-alpha.1 (P1).
 
-No longer reported since decision 0060: `0 <= x < 10` is a chain, read as `0 <= x and x < 10`, with `x` evaluated once.
-A chain that goes both ways is `comparison-chain-direction`.
+No longer reported: `0 <= x < 10` is a chain, read as `0 <= x and x < 10`, with `x` evaluated once. A chain that goes
+both ways is `comparison-chain-direction`.
 
 #### `comma-in-lambda-block`
 
@@ -1402,9 +1402,9 @@ private class Circle extends Shape
 
 Code: `4510`. Severity: error. Status: implemented (P1).
 
-Race writes a conversion `value as Type`: `n as float`, `byte as u16`, `price as text` (decision 0049). Between numbers
-it never fails: an integer keeps its low bits and a float is cut toward zero. Reading a number from text can fail, so it
-has its own function: `int.parse(text)`.
+Race writes a conversion `value as Type`: `n as float`, `byte as u16`, `price as text`. Between numbers it never fails:
+an integer keeps its low bits and a float is cut toward zero. Reading a number from text can fail, so it has its own
+function: `int.parse(text)`.
 
 Wrong:
 
@@ -1465,8 +1465,8 @@ Code: `4513`. Severity: error. Status: implemented (P1).
 
 Race has no exceptions: a function says in its signature that it can fail, `fn find(sku: text): Product ! NotFound`, and
 leaves with an error through `fail`, also after `else`: `products.get(sku) else fail NotFound(sku)`. An error is an
-object of a class that extends `Error` (decision 0067). The cause is an argument, `fail ConfigError("bad file", source:
-e)`, and `fail e` fails again with an error that was caught.
+object of a class that extends `Error`. The cause is an argument, `fail ConfigError("bad file", source: e)`, and `fail
+e` fails again with an error that was caught.
 
 Wrong:
 
@@ -1484,10 +1484,9 @@ fail NotFound(sku)
 
 Code: `4514`. Severity: error. Status: implemented (P1).
 
-Race has no exceptions, so no block that catches them: a call that can fail gives a result (decision 0067). `match`
-handles each case, `err e: NotFound =>` one class of errors and `err e =>` the others; `find(sku) else none` replaces a
-failure with a value; `try find(sku)`, before one expression, passes it to the caller. What `finally` does goes after
-the `match`.
+Race has no exceptions, so no block that catches them: a call that can fail gives a result. `match` handles each case,
+`err e: NotFound =>` one class of errors and `err e =>` the others; `find(sku) else none` replaces a failure with a
+value; `try find(sku)`, before one expression, passes it to the caller. What `finally` does goes after the `match`.
 
 Wrong:
 
