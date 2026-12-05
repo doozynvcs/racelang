@@ -53,7 +53,9 @@ one, edit its file, then delete the ruleset on GitHub and import the file again.
   rebase into a linear history, once the checks `just ci (windows-latest)` and `just ci (ubuntu-latest)` pass and every
   review thread is resolved. No approval is required, nobody bypasses these rules, and `main` cannot be deleted or
   force-pushed.
-- [release-tags.json](../.github/rulesets/release-tags.json): only GitHub Actions creates, moves or deletes a `v*` tag.
+- [release-tags.json](../.github/rulesets/release-tags.json): nobody creates, moves or deletes a `v*` tag, since no
+  release is made yet. GitHub does not let its Actions app bypass a ruleset of a personal repository: the day the
+  workflow publishes, it will need its own way in, such as a deploy key named in this ruleset.
 
 A required check is named after its job: when a job of `ci.yml` is renamed, update `main.json` and the ruleset on
 GitHub in the same change.
