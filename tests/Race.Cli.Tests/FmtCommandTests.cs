@@ -32,6 +32,24 @@ public sealed class FmtCommandTests : RaceRunner
     }
 
     [Fact]
+    public void A_file_named_in_any_case_is_formatted()
+    {
+        var file = Write("MAIN.RACE", "private fn  main( )\n    pass\n");
+        Assert.Equal(ExitCode.Success, Race("fmt", file).Code);
+        Assert.Equal("private fn main()\n    pass\n", File.ReadAllText(file));
+    }
+
+    // A file named twice is one file: it is formatted and counted once.
+    [Fact]
+    public void A_file_named_twice_is_formatted_once()
+    {
+        var file = Write("main.race", "private fn  main( )\n    pass\n");
+        var (code, output, _) = Race("fmt", file, file);
+        Assert.Equal(ExitCode.Success, code);
+        Assert.StartsWith($"  formatted      {file}\nok: 1 file formatted (", output);
+    }
+
+    [Fact]
     public void The_rewrite_leaves_other_files_alone()
     {
         var file = Write("main.race", "private fn  main( )\n    pass\n");
