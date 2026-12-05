@@ -26,9 +26,15 @@ public readonly record struct MessageArgument(string Name, string Text, MessageI
     public static MessageArgument Key(string name, string key) => new(name, key, IsKey: true);
 
     /// <summary>
-    /// The value in a language. A text of the source shows a tab as a space, and a control character or one that
-    /// changes the direction of the text as U+FFFD, so that it cannot drive the terminal (decision 0041).
+    /// The value in a language. A text of the source shows on one line, a line break and the spaces after it as one
+    /// space; a tab shows as a space, and a control character or one that changes the direction of the text as U+FFFD,
+    /// so that it cannot drive the terminal.
     /// </summary>
     public string ToString(CultureInfo culture) =>
-        Phrase is { } phrase ? Languages.Format(Messages.Template(phrase, culture), culture) : SyntaxFacts.Visible(Text);
+        Phrase is { } phrase
+            ? Languages.Format(Messages.Template(phrase, culture), culture)
+            : SyntaxFacts.Visible(Text.Contains('\n') ? OneLine(Text) : Text);
+
+    static string OneLine(string text) =>
+        string.Join(' ', text.Split('\n').Select((line, i) => (i == 0 ? line : line.TrimStart(' ', '\t')).TrimEnd('\r')));
 }

@@ -361,6 +361,16 @@ public sealed class ParserTests
         Assert.Contains(fix, diagnostic.GetMessage());
     }
 
+    // A value quoted over several lines shows on one: a line break and the spaces after it are one space.
+    [Theory]
+    [InlineData("ratio is float(\n    a +\n    b\n)", "Race converts a value with `as`: write `(a + b) as float`.")]
+    [InlineData("ok is (low <\n    x > high)", "A chain of comparisons goes one way: write `low < x and x > high`.")]
+    public void A_value_quoted_over_several_lines_shows_on_one(string source, string message)
+    {
+        var diagnostic = Assert.Single(Parse($"private fn f()\n    {source.Replace("\n", "\n    ")}\n").Diagnostics);
+        Assert.Equal(message, diagnostic.GetMessage(CultureInfo.GetCultureInfo("en")));
+    }
+
     // Decision 0067: `throw` and `raise` are read as `fail`, which the one error shows.
     [Theory]
     [InlineData("throw NotFound(sku)", "`fail NotFound(sku)`")]
