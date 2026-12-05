@@ -330,7 +330,8 @@ public sealed class GoldenExamplesTests
         RunCargo(["build", "--quiet", .. PythonCrates.Select(crate => $"--package={crate}")])
     );
 
-    // Runs the expected program of an example in a folder: its exit code, standard output and standard error.
+    // Runs the expected program of an example in a folder: its exit code, standard output and standard error. A program
+    // still running after two minutes is stopped and fails its test, which would otherwise hold up the whole run.
     static async Task<(int Code, string Output, string Errors)> RunProgram(
         string name,
         string folder,
@@ -339,7 +340,15 @@ public sealed class GoldenExamplesTests
     {
         await (PythonCrates.Contains(name[3..]) ? PythonPrograms : Programs).Value;
         var program = Path.Combine(ExamplesDirectory, "target", "debug", name[3..]);
-        return await Run(new ProcessStartInfo(program, arguments) { WorkingDirectory = folder });
+        using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        try
+        {
+            return await Run(new ProcessStartInfo(program, arguments) { WorkingDirectory = folder }, limit.Token);
+        }
+        catch (OperationCanceledException) when (limit.IsCancellationRequested)
+        {
+            throw new TimeoutException($"{name} was still running after two minutes: it was stopped.");
+        }
     }
 
     static async Task RunCargo(params string[] arguments)
@@ -360,18 +369,32 @@ public sealed class GoldenExamplesTests
         }
     }
 
-    static async Task<(int Code, string Output, string Errors)> Run(ProcessStartInfo start)
+    // Runs a process with its standard input closed, so that a read ends at once. When the test run is cancelled or
+    // `limit` comes, it stops the process and every process that it started.
+    static async Task<(int Code, string Output, string Errors)> Run(ProcessStartInfo start, CancellationToken limit = default)
     {
-        var token = TestContext.Current.CancellationToken;
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken, limit);
+        start.RedirectStandardInput = true;
         start.RedirectStandardOutput = true;
         start.RedirectStandardError = true;
         // Rust writes UTF-8, whatever the code page of the console.
         start.StandardOutputEncoding = Encoding.UTF8;
         start.StandardErrorEncoding = Encoding.UTF8;
         using var process = Process.Start(start)!;
-        var output = process.StandardOutput.ReadToEndAsync(token);
-        var errors = process.StandardError.ReadToEndAsync(token);
-        await process.WaitForExitAsync(token);
-        return (process.ExitCode, await output, await errors);
+        process.StandardInput.Close();
+        var output = process.StandardOutput.ReadToEndAsync(stop.Token);
+        var errors = process.StandardError.ReadToEndAsync(stop.Token);
+        try
+        {
+            await process.WaitForExitAsync(stop.Token);
+            return (process.ExitCode, await output, await errors);
+        }
+        catch (OperationCanceledException)
+        {
+            // A process left running keeps its folder: on Windows, the test could not delete it.
+            process.Kill(entireProcessTree: true);
+            await process.WaitForExitAsync(CancellationToken.None);
+            throw;
+        }
     }
 }
