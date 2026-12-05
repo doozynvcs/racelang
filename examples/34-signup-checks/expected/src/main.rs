@@ -83,7 +83,13 @@ fn main() {
             name: "Carol".to_string(),
             email: "carol@example.org".to_string(),
             phone: "06 12 34".to_string(),
-            born: "1990-02-30".to_string(),
+            born: "1990-04-31".to_string(),
+        },
+        SignUp {
+            name: "Dan".to_string(),
+            email: "dan@example.org".to_string(),
+            phone: "06 12 34 56 78".to_string(),
+            born: "2000-02-29".to_string(),
         },
     ];
     for entry in entries {

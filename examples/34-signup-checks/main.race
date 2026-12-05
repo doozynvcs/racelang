@@ -40,7 +40,8 @@ private fn main()
     entries is [
         SignUp(name: "Ada   Lovelace", email: "ada@example.org", phone: "+44 20 7946 0958", born: "1815-12-10"),
         SignUp(name: "Bob", email: "bob@", phone: "12", born: "1990-13-01"),
-        SignUp(name: "Carol", email: "carol@example.org", phone: "06 12 34", born: "1990-02-30"),
+        SignUp(name: "Carol", email: "carol@example.org", phone: "06 12 34", born: "1990-04-31"),
+        SignUp(name: "Dan", email: "dan@example.org", phone: "06 12 34 56 78", born: "2000-02-29"),
     ]
     for entry in entries
         name is /\s+/.replace(entry.name, " ")
