@@ -25,7 +25,10 @@ public readonly record struct MessageArgument(string Name, string Text, MessageI
     /// <returns>An argument whose <see cref="Text"/> is the word.</returns>
     public static MessageArgument Key(string name, string key) => new(name, key, IsKey: true);
 
-    /// <summary>The value in a language.</summary>
+    /// <summary>
+    /// The value in a language. A text of the source shows a tab as a space, and a control character or one that
+    /// changes the direction of the text as U+FFFD, so that it cannot drive the terminal (decision 0041).
+    /// </summary>
     public string ToString(CultureInfo culture) =>
-        Phrase is { } phrase ? Languages.Format(Messages.Template(phrase, culture), culture) : Text;
+        Phrase is { } phrase ? Languages.Format(Messages.Template(phrase, culture), culture) : SyntaxFacts.Visible(Text);
 }
