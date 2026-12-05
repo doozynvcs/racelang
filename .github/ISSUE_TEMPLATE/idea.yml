@@ -1,6 +1,5 @@
 name: Idea or question
 description: A feature of race, a change of the Race language, or a question about either.
-labels: ["status: needs triage"]
 body:
   - type: textarea
     id: what
