@@ -38,13 +38,13 @@ Three properties hold at every step:
 
 | Project | Role |
 |---------|------|
-| [packages/Race.Syntax](../packages/Race.Syntax/) | Source text to syntax tree, and back: lexer, layout, parser, trees, formatter, RaceDoc reader |
-| [packages/Race.Syntax.Generator](../packages/Race.Syntax.Generator/) | Source generator: writes the typed tree classes from [Syntax.xml](../packages/Race.Syntax/Syntax.xml) at build time |
+| [packages/Cartable.Syntax](../packages/Cartable.Syntax/) | Source text to syntax tree, and back: lexer, layout, parser, trees, formatter, RaceDoc reader |
+| [packages/Cartable.Syntax.Generator](../packages/Cartable.Syntax.Generator/) | Source generator: writes the typed tree classes from [Syntax.xml](../packages/Cartable.Syntax/Syntax.xml) at build time |
 | [packages/race-std](../packages/race-std/) | A Rust crate, not used by the compiler: the Rust side of the Race library, on which a generated crate with errors depends ([spec 17](spec/race-v0.md#17-lowering-to-rust), rule 41) |
-| [apps/Race.Cli](../apps/Race.Cli/) | The `race` command |
-| [tests/](../tests/) | The tests of `Race.Syntax`, of the command and of the golden examples |
+| [apps/Cartable.Cli](../apps/Cartable.Cli/) | The `race` command |
+| [tests/](../tests/) | The tests of `Cartable.Syntax`, of the command and of the golden examples |
 
-### Race.Syntax
+### Cartable.Syntax
 
 | Folder | Content |
 |--------|---------|
@@ -59,7 +59,7 @@ Three properties hold at every step:
 | `Documentation/` | `DocComment` and its parts, and the reader that fills them from comment trivia |
 
 `SyntaxTree.Parse(text)` is the entry point: it runs the pipeline and returns the root and the diagnostics in source
-order. The public API is one namespace, `Race.Syntax`, as in Roslyn: folders group the code, not the API. The green
+order. The public API is one namespace, `Cartable.Syntax`, as in Roslyn: folders group the code, not the API. The green
 tree is internal.
 
 Each node of the tree is declared once in `Syntax.xml`: its fields, their types and the token kinds they accept. The
@@ -67,11 +67,11 @@ generator turns each node into a red class with one documented property per fiel
 and the constant of its slot (`BindingSlot`, which the formatter reads), and a green factory that the parser calls;
 debug builds assert that every child has the kind the schema gives it.
 
-### Race.Cli
+### Cartable.Cli
 
 | Path | Content |
 |------|---------|
-| `RaceApp.cs` | The command tree (System.CommandLine), usage errors and internal errors |
+| `CartableApp.cs` | The command tree (System.CommandLine), usage errors and internal errors |
 | `ExitCode.cs` | The codes shared by every command: 0 success, 1 a problem found, 2 a wrong command line, 101 a bug ([cli.md](cli.md)) |
 | `Commands/<Name>/` | One folder per command, `Fmt/` and `Explain/`: its command line, the code that runs it, and its report |
 | `Files/` | Finding the `.race` files that paths name, and showing a path |
@@ -86,11 +86,11 @@ freezes.
 ## Languages
 
 Race speaks English and French. The language is `race --lang`, else `RACE_LANG`, else the
-system's: `RaceApp.Run` sets it before anything is parsed or written, so System.CommandLine writes its own errors in it
-too, and gives the previous one back at the end.
+system's: `CartableApp.Run` sets it before anything is parsed or written, so System.CommandLine writes its own errors
+in it too, and gives the previous one back at the end.
 
-- Every text is a key of a resource file: `MessageId` in `Race.Syntax` for the messages of the compiler, `UiText` in
-  `Race.Cli` for the command line. The English text is in the `.resx` file, each translation in a `.<language>.resx`
+- Every text is a key of a resource file: `MessageId` in `Cartable.Syntax` for the messages of the compiler, `UiText` in
+  `Cartable.Cli` for the command line. The English text is in the `.resx` file, each translation in a `.<language>.resx`
   file beside it, compiled into a satellite assembly; Native AOT compiles every satellite into the binary.
 - Each text is an ICU MessageFormat template, written by `Languages.Format` with the MessageFormat package: named
   holes, and plurals, ordinals and choices by the CLDR rules of the language. A line is one template, never pieces
@@ -120,9 +120,9 @@ so they check a new language with no change of their own, and run the pseudo-lan
 
 | Test project | What it checks |
 |--------------|----------------|
-| `Race.Syntax.Tests` | The lexer, layout, parser, tree, formatter, RaceDoc reader, diagnostics and languages; the file cases of [tests/errors](../tests/errors/), `tests/syntax` and `tests/format`; properties of every source; the `race` blocks of the documentation |
-| `Race.Cli.Tests` | The `race` command, run in the test process with plain output, in English, French and two pseudo-languages |
-| `Race.Examples.Tests` | The golden examples: each parses without errors, gives back its text, is in canonical form, and its expected Rust passes `cargo check` and its doctests, with the places of the source in its traces; each expected program runs and prints its `expected/stdout.txt`, those that call Python only with `RACE_PYTHON_EXAMPLES=1`. It also runs the tests of `race-std`, a member of the cargo workspace of the examples |
+| `Cartable.Syntax.Tests` | The lexer, layout, parser, tree, formatter, RaceDoc reader, diagnostics and languages; the file cases of [tests/errors](../tests/errors/), `tests/syntax` and `tests/format`; properties of every source; the `race` blocks of the documentation |
+| `Cartable.Cli.Tests` | The `race` command, run in the test process with plain output, in English, French and two pseudo-languages |
+| `Cartable.Examples.Tests` | The golden examples: each parses without errors, gives back its text, is in canonical form, and its expected Rust passes `cargo check` and its doctests, with the places of the source in its traces; each expected program runs and prints its `expected/stdout.txt`, those that call Python only with `RACE_PYTHON_EXAMPLES=1`. It also runs the tests of `race-std`, a member of the cargo workspace of the examples |
 
 [tests/README.md](../tests/README.md) gives the role and the command of each family, how to accept a changed expected
 output, and the tools some tests need. Every test project runs in English with invariant number formats, whatever the

@@ -1,0 +1,633 @@
+using Cartable.Syntax.Green;
+using static Cartable.Syntax.SyntaxKind;
+
+namespace Cartable.Syntax;
+
+// The file, `module` and `use` lines, and members: grammar.ebnf, "file and items" and "types you define".
+internal sealed partial class Parser
+{
+    GreenNode ParseCompilationUnit()
+    {
+        var declarations = new List<GreenElement>();
+        var strayIndents = 0;
+        while (CurrentKind != EndOfFileToken)
+        {
+            if (SkipStrayLayout(ref strayIndents))
+                continue;
+            var start = index;
+            declarations.Add(
+                CurrentKind switch
+                {
+                    ModuleKeyword => GreenFactory.ModuleDeclaration(Eat(), ParsePath(), ExpectNewLine()),
+                    UseKeyword => ParseUse(),
+                    _ => ParseMember(),
+                }
+            );
+            if (index == start)
+                Skip();
+        }
+        return GreenFactory.CompilationUnit(List(declarations), Eat());
+    }
+
+    // `.` is the only separator; the last segment of the path is what is imported. A `:` of earlier
+    // Race is reported once, then read as the `.`, so that the line still gives a whole tree.
+    GreenNode ParseUse()
+    {
+        var use = Eat();
+        var python = Current is { Kind: IdentifierToken, Text: "python" } && AtName(1) ? Eat() : null;
+        var reported = false;
+        var parts = new List<GreenElement> { ExpectName() };
+        while (CurrentKind is DotToken or ColonToken && AtName(1))
+        {
+            parts.Add(ReadUseSeparator(ref reported));
+            parts.Add(ExpectName());
+        }
+        var path = GreenFactory.Path(List(parts));
+        var alias = CurrentKind == AsKeyword ? ParseAlias() : null;
+        var selection =
+            alias is null && CurrentKind is DotToken or ColonToken && Peek(1) == OpenBraceToken
+                ? ParseUseSelection(ref reported)
+                : null;
+        return GreenFactory.UseDeclaration(use, python, path, alias, selection, ExpectNewLine());
+    }
+
+    GreenNode ParseAlias() => GreenFactory.Alias(Eat(), ExpectName());
+
+    GreenNode ParseUseSelection(ref bool reported) =>
+        GreenFactory.UseSelection(
+            ReadUseSeparator(ref reported),
+            Eat(),
+            ParseSeparated(ParseUseName, CloseBraceToken),
+            Expect(CloseBraceToken)
+        );
+
+    GreenToken ReadUseSeparator(ref bool reported)
+    {
+        if (CurrentKind == DotToken)
+            return Eat();
+        if (!reported)
+            Report(DiagnosticCatalog.ImportColon, CurrentSpan, MessageId.ImportColon);
+        reported = true;
+        Skip();
+        return Missing(DotToken);
+    }
+
+    GreenNode ParseUseName() => GreenFactory.UseName(ExpectName(), CurrentKind == AsKeyword ? ParseAlias() : null);
+
+    GreenNode ParsePath()
+    {
+        var parts = new List<GreenElement> { ExpectName() };
+        while (CurrentKind == DotToken && AtName(1))
+        {
+            parts.Add(Eat());
+            parts.Add(ExpectName());
+        }
+        return GreenFactory.Path(List(parts));
+    }
+
+    // What a declaration may start with: P2 checks which modifiers go together, and where.
+    internal static bool IsModifier(SyntaxKind kind) =>
+        IsVisibility(kind)
+        || kind
+            is StaticKeyword
+                or AbstractKeyword
+                or SealedKeyword
+                or VirtualKeyword
+                or OverrideKeyword
+                or PartialKeyword
+                or ReadonlyKeyword
+                or LazyKeyword
+                or SharedKeyword
+                or AtomicKeyword;
+
+    static bool IsVisibility(SyntaxKind kind) => kind is PublicKeyword or InternalKeyword or ProtectedKeyword or PrivateKeyword;
+
+    static bool StartsDeclaration(SyntaxKind kind) =>
+        kind
+            is ConstKeyword
+                or TypeKeyword
+                or FnKeyword
+                or StructKeyword
+                or RecordKeyword
+                or ClassKeyword
+                or EnumKeyword
+                or InterfaceKeyword;
+
+    // `name: Type`; a keyword in the place of the name is reported by ParseField. `public: virtual fn f()` is C++.
+    bool AtField() =>
+        Peek(1) == ColonToken
+        && (CurrentKind == IdentifierToken || AtKeywordName() && StartsType(Peek(2)) && !IsModifier(Peek(2)));
+
+    // Items and members share one rule: P2 checks which declarations are valid where. A local declaration (`const`
+    // in a function) has no visibility.
+    GreenNode ParseMember(bool local = false)
+    {
+        var declarationStart = CurrentSpan;
+        var modifiers = new List<GreenElement>();
+        while (IsModifier(CurrentKind) && !AtField())
+            modifiers.Add(Eat());
+        var list = List(modifiers);
+
+        // `static init:` is the Python habit of a header colon, not a field `init: Type`: ParseBlock reports it.
+        var staticHeader =
+            IsInit
+            && Peek(1) == ColonToken
+            && Peek(2) == NewLineToken
+            && modifiers.Any(modifier => modifier.Kind == StaticKeyword);
+        var field = AtField() && !staticHeader;
+        // `extend` is a name elsewhere. Without a modifier, `extend (` is a call that strayed out of a function, and
+        // `extend fn` starts a type only as `extend fn(`.
+        var extend =
+            Current is { Kind: IdentifierToken, Text: "extend" }
+            && StartsType(Peek(1))
+            && (list is not null || Peek(1) != OpenParenToken)
+            && (Peek(1) != FnKeyword || Peek(2) == OpenParenToken);
+        // `init` is a name elsewhere (`public init: int`, `base.init(name)`). It starts a constructor when `(` follows
+        // after modifiers or before a block, and `static init` ends its line, or its header colon. A bare
+        // `init(x: int)` with no block is not one, as it was not before.
+        var staticInit =
+            !field
+            && IsInit
+            && (Peek(1) == NewLineToken || staticHeader)
+            && modifiers.Any(modifier => modifier.Kind == StaticKeyword);
+        var init = staticInit || !field && IsInit && Peek(1) == OpenParenToken && (list is not null || HasBlockAfterLine());
+        var declaration = field || extend || init || StartsDeclaration(CurrentKind);
+        if (declaration)
+            strayCodeReported = false;
+        // Spec 4.2: every item and member states its visibility, except interface members and enum variants.
+        if (
+            declaration
+            && !local
+            && !inInterface
+            && !(init && modifiers.Any(modifier => modifier.Kind == StaticKeyword))
+            && !modifiers.Any(modifier => IsVisibility(modifier.Kind))
+        )
+            Report(
+                DiagnosticCatalog.MissingVisibility,
+                declarationStart,
+                MessageId.MissingVisibility,
+                ("head", Head(modifiers))
+            );
+
+        if (field)
+            return ParseField(list);
+        if (init)
+            return ParseInit(list, modifiers.Any(modifier => modifier.Kind == StaticKeyword));
+        if (extend)
+            return GreenFactory.ExtendDeclaration(list, Eat(), ParseValueType(), ParseImplementsIfAny(), ParseTypeBody(None));
+        switch (CurrentKind)
+        {
+            case ConstKeyword:
+                return GreenFactory.ConstDeclaration(
+                    list,
+                    Eat(),
+                    ExpectName(),
+                    ParseTypeAnnotationIfAny(),
+                    ExpectIs(),
+                    ParseExpression(),
+                    ExpectNewLine()
+                );
+            case TypeKeyword:
+                return GreenFactory.TypeAliasDeclaration(
+                    list,
+                    Eat(),
+                    ExpectName(),
+                    ParseGenericParameters(),
+                    ExpectIs(),
+                    ParseType(),
+                    ExpectNewLine()
+                );
+            case FnKeyword:
+                return ParseFunction(list, modifiers.Any(modifier => modifier.Kind == AbstractKeyword));
+            case StructKeyword or RecordKeyword or ClassKeyword or EnumKeyword or InterfaceKeyword:
+            {
+                var keyword = Eat();
+                var name = ExpectName();
+                var generics = ParseGenericParameters();
+                SkipOtherInheritance(keyword, name);
+                var extends =
+                    CurrentKind == ExtendsKeyword
+                        ? GreenFactory.ExtendsClause(Eat(), ParseSeparatedNamedTypes(CommaToken))
+                        : null;
+                var implements = ParseImplementsIfAny();
+                // The parent comes first: after the interfaces, it is reported once and skipped.
+                if (CurrentKind == ExtendsKeyword && extends is null)
+                {
+                    Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.ExtendsFirst);
+                    while (CurrentKind is not (NewLineToken or EndOfFileToken))
+                        Skip();
+                }
+                var body = ParseTypeBody(keyword.Kind);
+                return GreenFactory.TypeDeclaration(list, keyword, name, generics, extends, implements, body);
+            }
+            case PassKeyword:
+                return GreenFactory.PassMember(list, Eat(), ExpectNewLine());
+            // Spec 2.2: a variant starts with an uppercase letter.
+            case IdentifierToken when char.IsUpper(Current.Text[0]) && !AtOtherConstructor():
+                return GreenFactory.EnumVariant(
+                    list,
+                    Eat(),
+                    CurrentKind == OpenParenToken ? ParseParameterList() : null,
+                    ExpectNewLine()
+                );
+            default:
+                ReportMisplacedLine(hasModifiers: list is not null);
+                var incomplete = GreenFactory.IncompleteMember(list, SkipRestOfLine());
+                SkipBlock();
+                return incomplete;
+        }
+    }
+
+    bool IsInit => Current is { Kind: IdentifierToken, Text: "init" };
+
+    // `public Dog(name: text)` of C# and its block, or an `init` without parentheses and its block.
+    bool AtOtherConstructor() =>
+        inConstructed && CurrentKind == IdentifierToken && (IsInit || char.IsUpper(Current.Text[0])) && HasBlockAfterLine();
+
+    // The line that starts here is followed by an indented block.
+    bool HasBlockAfterLine()
+    {
+        var at = index;
+        while (TokenAt(at).Kind is not (NewLineToken or EndOfFileToken))
+            at++;
+        return TokenAt(at + 1).Kind == IndentToken;
+    }
+
+    // `init(parameters) ! Error` and its block, or `static init`. A result type is reported once and
+    // skipped; a missing block is the one error of every block.
+    GreenNode ParseInit(GreenNode? modifiers, bool isStatic)
+    {
+        var init = Eat();
+        if (isStatic && CurrentKind == OpenParenToken)
+            Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.StaticInitParentheses);
+        var parameters = CurrentKind == OpenParenToken ? ParseParameterList() : null;
+        if (CurrentKind == ColonToken && Peek(1) != NewLineToken || CurrentKind == ArrowToken)
+        {
+            Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.InitResult);
+            while (CurrentKind is not (BangToken or NewLineToken or EndOfFileToken))
+                Skip();
+        }
+        var errorType = CurrentKind == BangToken ? GreenFactory.ErrorClause(Eat(), ParseValueType()) : null;
+        return GreenFactory.InitDeclaration(modifiers, init, parameters, errorType, ParseBlock());
+    }
+
+    // `class Dog(Animal)` of Python and `class Dog : Animal` of C#: reported once, then skipped. A colon with nothing
+    // after it is the Python habit of a block header.
+    void SkipOtherInheritance(GreenToken keyword, GreenToken name)
+    {
+        var colon = CurrentKind == ColonToken && Peek(1) == IdentifierToken;
+        if (!colon && CurrentKind != OpenParenToken)
+            return;
+        var last = index + 1;
+        while (TokenAt(last + 1).Kind == DotToken && TokenAt(last + 2).Kind == IdentifierToken)
+            last += 2;
+        Report(
+            DiagnosticCatalog.Inheritance,
+            CurrentSpan,
+            MessageId.Inheritance,
+            MessageArgument.Key("keyword", keyword.Text),
+            ("name", name.Text),
+            (
+                "parent",
+                Peek(1) == IdentifierToken ? string.Concat(tokens[(index + 1)..(last + 1)].Select(t => t.Text)) : "Shape"
+            )
+        );
+        if (!colon)
+        {
+            SkipParenthesized();
+            return;
+        }
+        while (CurrentKind is not (ImplementsKeyword or OpenBraceToken or NewLineToken or EndOfFileToken))
+            Skip();
+    }
+
+    GreenNode? ParseImplementsIfAny() =>
+        CurrentKind == ImplementsKeyword ? GreenFactory.ImplementsClause(Eat(), ParseSeparatedNamedTypes(CommaToken)) : null;
+
+    // The members of a type, which starts with `keyword`, or of an extension.
+    GreenNode ParseTypeBody(SyntaxKind keyword)
+    {
+        var outer = (inInterface, inConstructed);
+        (inInterface, inConstructed) = (keyword == InterfaceKeyword, keyword is ClassKeyword or StructKeyword or RecordKeyword);
+        var body = ParseMemberBlock();
+        (inInterface, inConstructed) = outer;
+        return body;
+    }
+
+    // A line that is not a declaration, at the top of a file or in a type: explain the habit it most likely comes from.
+    // After a modifier, it was meant as a declaration, not as code.
+    void ReportMisplacedLine(bool hasModifiers)
+    {
+        if (Current is { Kind: IdentifierToken, Text: "import" or "from" })
+        {
+            var module = TokenAt(index + 1).Text;
+            if (Current.Text == "from" && AtName(3))
+                Report(
+                    DiagnosticCatalog.PythonImport,
+                    CurrentSpan,
+                    MessageId.PythonFromImport,
+                    ("module", module),
+                    ("name", TokenAt(index + 3).Text)
+                );
+            else
+                Report(DiagnosticCatalog.PythonImport, CurrentSpan, MessageId.PythonImport, ("module", module));
+        }
+        else if (Current is { Kind: IdentifierToken, Text: "def" } && AtName(1) && Peek(2) == OpenParenToken)
+            ReportPythonDef();
+        else if (AtOtherConstructor())
+            Report(DiagnosticCatalog.ExpectedDeclaration, CurrentSpan, MessageId.WriteInit);
+        else if (
+            !hasModifiers
+            && (
+                CurrentKind
+                    is MutKeyword
+                        or IfKeyword
+                        or ForKeyword
+                        or WhileKeyword
+                        or MatchKeyword
+                        or ReturnKeyword
+                        or AssertKeyword
+                        or ParallelKeyword
+                        or LockKeyword
+                        or TryKeyword
+                        or YieldKeyword
+                        or BaseKeyword
+                || CurrentKind == IdentifierToken && char.IsLower(Current.Text[0])
+            )
+        )
+        {
+            if (!strayCodeReported)
+                Report(DiagnosticCatalog.CodeOutsideFunction, CurrentSpan, MessageId.CodeOutsideFunction);
+            strayCodeReported = true;
+        }
+        else
+            Report(
+                DiagnosticCatalog.ExpectedDeclaration,
+                CurrentSpan,
+                MessageId.ExpectedDeclaration,
+                Describe("found", Current)
+            );
+    }
+
+    // A Python habit: `def greet(name):`, at the top of a file or inside a function. `__init__` is no Race name.
+    void ReportPythonDef()
+    {
+        if (TokenAt(index + 1).Text == "__init__")
+            Report(DiagnosticCatalog.PythonDef, CurrentSpan, MessageId.WriteInit);
+        else
+            Report(DiagnosticCatalog.PythonDef, CurrentSpan, MessageId.PythonDef, ("name", TokenAt(index + 1).Text));
+    }
+
+    // The start of a declaration, to show it with its visibility: `fn main()`, `extend text`, `debug: ...`.
+    string Head(List<GreenElement> modifiers)
+    {
+        var words = modifiers.Select(modifier => ((GreenToken)modifier).Text).Append(Current.Text);
+        if (Peek(1) == IdentifierToken || SyntaxFacts.IsPredefinedType(Peek(1)))
+            words = words.Append(TokenAt(index + 1).Text);
+        return string.Join(" ", words)
+            + (
+                CurrentKind == FnKeyword || IsInit && Peek(1) == OpenParenToken ? "()"
+                : Peek(1) == ColonToken ? ": ..."
+                : ""
+            );
+    }
+
+    GreenNode ParseFunction(GreenNode? modifiers, bool isAbstract)
+    {
+        var fn = Eat();
+        var name = ExpectName();
+        var generics = ParseGenericParameters();
+        var parameters = ParseFunctionParameters();
+        var returnType = ParseReturnClause(ParseValueType);
+        var errorType = CurrentKind == BangToken ? GreenFactory.ErrorClause(Eat(), ParseValueType()) : null;
+        // A body is an indented block; a required interface method and an `abstract` one end with their line. P2
+        // reports an `abstract` method with a body.
+        var body = !inInterface && !isAbstract || CurrentKind == NewLineToken && Peek(1) == IndentToken ? ParseBlock() : null;
+        var newLine = body is null ? ExpectNewLine() : null;
+        return GreenFactory.FunctionDeclaration(
+            modifiers,
+            fn,
+            name,
+            generics,
+            parameters,
+            returnType,
+            errorType,
+            body,
+            newLine
+        );
+    }
+
+    // Parentheses are always written: a missing list is reported, then read as an empty one.
+    GreenNode ParseFunctionParameters()
+    {
+        if (CurrentKind == OpenParenToken)
+            return ParseParameterList();
+        Report(DiagnosticCatalog.FunctionParentheses, new TextSpan(PreviousEnd(), 0), MessageId.FunctionParentheses);
+        return GreenFactory.ParameterList(Missing(OpenParenToken), List([]), Missing(CloseParenToken));
+    }
+
+    // `: Product`, the result of a function or of a function type. A Rust `->` is reported once, then read as the `:`.
+    GreenNode? ParseReturnClause(Func<GreenNode> parseType)
+    {
+        // `fn main():` at the end of a line is the header colon of a block, not a result.
+        if (CurrentKind == ColonToken && Peek(1) != NewLineToken)
+            return GreenFactory.ReturnClause(Eat(), parseType());
+        if (CurrentKind != ArrowToken)
+            return null;
+        Report(DiagnosticCatalog.ResultArrow, CurrentSpan, MessageId.ResultArrow);
+        Skip();
+        return GreenFactory.ReturnClause(Missing(ColonToken), parseType());
+    }
+
+    // A stored field and a computed property have one shape: P2 tells them apart by what the value
+    // reads. A `match` value ends with its arms, so the line break is optional.
+    GreenNode ParseField(GreenNode? modifiers)
+    {
+        var name = ExpectName();
+        var type = GreenFactory.TypeAnnotation(Eat(), ParseType());
+        if (CurrentKind == FatArrowToken)
+        {
+            // The old `total: int => e` is reported once, then read as `is`, so that the value is still read.
+            Report(DiagnosticCatalog.PropertyArrow, CurrentSpan, MessageId.PropertyArrow);
+            Skip();
+            return ParseFieldValue(modifiers, name, type, Missing(IsKeyword));
+        }
+        if (CurrentKind is IsKeyword or EqualsToken)
+            return ParseFieldValue(modifiers, name, type, ExpectIs());
+        return FinishField(modifiers, name, type, null, ExpectNewLine());
+    }
+
+    GreenNode ParseFieldValue(GreenNode? modifiers, GreenToken name, GreenNode type, GreenToken isKeyword)
+    {
+        var (value, newLine) = ParseValue();
+        return FinishField(modifiers, name, type, GreenFactory.DefaultValueClause(isKeyword, value), newLine);
+    }
+
+    // The block under a field line is read as accessors only when it starts with one; any other block
+    // keeps the error of an indentation that opens nothing.
+    GreenNode FinishField(GreenNode? modifiers, GreenToken name, GreenNode type, GreenNode? value, GreenToken? newLine) =>
+        GreenFactory.FieldDeclaration(
+            modifiers,
+            name,
+            type,
+            value,
+            newLine,
+            CurrentKind == IndentToken && AtAccessor(index + 1) ? ParseAccessors() : null
+        );
+
+    // Modifiers, then `get` or `set`: both stay names elsewhere (`map.get(key)`, `set is Set()`). A name followed by
+    // `:` and a type is a field (`public get: int`), unless it has no modifier and a block under it: `get: int` and its
+    // block is an accessor written with a type, which ParseAccessor reports. `get:` at the end of a line is the
+    // Python habit of a header colon.
+    bool AtAccessor(int at)
+    {
+        var start = at;
+        while (IsModifier(TokenAt(at).Kind))
+            at++;
+        if (TokenAt(at) is not { Kind: IdentifierToken, Text: "get" or "set" })
+            return false;
+        if (TokenAt(at + 1).Kind != ColonToken || !StartsType(TokenAt(at + 2).Kind))
+            return true;
+        if (at != start)
+            return false;
+        while (TokenAt(at).Kind is not (NewLineToken or EndOfFileToken))
+            at++;
+        return TokenAt(at + 1).Kind == IndentToken;
+    }
+
+    // `set(value)` with a block and no `get` with a block gives one `set-without-get`, on the `set`, unless an accessor
+    // line is broken: one mistake, one error. An error in a body does not hide it. What P2 checks (two `get`, an `is`
+    // value with a `get`) is not here.
+    GreenNode ParseAccessors()
+    {
+        var hasGet = false;
+        var broken = false;
+        TextSpan? setBlock = null;
+        var indent = Eat();
+        var (accessors, dedent) = ParseItems(() =>
+        {
+            var accessor = ParseAccessor(out var keywordSpan, out var lineBroken);
+            broken |= lineBroken;
+            var hasBody = accessor.GetSlot(AccessorDeclarationSyntax.BodySlot) is not null;
+            if (hasBody && accessor.GetSlot(AccessorDeclarationSyntax.KeywordSlot) is GreenToken { Text: "get" })
+                hasGet = true;
+            else if (hasBody)
+                setBlock ??= keywordSpan;
+            return accessor;
+        });
+        if (!hasGet && setBlock is { } span && !broken)
+            Report(DiagnosticCatalog.SetWithoutGet, span, MessageId.SetWithoutGet);
+        return GreenFactory.AccessorBlock(indent, accessors, dedent);
+    }
+
+    // The rest of a line in error, its line break, and the block under it, so that nothing under it is read again.
+    GreenToken SkipLineAndBlock()
+    {
+        while (CurrentKind is not (NewLineToken or DedentToken or EndOfFileToken))
+            Skip();
+        var newLine = Expect(NewLineToken);
+        SkipBlock();
+        return newLine;
+    }
+
+    // `get`, `set(value)` and their blocks, or a bare `private set`. The habits of C# and Python are reported once and
+    // read on: `get => x`, `get { }`, `get:`, `get()`, `set(value: int)`. `broken` tells that the line has an error.
+    GreenNode ParseAccessor(out TextSpan keywordSpan, out bool broken)
+    {
+        broken = true;
+        // After the first line, anything else in the block is reported once and skipped, with the lines under it.
+        if (!AtAccessor(index))
+        {
+            keywordSpan = CurrentSpan;
+            Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.ExpectedAccessor);
+            return GreenFactory.AccessorDeclaration(null, Missing(IdentifierToken), null, null, SkipLineAndBlock());
+        }
+        var modifiers = new List<GreenElement>();
+        while (IsModifier(CurrentKind))
+            modifiers.Add(Eat());
+        keywordSpan = CurrentSpan;
+        var keyword = Eat();
+        var isSet = keyword.Text == "set";
+        var errors = diagnostics.Count;
+        GreenNode? value = null;
+        if (CurrentKind == OpenParenToken)
+        {
+            // `set(value)`, with the trailing comma `race fmt` writes when the list spans several lines.
+            var simple =
+                Peek(1) == IdentifierToken
+                && (Peek(2) == CloseParenToken || Peek(2) == CommaToken && Peek(3) == CloseParenToken);
+            if (!isSet || !simple)
+                Report(
+                    DiagnosticCatalog.UnexpectedToken,
+                    CurrentSpan,
+                    isSet ? MessageId.SetParameter : MessageId.GetParentheses
+                );
+            value = ParseParameterList();
+        }
+        var atBlock =
+            CurrentKind == NewLineToken && Peek(1) == IndentToken
+            || CurrentKind == ColonToken && Peek(1) == NewLineToken
+            || CurrentKind == OpenBraceToken;
+        // Anything else after the keyword: one error for the line (none more after a bad `get()`), and its block skipped.
+        if (!atBlock && CurrentKind is not (NewLineToken or EndOfFileToken))
+        {
+            if (diagnostics.Count == errors && CurrentKind == FatArrowToken)
+                Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.AccessorArrow, ("keyword", keyword.Text));
+            else if (diagnostics.Count == errors)
+                Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.LineShouldEnd, Describe("found", Current));
+            return GreenFactory.AccessorDeclaration(List(modifiers), keyword, value, null, SkipLineAndBlock());
+        }
+        broken = diagnostics.Count > errors || CurrentKind is ColonToken or OpenBraceToken;
+        if (isSet && value is null && atBlock)
+        {
+            Report(DiagnosticCatalog.UnexpectedToken, keywordSpan, MessageId.SetWithoutValue);
+            broken = true;
+        }
+        // A `set(value)` without its block gets the one error of every block.
+        if (atBlock || value is not null && diagnostics.Count == errors)
+            return GreenFactory.AccessorDeclaration(List(modifiers), keyword, value, ParseBlock(), null);
+        // `get` has a block everywhere: a property without `get` is read already.
+        if (!isSet && diagnostics.Count == errors)
+        {
+            Report(DiagnosticCatalog.ExpectedBlock, keywordSpan, MessageId.GetWithoutBlock);
+            broken = true;
+        }
+        return GreenFactory.AccessorDeclaration(List(modifiers), keyword, value, null, ExpectNewLine());
+    }
+
+    GreenNode ParseMemberBlock()
+    {
+        var (newLine, indent, members, dedent) = ParseIndented(() => ParseMember());
+        return GreenFactory.MemberBlock(newLine, indent, members, dedent);
+    }
+
+    GreenNode? ParseGenericParameters() =>
+        CurrentKind == LessThanToken
+            ? GreenFactory.GenericParameterList(
+                Eat(),
+                ParseSeparated(ParseGenericParameter, GreaterThanToken),
+                Expect(GreaterThanToken)
+            )
+            : null;
+
+    GreenNode ParseGenericParameter() =>
+        GreenFactory.GenericParameter(
+            ExpectName(),
+            CurrentKind == ColonToken ? GreenFactory.GenericConstraint(Eat(), ParseSeparatedNamedTypes(PlusToken)) : null
+        );
+
+    GreenNode ParseParameterList() =>
+        GreenFactory.ParameterList(
+            Eat(),
+            InBrackets(() => ParseSeparated(ParseParameter, CloseParenToken)),
+            Expect(CloseParenToken)
+        );
+
+    GreenNode ParseParameter() => GreenFactory.Parameter(ExpectName(), ParseTypeAnnotationIfAny(), ParseDefaultValue());
+
+    // `is 1`, the default value of a parameter or a field, if any.
+    GreenNode? ParseDefaultValue() =>
+        CurrentKind is IsKeyword or EqualsToken ? GreenFactory.DefaultValueClause(ExpectIs(), ParseExpression()) : null;
+
+    GreenNode? ParseTypeAnnotationIfAny() => CurrentKind == ColonToken ? GreenFactory.TypeAnnotation(Eat(), ParseType()) : null;
+}

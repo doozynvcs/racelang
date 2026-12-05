@@ -14,10 +14,10 @@ model; today it reads, checks and formats Race (`race fmt`), and no Race program
 
 | Path | Content |
 |------|---------|
-| `packages/Race.Syntax/` | Lexer, layout, parser, syntax trees (generated from `Syntax.xml`), formatter, RaceDoc reader, diagnostics |
-| `packages/Race.Syntax.Generator/` | The source generator of the syntax tree |
+| `packages/Cartable.Syntax/` | Lexer, layout, parser, syntax trees (generated from `Syntax.xml`), formatter, RaceDoc reader, diagnostics |
+| `packages/Cartable.Syntax.Generator/` | The source generator of the syntax tree |
 | `packages/race-std/` | A Rust crate: the Rust side of the Race library, in the cargo workspace of `examples/` |
-| `apps/Race.Cli/` | The `race` command, published with Native AOT |
+| `apps/Cartable.Cli/` | The `race` command, published with Native AOT |
 | `tests/` | The tests ([tests/README.md](tests/README.md)); `tests/errors/` holds broken files and the exact errors they give |
 | `examples/` | Golden examples: `main.race` and the Rust crate, written by hand, that the compiler should generate for it |
 | `branding/` | Logos, icons and colors; `branding/README.md` has the rules for using them |
@@ -73,8 +73,8 @@ just race fmt --check examples
 
 ## Texts
 
-Race speaks English and French. The texts are in `packages/Race.Syntax/Resources/Messages.resx` (the compiler),
-`Explanations.resx` beside it (`race explain`) and `apps/Race.Cli/Resources/Strings.resx` (the `race` command).
+Race speaks English and French. The texts are in `packages/Cartable.Syntax/Resources/Messages.resx` (the compiler),
+`Explanations.resx` beside it (`race explain`) and `apps/Cartable.Cli/Resources/Strings.resx` (the `race` command).
 English is the `.resx` file; French is the `.fr.resx` file beside it, with the same keys. Each key has a comment: where
 the text appears and what each hole holds.
 

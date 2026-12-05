@@ -1,14 +1,14 @@
 <Solution>
   <Folder Name="/apps/">
-    <Project Path="apps/Race.Cli/Race.Cli.csproj" />
+    <Project Path="apps/Cartable.Cli/Cartable.Cli.csproj" />
   </Folder>
   <Folder Name="/packages/">
-    <Project Path="packages/Race.Syntax.Generator/Race.Syntax.Generator.csproj" />
-    <Project Path="packages/Race.Syntax/Race.Syntax.csproj" />
+    <Project Path="packages/Cartable.Syntax.Generator/Cartable.Syntax.Generator.csproj" />
+    <Project Path="packages/Cartable.Syntax/Cartable.Syntax.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/Race.Cli.Tests/Race.Cli.Tests.csproj" />
-    <Project Path="tests/Race.Examples.Tests/Race.Examples.Tests.csproj" />
-    <Project Path="tests/Race.Syntax.Tests/Race.Syntax.Tests.csproj" />
+    <Project Path="tests/Cartable.Cli.Tests/Cartable.Cli.Tests.csproj" />
+    <Project Path="tests/Cartable.Examples.Tests/Cartable.Examples.Tests.csproj" />
+    <Project Path="tests/Cartable.Syntax.Tests/Cartable.Syntax.Tests.csproj" />
   </Folder>
 </Solution>

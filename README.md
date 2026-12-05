@@ -59,8 +59,8 @@ and publishes the table here, losing rows included.
 
 ```sh
 git clone https://github.com/kp2rn/racelang && cd racelang
-dotnet run --project apps/Race.Cli -- explain declare-with-is
-dotnet run --project apps/Race.Cli -- fmt --check examples
+dotnet run --project apps/Cartable.Cli -- explain declare-with-is
+dotnet run --project apps/Cartable.Cli -- fmt --check examples
 ```
 
 [docs/getting-started.md](docs/getting-started.md) takes a first file through both commands. This is what Race looks

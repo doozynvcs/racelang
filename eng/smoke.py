@@ -3,9 +3,9 @@
 # ///
 """Check a published race binary: it starts, speaks its languages, formats, explains, and gives its exit codes.
 
-The tests of tests/Race.Cli.Tests run the command inside the test process; this script runs the binary itself. CI runs
-it on the binary of Linux where `just publish` leaves it, and the release workflow on the binary of each platform,
-copied alone as its archive ships it. The texts it expects come from apps/Race.Cli/Resources, so a change of wording
+The tests of tests/Cartable.Cli.Tests run the command inside the test process; this script runs the binary itself. CI
+runs it on the binary of Linux where `just publish` leaves it, and the release workflow on the binary of each platform,
+copied alone as its archive ships it. The texts it expects come from apps/Cartable.Cli/Resources, so a change of wording
 does not break it.
 
     uv run eng/smoke.py artifacts/linux-x64/race    check a binary; exit 1 with what failed
@@ -21,7 +21,7 @@ import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 from typing import NamedTuple
 
-RESOURCES = Path(__file__).resolve().parent.parent / "apps" / "Race.Cli" / "Resources"
+RESOURCES = Path(__file__).resolve().parent.parent / "apps" / "Cartable.Cli" / "Resources"
 
 
 class Run(NamedTuple):

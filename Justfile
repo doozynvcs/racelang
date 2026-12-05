@@ -50,19 +50,19 @@ test: test-scripts
     dotnet test
 
 [group("checks")]
-[doc("The tests of Race.Syntax: lexer, parser, formatter, diagnostics, languages, the cases of tests/, properties.")]
+[doc("The tests of Cartable.Syntax: lexer, parser, formatter, diagnostics, languages, the cases of tests/, properties.")]
 test-syntax:
-    dotnet test --project tests/Race.Syntax.Tests
+    dotnet test --project tests/Cartable.Syntax.Tests
 
 [group("checks")]
 [doc("The tests of the race command, run inside the test process, in every language.")]
 test-cli:
-    dotnet test --project tests/Race.Cli.Tests
+    dotnet test --project tests/Cartable.Cli.Tests
 
 [group("checks")]
 [doc("The golden examples: each source reads and is canonical; each expected crate passes cargo check and its doctests, and its program is built, run, and its output compared with expected/stdout.txt (the three that call Python run only when RACE_PYTHON_EXAMPLES is 1); and the tests of race-std.")]
 test-examples:
-    dotnet test --project tests/Race.Examples.Tests
+    dotnet test --project tests/Cartable.Examples.Tests
 
 [group("checks")]
 [doc("The self-tests of the scripts of eng/.")]
@@ -73,8 +73,8 @@ test-scripts:
 [group("checks")]
 [doc("The .NET tests with code coverage, as Cobertura files in TestResults/: the paths no test reaches.")]
 coverage:
-    dotnet test --project tests/Race.Syntax.Tests --coverage --coverage-output-format cobertura --coverage-output syntax.cobertura.xml
-    dotnet test --project tests/Race.Cli.Tests --coverage --coverage-output-format cobertura --coverage-output cli.cobertura.xml
+    dotnet test --project tests/Cartable.Syntax.Tests --coverage --coverage-output-format cobertura --coverage-output syntax.cobertura.xml
+    dotnet test --project tests/Cartable.Cli.Tests --coverage --coverage-output-format cobertura --coverage-output cli.cobertura.xml
 
 [group("checks")]
 [doc("Check a published race binary as a release does: just smoke artifacts/linux-x64/race")]
@@ -115,9 +115,9 @@ sort:
 [group("race")]
 [doc("Run the race command from the sources, for example: just race fmt --check examples")]
 race *args:
-    dotnet run --project apps/Race.Cli -- {{ args }}
+    dotnet run --project apps/Cartable.Cli -- {{ args }}
 
 [group("release")]
 [doc("Publish race with Native AOT for a platform into artifacts/, as a release does: just publish linux-x64")]
 publish rid:
-    dotnet publish apps/Race.Cli --configuration Release --runtime {{ rid }} --output artifacts/{{ rid }}
+    dotnet publish apps/Cartable.Cli --configuration Release --runtime {{ rid }} --output artifacts/{{ rid }}

@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace Race.Tests;
+namespace Cartable.Tests;
 
 /// <summary>
 /// Compares a text that a test produced with the file of the repository that holds its expected value, such as the

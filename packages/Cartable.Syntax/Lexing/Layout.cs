@@ -1,0 +1,311 @@
+using System.Collections.Immutable;
+using Cartable.Syntax.Green;
+using static Cartable.Syntax.SyntaxKind;
+
+namespace Cartable.Syntax;
+
+/// <summary>
+/// Adds the NEWLINE, INDENT and DEDENT tokens of spec 3.3 to lexed tokens, from the line breaks in their trivia, and
+/// checks indentation. Inside brackets and before a line that starts with ".", "|>", "||>" or "|*>",
+/// line breaks are ignored (spec 3.4), but for the block of a lambda whose "=>" ends its line. The added
+/// tokens are empty, so the tokens still give back their source.
+/// </summary>
+internal static class Layout
+{
+    readonly record struct OpenBracket(GreenToken Token, int Position, int Line, int LineIndentation);
+
+    // The block of a lambda inside brackets. Its lines are deeper than Base; the rest is what was open around it: the
+    // brackets, the levels of indentation and the logical line that goes on after the block.
+    readonly record struct LambdaBlock(int Base, int Brackets, int Levels, int LineIndentation);
+
+    public static (ImmutableArray<GreenToken> Tokens, ImmutableArray<Diagnostic> Diagnostics) Apply(
+        ImmutableArray<GreenToken> tokens
+    )
+    {
+        var output = ImmutableArray.CreateBuilder<GreenToken>(tokens.Length + tokens.Length / 4);
+        var diagnostics = ImmutableArray.CreateBuilder<Diagnostic>();
+        var indents = new Stack<int>([0]);
+        var brackets = new List<OpenBracket>();
+        var blocks = new Stack<LambdaBlock>();
+        var lineOpen = false; // tokens were added since the last NEWLINE
+        var lineIndentation = 0; // of the first line of the current logical line
+        var physicalIndentation = 0; // of the current line
+        var line = 0;
+        var brokenTextLine = -1; // a line whose text the lexer found without its closing quote
+        var position = 0;
+        var previousEnd = 0; // of the text of the token before
+
+        for (var i = 0; i < tokens.Length; i++)
+        {
+            var token = tokens[i];
+            var start = position + token.LeadingWidth;
+            position += token.FullWidth;
+
+            if (token.Kind == EndOfFileToken)
+            {
+                while (blocks.Count > 0)
+                    EndBlock();
+                CloseBrackets(0);
+                if (lineOpen)
+                    Add(NewLineToken);
+                for (; indents.Count > 1; indents.Pop())
+                    Add(DedentToken);
+                output.Add(token);
+                break;
+            }
+
+            if (i == 0 || StartsLine(tokens[i - 1], token))
+            {
+                line++;
+                // A text left open swallowed the end of its line, closing brackets included: close the brackets of
+                // that line, without a second error.
+                for (; brackets is [.., var last] && last.Line == brokenTextLine; brackets.RemoveAt(brackets.Count - 1))
+                    Add(Closer(last.Token.Kind));
+
+                var indentation = Indentation(token);
+                var width = indentation.Length;
+                if (indentation.Contains('\t'))
+                    Report(DiagnosticCatalog.TabIndentation, start - width, width, MessageId.TabIndentation);
+
+                // Inside brackets, the line after a "=>" starts the block of a lambda. A line that is not deeper is read as
+                // its block too, with one error, unless it goes on with the bracket: the parser then reports the block.
+                var blockBase = Math.Max(physicalIndentation, indents.Peek());
+                var startsBlock =
+                    brackets.Count > Outside()
+                    && tokens[i - 1].Kind == FatArrowToken
+                    && token.Kind != CommaToken
+                    && !IsCloser(token.Kind)
+                    && (width > blockBase || width >= indents.Peek() && !HasComma(tokens, i));
+
+                if (
+                    !startsBlock
+                    && brackets.Count > Outside()
+                    && StartsStatement(tokens, i)
+                    && width <= brackets[Outside()].LineIndentation
+                )
+                    CloseBrackets(Outside());
+
+                // A block ends at the first line that is no deeper than the line of its "=>", or that starts with a comma.
+                // The line goes on inside the bracket around the block, unless it is no deeper than the line that opened
+                // it and has no comma: the bracket was never closed. A closing bracket ends the block below, wherever it
+                // stands.
+                while (
+                    blocks.TryPeek(out var block)
+                    && brackets.Count == block.Brackets
+                    && !IsCloser(token.Kind)
+                    && (width <= block.Base || token.Kind == CommaToken)
+                )
+                {
+                    EndBlock();
+                    if (token.Kind != CommaToken && width <= brackets[Outside()].LineIndentation)
+                        CloseBrackets(Outside());
+                }
+
+                if (startsBlock)
+                {
+                    if (width <= blockBase)
+                        Report(DiagnosticCatalog.ExpectedBlock, previousEnd, 0, MessageId.ExpectedBlock);
+                    blockBase = Math.Min(blockBase, width - 1);
+                    blocks.Push(new LambdaBlock(blockBase, brackets.Count, indents.Count, lineIndentation));
+                    Add(NewLineToken);
+                    indents.Push(width);
+                    Add(IndentToken);
+                    lineIndentation = width;
+                }
+                else if (brackets.Count == Outside() && IsContinuation(token.Kind) && lineOpen)
+                {
+                    if (width <= lineIndentation)
+                        Report(
+                            DiagnosticCatalog.ContinuationIndentation,
+                            start,
+                            token.Text.Length,
+                            MessageId.ContinuationIndentation,
+                            ("token", token.Text)
+                        );
+                }
+                else if (brackets.Count == Outside() && !EndsBlock(token.Kind))
+                {
+                    if (lineOpen)
+                        Add(NewLineToken);
+                    if (width > indents.Peek())
+                    {
+                        indents.Push(width);
+                        Add(IndentToken);
+                    }
+                    while (width < indents.Peek())
+                    {
+                        var inner = indents.Pop();
+                        // Between two levels: the line stays in the inner block rather than leaving the outer one.
+                        if (width > indents.Peek())
+                        {
+                            indents.Push(inner);
+                            break;
+                        }
+                        Add(DedentToken);
+                    }
+                    if (width != indents.Peek())
+                        Report(DiagnosticCatalog.MisalignedDedent, start, token.Text.Length, MessageId.MisalignedDedent);
+                    lineIndentation = width;
+                }
+                physicalIndentation = width;
+            }
+
+            if (EndsBlock(token.Kind))
+                EndBlock();
+            else if (IsCommaAfterBlock(i))
+            {
+                Report(DiagnosticCatalog.CommaInLambdaBlock, start, token.Text.Length, MessageId.CommaInLambdaBlock);
+                EndBlock();
+            }
+            output.Add(token);
+            lineOpen = true;
+            previousEnd = start + token.Text.Length;
+            if (token.Kind is OpenParenToken or OpenBracketToken or OpenBraceToken)
+                brackets.Add(new OpenBracket(token, start, line, physicalIndentation));
+            else if (IsCloser(token.Kind) && brackets.Count > 0)
+                brackets.RemoveAt(brackets.Count - 1);
+            else if (token is { Kind: StringEndToken, Text: "" })
+                brokenTextLine = line;
+        }
+        return (output.ToImmutable(), diagnostics.ToImmutable());
+
+        void Add(SyntaxKind kind) => output.Add(new GreenToken(kind, "", [], []));
+
+        void Report(
+            DiagnosticDescriptor code,
+            int start,
+            int length,
+            MessageId message,
+            params ReadOnlySpan<MessageArgument> arguments
+        ) => diagnostics.Add(new Diagnostic(code, message, [.. arguments], new TextSpan(start, length)));
+
+        // The number of brackets open around the innermost lambda's block: lines join inside the others.
+        int Outside() => blocks.TryPeek(out var block) ? block.Brackets : 0;
+
+        // A bracket that closes the one around the innermost lambda's block.
+        bool EndsBlock(SyntaxKind kind) => IsCloser(kind) && blocks.Count > 0 && brackets.Count == Outside();
+
+        // A comma at the end of a lambda's block, before what leaves the block: no statement ends with a comma, so it
+        // separates what the bracket holds. It belongs at the start of the next line.
+        bool IsCommaAfterBlock(int i) =>
+            tokens[i].Kind == CommaToken
+            && blocks.TryPeek(out var block)
+            && brackets.Count == block.Brackets
+            && (
+                tokens[i + 1].Kind == EndOfFileToken
+                || StartsLine(tokens[i], tokens[i + 1])
+                    && (IsCloser(tokens[i + 1].Kind) || Indentation(tokens[i + 1]).Length <= block.Base)
+            );
+
+        // Ends the innermost lambda's block, with the brackets left open in it. The line around it goes on.
+        void EndBlock()
+        {
+            CloseBrackets(Outside());
+            var block = blocks.Pop();
+            Add(NewLineToken);
+            for (; indents.Count > block.Levels; indents.Pop())
+                Add(DedentToken);
+            lineIndentation = block.LineIndentation;
+        }
+
+        // The brackets still open when a statement starts, at the end of a lambda's block or at the end of the file,
+        // were never closed: report them from the first one given and close them with empty tokens, so that the parser
+        // sees whole expressions.
+        void CloseBrackets(int first)
+        {
+            foreach (var open in brackets.Skip(first))
+            {
+                var close = open.Token.Kind switch
+                {
+                    OpenParenToken => ")",
+                    OpenBracketToken => "]",
+                    _ => "}",
+                };
+                Report(
+                    DiagnosticCatalog.UnclosedBracket,
+                    open.Position,
+                    1,
+                    MessageId.UnclosedBracket,
+                    ("open", open.Token.Text),
+                    ("close", close)
+                );
+            }
+            for (; brackets.Count > first; brackets.RemoveAt(brackets.Count - 1))
+                Add(Closer(brackets[^1].Token.Kind));
+        }
+    }
+
+    static SyntaxKind Closer(SyntaxKind open) =>
+        open switch
+        {
+            OpenParenToken => CloseParenToken,
+            OpenBracketToken => CloseBracketToken,
+            _ => CloseBraceToken,
+        };
+
+    static bool StartsLine(GreenToken previous, GreenToken token) =>
+        previous.TrailingTrivia is [.., { Kind: EndOfLineTrivia }]
+        || token.LeadingTrivia.Any(trivia => trivia.Kind == EndOfLineTrivia);
+
+    // The spaces before a token that starts a line.
+    static string Indentation(GreenToken token) =>
+        token.LeadingTrivia is [.., { Kind: WhitespaceTrivia } whitespace] ? whitespace.Text : "";
+
+    static bool IsCloser(SyntaxKind kind) => kind is CloseParenToken or CloseBracketToken or CloseBraceToken;
+
+    // A comma on the line, outside brackets that open on it: the line is an element of the bracket around it.
+    static bool HasComma(ImmutableArray<GreenToken> tokens, int i)
+    {
+        var depth = 0;
+        for (var first = i; i == first || i < tokens.Length && !StartsLine(tokens[i - 1], tokens[i]); i++)
+        {
+            if (tokens[i].Kind == CommaToken && depth == 0)
+                return true;
+            if (tokens[i].Kind is OpenParenToken or OpenBracketToken or OpenBraceToken)
+                depth++;
+            else if (IsCloser(tokens[i].Kind) && --depth < 0)
+                return false;
+        }
+        return false;
+    }
+
+    static bool IsContinuation(SyntaxKind kind) => kind is DotToken or PipeToken or ParallelPipeToken or FanOutToken;
+
+    // Words that only start a statement or an item, never an expression, and `name is`, which starts a variable. Met
+    // at the start of a line inside brackets, no deeper than the line that opened them, they show that a bracket was
+    // never closed.
+    static bool StartsStatement(ImmutableArray<GreenToken> tokens, int i) =>
+        tokens[i].Kind == IdentifierToken && i + 1 < tokens.Length && tokens[i + 1].Kind == IsKeyword
+        || tokens[i].Kind
+            is MutKeyword
+                or ConstKeyword
+                or ReturnKeyword
+                or ForKeyword
+                or WhileKeyword
+                or BreakKeyword
+                or ContinueKeyword
+                or PassKeyword
+                or AssertKeyword
+                or LockKeyword
+                or ParallelKeyword
+                or MatchKeyword
+                or UseKeyword
+                or ModuleKeyword
+                or FnKeyword
+                or PublicKeyword
+                or InternalKeyword
+                or PrivateKeyword
+                or ProtectedKeyword
+                or AbstractKeyword
+                or SealedKeyword
+                or VirtualKeyword
+                or OverrideKeyword
+                or PartialKeyword
+                or StructKeyword
+                or RecordKeyword
+                or ClassKeyword
+                or EnumKeyword
+                or InterfaceKeyword
+                or TypeKeyword
+                or YieldKeyword;
+}

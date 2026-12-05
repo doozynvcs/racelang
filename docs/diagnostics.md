@@ -1,6 +1,6 @@
 # Diagnostics
 
-<!-- Written by tests/Race.Syntax.Tests/Diagnostics/DiagnosticReferenceTests.cs from DiagnosticCatalog and Resources/Explanations.resx: change those, then run `just update-expected`. -->
+<!-- Written by tests/Cartable.Syntax.Tests/Diagnostics/DiagnosticReferenceTests.cs from DiagnosticCatalog and Resources/Explanations.resx: change those, then run `just update-expected`. -->
 
 Every error and warning of Race has a name that never changes, such as `declare-with-is`, which the output shows,
 `error[declare-with-is]`, and a code of four hexadecimal digits that files it, such as `4501`: category, subcategory and

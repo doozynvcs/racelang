@@ -86,8 +86,8 @@ jobs:
           LD_LIBRARY_PATH="$("$py/bin/python" -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))')"
           PYTHONPATH="$("$py/bin/python" -c 'import site; print(site.getsitepackages()[0])')"
           export LD_LIBRARY_PATH PYTHONPATH
-          dotnet test --project tests/Race.Examples.Tests \
-            --filter-method Race.Examples.Tests.GoldenExamplesTests.Expected_program_prints_its_expected_output
+          dotnet test --project tests/Cartable.Examples.Tests \
+            --filter-method Cartable.Examples.Tests.GoldenExamplesTests.Expected_program_prints_its_expected_output
 
       # The binary as a release builds it, with Native AOT, run by eng/smoke.py once, on Linux. It runs where
       # `just publish` leaves it, beside fr/, its symbols and .xml files; the release workflow checks it alone.

@@ -86,7 +86,7 @@ dotnet_diagnostic.IDE1006.severity = warning
 
 # One public namespace for the syntax package and its tests, as in Roslyn: folders group the code, not the API
 # (docs/architecture.md).
-[{packages/Race.Syntax,tests/Race.Syntax.Tests}/**.cs]
+[{packages/Cartable.Syntax,tests/Cartable.Syntax.Tests}/**.cs]
 dotnet_style_namespace_match_folder = false
 resharper_check_namespace_highlighting = none
 
