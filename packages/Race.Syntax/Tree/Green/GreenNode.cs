@@ -14,7 +14,16 @@ internal sealed class GreenNode(SyntaxKind kind, ImmutableArray<GreenElement?> s
 
     public GreenElement? GetSlot(int index) => slots[index];
 
-    public override int FullWidth { get; } = slots.Sum(slot => slot?.FullWidth ?? 0);
+    public override int FullWidth { get; } = Width(slots);
+
+    // A loop, not Enumerable.Sum, which boxes the array and allocates an enumerator for every node.
+    static int Width(ImmutableArray<GreenElement?> slots)
+    {
+        var width = 0;
+        foreach (var slot in slots)
+            width += slot?.FullWidth ?? 0;
+        return width;
+    }
 
     // The elements left to write are on a stack, not in a recursion: a long chain is a deep tree.
     public override void WriteTo(StringBuilder builder)
