@@ -8,7 +8,7 @@ namespace Race.Cli.Commands.Explain;
 
 /// <summary>
 /// <c>race explain &lt;diagnostic&gt;</c>: what a diagnostic means, why it is a problem and how to fix it, with an
-/// example (decision 0042). It takes a name, <c>declare-with-is</c>, or a code, <c>4501</c>, in any case.
+/// example. It takes a name, <c>declare-with-is</c>, or a code, <c>4501</c>, in any case.
 /// </summary>
 internal static class ExplainCommand
 {
@@ -39,7 +39,7 @@ internal static class ExplainCommand
     static int Run(Terminal terminal, DiagnosticDescriptor entry)
     {
         var console = terminal.Out;
-        // A key, not a word: each language agrees its status with the severity (decision 0045).
+        // A key, not a word: each language agrees its status with the severity.
         var severity = new MessageKey(entry.Severity == DiagnosticSeverity.Error ? "error" : "warning");
         var status = entry.Status switch
         {
