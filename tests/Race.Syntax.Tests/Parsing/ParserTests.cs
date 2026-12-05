@@ -146,6 +146,7 @@ public sealed class ParserTests
     [InlineData("original (x)", "(Unary original (Parenthesized ( (Name x) )))")]
     [InlineData("cloneof (/re/)", "(Unary cloneof (Parenthesized ( (Literal /re/) )))")]
     [InlineData("original [0]", "(Unary original (List [ (Literal 0) ]))")]
+    [InlineData("cloneof ~x", "(Unary cloneof (Unary ~ (Name x)))")]
     public void Copy_words_bind_like_a_sign(string source, string tree) => Assert.Equal(tree, Expression(source));
 
     // They go before any value: an argument, a named argument, a return, a field's value, an element, a lambda's body,
@@ -202,6 +203,7 @@ public sealed class ParserTests
         "(Call (Name f) (ArgumentList ( (Argument (Binary (Name x) else (Jump return))) , (Argument (Literal 1)) )))"
     )]
     [InlineData("x else y else return 1", "(Binary (Name x) else (Binary (Name y) else (Jump return (Literal 1))))")]
+    [InlineData("{1: x else return}", "(Map { (MapEntry (Literal 1) : (Binary (Name x) else (Jump return))) })")]
     public void A_fallback_can_leave(string source, string tree) => Assert.Equal(tree, Expression(source));
 
     // Anywhere but after a fallback `else`, these words are still errors: one for one mistake, never an exception.
@@ -948,6 +950,7 @@ public sealed class ParserTests
     [InlineData("g(a cloneof b)", "missing-comma")]
     [InlineData("g([a copyof b], 1)", "missing-comma")]
     [InlineData("g(a original b)", "missing-comma")]
+    [InlineData("g(a not b)", "missing-comma")]
     [InlineData("g(lambda x => {\n        return x\n    })", "braces-block")]
     [InlineData("g(lambda x => {\n        const Y is {\"a\": x}\n        return Y\n    }, 1)", "braces-block")]
     [InlineData("g(lambda x => { return x })", "braces-block")]
@@ -985,6 +988,7 @@ public sealed class ParserTests
     [InlineData("private const X is f(\n    lambda x =>\n    x,\n    1,\n)\nprivate const Y is 2\n", "expected-block")]
     [InlineData("private const X is 1 2 + f(lambda x =>\n    return x\n)\nprivate const Y is 2\n", "unexpected-token")]
     [InlineData("private const spawn is 1\nprivate const Y is 2\n", "reserved-word")]
+    [InlineData("private fn f(lambda: int)\n    pass\nprivate const Y is 2\n", "expected-token")]
     [InlineData("private const X = 1\nprivate const Y is 2\n", "expected-token")]
     [InlineData("private fn f(n: int = 1)\n    pass\nprivate const Y is 2\n", "expected-token")]
     [InlineData("private const X is 2 if big\nprivate const Y is 2\n", "conditional-without-else")]

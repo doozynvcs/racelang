@@ -41,4 +41,13 @@ public sealed class DiagnosticFormatterTests
         }
         Expected.Match(Path.Combine("tests", "Race.Syntax.Tests", "Expected", "diagnostic-layouts.txt"), text.ToString());
     }
+
+    // The marks count columns on screen, not UTF-16 code units: a character two columns wide takes two.
+    [Fact]
+    public void A_wide_character_is_marked_by_two_carets()
+    {
+        const string source = "private fn main()\n    x is 1 、\n";
+        var diagnostic = Assert.Single(SyntaxTree.Parse(source).Diagnostics);
+        Assert.Equal("  |            ^^", DiagnosticFormatter.Layout(diagnostic, source, "main.race")[4].ToString());
+    }
 }

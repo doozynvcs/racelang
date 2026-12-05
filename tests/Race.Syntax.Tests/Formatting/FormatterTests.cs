@@ -128,6 +128,10 @@ public sealed class FormatterTests
     }
 
     [Fact]
+    public void A_tab_before_a_comment_becomes_a_space() =>
+        Assert.Equal("private const X is 1 // one\n", Format("private const X is 1\t// one\n"));
+
+    [Fact]
     public void Doc_tags_line_up()
     {
         Assert.Equal(
@@ -215,7 +219,7 @@ public sealed class FormatterTests
     }
 
     // Format checks its text against its source: spaces, a last comma, the order of modifiers and CRLF in a text may
-    // change, a token or a comment may not.
+    // change, a token or a comment may not, and the text reads without errors.
     [Theory]
     [InlineData("private const X is f(a,)\n", "private const X is f(a)\n", true)]
     [InlineData("static private const X is 1\n", "private static const X is 1\n", true)]
@@ -228,8 +232,12 @@ public sealed class FormatterTests
     [InlineData("private const X is \"{ {a: b} }\"\n", "private const X is \"{{a: b}}\"\n", false)]
     [InlineData("private const X is f(a, b)\n", "private const X is f(b, a)\n", false)]
     [InlineData("private const X is 1 // one\n", "private const X is 1\n", false)]
+    [InlineData("private fn f()\n    pass\n", "private fn f()\n\tpass\n", false)]
     public void Format_checks_that_its_text_reads_as_the_source(string source, string formatted, bool same) =>
         Assert.Equal(same, Formatter.SameCode(SyntaxTree.Parse(source), SyntaxTree.Parse(formatted)));
+
+    [Fact]
+    public void An_empty_file_stays_empty() => Assert.Equal("", Format(""));
 
     [Fact]
     public void A_file_with_errors_is_not_formatted() =>

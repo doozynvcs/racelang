@@ -122,6 +122,7 @@ public sealed class LexerTests
     [InlineData("3.14", FloatLiteralToken)]
     [InlineData("1e-9", FloatLiteralToken)]
     [InlineData("6.02e23", FloatLiteralToken)]
+    [InlineData("1E5", FloatLiteralToken)]
     [InlineData("250_000.0", FloatLiteralToken)]
     public void Numbers(string source, SyntaxKind kind)
     {
@@ -141,6 +142,7 @@ public sealed class LexerTests
     [InlineData("1_", "invalid-number")]
     [InlineData("0x", "invalid-number")]
     [InlineData("0b102", "invalid-number")]
+    [InlineData("0o789", "invalid-number")]
     [InlineData("0x_FF", "invalid-number")]
     [InlineData("10u8", "number-suffix")]
     [InlineData("1.5f", "number-suffix")]
@@ -150,6 +152,7 @@ public sealed class LexerTests
     [InlineData("'a'")]
     [InlineData("'é'")]
     [InlineData("'\\n'")]
+    [InlineData("'\\0'")]
     [InlineData("'\\''")]
     [InlineData("'\\u{20AC}'")]
     public void Chars(string source)
@@ -272,6 +275,7 @@ public sealed class LexerTests
     [InlineData("\"\\{\"", "invalid-escape")]
     [InlineData("\"\\u{110000}\"", "invalid-escape")]
     [InlineData("\"\\u{D800}\"", "invalid-escape")]
+    [InlineData("\"\\u{DFFF}\"", "invalid-escape")]
     [InlineData("\"{x:.}\"", "invalid-format-spec")]
     [InlineData("\"{x:.2f}\"", "invalid-format-spec")]
     [InlineData("\"{x\"", "unterminated-text unclosed-hole unterminated-text")]
@@ -296,6 +300,7 @@ public sealed class LexerTests
     )]
     [InlineData("x /= 2", "IdentifierToken SlashEqualsToken IntLiteralToken")]
     [InlineData("n as float / 2", "IdentifierToken AsKeyword FloatKeyword SlashToken IntLiteralToken")]
+    [InlineData("self / 2", "SelfKeyword SlashToken IntLiteralToken")]
     [InlineData("\"{/a/}\"", "StringStartToken OpenBraceToken RegexLiteralToken CloseBraceToken StringEndToken")]
     public void Regular_expressions(string source, string kinds) =>
         Assert.Equal(kinds.Split(' ').Select(Enum.Parse<SyntaxKind>), Kinds(source));
@@ -392,6 +397,7 @@ public sealed class LexerTests
     [InlineData("x is \"user\u202E \u2066admin\"\n", 10)]
     [InlineData("x is \"\"\"\n    \u202Bline\n    \"\"\"\n", 13)]
     [InlineData("x is '\u202D'\n", 6)]
+    [InlineData("x is 1 // a \u2069 alone\n", 12)]
     public void Text_direction_characters_are_refused_in_comments_and_text(string source, int at)
     {
         var diagnostic = Assert.Single(Lex(source).Diagnostics);
