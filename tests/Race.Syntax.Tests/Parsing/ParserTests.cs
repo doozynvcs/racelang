@@ -584,8 +584,10 @@ public sealed class ParserTests
         Assert.Contains(tree.Root.Declarations, declaration => declaration is ConstDeclarationSyntax { Name.Text: "Y" });
     }
 
-    // Words that decisions 0063 and 0066 made keywords, in every place where a name goes; `base` is also an expression.
-    // Then older keywords at the start of a statement.
+    // Words that decisions 0063 and 0066 made keywords: each place where a name goes takes the next word in turn, and
+    // every word starts a statement, where the parser chooses the statement by its first word. ExpectName reads the words
+    // alike everywhere else: every word in every place reached no more code. `base` is also an expression and takes no
+    // place of a value. Then older keywords at the start of a statement.
     public static TheoryData<string, string> KeywordNames()
     {
         string[] words =
@@ -657,7 +659,6 @@ public sealed class ParserTests
             "private fn f()\n    print( @ , 1)\n",
             "private fn f()\n    x is @ + 1\n",
             "private fn f()\n    return @\n",
-            "private fn f()\n    @ = 3\n",
             "private fn f()\n    @.push(1)\n",
             "private fn f()\n    f(@, 1)\n",
             "private fn f()\n    x is @\n",
@@ -666,9 +667,13 @@ public sealed class ParserTests
             "private fn f()\n    x is (@ / 2) + y\n",
         ];
         var data = new TheoryData<string, string>();
-        foreach (var word in words)
-        foreach (var place in word == "base" ? places : [.. places, .. values])
+        string[] valueWords = [.. words.Where(word => word != "base")];
+        foreach (var (place, word) in places.Select((place, i) => (place, words[i % words.Length])))
             data.Add(place.Replace("@", word, StringComparison.Ordinal), word);
+        foreach (var (place, word) in values.Select((place, i) => (place, valueWords[i % valueWords.Length])))
+            data.Add(place.Replace("@", word, StringComparison.Ordinal), word);
+        foreach (var word in valueWords)
+            data.Add($"private fn f()\n    {word} = 3\n", word);
         foreach (var word in "class fn for match public static readonly shared mut use self int".Split(' '))
             data.Add($"private fn f()\n    {word} is 3\n", word);
         return data;
