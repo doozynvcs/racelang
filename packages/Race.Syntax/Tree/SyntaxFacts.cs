@@ -16,8 +16,15 @@ public static class SyntaxFacts
         keyword => keyword.Key
     );
 
+    // The same table read with a part of the source, so that the lexer does not copy each word to look it up.
+    static readonly FrozenDictionary<string, SyntaxKind>.AlternateLookup<ReadOnlySpan<char>> KeywordsBySpan =
+        Keywords.GetAlternateLookup<ReadOnlySpan<char>>();
+
     /// <summary>The keyword spelled <paramref name="text"/>, or <see cref="SyntaxKind.IdentifierToken"/>.</summary>
     public static SyntaxKind GetKeywordKind(string text) => Keywords.GetValueOrDefault(text, IdentifierToken);
+
+    internal static SyntaxKind GetKeywordKind(ReadOnlySpan<char> text) =>
+        KeywordsBySpan.TryGetValue(text, out var kind) ? kind : IdentifierToken;
 
     /// <summary>The text of a keyword or of a punctuation token; null for tokens whose text varies.</summary>
     public static string? GetText(SyntaxKind kind) =>
