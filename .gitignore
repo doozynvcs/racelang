@@ -20,6 +20,9 @@ examples/26-image-blur/*.pgm
 examples/27-oee-report/oee-report.md
 examples/30-matplotlib-chart/*.png
 
+# Python byte code, which Python writes beside a file it imports, such as the original.py of an example
+__pycache__/
+
 # Test results and IDE settings
 TestResults/
 .idea/
