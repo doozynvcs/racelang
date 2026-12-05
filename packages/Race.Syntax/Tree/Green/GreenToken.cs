@@ -22,10 +22,18 @@ internal sealed class GreenToken(
 
     public ImmutableArray<GreenTrivia> TrailingTrivia => trailingTrivia;
 
-    public int LeadingWidth { get; } = leadingTrivia.Sum(t => t.Text.Length);
+    public int LeadingWidth { get; } = Width(leadingTrivia);
 
-    public override int FullWidth { get; } =
-        leadingTrivia.Sum(t => t.Text.Length) + text.Length + trailingTrivia.Sum(t => t.Text.Length);
+    public override int FullWidth { get; } = Width(leadingTrivia) + text.Length + Width(trailingTrivia);
+
+    // A loop, not Enumerable.Sum, which boxes the array and allocates an enumerator for every token.
+    static int Width(ImmutableArray<GreenTrivia> trivia)
+    {
+        var width = 0;
+        foreach (var item in trivia)
+            width += item.Text.Length;
+        return width;
+    }
 
     public override void WriteTo(StringBuilder builder)
     {
