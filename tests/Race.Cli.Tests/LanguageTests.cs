@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Race.Cli.Tests;
 
-/// <summary>The languages of the race command (decision 0038): English and French, chosen by the system or --lang.</summary>
+/// <summary>The languages of the race command: English and French, chosen by the system or --lang.</summary>
 public sealed class LanguageTests : RaceRunner
 {
     static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
@@ -43,7 +43,7 @@ public sealed class LanguageTests : RaceRunner
         Assert.Matches(@"^erreur : 1 fichier laissé tel quel car il a des erreurs, 2 déjà formatés \(\d+,\d\d s\)\n$", output);
     }
 
-    // The order of decision 0045: --lang, then RACE_LANG, then the system; a tag falls back to its language.
+    // The order: --lang, then RACE_LANG, then the system; a tag falls back to its language.
     [Theory]
     [InlineData("en", null, new[] { "--lang", "fr", "--help" }, "Commandes :")]
     [InlineData("en", null, new[] { "--lang", "fr-CA", "--help" }, "Commandes :")]

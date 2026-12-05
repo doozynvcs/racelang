@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Race.Syntax.Tests;
 
-/// <summary>The catalog of diagnostics (decision 0042) holds together: codes, names, explanations, examples, tests.</summary>
+/// <summary>The catalog of diagnostics holds together: codes, names, explanations, examples, tests.</summary>
 public sealed partial class DiagnosticCatalogTests
 {
     static readonly ResourceManager Explanations = new("Race.Syntax.Resources.Explanations", typeof(Diagnostic).Assembly);

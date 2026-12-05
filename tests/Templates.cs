@@ -3,7 +3,7 @@ using System.Text;
 namespace Race.Tests;
 
 /// <summary>
-/// Reads the ICU MessageFormat templates of the resource files (decision 0045), for the tests that compare languages:
+/// Reads the ICU MessageFormat templates of the resource files, for the tests that compare languages:
 /// the arguments a template uses and what kind each one is. Quoted text, <c>'{'</c>, and the keys of the branches of a
 /// plural or a select are not arguments.
 /// </summary>

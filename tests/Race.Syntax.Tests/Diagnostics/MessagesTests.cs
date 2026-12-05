@@ -5,7 +5,7 @@ using Xunit;
 namespace Race.Syntax.Tests;
 
 /// <summary>
-/// The message catalog (decisions 0038, 0045): every message exists in every language, with the same arguments, and is
+/// The message catalog: every message exists in every language, with the same arguments, and is
 /// a valid ICU MessageFormat template; plurals follow the CLDR rules of each language.
 /// </summary>
 public sealed class MessagesTests
