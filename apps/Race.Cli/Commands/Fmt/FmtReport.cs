@@ -11,6 +11,9 @@ namespace Race.Cli.Commands.Fmt;
 /// </summary>
 internal static class FmtReport
 {
+    // A generated file can hold thousands of errors, which would bury the first ones; clang stops at 20 too.
+    const int ShownErrors = 20;
+
     public static void WriteFile(Terminal terminal, FormattedFile file)
     {
         switch (file.Outcome)
@@ -22,8 +25,15 @@ internal static class FmtReport
                 terminal.Out.WriteParts((Label(UiText.FmtNotFormatted), Theme.Attention), (file.Path, Theme.Path));
                 break;
             case FileOutcome.HasErrors:
-                foreach (var diagnostic in file.Diagnostics)
+                foreach (var diagnostic in file.Diagnostics.Take(ShownErrors))
                     DiagnosticView.Write(terminal.Error, diagnostic, file.Text, file.Path);
+                if (file.Diagnostics.Length > ShownErrors)
+                    terminal.Error.WriteTemplate(
+                        UiText.FmtMoreErrors,
+                        Theme.Muted,
+                        ("count", file.Diagnostics.Length - ShownErrors, Theme.Muted),
+                        ("path", file.Path, Theme.Path)
+                    );
                 break;
             case FileOutcome.Failed or FileOutcome.InternalError when file.Failure is (var code, var reason):
                 terminal.Error.WriteError(
