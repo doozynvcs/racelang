@@ -57,3 +57,10 @@ one, edit its file, then delete the ruleset on GitHub and import the file again.
 
 A required check is named after its job: when a job of `ci.yml` is renamed, update `main.json` and the ruleset on
 GitHub in the same change.
+
+## Settings
+
+Files of the repository rely on settings that only GitHub holds: private vulnerability reporting on, where
+[SECURITY.md](../SECURITY.md) and [config.yml](../.github/ISSUE_TEMPLATE/config.yml) send reporters; merging by squash
+and by rebase allowed, since a ruleset only restricts what the repository allows; Dependabot alerts and security updates
+on; the wiki and the projects off; and the social preview image named in [branding/README.md](../branding/README.md).
