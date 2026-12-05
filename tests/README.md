@@ -1,7 +1,7 @@
 # Tests
 
 For contributors who change the compiler or its tests: what each family of tests checks, how to run it, and how to
-accept a changed output. Each family of tests has one role and one command (decision [0048](../docs/decisions/0048-tests.md)). `just test` runs
+accept a changed output. Each family of tests has one role and one command. `just test` runs
 them all; CI runs `just ci` on Windows and Linux.
 
 | Family | What it checks | Where | Command |
@@ -49,4 +49,4 @@ follows from it.
   `.python-version` (`uv python install`). The dev container and CI have all three. The programs that call Python run
   only with `RACE_PYTHON_EXAMPLES=1`, where that CPython links and has numpy, pandas and matplotlib, as in the Linux
   job of CI: elsewhere they are skipped.
-- Fuzzing and benchmarks wait for later (decision 0048); `eng/smoke.py` prints the start-up time of the binary.
+- Fuzzing and benchmarks wait for later; `eng/smoke.py` prints the start-up time of the binary.

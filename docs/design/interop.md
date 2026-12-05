@@ -3,8 +3,7 @@
 For contributors who will build the interop of Race, and for anyone who wants to know how Race will reach the libraries
 of Python, Rust and Lua, and maybe code in C, C++ and assembly: the design settled at the end of P1, its sources, and
 the decisions it leaves open. Nothing here is implemented: step 4 of the [roadmap](../roadmap.md) embeds Python in a
-smaller form (untyped values, the user's own Python), and the rest waits until after it (decision
-[0052](../decisions/0052-interop-backends.md)).
+smaller form (untyped values, the user's own Python), and the rest waits until after it.
 
 ## Two levels
 
@@ -28,7 +27,7 @@ language they call:
 | Packages | uv, `uv.lock` | cargo, `Cargo.lock` | LuaRocks | the files of the project |
 | API and documentation | stubs `.pyi`, else inspection; docstrings | the JSON of rustdoc | LuaCATS annotations, or the types of Luau | headers, read by bindgen; a cxx bridge for C++; a signature written in Race for assembly |
 | Types | a mapping table and `PyObject` for the rest | Rust types, directly | a mapping table and `LuaValue` for the rest | the C types, which Rust already maps |
-| Errors at run time | `PyError` with the traceback and the `.race` lines (decision [0032](../decisions/0032-errors-and-docs-in-race-terms.md)) | none: Rust errors are values | a Lua error with its traceback | none: C has no exceptions, and a C++ exception must not cross the boundary |
+| Errors at run time | `PyError` with the traceback and the `.race` lines | none: Rust errors are values | a Lua error with its traceback | none: C has no exceptions, and a C++ exception must not cross the boundary |
 | Runtime | embedded in the process (PyO3) | compiled in | embedded in the process (mlua) | compiled in |
 | Foreign files of a project | copy, bytecode, native | compiled by cargo | copy, bytecode | compiled by the `cc` crate |
 
@@ -50,15 +49,15 @@ interface holds for a second language before Lua uses it.
 
 What the specification and the golden examples fix already:
 
-- `use python` imports a module; every call is fallible, written with `try`, and fails with `PyError` (spec 14, decision
-  [0028](../decisions/0028-python-calls-use-try.md)). A `PyError` that reaches the end of `main` prints its message, its
+- `use python` imports a module; every call is fallible, written with `try`, and fails with `PyError` (spec 14).
+  A `PyError` that reaches the end of `main` prints its message, its
   `.race` lines, then the Python traceback, and the exit code is 1.
 - Examples 28 to 30 show the generated Rust: PyO3 0.30 with its feature `auto-initialize`, `Python::attach` around
   `main`, `py.import("pandas")`, `call_method1`, and `extract()` to turn a Python list into a `Vec<f64>` once, before
   the loop. CI checks them with `cargo check` against the CPython of `.python-version`, and runs them on Linux
   ([tests/README.md](../../tests/README.md)).
 - The interpreter is the free-threaded CPython that `.python-version` pins
-  (decision [0040](../decisions/0040-pinned-toolchains.md); the original plan named 3.14t).
+  (the original plan named 3.14t).
 
 The runtime comes from [python-build-standalone](https://github.com/astral-sh/python-build-standalone), which Astral
 maintains and which uv installs as its managed Pythons ([uv](https://docs.astral.sh/uv/concepts/python-versions/)). Its
@@ -107,7 +106,7 @@ The target is the modding of games: a program written in Race loads mods written
 - **Hot reload.** Reloading a mod is running its chunk again in a fresh environment; what state survives is the game's
   choice. mlua says nothing more.
 
-Settled by decision 0052: Luau for mods, for its sandbox and its types, which also give the API of a mod to the editor;
+Settled at the end of P1: Luau for mods, for its sandbox and its types, which also give the API of a mod to the editor;
 Lua 5.5 or LuaJIT for a program's own trusted scripts. Open: the limits of memory and time per mod, the API that a game
 exposes, and whether LuaRocks serves Luau.
 

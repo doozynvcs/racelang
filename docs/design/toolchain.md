@@ -1,8 +1,8 @@
 # The toolchain of Race
 
 For contributors who will build `race build`, and for anyone who wants to know what a machine needs to compile a Race
-program: how a release of Race will provide its tools, pin them and keep them safe. A proposal of the end of P1,
-decision [0053](../decisions/0053-embedded-toolchain.md); nothing here is implemented.
+program: how a release of Race will provide its tools, pin them and keep them safe. A proposal of the end of P1
+([toolchains](../decisions/toolchains.md)); nothing here is implemented.
 
 ## Today and tomorrow
 
@@ -28,12 +28,12 @@ repository, as the golden examples do today.
 ## Locking
 
 - **One manifest per version of Race**, compiled into `race`: each tool, its version, and for each platform the URL of
-  its archive and its SHA-256. The release workflow writes it from the files that already pin the versions (decision
-  [0040](../decisions/0040-pinned-toolchains.md): `rust-toolchain.toml`, `.python-version`), and from one new file for
+  its archive and its SHA-256. The release workflow writes it from the files that already pin the versions
+  (`rust-toolchain.toml`, `.python-version`), and from one new file for
   what nothing pins yet: the release of python-build-standalone and the versions of uv and Zig.
 - **The checksums come from the publishers**: `static.rust-lang.org` serves a `.sha256` beside each archive, and each
   release of python-build-standalone has a `SHA256SUMS` file. `race` checks every download against its manifest, and the
-  attestation of the `race` archive (decision [0050](../decisions/0050-github-workflow.md)) proves where the manifest
+  attestation of the `race` archive proves where the manifest
   comes from.
 - **`race.lock`** records the version of Race, hence its toolchain; the lockfiles of cargo and uv record the crates and
   the Python packages.

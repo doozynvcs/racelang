@@ -22,7 +22,7 @@ For people who run `race`: its commands, its options, the language of its messag
 
 ## Messages
 
-Every error has a name and a code (decision 0042): `error[declare-with-is]: message`, then, for an error in a source, its
+Every error has a name and a code: `error[declare-with-is]: message`, then, for an error in a source, its
 place, its code, muted, and its line: ` --> main.race:3:18  4501`; an error of the command line ends with its code.
 Both are the same in every language; [diagnostics.md](diagnostics.md) explains each one. A long line shows only the part
 around the error, and `race fmt` shows the first 20 errors of a file, then how many are left. In a terminal, the output
@@ -30,7 +30,7 @@ has colors; in a file, a pipe or CI it is plain text, never wrapped. `NO_COLOR` 
 
 ## Language
 
-The language of the messages is, in order (decision 0045):
+The language of the messages is, in order:
 
 1. `--lang`, which refuses a language Race does not speak;
 2. the environment variable `RACE_LANG`, such as `RACE_LANG=fr`, ignored when Race does not speak it;
@@ -49,6 +49,6 @@ Numbers follow the formats of the language asked for, with its region: `fr-CA` w
 | `2` | The command line is wrong: an unknown command or option, a path that does not exist, an unknown code for `race explain`. | category `1` |
 | `101` | A bug in `race`: please report it at <https://github.com/kp2rn/racelang/issues>. `race fmt` reports it on the file, which it leaves unchanged, and formats the next ones. | category `F` |
 
-The codes are defined once, in `apps/Race.Cli/ExitCode.cs` (decision 0035), and kept within 0 to 255, so that every
+The codes are defined once, in `apps/Race.Cli/ExitCode.cs`, and kept within 0 to 255, so that every
 shell receives them whole. `race` does not use the codes of `sysexits.h` (64 to 78): cargo and rustc, which Race users
 meet too, use 0, 1 and 101.

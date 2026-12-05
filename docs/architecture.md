@@ -18,7 +18,7 @@ tokens
 tokens with layout
   │  Parser          recursive descent over grammar.ebnf; syntax errors, never stopping at the first
   ▼
-green tree           immutable, without positions: shared and reused (decision 0030)
+green tree           immutable, without positions: shared and reused
   │  SyntaxTree      wraps it in a red tree: typed nodes, parents and positions, created on demand
   ▼
 red tree  ──►  Formatter (race fmt)  ·  DocComment (RaceDoc reader)  ·  semantic analysis (planned)
@@ -30,8 +30,8 @@ Three properties hold at every step:
   `tree.Root.ToFullString()` gives back the file. The formatter relies on it.
 - **Whole trees.** An error never stops the parser: a missing token is created empty, a token that fits nowhere is
   kept as trivia of the next one, and the rest of the file is read. Each mistake gives one error.
-- **Errors in Race terms.** Each diagnostic has a name and a code (`declare-with-is`, `4501`, decision 0042), says
-  what is wrong and how to fix it, and recognizes the habits of Python, C#, Rust and JavaScript (decision 0032).
+- **Errors in Race terms.** Each diagnostic has a name and a code (`declare-with-is`, `4501`), says
+  what is wrong and how to fix it, and recognizes the habits of Python, C#, Rust and JavaScript.
   `tests/errors` freezes the exact output.
 
 ## Projects
@@ -39,9 +39,9 @@ Three properties hold at every step:
 | Project | Role |
 |---------|------|
 | [packages/Race.Syntax](../packages/Race.Syntax/) | Source text to syntax tree, and back: lexer, layout, parser, trees, formatter, RaceDoc reader |
-| [packages/Race.Syntax.Generator](../packages/Race.Syntax.Generator/) | Source generator: writes the typed tree classes from [Syntax.xml](../packages/Race.Syntax/Syntax.xml) at build time (decision 0031) |
-| [packages/race-std](../packages/race-std/) | A Rust crate, not used by the compiler: the Rust side of the Race library, on which a generated crate with errors depends (decision 0067, [spec 17](spec/race-v0.md#17-lowering-to-rust), rule 41) |
-| [apps/Race.Cli](../apps/Race.Cli/) | The `race` command (decision 0035) |
+| [packages/Race.Syntax.Generator](../packages/Race.Syntax.Generator/) | Source generator: writes the typed tree classes from [Syntax.xml](../packages/Race.Syntax/Syntax.xml) at build time |
+| [packages/race-std](../packages/race-std/) | A Rust crate, not used by the compiler: the Rust side of the Race library, on which a generated crate with errors depends ([spec 17](spec/race-v0.md#17-lowering-to-rust), rule 41) |
+| [apps/Race.Cli](../apps/Race.Cli/) | The `race` command |
 | [tests/](../tests/) | The tests of `Race.Syntax`, of the command and of the golden examples |
 
 ### Race.Syntax
@@ -49,7 +49,7 @@ Three properties hold at every step:
 | Folder | Content |
 |--------|---------|
 | `Text/` | `TextSpan`, and `DisplayWidth`, the columns a text takes on screen |
-| `Diagnostics/` | `DiagnosticCatalog`, every diagnostic with its slug, its code from the digits of its category and subcategory, its severity, phase and status (decision 0042), each one explained in `Resources/Explanations.resx`; `Diagnostic` (an entry of the catalog, a message key and its arguments, a span); the messages (`MessageId`, `Messages`); and `DiagnosticFormatter`, the one layout of an error, as styled pieces |
+| `Diagnostics/` | `DiagnosticCatalog`, every diagnostic with its slug, its code from the digits of its category and subcategory, its severity, phase and status, each one explained in `Resources/Explanations.resx`; `Diagnostic` (an entry of the catalog, a message key and its arguments, a span); the messages (`MessageId`, `Messages`); and `DiagnosticFormatter`, the one layout of an error, as styled pieces |
 | `Localization/` | `Languages`: the languages Race speaks and how a template is written in each (ICU MessageFormat, CLDR) |
 | `Resources/` | `Messages.resx`, the English text of every message, and `Explanations.resx`, the explanation of every diagnostic, each with its French translation beside it (`.fr.resx`) |
 | `Lexing/` | `Lexer` (partial by topic: numbers, text, punctuation) and `Layout` |
@@ -85,7 +85,7 @@ freezes.
 
 ## Languages
 
-Race speaks English and French (decisions 0038, 0045). The language is `race --lang`, else `RACE_LANG`, else the
+Race speaks English and French. The language is `race --lang`, else `RACE_LANG`, else the
 system's: `RaceApp.Run` sets it before anything is parsed or written, so System.CommandLine writes its own errors in it
 too, and gives the previous one back at the end.
 
@@ -110,7 +110,7 @@ so they check a new language with no change of their own, and run the pseudo-lan
 - One type per file, named after it; a large class is split into partial files by topic (`Parser.Expressions.cs`).
 - Models are records (`Diagnostic`, `DocComment`, `FormattedFile`); behavior lives in classes that build or read them.
 - Nothing in the compiler and the command line that Native AOT cannot compile, such as discovering types or
-  generating code at run time: `race` is published with Native AOT (decision 0037), and the AOT analyzers run on
+  generating code at run time: `race` is published with Native AOT, and the AOT analyzers run on
   every build.
 - Comments say why, not what. Code, comments and documentation are in English; what a user reads comes from the
   resource files, in every language Race speaks.

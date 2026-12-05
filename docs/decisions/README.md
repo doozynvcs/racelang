@@ -38,7 +38,7 @@ decision number or record name appears in a text a user reads.
 
 ## Old numbers
 
-The log once numbered its records, 0001 to 0070; each old number stays findable through this table and through git
+The log once numbered its records; each old number stays findable through this table and through git
 history.
 
 | Old | Now |
